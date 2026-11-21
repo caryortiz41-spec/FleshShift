@@ -11,6 +11,9 @@ var flash := 0.0
 var target: CharacterBody2D
 var aim := Vector2.ZERO
 var shots_fired := 0
+var crank_clock:float=0.0
+var spring_clock:float=0.0
+var lid_shudder:float=0.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -19,12 +22,16 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     clock+=delta
+    crank_clock+=delta*(13.0 if warning>0 else 3.0)
+    spring_clock+=delta*(16.0 if warning>0 else 6.0)
+    lid_shudder=maxf(0.0,lid_shudder-delta)
     flash=maxf(0.0,flash-delta)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:
         warning=maxf(0.0,warning-delta)
         if warning<=0:
+            lid_shudder=.42
             _fire()
     elif is_instance_valid(target):
         var dist := global_position.distance_to(target.global_position)
@@ -64,13 +71,23 @@ func take_damage(amount: float) -> void:
 
 func _draw() -> void:
     var box_color := Color("e1bfd9") if flash>0 else Color("715179")
+    # The little jack winds its crank and strains the spring before firing.
+    var coil:float=sin(spring_clock)*6.0
+    var crank:float=crank_clock
+    draw_arc(Vector2(40,-12),10,crank,crank+PI*1.5,20,
+        Color("fbe6bb"),3,true)
+    if lid_shudder>0:
+        for chip in range(5):
+            var a:float=TAU*chip/5+clock*4
+            draw_circle(Vector2.from_angle(a)*(29+(1-lid_shudder/.42)*17),
+                2.3,Color(1,.72,.91,lid_shudder/.42*.6))
     # Box and painted crank anchor the mechanical shooter in Toybox.
     draw_rect(Rect2(-28,-37,56,39),Color("342b41"))
     draw_rect(Rect2(-23,-32,46,30),box_color)
-    draw_rect(Rect2(-33,-45,66,10),Color("bc91a1"))
+    draw_rect(Rect2(-33,-45+coil*.5,66,10),Color("bc91a1"))
     draw_line(Vector2(26,-12),Vector2(38,-12),Color("dcc9a4"),5,true)
     draw_circle(Vector2(40,-12),6,Color("ffe1aa"))
-    var bounce := sin(clock*8)*4.0
+    var bounce := sin(spring_clock)*4.0+coil*.4
     draw_line(Vector2(0,-35),Vector2(0,-61+bounce),Color("c4b0d2"),5,true)
     draw_circle(Vector2(0,-72+bounce),15,Color("8a679a"))
     draw_circle(Vector2(-5,-74+bounce),3.5,Color("ffb2ce"))

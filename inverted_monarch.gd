@@ -16,6 +16,9 @@ var warning:=0.0
 var pattern:=0
 var flash:=0.0
 var target: CharacterBody2D
+var inversion_clock:float=0.0
+var mantle_clock:float=0.0
+var court_clock:float=0.0
 func _ready()->void:
     add_to_group("enemy")
     add_to_group("gravity_boss")
@@ -56,6 +59,9 @@ func _advance_entrance(delta: float) -> void:
 
 func _process(delta: float)->void:
     clock+=delta
+    inversion_clock+=delta*(3.9 if phase==2 else 2.1)
+    mantle_clock+=delta*(10.0 if warning>0 else 3.8)
+    court_clock+=delta*1.7
     flash=maxf(0,flash-delta)
     if entrance_playing:
         _advance_entrance(delta)
@@ -106,22 +112,44 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var pulse:=sin(clock*2.8)*8
+    var inversion:float=sin(inversion_clock)*8.0
+    var mantle:float=sin(mantle_clock)*13.0
+    var anticipation:float=1.0-warning/(.95 if phase==1 else .7) if warning>0 else 0.0
+    # Gravity pulls the king in two directions at once: levitating
+    # strands, inverted spectral arms and a floating crown.
+    for hand in [-1.0,1.0]:
+        var pull:float=sin(mantle_clock+hand)*22
+        draw_line(Vector2(hand*95,-165),
+            Vector2(hand*(148+pull),-110-57*anticipation),
+            Color("a99fda"),13,true)
+        draw_circle(Vector2(hand*(148+pull),-110-57*anticipation),
+            11,Color("ded3ff"))
+    for mote in range(11):
+        var a:float=TAU*float(mote)/11+court_clock
+        var offset:Vector2=Vector2.from_angle(a)*(126+inversion*.6)
+        draw_circle(Vector2(0,-165)+offset,4,
+            Color(.75,.57,1,.43))
     var armor:=Color("f2f3ff") if flash>0 else Color("7c74b6")
     for i in range(9):
         var x:float=-116+float(i)*29
         draw_line(Vector2(x*.4,0),Vector2(x,-170+pulse),Color("69618b"),10,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-110,-42),Vector2(-127,-195+pulse),Vector2(-68,-227+pulse),
-        Vector2(0,-207+pulse),Vector2(75,-229+pulse),
-        Vector2(130,-195+pulse),Vector2(108,-42)
+        Vector2(-110-inversion*.25,-42),
+        Vector2(-127-inversion,-195+pulse),
+        Vector2(-68,-227+pulse+mantle*.25),
+        Vector2(0,-207+pulse-inversion*.4),
+        Vector2(75,-229+pulse-mantle*.25),
+        Vector2(130+inversion,-195+pulse),
+        Vector2(108+inversion*.25,-42)
     ]),armor)
-    draw_circle(Vector2(0,-174+pulse),39,Color("28223d"))
+    draw_circle(Vector2(0,-174+pulse),39+inversion*.3,
+        Color("28223d"))
     for x in [-16.0,16.0]:
         draw_circle(Vector2(x,-179+pulse),7,Color("ecb7ff"))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-76,-219+pulse),Vector2(-57,-279+pulse),
-        Vector2(-21,-232+pulse),Vector2(0,-296+pulse),
-        Vector2(26,-233+pulse),Vector2(59,-278+pulse),
+        Vector2(-76,-219+pulse),Vector2(-57,-279+pulse+mantle*.5),
+        Vector2(-21,-232+pulse),Vector2(0,-296+pulse-inversion*.6),
+        Vector2(26,-233+pulse),Vector2(59,-278+pulse-mantle*.5),
         Vector2(78,-217+pulse)
     ]),Color("d9c3f5"))
     if warning>0:

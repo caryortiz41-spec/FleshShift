@@ -23,6 +23,9 @@ var _target: Node2D
 var _breach_scale: float = 0.1
 var _breach_alpha: float = 0.0
 var _splash: float = 0.0
+var _fin_clock:float=0.0
+var _gill_clock:float=0.0
+var _water_drift:float=0.0
 
 func _ready() -> void:
     position = CENTER
@@ -46,6 +49,9 @@ func _process(delta: float) -> void:
         return
     elapsed += delta
     _pulse += delta
+    _fin_clock += delta*(4.4 if phase==2 else 2.6)
+    _gill_clock += delta*(6.0 if _windup>0 else 2.7)
+    _water_drift += delta*.9
     _hurt_flash = maxf(0.0,_hurt_flash-delta)
     _attack_flash = maxf(0.0,_attack_flash-delta)
     if state == "breaching":
@@ -137,6 +143,17 @@ func _draw() -> void:
     var rim := Color(0.17,0.68,0.82,_breach_alpha)
     var pale := Color(0.35,0.87,0.95,_breach_alpha)
     var bob := sin(_pulse*1.8)*7.0
+    var fin:float=sin(_fin_clock)*24.0
+    var gill:float=sin(_gill_clock)*7.0
+    var current:float=sin(_water_drift)*9.0
+    # Massive flippers roll through the water, gills contract and
+    # bubbles trail toward the surface during each powerful breath.
+    for bubble in range(16):
+        var t:float=fposmod(_pulse*.3+bubble*.11,1.0)
+        var pos:Vector2=Vector2(-210+bubble*28+sin(_water_drift+bubble)*9,
+            60-t*270)
+        draw_circle(pos,3.5+(1-t)*3,
+            Color(.59,.94,1,(1-t)*.26*_breach_alpha))
     # Enormous whale torso, fins, eldritch crown and glowing ribbed belly.
     draw_colored_polygon(PackedVector2Array([
         Vector2(-240,-50+bob),Vector2(-155,-132+bob),Vector2(75,-147+bob),
@@ -148,14 +165,17 @@ func _draw() -> void:
         Vector2(171,78+bob),Vector2(-120,100+bob)
     ]),Color(0.25,0.52,0.62,_breach_alpha))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-100,-98+bob),Vector2(-74,-201+bob),Vector2(-15,-120+bob)
+        Vector2(-100,-98+bob),Vector2(-74,-201+bob-fin),
+        Vector2(-15,-120+bob)
     ]),rim)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-23,-87+bob),Vector2(57,-245+bob),Vector2(91,-110+bob)
+        Vector2(-23,-87+bob),Vector2(57,-245+bob-fin),
+        Vector2(91,-110+bob)
     ]),hide_blue)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(195,-38+bob),Vector2(335,-119+bob),Vector2(302,14+bob),
-        Vector2(368,111+bob),Vector2(240,55+bob)
+        Vector2(195,-38+bob),Vector2(335,-119+bob+fin),
+        Vector2(302,14+bob),Vector2(368,111+bob-fin),
+        Vector2(240,55+bob)
     ]),hide_blue)
     for i in range(9):
         var xx := float(i)*36.0-137.0
@@ -163,7 +183,8 @@ func _draw() -> void:
     # Distinct face: luminous cold eye, split jaws and deep-sea teeth.
     draw_circle(Vector2(-167,-23+bob),23,pale)
     draw_circle(Vector2(-170,-24+bob),10,Color(0.02,0.12,0.2,_breach_alpha))
-    draw_line(Vector2(-231,31+bob),Vector2(-110,56+bob),Color(0.01,0.08,0.16,_breach_alpha),11,true)
+    draw_line(Vector2(-231,31+bob),Vector2(-110,56+bob+gill),
+        Color(0.01,0.08,0.16,_breach_alpha),11,true)
     for i in range(11):
         var xx := -225.0+float(i)*10.0
         draw_line(Vector2(xx,30+bob),Vector2(xx+3.0,47+bob),pale,3,true)

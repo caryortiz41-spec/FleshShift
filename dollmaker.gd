@@ -24,6 +24,9 @@ var _target: CharacterBody2D
 var _facing: float = -1.0
 var _phase_warning: float = 0.0
 var _center_x: float = 0.0
+var _puppet_twitch:float=0.0
+var _thread_clock:float=0.0
+var _neck_clock:float=0.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -83,6 +86,9 @@ func _physics_process(delta: float) -> void:
     if not encounter_active:
         return
     _clock += delta
+    _puppet_twitch += delta*(10.0 if _warning_timer>0 else 4.5)
+    _thread_clock += delta*(8.0 if phase==2 else 3.0)
+    _neck_clock += delta*2.8
     _strike_flash = maxf(0.0,_strike_flash-delta)
     _hurt_flash = maxf(0.0,_hurt_flash-delta)
     _phase_warning = maxf(0.0,_phase_warning-delta)
@@ -151,6 +157,9 @@ func take_damage(amount: float) -> void:
 
 func _draw() -> void:
     var bob := sin(_clock*3.7)*3.0
+    var jerk:float=roundf(sin(_puppet_twitch)*2.0)*3.0
+    var pull:float=1.0-_warning_timer/(.95 if phase==1 else .72) if _warning_timer>0 else 0.0
+    var head_tilt:float=sin(_neck_clock)*6.0
     var face_color := Color("fff0df") if _hurt_flash>0.0 else Color("d8bdc2")
     var hair := Color("302236") if phase==1 else Color("51213b")
     var dress := Color("6a405f") if phase==1 else Color("9a3159")
@@ -162,18 +171,24 @@ func _draw() -> void:
         Vector2(-24,-18+bob),Vector2(24,-18+bob),Vector2(44,57+bob),Vector2(-43,57+bob)
     ]),dress)
     for side in [-1.0,1.0]:
-        var sway := sin(_clock*2.1+side)*9.0
+        var sway := sin(_thread_clock+side)*12.0
+        sway+=jerk
         draw_line(Vector2(side*21,-13+bob),Vector2(side*81,-8+sway+bob),face_color,9,true)
-        draw_line(Vector2(side*81,-8+sway+bob),Vector2(side*105,54+sway+bob),face_color,8,true)
+        draw_line(Vector2(side*81,-8+sway+bob),
+            Vector2(side*105,54+sway+bob-55*pull),face_color,8,true)
         draw_circle(Vector2(side*105,54+sway+bob),10,Color("e4c6c7"))
         draw_line(Vector2(side*20,54+bob),Vector2(side*29,89+bob),hair,10,true)
         for i in range(3):
             var thread_x: float = float(side)*(33.0+float(i)*27.0)
             draw_line(Vector2(thread_x,-196),Vector2(thread_x,-49+sway),Color(0.86,0.76,0.91,0.45),1.5,true)
-    draw_circle(Vector2(0,-77+bob),43,face_color)
+    draw_circle(Vector2(head_tilt,-77+bob),43,face_color)
+    for thread in range(7):
+        var tx:float=-93+thread*31
+        draw_line(Vector2(tx,-206),Vector2(tx+sin(_thread_clock+thread)*10,-55),
+            Color(.94,.76,.95,.15+.12*pull),1.5,true)
     draw_arc(Vector2(0,-89+bob),43,PI,TAU,28,hair,12,true)
     for side in [-1.0,1.0]:
-        draw_circle(Vector2(side*16,-85+bob),9,Color("17111e"))
+        draw_circle(Vector2(head_tilt+side*16,-85+bob),9,Color("17111e"))
         draw_circle(Vector2(side*15,-87+bob),5,Color("ff6b8f") if phase==1 else Color("ff245a"))
         draw_line(Vector2(side*5,-111+bob),Vector2(side*29,-97+bob),hair,5,true)
     # Cracked porcelain and jagged stitched smile.

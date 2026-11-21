@@ -26,6 +26,9 @@ var _dart_heading: Vector2 = Vector2.LEFT
 var _dart_origin: Vector2 = Vector2.ZERO
 var _dart_travel: float = 0.0
 var _dart_cooldown: float = 0.0
+var fin_clock:float=0.0
+var gill_clock:float=0.0
+var current_clock:float=0.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -38,6 +41,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     elapsed += delta
+    fin_clock += delta*(19.0 if _dart_state==2 else 7.2)
+    gill_clock += delta*(7.6 if _spark_warning>0 else 3.8)
+    current_clock += delta*1.5
     _contact_cooldown = maxf(0.0,_contact_cooldown-delta)
     _flash = maxf(0.0,_flash-delta)
     _dart_cooldown = maxf(0.0,_dart_cooldown-delta)
@@ -164,6 +170,26 @@ func take_damage(amount: float) -> void:
         queue_redraw()
 
 func _draw() -> void:
+    # Every species moves with its own aquatic rhythm: fin undulation,
+    # pulsating jelly membranes, and skeletal caudal flutter.
+    var fin_wave:float=sin(fin_clock)*12.0
+    var gill:float=sin(gill_clock)*3.5
+    var current:float=sin(current_clock)*4.0
+    if kind==Type.VOLT_JELLY:
+        for bubble in range(7):
+            var t:float=fposmod(elapsed*.43+bubble*.16,1.0)
+            draw_circle(Vector2(-42+bubble*14+sin(elapsed+bubble)*4,
+                20-t*93),2.5+2.0*(1-t),Color(.67,.87,1,(1-t)*.34))
+    elif kind==Type.RAZORFIN or kind==Type.BONEFISH:
+        for fin in [-1.0,1.0]:
+            draw_line(Vector2(fin*15,8),
+                Vector2(fin*(37+fin_wave),20+current),Color(.41,.88,.93,.65),4,true)
+    elif kind==Type.BARRACUDA:
+        for wake in range(4):
+            var t:float=fposmod(elapsed*1.9+wake*.27,1.0)
+            draw_line(Vector2(-_facing*(65+40*t),-7+wake*7),
+                Vector2(-_facing*(82+40*t),-7+wake*7),
+                Color(.43,.89,.85,(1-t)*.42),2,true)
     var tint: Color = Color("edfffc") if _flash>0.0 else [Color("259aa9"),Color("a991d2"),Color("a9d7dd"),Color("428fa0")][kind]
     var glow := Color("92faff") if kind!=Type.VOLT_JELLY else Color("e8aeff")
     var sway := sin(elapsed*8.0)*6.0
@@ -185,10 +211,11 @@ func _draw() -> void:
             draw_colored_polygon(PackedVector2Array([
                 Vector2(-34,-6),Vector2(-31,-33),Vector2(-12,-53),
                 Vector2(12,-53),Vector2(31,-33),Vector2(34,-6)]),Color(0.65,0.41,0.85,0.62))
-            draw_arc(Vector2(0,-8),39,PI,TAU,30,tint,9,true)
+            draw_arc(Vector2(0,-8),39+gill,PI,TAU,30,tint,9,true)
             for i in range(7):
                 var x := float(i-3)*11.0
-                draw_line(Vector2(x,-5),Vector2(x+sin(elapsed*2.2+i)*14,61+float(i%3)*20),Color(0.74,0.61,1.0,0.68),3,true)
+                draw_line(Vector2(x,-5),Vector2(x+sin(fin_clock*.6+i)*18,
+                    61+float(i%3)*20+fin_wave*.5),Color(0.74,0.61,1.0,0.68),3,true)
             for x in [-13.0,13.0]:
                 draw_circle(Vector2(x,-22),6,glow)
                 draw_circle(Vector2(x,-22),2,Color("231739"))
@@ -222,8 +249,8 @@ func _draw() -> void:
                 Vector2(sign*-48,-18),Vector2(sign*-15,-42),Vector2(sign*9,-16)
             ]),Color("6dc8b7"))
             draw_colored_polygon(PackedVector2Array([
-                Vector2(sign*-85,0),Vector2(sign*-112,-35+sway),
-                Vector2(sign*-107,31+sway)
+                Vector2(sign*-85,0),Vector2(sign*-112,-35+sway+fin_wave),
+                Vector2(sign*-107,31+sway+fin_wave)
             ]),Color("1d6276"))
             draw_line(Vector2(sign*25,9),Vector2(sign*83,13),Color("173e49"),5,true)
             for j in range(10):

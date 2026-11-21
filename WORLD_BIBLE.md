@@ -197,3 +197,8 @@ At the End of Everything, a creature's body does not need to obey anatomy. Small
 
 ## v11.3 — Living World: a nervous kingdom of flesh
 The first enemies should immediately teach the player that the game world is alive. Stalkers breathe heavily and swing limp, clawed arms when dragging their feet toward prey. Leapers inflate before springing and spread their exposed bone-wings as they soar; coughing spore creatures swell and shed pale clouds before their infectious shock. Rooted Vein Launchers twitch their anchoring tendons and pump blood into a swollen chamber as their three shots approach. The Heart Regent breathes through distended ribs, lifts its crooked claws before pounding the ground and beats its naked heart furiously when enraged. No animation may conceal a dangerous attack warning.
+
+## v11.4 — Living toys, restless oceans and inverted gravity
+Toybox movement must feel deliberately *made*: mechanical soldiers march in stuttering steps with wound keys; stitched dolls drag rag limbs by loose seams; a jack-in-the-box strains its spring before shooting. The Dollmaker is a porcelain puppet who can barely hide the twitching strings pulling at her joints.
+The Ocean is fluid and predatory. Fins propel fish at their own cadence, jellyfish squeeze and release glowing membranes, barracuda wakes emphasize sudden bursts, and the Skywhale's immense fins and gills shift great volumes of water.
+Gravity creatures seem to disagree with the location of their own bodies. Sentries pull offset spectral doubles through counter-rotating orbits. The Inverted Monarch's many pieces float against opposing forces, its enormous arms twist upward, and a halo of particles tracks its distortion. All three worlds retain their previously telegraphed gameplay.
