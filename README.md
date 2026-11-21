@@ -205,3 +205,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 
 ## v1.12 — Smaller Lime Bomb visual
 - Reduced the illustrated lime, stem and leaf to 82% of their previous dimensions. Flying behavior, catch radius and lime-juice explosion are unchanged.
+
+## v2.0 — World IV: The Spore Empire (first playable slice)
+- **New stage:** `spore.tscn`, a 3400-pixel sideways fungal cavern with massive canopy mushrooms, drifting bio-luminescent spores, branching mycelium, glowing mushroom shelf platforms, and poisonous green spore cloud hazard zones.
+- **New enemies:** Five capcrawlers (close-range patrol bites) and four spore spitters (telegraphed spore-burst attacks), with health and evolution rewards. The shared once-per-level Lime Bomb can clear ordinary foreground foes but remains disabled during the boss encounter.
+- **New morph:** Spore Titan is the **eighth permanent transformation**, earned from the Spore Core at a raised mushroom shelf near x900. The Titan has a heavy mushroom-crowned silhouette, strong melee attacks, **immunity to spore cloud environmental damage**, and a visually distinct charged **Mycelium Uprising** (L) root eruption with 185 base damage across 340 reach.
+- **New boss:** Spore Queen at the far right, with a giant living mushroom cap, wide correctly targeted hit regions, cinematic boss title and health meter, an escalating phase 2, and telegraphed area attacks.
+- **Progression:** Two saving checkpoints and permanent unlock/victory fields added to the existing version-1 save format, retaining backward compatibility. World III's completion screen now offers ENTER to play World IV and ESC to return to Toybox. World IV's completion screen previews the planned World V and returns to Ocean Above.
+- A morph-cycling fix also skips unearned forms instead of blocking access to later earned forms.
+- All four worlds start without script errors. Integration tests verified the core pickup and save, nine enemies, poison immunity, checkpoints, boss intro and phase 2, victory save, player melee against the boss silhouette, Lime Bomb immunity for bosses/offscreen foes, and preserved Leviathan unlock from the user's original saved game.

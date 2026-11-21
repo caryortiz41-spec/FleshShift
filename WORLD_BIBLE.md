@@ -59,3 +59,14 @@ The 12 worlds are a creative commitment, not a claim that all content is impleme
 ## Boss entrance presentation pass (future polish)
 - Skywhale (World III): first implemented environmental entrance is a colossal breach from the background inverted ocean, with depth-scaling shadow, breaking water and foreground surfacing before battle.
 - Heart Regent (World I) and Dollmaker (World II): revisit later. Give each an original entrance that emerges from its level environment, while keeping existing chrome name/title sequences and current boss mechanics. Do not rework these entrances during the World III gameplay build.
+
+
+## v2.0 — World IV playable prototype: The Spore Empire
+- World IV is a horizontal fungal cavern (3400-pixel playable corridor): huge mushroom caps, breathing mycelium, distant canopy, drifting luminescent spores, and glowing shelf platforms.
+- Enemies: **Capcrawlers** roam and bite; **Spore Spitters** telegraph ranged spore bursts. Lethal spore cloud zones punctuate traversal, with visible green motes.
+- New **Spore Titan** morph is an earned, permanently saved eighth form. It ignores environmental spore clouds and uses **Mycelium Uprising** as its charged super, a broad crushing spore-root shockwave. Other existing morphs still work.
+- **Spore Queen** confronts players near the end of the level, with an oversized mushroom cap, visible health meter, cinematic boss title, and two telegraphed attack patterns that accelerate in phase 2.
+- A Lime Bomb flyby is included, subject to the same once-per-visit and boss-exclusion rules as other worlds.
+- Two intermediate checkpoints persist locally without discarding prior progress. The final exit becomes usable after defeating the Spore Queen; the world-complete overlay previews World V.
+- World III's completion overlay now offers ENTER to World IV and ESC to return to Toybox. Revisiting World III still respawns the Skywhale.
+- This is a first playable design slice, subject to visual polish, enemy balancing, and user playtesting.

@@ -1,0 +1,324 @@
+extends Node2D
+## World IV first playable horizontal fungal kingdom.
+const PLAYER_SCRIPT = preload("res://player.gd")
+const SCENERY = preload("res://spore_world.gd")
+const FOE = preload("res://spore_enemy.gd")
+const QUEEN = preload("res://spore_queen.gd")
+const PICKUP = preload("res://spore_pickup.gd")
+const HEART = preload("res://health_heart.gd")
+const LIME = preload("res://lime_bomb.gd")
+const CONTROLS = preload("res://controls_menu.gd")
+const BOSS_UI = preload("res://boss_presentation.gd")
+const PROGRESS = preload("res://progress.gd")
+const SHELF = preload("res://spore_platform.gd")
+const WIDTH := 3400.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1390,490),Vector2(2490,490)]
+const PLATFORMS := [
+    Rect2(0,535,1020,155),Rect2(1100,535,1240,155),Rect2(2440,535,960,155),
+    Rect2(410,426,190,18),Rect2(720,348,225,18),Rect2(1110,404,200,18),
+    Rect2(1540,361,205,18),Rect2(1900,419,225,18),Rect2(2290,340,195,18),
+    Rect2(2680,410,210,18)
+]
+const SPORE_CLOUDS := [
+    Rect2(620,437,160,97),Rect2(1650,445,180,90),
+    Rect2(2110,444,180,91),Rect2(2580,444,130,90)
+]
+var player: CharacterBody2D
+var progress: Dictionary
+var queen: Node2D
+var boss_ui: Control
+var scenery: Node2D
+var lime_bomb: Control
+var controls: Control
+var camera: Camera2D
+var form_label: Label
+var ability_label: Label
+var status_label: Label
+var heart: Control
+var super_bar: ProgressBar
+var _checkpoint := 0
+var _boss_started := false
+var _boss_dead := false
+var _stage_complete := false
+var _victory_notice := 0.0
+var _unlock_saved := false
+var _unlock_notice := 0.0
+var _return_held := false
+var _finish_held := false
+var _cloud_clock := 0.0
+var _cloud_damage_clock := 0.0
+
+func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    _setup_input()
+    progress = PROGRESS.load_progress()
+    _checkpoint = clampi(int(progress.get("spore_checkpoint",0)),0,2)
+    scenery = Node2D.new()
+    scenery.set_script(SCENERY)
+    scenery.z_index = -8
+    scenery.name = "SporeEmpireScenery"
+    add_child(scenery)
+    for r in PLATFORMS:
+        _make_platform(r)
+    player = CharacterBody2D.new()
+    player.set_script(PLAYER_SCRIPT)
+    player.name = "Player"
+    player.position = CHECKPOINTS[_checkpoint]
+    var hit := CollisionShape2D.new()
+    var box := RectangleShape2D.new()
+    box.size = Vector2(28,48)
+    hit.shape = box
+    player.add_child(hit)
+    add_child(player)
+    player.set_checkpoint(CHECKPOINTS[_checkpoint])
+    if bool(progress.get("parasite",false)):
+        player.restore_parasite()
+    player.restore_parasite_evolution(int(progress.get("parasite_xp",0)))
+    if bool(progress.get("windup",false)):
+        player.restore_windup()
+    if bool(progress.get("leviathan",false)):
+        player.restore_leviathan()
+    if bool(progress.get("spore",false)):
+        player.restore_spore()
+        _unlock_saved = true
+    else:
+        var pickup := Node2D.new()
+        pickup.set_script(PICKUP)
+        pickup.position = Vector2(900,311)
+        pickup.name = "SporeCore"
+        add_child(pickup)
+    if bool(progress.get("boss_defeated",false)):
+        player.apply_boss_reward()
+    if bool(progress.get("dollmaker_defeated",false)):
+        player.apply_toybox_reward()
+    _spawn_enemies()
+    queen = Node2D.new()
+    queen.set_script(QUEEN)
+    queen.name = "SporeQueen"
+    queen.position = Vector2(3080,481)
+    add_child(queen)
+    queen.defeated.connect(_on_queen_defeated)
+    camera = Camera2D.new()
+    camera.position = Vector2(0,-94)
+    camera.position_smoothing_enabled = true
+    camera.position_smoothing_speed = 7.0
+    camera.limit_left=0
+    camera.limit_right=int(WIDTH)
+    camera.limit_top=-160
+    camera.limit_bottom=710
+    player.add_child(camera)
+    camera.make_current()
+    _build_hud()
+    var presentation_layer := CanvasLayer.new()
+    presentation_layer.layer=19
+    add_child(presentation_layer)
+    boss_ui=Control.new()
+    boss_ui.set_script(BOSS_UI)
+    boss_ui.name="SporeQueenPresentation"
+    boss_ui.boss_title="THE SPORE QUEEN"
+    boss_ui.title_fill=Color("c1fc92")
+    boss_ui.meter_fill=Color("a7d777")
+    presentation_layer.add_child(boss_ui)
+    boss_ui.intro_finished.connect(_start_boss_combat)
+    var menu_layer := CanvasLayer.new()
+    menu_layer.layer=25
+    add_child(menu_layer)
+    controls=Control.new()
+    controls.set_script(CONTROLS)
+    menu_layer.add_child(controls)
+    var lime_layer := CanvasLayer.new()
+    lime_layer.layer=14
+    add_child(lime_layer)
+    lime_bomb=Control.new()
+    lime_bomb.set_script(LIME)
+    lime_bomb.name="LimeBomb"
+    lime_layer.add_child(lime_bomb)
+
+func _setup_input() -> void:
+    for action in [&"morph",&"attack",&"super",&"pause",&"restart"]:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+    for entry in [[&"ui_left",KEY_A],[&"ui_right",KEY_D],
+        [&"ui_up",KEY_W],[&"ui_up",KEY_SPACE],
+        [&"attack",KEY_J],[&"morph",KEY_K],[&"super",KEY_L],
+        [&"pause",KEY_ESCAPE],[&"restart",KEY_R]]:
+        var event := InputEventKey.new()
+        event.physical_keycode=entry[1]
+        if not InputMap.action_has_event(entry[0],event):
+            InputMap.action_add_event(entry[0],event)
+    CONTROLS.apply_saved_bindings()
+
+func _make_platform(rect: Rect2) -> void:
+    var floor := StaticBody2D.new()
+    floor.position=rect.get_center()
+    var hit := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size=rect.size
+    hit.shape=shape
+    floor.add_child(hit)
+    add_child(floor)
+    if rect.size.y<25:
+        var cap := Node2D.new()
+        cap.position=rect.position
+        cap.set_script(SHELF)
+        cap.width=rect.size.x
+        add_child(cap)
+
+func _spawn_enemies() -> void:
+    for spec in [[390.0,0],[810.0,1],[1210.0,0],[1520.0,1],
+        [1800.0,0],[2000.0,1],[2220.0,0],[2550.0,1],[2745.0,0]]:
+        var foe := CharacterBody2D.new()
+        foe.set_script(FOE)
+        foe.kind=int(spec[1])
+        foe.position=Vector2(float(spec[0]),487)
+        foe.name="Capcrawler" if foe.kind==0 else "SporeSpitter"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+func _on_foe_defeated(xp: int) -> void:
+    if player.parasite_unlocked:
+        player.add_mutation_xp(xp)
+        player.on_enemy_defeated()
+        progress["parasite_xp"]=player.parasite_xp
+        PROGRESS.save_progress(progress)
+
+func _start_boss_combat() -> void:
+    queen.active=true
+
+func _on_queen_defeated(_xp: int) -> void:
+    _boss_dead=true
+    _victory_notice=5.0
+    boss_ui.explode()
+    progress["spore_queen_defeated"]=true
+    PROGRESS.save_progress(progress)
+
+func _build_hud() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer=8
+    add_child(layer)
+    var panel := PanelContainer.new()
+    panel.position=Vector2(12,13)
+    panel.custom_minimum_size=Vector2(400,112)
+    layer.add_child(panel)
+    var row := HBoxContainer.new()
+    panel.add_child(row)
+    heart=Control.new()
+    heart.set_script(HEART)
+    row.add_child(heart)
+    var stack := VBoxContainer.new()
+    row.add_child(stack)
+    form_label=Label.new()
+    stack.add_child(form_label)
+    super_bar=ProgressBar.new()
+    super_bar.custom_minimum_size=Vector2(240,11)
+    stack.add_child(super_bar)
+    ability_label=Label.new()
+    stack.add_child(ability_label)
+    status_label=Label.new()
+    status_label.position=Vector2(20,150)
+    layer.add_child(status_label)
+
+func _process(delta: float) -> void:
+    lime_bomb.set_blocked((_boss_started and not _boss_dead) or _stage_complete)
+    if _stage_complete:
+        return
+    _victory_notice=maxf(0.0,_victory_notice-delta)
+    _unlock_notice=maxf(0.0,_unlock_notice-delta)
+    _cloud_clock+=delta
+    _cloud_damage_clock=maxf(0.0,_cloud_damage_clock-delta)
+    if player.spore_unlocked and not _unlock_saved:
+        _unlock_saved=true
+        _unlock_notice=5.0
+        progress["spore"]=true
+        PROGRESS.save_progress(progress)
+    for i in range(1,CHECKPOINTS.size()):
+        if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
+            _checkpoint=i
+            player.set_checkpoint(CHECKPOINTS[i])
+            progress["spore_checkpoint"]=i
+            PROGRESS.save_progress(progress)
+    if _cloud_damage_clock<=0.0 and player.form_name!="Spore Titan":
+        for cloud in SPORE_CLOUDS:
+            if cloud.has_point(player.global_position):
+                player.take_damage(7.0)
+                _cloud_damage_clock=1.25
+                break
+    if not _boss_started and player.global_position.x>=2810.0:
+        _boss_started=true
+        boss_ui.start_intro()
+    if _boss_started and is_instance_valid(queen):
+        boss_ui.set_boss_health(queen.health,queen.MAX_HEALTH)
+    if Input.is_action_just_pressed("pause"):
+        controls.open_menu()
+        return
+    if Input.is_action_just_pressed("restart"):
+        get_tree().reload_current_scene()
+        return
+    if player.global_position.y>815:
+        player.global_position=CHECKPOINTS[_checkpoint]
+        player.velocity=Vector2.ZERO
+    form_label.text="WORLD IV / "+player.form_name.to_upper()
+    heart.set_health(player.health,player.max_health)
+    super_bar.value=player.charge
+    ability_label.text="SPORE TITAN / L MYCELIUM UPRISING / IMMUNE TO SPORE CLOUDS" if player.form_name=="Spore Titan" else "FIND THE SPORE CORE / DODGE POISON CLOUDS"
+    status_label.text="THE SPORE EMPIRE / T: OCEAN / E: EXIT AFTER QUEEN"
+    if _unlock_notice>0:
+        status_label.text="SPORE TITAN UNLOCKED! PRESS K TO MORPH / L MYCELIUM UPRISING"
+    elif _boss_started and not _boss_dead:
+        status_label.text="THE SPORE QUEEN / J ATTACK / L SUPER / DODGE PULSE"
+    elif _victory_notice>0:
+        status_label.text="THE SPORE QUEEN HAS FALLEN! EXIT AT THE FAR RIGHT (E)"
+    if Input.is_key_pressed(KEY_T) and not _return_held:
+        get_tree().call_deferred("change_scene_to_file","res://ocean.tscn")
+    _return_held=Input.is_key_pressed(KEY_T)
+    var finish_pressed := Input.is_key_pressed(KEY_E)
+    if _boss_dead and player.global_position.x>=3250 and finish_pressed and not _finish_held:
+        _show_end()
+    _finish_held=finish_pressed
+    queue_redraw()
+
+func _show_end() -> void:
+    _stage_complete=true
+    player.transport_locked=true
+    var layer := CanvasLayer.new()
+    layer.layer=29
+    layer.process_mode=Node.PROCESS_MODE_ALWAYS
+    add_child(layer)
+    var shade := ColorRect.new()
+    shade.color=Color(0.025,0.05,0.03,0.96)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(shade)
+    var txt := Label.new()
+    txt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    txt.add_theme_font_size_override("font_size",30)
+    txt.add_theme_color_override("font_color",Color("b4ff9a"))
+    txt.text="WORLD IV COMPLETE\nTHE SPORE EMPIRE\n\nTHE SPORE QUEEN HAS FALLEN\n\nWORLD V: THE UPSIDE-DOWN KINGDOM (COMING LATER)\n\nENTER / ESC: RETURN TO THE OCEAN ABOVE"
+    shade.add_child(txt)
+    get_tree().paused=true
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if not _stage_complete or not event is InputEventKey:
+        return
+    if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
+        get_viewport().set_input_as_handled()
+        get_tree().paused=false
+        get_tree().call_deferred("change_scene_to_file","res://ocean.tscn")
+
+func _draw() -> void:
+    # Mushroom spores telegraph damaging environmental zones.
+    for i in range(SPORE_CLOUDS.size()):
+        var r: Rect2 = SPORE_CLOUDS[i]
+        var pulse := .55+.22*sin(_cloud_clock*2.5+i)
+        draw_rect(r,Color(.50,.78,.25,.11*pulse))
+        for j in range(17):
+            var x := r.position.x+fposmod(float(j)*41.0+_cloud_clock*13.0,r.size.x)
+            var y := r.position.y+fposmod(float(j)*59.0-_cloud_clock*(15.0+j%3*6.0),r.size.y)
+            draw_circle(Vector2(x,y),4.0+float(j%3),Color(.72,1,.45,.30*pulse))
+        draw_line(Vector2(r.position.x,r.end.y),Vector2(r.end.x,r.end.y),
+            Color(.64,1,.37,.7*pulse),3,true)
+    if _boss_dead:
+        for i in range(11):
+            var pos := Vector2(3020+float(i%4)*42.0,410+float(i/4)*26.0)
+            draw_circle(pos,5+sin(_cloud_clock*3+i)*2,Color(.45,1,.44,.35))

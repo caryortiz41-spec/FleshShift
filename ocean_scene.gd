@@ -86,6 +86,8 @@ func _ready() -> void:
         pearl.set_script(LEVIATHAN_PICKUP)
         pearl.position = Vector2(690,-125)
         add_child(pearl)
+    if bool(progress.get("spore",false)):
+        player.restore_spore()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):
@@ -312,7 +314,7 @@ func _show_end() -> void:
     txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("bdeeff"))
-    txt.text = "THE OCEAN ABOVE\n\nYOU REACHED THE INVERTED SEA\n\nTHE SKYWHALE HAS FALLEN\n\nVERTICAL PROTOTYPE COMPLETE\n\nENTER / ESC: RETURN TO THE TOYBOX"
+    txt.text = "THE OCEAN ABOVE\n\nYOU REACHED THE INVERTED SEA\n\nTHE SKYWHALE HAS FALLEN\n\nWORLD IV: THE SPORE EMPIRE AWAITS\n\nENTER: WORLD IV / ESC: RETURN TO THE TOYBOX"
     _end_overlay.add_child(txt)
     get_tree().paused = true
 
@@ -322,7 +324,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused = false
-        get_tree().call_deferred("change_scene_to_file","res://toybox.tscn")
+        var destination := "res://toybox.tscn" if event.keycode==KEY_ESCAPE else "res://spore.tscn"
+        get_tree().call_deferred("change_scene_to_file",destination)
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()

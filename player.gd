@@ -1,19 +1,19 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
 var health: float = 100.0
 var max_health: float = 100.0
 var _form: int = 0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -24,10 +24,23 @@ var _spawn: Vector2
 var parasite_unlocked: bool = false
 var windup_unlocked: bool = false
 var leviathan_unlocked: bool = false
+var spore_unlocked: bool = false
 var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_spore() -> void:
+	spore_unlocked = true
+
+func unlock_spore() -> void:
+	if spore_unlocked:
+		return
+	spore_unlocked = true
+	_form = 7
+	form_name = FORMS[_form]
+	_morph_time = 0.4
+	charge = _meters[_form]
 
 func restore_leviathan() -> void:
 	leviathan_unlocked = true
@@ -146,13 +159,20 @@ func _physics_process(delta: float) -> void:
 		camera.offset = Vector2(sin(_visual_clock * 78.0), cos(_visual_clock * 105.0)) * (_shake_time * 8.0)
 	evolution_flash = maxf(0.0, evolution_flash - delta)
 	if Input.is_action_just_pressed("morph"):
-		_form = (_form + 1) % FORMS.size()
-		if _form == 4 and not parasite_unlocked:
-			_form = 0
-		if _form == 5 and not windup_unlocked:
-			_form = 0
-		if _form == 6 and not leviathan_unlocked:
-			_form = 0
+		# Cycle past locked forms instead of resetting to Human. This is
+		# especially important for an earned late-game morph on a fresh run.
+		for offset in range(1, FORMS.size() + 1):
+			var candidate := (_form + offset) % FORMS.size()
+			if candidate == 4 and not parasite_unlocked:
+				continue
+			if candidate == 5 and not windup_unlocked:
+				continue
+			if candidate == 6 and not leviathan_unlocked:
+				continue
+			if candidate == 7 and not spore_unlocked:
+				continue
+			_form = candidate
+			break
 		form_name = FORMS[_form]
 		_morph_time = 0.4
 	if _form != 0:
@@ -207,6 +227,12 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			7:
+				# Mycelium Uprising: a wide burst of living roots that
+				# entangles and crushes any ordinary foe nearby.
+				_strike(185.0, 340.0, true)
+				_aftershock_time = 0.65
+				_aftershock_fired = true
 			6:
 				# Tsunami Drop: a crushing omnidirectional water blast and
 				# delayed afterwave that punishes clustered enemies.
@@ -320,6 +346,31 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		7:
+			# Spore Titan: hulking cap-crowned fungus with gilled arms.
+			var breathing := sin(_visual_clock*3.1)*4.0
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-26,-7),Vector2(-21,-37),Vector2(-9,-51),
+				Vector2(13,-51),Vector2(24,-35),Vector2(29,4),
+				Vector2(15,25),Vector2(-17,25)
+			]),Color("3d6952"))
+			for side in [-1.0,1.0]:
+				draw_line(Vector2(side*19,-14),Vector2(side*35,14+breathing),
+					Color("93b962"),10,true)
+				draw_circle(Vector2(side*35,14+breathing),9,Color("b5e775"))
+				draw_line(Vector2(side*12,20),Vector2(side*17,32),
+					Color("4a6952"),9,true)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-43,-39+breathing),Vector2(-26,-64+breathing),
+				Vector2(0,-75+breathing),Vector2(27,-65+breathing),
+				Vector2(43,-39+breathing)
+			]),Color("8f5ca5"))
+			for spot in [-19.0,0.0,19.0]:
+				draw_circle(Vector2(spot,-54+breathing),5,Color("d6f7a2"))
+			draw_circle(Vector2(-10,-28),5,Color("d0f986"))
+			draw_circle(Vector2(11,-28),5,Color("d0f986"))
+			draw_circle(Vector2(-9,-28),2,Color("182d22"))
+			draw_circle(Vector2(12,-28),2,Color("182d22"))
 		6:
 			# Abyssal form: manta fins, glowing gills, scale armor and long tail.
 			var fluid := sin(_visual_clock * 6.5)
@@ -418,6 +469,11 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			7: # Spore Titan's thorned fungal strike.
+				for i in range(5):
+					var x := _facing*(25.0+float(i)*22.0)
+					draw_line(Vector2(x,14),Vector2(x+_facing*12,-16.0-float(i%3)*9),
+						Color("c9ff91"),5,true)
 			6: # Fanged current of bioluminescent water.
 				for i in range(5):
 					var x := _facing*(30.0+float(i)*21.0)
@@ -443,6 +499,14 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			7:
+				# Broad erupting roots, luminous spores and expanding mycelium.
+				for i in range(14):
+					var angle := TAU*float(i)/14.0
+					var start := Vector2.from_angle(angle)*45.0
+					var finish := Vector2.from_angle(angle)*(350.0*(1.0-power)+80.0)
+					draw_line(start,finish,Color(0.52,1.0,0.44,power*.78),7.0,true)
+					draw_circle(finish,8.0*power+3.0,Color(0.78,1.0,0.53,power))
 			6:
 				for i in range(7):
 					var radius := 48.0+float(i)*28.0+120.0*(1.0-power)

@@ -75,6 +75,8 @@ func _ready() -> void:
 		player.call("restore_windup")
 	if bool(progress.get("leviathan", false)):
 		player.call("restore_leviathan")
+	if bool(progress.get("spore", false)):
+		player.call("restore_spore")
 	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):

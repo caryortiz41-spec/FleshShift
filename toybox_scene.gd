@@ -71,6 +71,8 @@ func _ready() -> void:
         player.apply_toybox_reward()
     if bool(progress.get("leviathan",false)):
         player.restore_leviathan()
+    if bool(progress.get("spore",false)):
+        player.restore_spore()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:
