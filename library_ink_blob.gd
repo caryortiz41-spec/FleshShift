@@ -42,17 +42,26 @@ func _process(delta:float)->void:
     queue_redraw()
 func _draw()->void:
     var wobble:=sin(clock*7)*8
+    var breath:float=sin(clock*2.8)*7
     var retch:=state==1
     var mouth_open:=state==2 or (retch and sin(clock*16)>.0)
     var stretch:=1.14 if retch else 1.0
     _blob_ellipse(Vector2(-78,21),Vector2(115,60),Color(.12,.13,.24,.3))
+    # Every phase has a personality: sloppy breathing when approaching,
+    # visible full-body retching, a forceful spit, then panicked skittering.
+    for blob_foot in range(5):
+        var x:float=-98+blob_foot*48
+        var step:float=sin(clock*(12 if state==3 else 5)+blob_foot*1.2)*9
+        draw_line(Vector2(x,35),Vector2(x+step,59+absf(step)),
+            Color("474064"),11,true)
+        draw_circle(Vector2(x+step,59+absf(step)),7,Color("625579"))
     # Fat, lumpy, animated puddle/blob body with ink rivulets.
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-116,26),Vector2(-123,-32+wobble*.3),
-        Vector2(-103,-81+wobble),Vector2(-67,-112+wobble),
-        Vector2(-20,-132+wobble),Vector2(30,-126+wobble),
-        Vector2(81,-97+wobble),Vector2(116,-40+wobble*.4),
-        Vector2(128,25),Vector2(74,53),Vector2(-65,54)
+        Vector2(-116-breath*.35,26),Vector2(-123-breath*.55,-32+wobble*.3),
+        Vector2(-103-breath,-81+wobble),Vector2(-67,-112+wobble-breath*.4),
+        Vector2(-20,-132+wobble-breath),Vector2(30,-126+wobble-breath),
+        Vector2(81+breath,-97+wobble),Vector2(116+breath*.55,-40+wobble*.4),
+        Vector2(128+breath*.35,25),Vector2(74,53),Vector2(-65,54)
     ]),Color("25243c"))
     draw_circle(Vector2(-58,-71+wobble),42,Color("353251"))
     draw_circle(Vector2(39,-61+wobble),55,Color("302e4b"))
@@ -66,6 +75,12 @@ func _draw()->void:
         draw_circle(Vector2(xx+5,-85+wobble),7,Color("151426"))
     var gape:float=40.0 if mouth_open else (24.0 if retch else 12.0)
     _blob_ellipse(Vector2(3,-33+wobble*.4),Vector2(43,gape),Color("100e20"))
+    if retch:
+        # The rolling throat visibly constricts several times before the spit.
+        for ring in range(3):
+            var ring_y:float=-35-ring*20+sin(clock*17+ring)*9
+            draw_arc(Vector2(4,ring_y),25+ring*11,
+                0,PI,32,Color(.68,.53,.82,.25+ring*.11),4,true)
     if mouth_open:
         draw_arc(Vector2(3,-27+wobble*.4),28,0,PI,26,Color("b08ed2"),4,true)
         for i in range(5):

@@ -53,11 +53,27 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var glow:=Color("f3ebff") if flash>0 else Color("a695d6")
+    var inhale:float=sin(elapsed*3.2)*3.5
+    var recoil:float=(1.0-warning/.85)*7.0 if warning>0 else 0.0
+    var gagging:bool=warning>0 and warning<.42
+    # Floating ink specters swell like lungs, drag tentacles, and
+    # contract their mouths before spitting three dark pages.
+    for tendril in range(5):
+        var x:float=-27+tendril*14.0
+        var whip:float=sin(elapsed*4.5+tendril*1.7)*12
+        draw_line(Vector2(x,10),Vector2(x+whip,43+inhale),
+            Color(.56,.45,.76,.55),4,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-25,-27),Vector2(5,-39),Vector2(30,-22),
-        Vector2(23,26),Vector2(-16,34)
+        Vector2(-25-inhale*.25,-27-recoil),Vector2(5,-39-inhale-recoil),
+        Vector2(30+inhale*.25,-22-recoil),Vector2(23,26),Vector2(-16,34)
     ]),Color("2f294b"))
-    draw_arc(Vector2.ZERO,30,PI*.1,TAU-PI*.1,38,glow,6,true)
+    draw_arc(Vector2(0,-recoil*.45),30+inhale,PI*.1,TAU-PI*.1,38,glow,6,true)
+    if gagging:
+        draw_circle(Vector2(0,11),7+4*sin(elapsed*20),Color("161024"))
+        for bubble in range(4):
+            var t:float=fposmod(elapsed*1.7+bubble*.28,1.0)
+            draw_circle(Vector2(-10+bubble*7,5-t*36),
+                2.5+t*3.0,Color(.71,.57,.95,.47*(1-t)))
     draw_circle(Vector2(-7,-10),6,Color("d7d1ff"))
     draw_circle(Vector2(12,-8),6,Color("d7d1ff"))
     for i in range(4):

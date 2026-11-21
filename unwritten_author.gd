@@ -144,22 +144,49 @@ func _draw()->void:
     if ink_shift_recovery>0:
         draw_arc(Vector2(0,-178),94,0,TAU,50,
             Color(.85,.65,1,.65),5,true)
+    var inhale:float=sin(clock*2.0)*7
     var rise:=sin(clock*3)*6
+    var spell:float=1.0-warning/(.9 if phase==1 else .65) if warning>0 else 0.0
+    # Its robes inhale as though alive; loose sleeves and ink threads
+    # drag behind the written body. During attacks, the quill arm rises.
+    for strand in range(11):
+        var x:float=-128+strand*25
+        var drift:float=sin(clock*3+strand*.8)*15
+        draw_line(Vector2(x,-50),Vector2(x+drift,35+absf(drift)),
+            Color(.49,.35,.66,.45),4,true)
+    var pen_y:float=-195-75*spell+sin(clock*4)*8
+    draw_line(Vector2(92,-143),Vector2(141,pen_y),
+        Color("a18aba"),17,true)
+    draw_line(Vector2(141,pen_y),Vector2(173,pen_y-67),
+        Color("d7c0f5"),8,true)
+    draw_circle(Vector2(173,pen_y-67),6,Color("e3baff"))
+    if ink_shift_warning>0:
+        for drop in range(9):
+            var a:float=TAU*float(drop)/9+clock*1.5
+            var radius:float=80+18*sin(clock*6+drop)
+            draw_circle(Vector2(0,-170)+Vector2.from_angle(a)*radius,
+                4,Color(.63,.4,.85,.66))
     for i in range(7):
         var x:float=-100+float(i)*32
         draw_line(Vector2(x*.4,0),Vector2(x,-215+rise),
             Color("62547f"),10,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-110,-30),Vector2(-140,-211+rise),Vector2(0,-272+rise),
-        Vector2(140,-211+rise),Vector2(110,-30)
+        Vector2(-110-inhale*.25,-30),Vector2(-140-inhale,-211+rise),
+        Vector2(0,-272+rise-inhale*.45),
+        Vector2(140+inhale,-211+rise),Vector2(110+inhale*.25,-30)
     ]),tint)
     draw_colored_polygon(PackedVector2Array([
         Vector2(-81,-246+rise),Vector2(0,-298+rise),Vector2(81,-246+rise),
         Vector2(0,-202+rise)
     ]),Color("dbcaee"))
+    var blink:bool=fposmod(clock,5.3)>.0 and fposmod(clock,5.3)<.13
     for eye in [-32.0,32.0]:
-        draw_circle(Vector2(eye,-159+rise),12,Color("211c39"))
-        draw_circle(Vector2(eye,-159+rise),5,Color("f2d9ff"))
+        if blink:
+            draw_line(Vector2(eye-9,-159+rise),Vector2(eye+9,-159+rise),
+                Color("211c39"),5,true)
+        else:
+            draw_circle(Vector2(eye,-159+rise),12,Color("211c39"))
+            draw_circle(Vector2(eye,-159+rise),5,Color("f2d9ff"))
     for i in range(9):
         var x:float=-115+float(i)*28
         draw_line(Vector2(x,-62),Vector2(x+sin(clock*2+i)*18,-8),

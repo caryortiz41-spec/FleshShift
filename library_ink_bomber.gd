@@ -46,13 +46,22 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var alert:float=1.0+(.24*sin(clock*23) if triggered else .08*sin(clock*4))
+    var idle_bob:float=sin(clock*3.6)*3
     var color:=Color("6a3f87") if triggered else Color("29223f")
-    draw_circle(Vector2(0,-18),30*alert,Color(.52,.31,.72,.18))
+    # Unstable ink bladders pulse, drip, and inflate before they pop.
+    for drip in range(4):
+        var progress:float=fposmod(clock*(.62 if triggered else .31)+drip*.27,1.0)
+        var dx:float=-24+drip*15
+        draw_line(Vector2(dx,-2),Vector2(dx+sin(clock*2+drip)*3,6+progress*22),
+            Color(.31,.18,.46,.58),3,true)
+        draw_circle(Vector2(dx+sin(clock*2+drip)*3,6+progress*22),
+            2.8,Color(.62,.34,.75,.4*(1-progress)))
+    draw_circle(Vector2(0,-18+idle_bob),30*alert,Color(.52,.31,.72,.18))
     for i in range(10):
         var a:float=TAU*float(i)/10.0+clock*.36
-        draw_circle(Vector2(0,-18)+Vector2.from_angle(a)*(23*alert),
-            7.0,color)
-    draw_circle(Vector2(0,-18),23*alert,color)
+        draw_circle(Vector2(0,-18+idle_bob)+Vector2.from_angle(a)*(23*alert),
+            7.0+sin(clock*4+i)*1.2,color)
+    draw_circle(Vector2(0,-18+idle_bob),23*alert,color)
     draw_circle(Vector2(-9,-23),7,Color("e6c8fa"))
     draw_circle(Vector2(9,-23),7,Color("e6c8fa"))
     draw_circle(Vector2(-7,-23),3,Color("181029"))

@@ -469,3 +469,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The **Spore Queen** visibly breathes through her cap, drags segmented roots, coughs a cloud of spores, and moves her dangling legs more urgently during her ceiling-crawl phase.
 - Added `audio/cupcake_hi.wav`, a small original, offline-generated mono WAV; the Godot editor asset import must be run when first adding this file to a new local clone.
 - Added `tests/creature_animation.gd` to verify greeting range/audio, warned chomp, sugar-pile respawn, fungal breathing and Queen's overhead dive. The player save was backed up and restored during tests.
+
+## v10.7 — World VI ink-creature animation pass
+- **Ink Scribes** now breathe through distorting bodies, drag five independent ink tentacles and gag through a dark expanding mouth during their three-shard firing telegraph.
+- **Ink Bombers** rhythmically pulse, ooze four sliding ink droplets, and swell their separate body nodules as the explosion approaches.
+- **The giant Library entrance blob** expands and contracts, shuffles on five amorphous ink feet, and visibly constricts its throat during the retch before spitting the player into the level.
+- **The Unwritten Author** animates breathing robes, trailing ink threads, a blinking face, a quill-arm that rises during attack windups, and circling particles during its existing Ink Rewrite teleport.
+- These animations are procedural and deliberately leave combat timing, projectile counts, scene progression, checkpoint files and telegraphed danger zones unchanged.
+- Added `tests/library_creature_animation.gd`: verifies that the entrance spit event, Ink Scribe triple volley, Ink Bomber warning and Author ink teleport still function with the new motion.
