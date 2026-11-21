@@ -271,5 +271,94 @@ func _draw() -> void:
             draw_circle(Vector2(40,-3),21,Color("759aa8"))
             draw_circle(Vector2(45,-7),5,Color("a3f8fa"))
             draw_line(Vector2(41,10),Vector2(60,18),Color("d7ffff"),3,true)
+    _draw_anatomical_details()
     draw_rect(Rect2(-34,-71,68,6),Color("102f3d"))
     draw_rect(Rect2(-33,-70,66.0*(health/max_health),4),glow)
+
+
+# v13.4 additional readable anatomy layered over original ocean silhouettes.
+# The animation and combat states already computed above are retained verbatim.
+func _draw_anatomical_details() -> void:
+    var undulate:float=sin(fin_clock)*4.0
+    var breath:float=sin(gill_clock)*2.3
+    match kind:
+        Type.RAZORFIN:
+            # Razorfin has plated scales, independent gills, and a serrated
+            # sharklike chin. Distinct from the needle-slim Barracuda.
+            for plate in range(6):
+                var x:float=-19+plate*8
+                draw_colored_polygon(PackedVector2Array([
+                    Vector2(x,-9),Vector2(x+8,-15),
+                    Vector2(x+12,-3),Vector2(x+5,5)]),
+                    Color(.35,.79,.81,.64))
+                draw_line(Vector2(x+4,-12),Vector2(x+9,-2),
+                    Color(.65,.98,.96,.56),1.5,true)
+            for gill in range(3):
+                var xx:float=11+gill*5
+                draw_line(Vector2(xx,-10),Vector2(xx+2,2+breath),
+                    Color("215664"),2,true)
+            for tooth in range(6):
+                draw_line(Vector2(_facing*(18+tooth*4),8),
+                    Vector2(_facing*(19+tooth*4),12+tooth%2*2),
+                    Color("f7ffff"),2,true)
+            draw_line(Vector2(-15,14),Vector2(8,17+undulate*.15),
+                Color("1b697a"),2,true)
+        Type.VOLT_JELLY:
+            # A pulsating cathedral bell under a cracked lightning dome,
+            # glowing power organ, dangling nematocyst beads.
+            var bell:float=sin(gill_clock)*3.2
+            draw_arc(Vector2(0,-8),33+bell,PI*1.1,PI*1.9,22,
+                Color(.88,.73,1,.68),3.5,true)
+            for stripe in range(5):
+                var x:float=-25+stripe*12
+                draw_line(Vector2(x*.7,-37),Vector2(x,-14),
+                    Color(.93,.77,1,.37),2,true)
+            draw_circle(Vector2(0,-34),10+bell*.25,Color(.83,.51,1,.24))
+            draw_circle(Vector2(0,-34),5+bell*.18,Color("f3d5ff"))
+            for tentacle in range(5):
+                var x:float=-22+tentacle*11
+                var swing:float=sin(fin_clock*.35+tentacle)*10
+                var yy:float=49+float(tentacle%3)*12
+                draw_circle(Vector2(x+swing,yy),3,
+                    Color(.81,.74,1,.78))
+                draw_line(Vector2(x+swing,yy),Vector2(x+swing+3,yy+10),
+                    Color(.77,.57,1,.35),2,true)
+        Type.BONEFISH:
+            # Each vertebra is separate; sweeping ribs, head sutures and
+            # pale bone spikes emphasize the skeletal form.
+            for index in range(8):
+                var xx:float=-35+index*10
+                draw_circle(Vector2(xx,0),3.2,Color("e6fff5"))
+                draw_line(Vector2(xx,-5),Vector2(xx+4,-21-undulate*.25),
+                    Color("8cc9cb"),2.3,true)
+                draw_line(Vector2(xx,5),Vector2(xx+5,17+undulate*.25),
+                    Color("c1eeef"),2.0,true)
+            for tooth in range(4):
+                var xx:float=48+tooth*3.6
+                draw_line(Vector2(xx,6),Vector2(xx+2,12),
+                    Color("f1fffa"),2,true)
+            draw_arc(Vector2(41,-3),14,PI*.15,PI*.85,14,
+                Color("d0f7f4"),2,true)
+            draw_circle(Vector2(45,-7),2.3,Color("102e3c"))
+        Type.BARRACUDA:
+            # Segmented armored flank, long dorsal saw and narrowing
+            # cheek vents; warning ray and dash trail remain unobstructed.
+            var sign:float=_facing
+            if _dart_state==2:
+                sign=1.0 if _dart_heading.x>=0.0 else -1.0
+            for spine in range(9):
+                var xx:float=sign*(-43+spine*10)
+                var height:float=12+float(spine%3)*4
+                draw_colored_polygon(PackedVector2Array([
+                    Vector2(xx,-18),Vector2(xx+sign*3,-18-height),
+                    Vector2(xx+sign*10,-17)]),Color("8bd1c8"))
+            for plate in range(11):
+                var xx:float=sign*(-45+plate*10)
+                draw_line(Vector2(xx,-11),Vector2(xx+sign*8,3),
+                    Color(.55,.84,.78,.56),2.2,true)
+            for gill in range(3):
+                var xx:float=sign*(31+gill*5)
+                draw_line(Vector2(xx,-11),Vector2(xx-sign*2,-2+breath),
+                    Color("1b4a50"),2,true)
+            draw_circle(Vector2(sign*35,-8),2.4,
+                Color("fff6bc") if _dart_state==1 else Color("112b3d"))

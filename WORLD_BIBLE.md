@@ -253,3 +253,6 @@ The Graveyard stretches beyond the horizon into a forest of gothic mausoleums th
 
 ## v13.3 — Living World bestiary silhouette language
 The Stalker should feel like a hungry and exhausted scavenger: it hunches, drags claws, rattles an exposed ribcage and opens a crooked jaw. The Leaper is a fast airborne ambush predator with a radically different broad-winged silhouette, spring-loaded legs and pale hungry eyes. The Spore creature is small but visually unstable, overgrown by multiple fungal caps and glowing pustules that swell before the poison cough. For player fairness, its circular poison warning remains visible and exactly timed as before. The three species now look distinct even without reading any UI labels.
+
+## v13.4 — Toybox and Ocean bestiary art clarity
+Toybox's Wind-up Soldier should have crisp straight metal edges, a winding mechanism, rigid marching legs and a face that barely moves; the Stitched Doll is its opposite, with limp thread-tugged limbs, patchwork skin and mismatched eyes. Ocean's four threats must read from shape: plated sharklike Razorfin, pulsing bell-shaped electrical jelly, hollow segmented Bonefish and needle-long saw-backed Barracuda. Retain every existing attack telegraph clearly visible over the anatomical detail, so increased beauty never makes fighting unfair.

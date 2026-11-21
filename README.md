@@ -663,3 +663,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Spore creature becomes a squat cluster of fungi, with multiple growing caps, luminous pustules, swollen breathing, three glassy eyes and airborne spores when coughing. The existing 120-pixel burst-warning ring is preserved.
 - This is detailed procedural in-game art and motion, not yet hand-painted frame animation. All three remain bound to the original 30x38 enemy hitbox, patrol speed, lunge mechanics, poison timing, health, damage and XP rewards.
 - Added tests/living_enemy_art_audit.gd to check that all three enemy types still spawn with expected original hitboxes and combat stats. The ordinary 12-world visual smoke capture continues to work.
+
+## v13.4 — Toybox and Ocean enemy anatomy polish
+- Toybox wind-up Tin Soldiers are more rigid and mechanical, with exposed working brass keys, riveted armor, geared joints, square boots, ceremonial plumes and distinct marching footwork. Stitched Dolls instead have loose string-pulled arms, patchwork skirts, mismatched button eyes, heavy fabric seams and erratic jerky locomotion.
+- Ocean's four existing enemies now have additional separately animated anatomy: Razorfin shows plated scales, gills and sharper teeth; Volt Jelly features a pulsing energy organ, layered translucent bell and stinging tentacle beads; Bonefish shows vertebrae, sutured skull and skeletal spikes; Barracuda gains segmented armored plates, a dorsal saw and gill vents.
+- All enhancements are original procedural visual art drawn in-engine, without paid assets or changes to mechanics. Existing electrified-projectile warning rays, Barracuda dash trails, Toybox jumping and spring recoil, original health, collision and timing remain.
+- Added tests/toybox_ocean_creature_art_audit.gd for six enemy types, existing Toybox hitbox dimensions and health invariants. This is continued gameplay art polish, not final hand-painted sprite animation.
