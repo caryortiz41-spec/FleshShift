@@ -1,6 +1,7 @@
 extends Node2D
 ## Living World visual prototype. Original procedural drawing; no external assets.
 const WORLD_WIDTH := 2880.0
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/living_backdrop.png")
 const PLATFORMS := [
     Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
     Rect2(1435, 530, 1445, 140),
@@ -60,15 +61,9 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    # A night sky filled with distant floating spores and a red organic eclipse.
-    draw_rect(Rect2(0, -200, WORLD_WIDTH, 990), Color("100e20"))
-    for band in range(22):
-        var v := float(band) / 22.0
-        draw_rect(Rect2(0, -200 + band * 43, WORLD_WIDTH, 44), Color("171326").lerp(Color("50253e"), v))
-    for x in [540.0, 1680.0, 2660.0]:
-        draw_circle(Vector2(x, 90), 79.0, Color("8b3a60"))
-        draw_circle(Vector2(x + 21, 77), 73.0, Color("211528"))
-        draw_arc(Vector2(x, 90), 80.0, 0, TAU, 64, Color("ef7394"), 2.0, true)
+    # Original painted 2880px illustrated backdrop; gameplay and collision
+    # geometry are still drawn on top by the existing Living World logic.
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-200))
     # Distant breathing membranes: translucent curved folds that move behind
     # landmarks and gameplay. They are intentionally faint and non-colliding.
     var breath: float=sin(_t*.58)
@@ -223,4 +218,4 @@ func _draw() -> void:
         draw_circle(p, throb * 2.0, Color(0.98, 0.26, 0.39, 0.12))
         draw_circle(p, throb, Color("f66c82"))
     draw_string(_font, Vector2(100, 347), "THE LIVING WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 31, Color("f0b0bb"))
-    draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS  /  V0.4", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))
+    draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))

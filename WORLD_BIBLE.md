@@ -232,3 +232,6 @@ The FLESHSHIFT title screen is the player's first glimpse of the final metamorph
 
 ## v12.6 — Initial title art language
 The first cohesive title illustration features a multi-formed Chimera emerging from an industrial-organic darkness: armored chitin, skeletal horns, hooked talons, teal bioluminescence and crimson membrane wings. Keep controls and saved progress readable against a left-hand shadow field, and let floating motes subtly animate the image. This is an in-engine art-direction replacement, not yet release-ready character and world artwork.
+
+## v12.7 — Living World environment painting
+The first world now has its own original illustrated landscape beneath the animated scene. It should feel like crossing a ruined organism under blood eclipses: skeletal towers, stretched membrane silhouettes, receding fungal ridges and thin layers of magenta mist. Maintain strict distinction between richly painted non-colliding background and the brighter edges of dangerous solid platforms; avoid hiding checkpoint activations, telegraphs or the player. Subsequent background art can follow this model while respecting each world's unique palette and traversal.

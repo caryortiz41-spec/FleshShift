@@ -618,3 +618,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The image sources are original and reproducible with python3 tools/generate_title_art.py using Pillow on Genesis, without downloaded assets, subscriptions or paid APIs.
 - All original title functionality remains: Continue using saved progression, non-destructive World I replay, How To Play, and Quit. This is the first illustrated replacement, not a complete final-art overhaul.
 - Strengthened the title capture smoke test to check the correct menu script and both textures. Added tests/title_art_audit.gd to validate imported dimensions, displayed logo and backdrop contrast.
+
+## v12.7 — The Living World painted environment begins
+- Replaced the old flat Living World sky-gradient and simple eclipse disks with a new original 2880x990 layered illustration, imported as a full-width Godot texture. It depicts eclipsed distant organs, receding breathing towers, dark organic ridges, drifting spores and atmospheric mist in the game's violet-and-crimson visual palette.
+- Existing animated scenery, ribs, heartbeat effects, platforms, enemies, hazards, checkpoints, boss telegraphs and on-screen controls continue drawing above the illustrated backdrop. This is an environmental-art improvement, not a collision, progress or balance rewrite.
+- Source image reproducibly generated on Genesis with Pillow via tools/generate_living_world_art.py; no purchased or downloaded art assets.
+- Added tests/living_art_audit.gd verifying painting dimensions, draw order and preserved platform bounds; visual smoke tests still capture all twelve worlds.
