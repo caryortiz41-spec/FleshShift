@@ -648,3 +648,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Sugar Nightmare now imports an original 3750x1100 false-sweet candy citadel of giant cake terraces, ruined candy canes, frosted gingerbread towers and disturbingly watchful sugary architecture, supporting the world's trickster monsters.
 - Both paintings are original local Pillow-generated assets using tools/generate_mirror_sugar_art.py. Moving mirror panels, sentries, cupcakes, combat markers, checkpoints, level geometry and visible pits continue unchanged in the foreground.
 - Added tests/mirror_sugar_art_audit.gd to verify dimensions, dangerous gap coordinates, and backdrop ordering.
+
+## v13.2 — All twelve campaign worlds now have original illustrated backdrops
+- Graveyard receives a full-width (3900x1040) original necropolis painting: distant funerary spires, crumbling mausoleums, giant rib bridges, unsettling green eye lights and drifting skeletal dust.
+- Forge receives a full-width (3900x1090) original industrial underworld painting: vast crucible towers, chain-supported furnace architecture, huge mechanical cogs, iron halls and floating molten embers.
+- Void receives a full-width (3900x1100) final-realm painting with torn shards from all earlier environments, impossible rings and multicolored suspended world fragments.
+- All three generated locally using Pillow in tools/generate_final_world_art.py, without purchased or downloaded imagery. Original foreground procedural animations, collision gaps, boss fights, cinematics and save progression remain unchanged.
+- This completes the first in-engine painted backdrop pass for all twelve worlds; it is a major visual-development milestone, not final sprite art or completed human gameplay QA.
+- Added tests/final_world_art_audit.gd to verify imported textures, source dimensions, unchanged pit bounds and paint ordering.

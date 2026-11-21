@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/void_backdrop.png")
 ## The last realm tears fragments of all previous worlds into the void.
 const WIDTH:=3900.0
 var clock:=0.0
@@ -7,10 +8,7 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-250,WIDTH,1100),Color("090c1a"))
-    for band in range(16):
-        var y:float=-230+band*65
-        draw_rect(Rect2(0,y,WIDTH,66),Color("17233b").lerp(Color("55294c"),float(band)/16))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-250))
     for shard in range(37):
         var x:float=50+shard*111.0
         var y:float=30+sin(clock*.47+shard*.8)*65+float(shard%6)*42

@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/graveyard_backdrop.png")
 ## A vast necropolis walking on the backs of colossal, articulated skeletons.
 const WIDTH:=3900.0
 var clock:=0.0
@@ -7,10 +8,7 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-250,WIDTH,1040),Color("0c1521"))
-    for i in range(13):
-        var y:float=-230+i*73.0
-        draw_rect(Rect2(0,y,WIDTH,74),Color("1d2937").lerp(Color("37394a"),i/13.0))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-250))
     # World-sized undead carriers move behind all terrain and characters.
     for giant in range(4):
         var center:=Vector2(420+giant*1030.0,170+sin(clock*.33+giant)*28)

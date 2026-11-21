@@ -247,3 +247,6 @@ World VI is the Unwritten Library, an archive too large for sensible architectur
 
 ## v13.1 — Mirrors that lie and sweets that bite
 Mirror Realm now extends into a frozen palace made from asymmetrical reflections, crystalline ribs and great diamond-shaped mirrors that appear to disagree with the architecture behind them. Sugar Nightmare presents a reassuring confectionery city of cake formations, candy canes and pink pastry towers, with unsettling faces and dark windows to foreshadow the lethal treats. Both paintings stay behind combat geometry and do not conceal pits or attack telegraphs.
+
+## v13.2 — All twelve worlds have illustrated backgrounds
+The Graveyard stretches beyond the horizon into a forest of gothic mausoleums threaded through giant fossilized ribs, with a cold atmosphere of bone ash and unquiet green light. Forge is a cosmic factory: towering black furnaces, burning crucible windows, enormous rusted gears and molten iron grit. Void collapses memories from all previous worlds into a single unstable dark gulf, surrounded by broken dimensional rings and shards of foreign environments. Each uses a separate original painted texture behind existing interactive platforms, enemies and attack telegraphs. All twelve worlds now have individualized illustrated atmosphere. This is the first art-direction milestone, not the final acceptance pass.

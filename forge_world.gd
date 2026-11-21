@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/forge_backdrop.png")
 ## Blackened celestial foundry, immense chains and ever-burning crucibles.
 const WIDTH:=3900.0
 var clock:=0.0
@@ -7,10 +8,7 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-245,WIDTH,1090),Color("11121c"))
-    for i in range(16):
-        var y:float=-230+i*65.0
-        draw_rect(Rect2(0,y,WIDTH,66),Color("302331").lerp(Color("69372b"),float(i)/16))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-245))
     for forge in range(13):
         var x:float=70+forge*305.0
         var flicker:float=sin(clock*2.7+forge)*13
