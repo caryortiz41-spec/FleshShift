@@ -581,3 +581,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Spore Titan has branching root-legs, enormous fungal fists, a breathing cap with pale spotting, breathing gill ridges, glowing eyes and constantly floating spores.
 - All additions are original procedural Godot artwork rendered in player.gd, with no paid asset requirements, collision or damage changes. The 1x silhouettes and close-up captures can be reviewed inside the game and qa/screenshots.
 - Extended tests/hero_art_gallery.gd to capture all eight redesigned characters and added tests/hero_redesign_audit.gd to validate three Parasite evolution states, the new form renders, and unchanged combat-stat arrays.
+
+## v12.2 — Gravity Beast, Ink Demon, Chrono Phantom, Mirror Wraith art pass
+- Gravity Beast is now a floating, split-body royal creature, with a glowing singularity at its center, suspended inverted limbs, a crown and independently counter-orbiting pieces of reality.
+- Ink Demon has a ragged liquid-ink mantle, flowing clawed arms, a hood with bright scratches for eyes, revolving written glyphs and dripping ink trails.
+- Chrono Phantom features a large animated mechanical clock face, moving clock hands, layered drifting fragments, hooded cloak and broken clockwork coattails.
+- Mirror Wraith is a tall, angular reflective creature: floating glass shards, asymmetrically reflective torso halves, fractured arms, bright mirrored seams and fading offset silhouettes.
+- All artwork is original procedural Godot rendering and does not change hitboxes, stats, attack timing, player control or saved profiles.
+- Extended tests/hero_art_gallery.gd to render the first twelve transformed character silhouettes at 3.2x zoom. Added tests/supernatural_hero_audit.gd to verify every new form visual state and combat-stat preservation.

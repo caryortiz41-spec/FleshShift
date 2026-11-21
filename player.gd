@@ -745,81 +745,13 @@ func _draw() -> void:
 				draw_circle(Vector2(0,-13+wobble)+Vector2.from_angle(a)*41,
 					5,Color("ffe6a7"))
 		11:
-			# Mirror Wraith: a translucent many-faceted silhouette.
-			var reflection_y:float=sin(_visual_clock*3.5)*6
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-29,-38+reflection_y),Vector2(-3,-70+reflection_y),
-				Vector2(25,-40+reflection_y),Vector2(31,10+reflection_y),
-				Vector2(0,41+reflection_y),Vector2(-31,11+reflection_y)
-			]),Color("2a5576"))
-			for shard in range(5):
-				var xx:float=-24+float(shard)*12
-				draw_line(Vector2(xx,-35+reflection_y),
-					Vector2(-xx*.6,27+reflection_y),Color(.63,.92,1,.8),2,true)
-			for eye in [-11.0,11.0]:
-				draw_circle(Vector2(eye,-24+reflection_y),5,Color("e2faff"))
+			_draw_mirror_wraith_art(tint)
 		10:
-			# Chrono Phantom: spectral cloak with a rotating amber dial.
-			var bob:float=sin(_visual_clock*3.0)*5.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-24,-41+bob),Vector2(-8,-64+bob),
-				Vector2(18,-61+bob),Vector2(33,-30+bob),
-				Vector2(28,19+bob),Vector2(0,38+bob),
-				Vector2(-27,22+bob)
-			]),Color("6b5a4a"))
-			draw_circle(Vector2(0,-30+bob),24,Color("edcf95"))
-			draw_circle(Vector2(0,-30+bob),18,Color("2a303d"))
-			for hour in range(8):
-				var angle:float=TAU*float(hour)/8
-				draw_circle(Vector2(0,-30+bob)+Vector2.from_angle(angle)*14,
-					1.8,Color("efdbac"))
-			draw_line(Vector2(0,-30+bob),Vector2(8,-41+bob),
-				Color("f3d49a"),3,true)
-			for fringe in range(4):
-				var xx:float=-22+float(fringe)*14
-				draw_line(Vector2(xx,20+bob),
-					Vector2(xx+sin(_visual_clock*3+fringe)*10,47+bob),
-					Color(.82,.62,.34,.7),3,true)
+			_draw_chrono_phantom_art(tint)
 		9:
-			# Ink Demon: flowing midnight ink, written runes and white eyes.
-			var float_y:=sin(_visual_clock*3.5)*5
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-23,-38+float_y),Vector2(-10,-62+float_y),
-				Vector2(0,-55+float_y),Vector2(16,-66+float_y),
-				Vector2(28,-32+float_y),Vector2(31,12+float_y),
-				Vector2(6,32+float_y),Vector2(-27,19+float_y)
-			]),Color("272440"))
-			for side in [-1.0,1.0]:
-				draw_line(Vector2(side*20,-13+float_y),
-					Vector2(side*43,19+float_y),Color("7771b7"),10,true)
-				draw_circle(Vector2(side*43,19+float_y),6,Color("b3a7e7"))
-				draw_circle(Vector2(side*10,-39+float_y),5,Color("f2eaff"))
-			for i in range(5):
-				var x:float=-21+float(i)*11
-				draw_line(Vector2(x,24+float_y),Vector2(x+sin(_visual_clock*4+i)*11,43+float(i%3)*8),
-					Color(.5,.46,.84,.8),3,true)
+			_draw_ink_demon_art(tint)
 		8:
-			# Gravity Beast: long violet limbs, an inverted royal crest,
-			# and a bright singularity in the center of the body.
-			var levitate := sin(_visual_clock*4.0)*4.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-20,-36+levitate),Vector2(0,-60+levitate),
-				Vector2(22,-36+levitate),Vector2(28,17+levitate),
-				Vector2(0,29+levitate),Vector2(-26,17+levitate)
-			]),Color("6359a5"))
-			for side in [-1.0,1.0]:
-				draw_line(Vector2(side*23,-16+levitate),Vector2(side*42,17+levitate),
-					Color("a69adf"),8,true)
-				draw_circle(Vector2(side*42,17+levitate),6,Color("decfff"))
-				draw_line(Vector2(side*12,17+levitate),Vector2(side*23,35+levitate),
-					Color("9d8acb"),8,true)
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-28,-52+levitate),Vector2(-17,-79+levitate),
-				Vector2(0,-67+levitate),Vector2(18,-80+levitate),
-				Vector2(31,-52+levitate)
-			]),Color("b2a5e6"))
-			draw_circle(Vector2(0,-13+levitate),13,Color("272044"))
-			draw_circle(Vector2(0,-13+levitate),7,Color("f3eaff"))
+			_draw_gravity_beast_art(tint)
 		7:
 			_draw_spore_titan_art(tint)
 		6:
@@ -862,6 +794,203 @@ func _draw() -> void:
 		for ring in range(3):
 			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)
 
+# v12.2 — four supernatural bodies with different physical languages.
+func _draw_gravity_beast_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var float_y:float=sin(t*3.4)*6
+	var violet:Color=Color("7763ba")
+	var bright:Color=Color("e2d7ff")
+	var core:Vector2=Vector2(0,-25+float_y)
+	# Rotating fragments are held in unstable orbits instead of limbs.
+	for fragment in range(9):
+		var angle:float=t*(.75 if fragment%2==0 else -.62)+TAU*float(fragment)/9
+		var r:float=48+7*sin(t*2+fragment)
+		var pos:Vector2=core+Vector2.from_angle(angle)*r
+		var v:Vector2=Vector2.from_angle(angle)
+		draw_colored_polygon(PackedVector2Array([
+			pos-v*9+Vector2(-4,-7),pos+v*11,pos+Vector2(5,10)]),
+			Color(.7,.51,1,.38+.24*sin(t*2+fragment)*sin(t*2+fragment)))
+	# Two opposing, inverted leg stubs float away from the central chassis.
+	for side in [-1.0,1.0]:
+		var bend:float=sin(t*4+side)*8
+		draw_line(Vector2(side*12,-2+float_y),
+			Vector2(side*26,25+float_y+bend),violet,10,true)
+		draw_circle(Vector2(side*26,25+float_y+bend),9,bright)
+		var lift:float=sin(t*3.7+side)*17
+		draw_line(Vector2(side*24,-32+float_y),
+			Vector2(side*(49+lift),-66+float_y),violet,11,true)
+		draw_circle(Vector2(side*(49+lift),-66+float_y),8,bright)
+	# The silhouette expands like a floating double-ended hourglass.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-31,-51+float_y),Vector2(0,-84+float_y),
+		Vector2(32,-51+float_y),Vector2(19,-8+float_y),
+		Vector2(0,17+float_y),Vector2(-20,-8+float_y)]),
+		Color("443b72"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-27,-51+float_y),Vector2(0,-75+float_y),
+		Vector2(27,-51+float_y),Vector2(0,-40+float_y)]),violet)
+	for crown in [-1.0,0.0,1.0]:
+		var apex:float=-90 if crown==0 else -77
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(crown*21-8,-56+float_y),
+			Vector2(crown*21,apex+float_y),
+			Vector2(crown*21+8,-56+float_y)]),bright)
+	# Bright gravity well and inward-drifting rings.
+	draw_circle(core,18,Color("a998f4"))
+	draw_circle(core,12,Color("1f193a"))
+	draw_circle(core,7+sin(t*5)*2,Color("f7f1ff"))
+	for orbit in range(3):
+		var phase:float=t*(1.2+orbit*.3)+float(orbit)*TAU/3
+		var pt:Vector2=core+Vector2.from_angle(phase)*29
+		draw_circle(pt,4.2,Color(.8,.68,1,.8))
+
+func _draw_ink_demon_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var bob:float=sin(t*3.2)*4
+	var ink:Color=Color("24223c")
+	var shimmer:Color=Color("b9afe8")
+	# Liquid strands crawl apart, drip and rejoin beneath the body.
+	for trail in range(9):
+		var x:float=-27+trail*7
+		var drift:float=sin(t*4+trail)*10
+		var tip:float=46+(trail%3)*9+sin(t*5+trail)*6
+		draw_line(Vector2(x,7+bob),Vector2(x+drift*.5,tip),ink,6,true)
+		draw_circle(Vector2(x+drift*.5,tip),2+trail%3,
+			Color(.43,.39,.7,.8))
+	for drop in range(7):
+		var fraction:float=fposmod(t*.57+drop*.17,1.0)
+		var x:float=-30+drop*10+sin(t+drop)*5
+		draw_circle(Vector2(x,25+fraction*48),2.4+fraction,
+			Color(.64,.59,.91,(1-fraction)*.64))
+	# Broad fluid arms open into clawed fingers.
+	for side in [-1.0,1.0]:
+		var wave:float=sin(t*4.6+side)*15
+		draw_line(Vector2(side*24,-29+bob),Vector2(side*44,2+wave+bob),
+			Color("514a83"),11,true)
+		for finger in range(4):
+			draw_line(Vector2(side*44,2+wave+bob),
+				Vector2(side*(48+finger*7),15+wave+finger*4+bob),
+				shimmer.darkened(.35),3,true)
+	# Ragged ink mantle floats as an inhuman hood.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-29,-53+bob),Vector2(-12,-74+bob),Vector2(4,-70+bob),
+		Vector2(21,-81+bob),Vector2(34,-49+bob),
+		Vector2(30,19+bob),Vector2(8,35+bob),Vector2(-32,20+bob)]),ink)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-22,-48+bob),Vector2(0,-65+bob),
+		Vector2(21,-52+bob),Vector2(14,-22+bob),
+		Vector2(-16,-22+bob)]),Color("40365f"))
+	# White eyes break into script-like scratches; a writing rune spins.
+	for eye in [-11.0,11.0]:
+		draw_line(Vector2(eye-4,-41+bob),Vector2(eye+4,-38+bob),
+			Color("f4efff"),4,true)
+	for script in range(6):
+		var angle:float=t*.8+TAU*script/6
+		var pos:Vector2=Vector2(0,-17+bob)+Vector2.from_angle(angle)*20
+		draw_line(pos,pos+Vector2(4,-6),shimmer,2,true)
+		draw_line(pos+Vector2(4,-6),pos+Vector2(7,3),shimmer,1.5,true)
+
+func _draw_chrono_phantom_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var bob:float=sin(t*2.8)*5
+	var amber:Color=Color("ffd48a")
+	var shadow:Color=Color("393345")
+	# Floating broken clock shards orbit in opposing directions.
+	for shard in range(8):
+		var angle:float=t*(.7 if shard%2==0 else -.53)+TAU*shard/8
+		var pos:Vector2=Vector2(0,-30+bob)+Vector2.from_angle(angle)*57
+		draw_colored_polygon(PackedVector2Array([
+			pos+Vector2(-7,-6),pos+Vector2(8,-4),pos+Vector2(2,10)]),
+			Color(.98,.7,.3,.32))
+	# Coattails fragment into oscillating clockwork cloth.
+	for strip in range(6):
+		var x:float=-24+strip*10
+		var swing:float=sin(t*4.2+strip)*9
+		draw_line(Vector2(x,8+bob),Vector2(x+swing,44+(strip%3)*7+bob),
+			Color("80674f"),5,true)
+	# Angular hood and giant ticking dial form the head and chest.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-29,-48+bob),Vector2(-4,-76+bob),Vector2(20,-66+bob),
+		Vector2(32,-37+bob),Vector2(28,18+bob),
+		Vector2(-25,19+bob)]),shadow)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-17,-50+bob),Vector2(0,-63+bob),
+		Vector2(16,-51+bob),Vector2(0,-35+bob)]),
+		Color("9e825e"))
+	draw_circle(Vector2(0,-28+bob),25,Color("e6bb76"))
+	draw_circle(Vector2(0,-28+bob),21,Color("3a3344"))
+	draw_circle(Vector2(0,-28+bob),17,Color("6e5a4b"))
+	for hour in range(12):
+		var angle:float=TAU*hour/12-PI/2
+		var pt:Vector2=Vector2(0,-28+bob)+Vector2.from_angle(angle)*17
+		draw_circle(pt,1.8,amber)
+	var needle:float=-PI*.5+t*1.9
+	draw_line(Vector2(0,-28+bob),
+		Vector2(0,-28+bob)+Vector2.from_angle(needle)*16,amber,3,true)
+	draw_line(Vector2(0,-28+bob),
+		Vector2(0,-28+bob)+Vector2.from_angle(-needle*.28)*11,
+		Color("f3eac7"),2,true)
+	draw_circle(Vector2(0,-28+bob),3.5,Color("fff6d9"))
+	# Looping energy behind the clock face is purely decorative.
+	draw_arc(Vector2(0,-28+bob),32,0,TAU,40,
+		Color(.97,.68,.28,.32+.12*sin(t*6)),2.5,true)
+	for hand in [-1.0,1.0]:
+		var bend:float=sin(t*5+hand)*8
+		draw_line(Vector2(hand*27,-30+bob),
+			Vector2(hand*46,-5+bend+bob),Color("a68a66"),8,true)
+		draw_circle(Vector2(hand*46,-5+bend+bob),6,amber)
+
+func _draw_mirror_wraith_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var y:float=sin(t*3.6)*5
+	var pale:Color=Color("d1f6ff")
+	var deep:Color=Color("25435c")
+	# Faded offset outlines follow the phantom and overlap as it shifts.
+	for echo in range(3):
+		var drift:float=sin(t*2.7+echo*1.6)*8+echo*8
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-26-drift,-36+y),
+			Vector2(-4-drift,-73+y),Vector2(29-drift,-37+y),
+			Vector2(28-drift,17+y),Vector2(-6-drift,41+y),
+			Vector2(-28-drift,11+y)]),
+			Color(.52,.85,1,.07+echo*.024))
+	# Several glass shards remain separated from the reflective torso.
+	for shard in range(8):
+		var a:float=t*(.58 if shard%2==0 else -.38)+TAU*shard/8
+		var pos:Vector2=Vector2(0,-20+y)+Vector2.from_angle(a)*(48+sin(t*2+shard)*6)
+		draw_colored_polygon(PackedVector2Array([
+			pos+Vector2(-6,-7),pos+Vector2(7,-2),pos+Vector2(-1,10)]),
+			Color(.52,.84,1,.43))
+	# Shattered, faceted legs and arms with opposing reflections.
+	for side in [-1.0,1.0]:
+		var stride:float=sin(t*5+side)*9
+		draw_line(Vector2(side*13,5+y),Vector2(side*24,32+stride+y),
+			Color("558ba6"),9,true)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*20,-34+y),Vector2(side*39,-12+y),
+			Vector2(side*49,12+stride+y),
+			Vector2(side*27,-5+y)]),Color("7aaec9"))
+		draw_line(Vector2(side*48,12+stride+y),
+			Vector2(side*58,22+stride+y),pale,3,true)
+	# Faceted torso split down the middle by a luminous mirrored seam.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-27,-48+y),Vector2(-5,-75+y),Vector2(28,-46+y),
+		Vector2(31,12+y),Vector2(0,39+y),Vector2(-31,9+y)]),deep)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-24,-42+y),Vector2(-4,-69+y),
+		Vector2(-3,30+y),Vector2(-27,10+y)]),Color("6694b2"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(1,-65+y),Vector2(24,-42+y),
+		Vector2(26,9+y),Vector2(1,31+y)]),Color("3c698b"))
+	draw_line(Vector2(0,-65+y),Vector2(0,29+y),pale,3,true)
+	for crack in range(7):
+		var x:float=-19+crack*6.5
+		draw_line(Vector2(x,-35+y),Vector2(-x*.6,18+y),
+			Color(.72,.94,1,.44),1.5,true)
+	for eye in [-11.0,11.0]:
+		var flicker:float=sin(t*7+eye)*1.3
+		draw_circle(Vector2(eye,-34+y+flicker),5.3,pale)
+		draw_circle(Vector2(eye+_facing,-34+y+flicker),2,Color("193b56"))
 # v12.1 — striking second set of transformations, all artwork-only.
 func _draw_parasite_art(_tint:Color)->void:
 	var t:float=_visual_clock
