@@ -784,3 +784,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 ### Gravity Beast authored sprite milestone (2026-11-21)
 - Introduced ten original floating Gravity Beast poses with orbiting shards, singularity core, attacks, and injury.
 - Verified ten sprite frames and unchanged movement/combat arrays in headless Godot.
+
+### Signature basic attack prototype (2026-11-21)
+- Golem: primary attack bowls a detachable stone head horizontally through multiple foes; each enemy can be hit only once per projectile. The head disappears from the character sprite during flight and automatically returns.
+- Wind-Up Warrior: primary attack throws spinning brass gears that rebound from walls and enemies for trick-shot combat. Bounce count and lifetime limit the projectile.
+- The original form-specific super attacks remain independent of the signature basic attacks.
+- `tests/signature_basic_attacks.gd` checks piercing, hit deduplication, enemy rebound, and physics-wall reflection. Existing combat cooldown and hero sprite audits also pass.

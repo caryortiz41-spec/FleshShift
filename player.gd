@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
 const GRAVITY_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/gravity_beast_atlas.png")
 const GRAVITY_FRAME_SIZE:=Vector2(128,132)
 const GRAVITY_FRAME_COUNT:=10
@@ -93,6 +94,7 @@ var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+var _golem_head_flight_time:float=0.0
 
 func restore_chimera() -> void:
 	chimera_unlocked=true
@@ -402,6 +404,7 @@ func _physics_process(delta: float) -> void:
 	_visual_clock += delta
 	_aftershock_time = maxf(0.0, _aftershock_time - delta)
 	_spring_time = maxf(0.0, _spring_time - delta)
+	_golem_head_flight_time=maxf(0.0,_golem_head_flight_time-delta)
 	_tsunami_time = maxf(0.0, _tsunami_time - delta)
 	if _tsunami_second_wave and _tsunami_time <= 0.38:
 		_tsunami_second_wave = false
@@ -506,7 +509,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
 		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
-		_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
+		if _form==2 or _form==5:
+			_launch_signature_basic()
+		else:
+			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and can_cast_super():
 		shared_super_remaining=SHARED_SUPER_RECOVERY
 		_meters[_form] = 0.0
@@ -614,6 +620,21 @@ func take_damage(amount: float) -> void:
 	_hurt_time=0.8
 	_shake_time = 0.18
 	velocity.y = -185.0
+
+func _launch_signature_basic()->void:
+	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.
+	# Neither attack uses the old short-range hit sweep.
+	var projectile:Node2D=HERO_SIGNATURE_PROJECTILE.new()
+	projectile.kind=HERO_SIGNATURE_PROJECTILE.GOLEM_HEAD if _form==2 else HERO_SIGNATURE_PROJECTILE.GEAR
+	projectile.direction=_facing
+	projectile.damage=float(DAMAGE[_form])
+	projectile.speed=520.0 if _form==2 else 480.0
+	projectile.lifetime=2.1 if _form==2 else 3.0
+	projectile.shooter=self
+	if _form==2:
+		_golem_head_flight_time=2.1
+	get_parent().add_child(projectile)
+	projectile.global_position=global_position+Vector2(_facing*29,-13)
 
 func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 	var hits := 0
@@ -1655,7 +1676,12 @@ func _draw_golem_sprite()->void:
 	var frame:int=_golem_sprite_frame()
 	var region:=Rect2(Vector2(float(frame)*GOLEM_FRAME_SIZE.x,0),GOLEM_FRAME_SIZE)
 	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
-	draw_texture_rect_region(GOLEM_PIXEL_ATLAS,Rect2(-46,-65,92,103),region,Color.WHITE,false,true)
+	if _golem_head_flight_time>0:
+		# Head is absent from the torso while the rolling projectile is active.
+		var body_source:=Rect2(region.position+Vector2(0,43),Vector2(GOLEM_FRAME_SIZE.x,GOLEM_FRAME_SIZE.y-43))
+		draw_texture_rect_region(GOLEM_PIXEL_ATLAS,Rect2(-46,-65+103*43/112.0,92,103*(112.0-43)/112.0),body_source,Color.WHITE,false,true)
+	else:
+		draw_texture_rect_region(GOLEM_PIXEL_ATLAS,Rect2(-46,-65,92,103),region,Color.WHITE,false,true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_golem_art(tint:Color) -> void:
