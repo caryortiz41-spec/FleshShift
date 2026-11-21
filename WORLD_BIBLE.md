@@ -283,3 +283,11 @@ Attacks that genuinely connect now produce a localized radial shock with sharp, 
 
 ## v14.3 — Hit effects across every campaign world
 The contact language begun in Worlds I–III now reaches the entire campaign. Fungal green, shattered violet, spectral book ink, mechanical amber, reflective cyan, deceptively sweet pink, ghostly bone-white, magma-orange and dimensional purple sparks differentiate the worlds without affecting damage math. A successful hit produces a fleeting radial fracture. An invulnerable phase produces no impact. The same standard applies to regular foes and all twelve bosses.
+
+## Art direction reference — Blasphemous 2 + Afterimage (2026-11-21)
+The player specifically likes the visual approach of Blasphemous 2 and Afterimage. The intended FLESHSHIFT identity combines the strengths of those references while remaining original:
+- Blasphemous 2 reference traits: deliberate, readable dark fantasy pixel-art silhouettes; detailed grotesque anatomy; dramatic high-contrast weapon contact; tactile frame-driven character animation; mysterious gothic architecture and foreground framing.
+- Afterimage reference traits: painterly multi-plane environments with richly varied color; airy long-distance depth; organic plant/fantasy texture; expressive flowing traversal; colorful particles and atmospheric light.
+- Distinct FLESHSHIFT identity: striking new biological metamorphoses as the emotional center, 16 forms with different silhouettes and moves, a range from hauntingly beautiful to grotesquely playful, and world-specific art palettes. No copied assets, characters, layouts, unique designs, text or animations.
+- Production priority: replace procedural placeholder body geometry with authored sprite sheets and matching animation frames, maintain readable telegraphs, add foreground/midground/background parallax, and preserve 1152x648 gameplay while choosing an intentional sprite pixel density. Human gameplay review is needed before calling any visual pass final.
+- Use the player-provided reference preferences to guide subsequent art approval; preserve a more colorful, lush tone in select realms to offset the oppressive horror.

@@ -31,5 +31,9 @@ static func apply_status_label(label:Label)->void:
     label.add_theme_constant_override("shadow_offset_x",1)
     label.add_theme_constant_override("shadow_offset_y",1)
     label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-    label.custom_minimum_size=Vector2(0,40)
-    label.size=Vector2(800,48)
+    # Stay beneath the chapter panel, never spanning the entire screen.
+    # Long boss and puzzle warnings wrap onto up to three readable lines.
+    label.custom_minimum_size=Vector2(0,52)
+    label.size=Vector2(420,66)
+    label.clip_text=false
+    label.vertical_alignment=VERTICAL_ALIGNMENT_TOP

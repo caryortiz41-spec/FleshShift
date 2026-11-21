@@ -1,5 +1,6 @@
 extends Node2D
 ## World VII: The Clockwork Wasteland with fractured-time combat.
+const HUD_STYLE = preload("res://hud_style.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://clockwork_world.gd")
 const FOE = preload("res://clockwork_enemy.gd")
@@ -247,8 +248,9 @@ func _build_hud() -> void:
     add_child(layer)
     var panel := PanelContainer.new()
     panel.position=Vector2(12,13)
-    panel.custom_minimum_size=Vector2(400,112)
+    panel.custom_minimum_size=Vector2(372,116)
     layer.add_child(panel)
+    HUD_STYLE.apply_panel(panel)
     var row := HBoxContainer.new()
     panel.add_child(row)
     heart=Control.new()
@@ -258,14 +260,17 @@ func _build_hud() -> void:
     row.add_child(stack)
     form_label=Label.new()
     stack.add_child(form_label)
+    HUD_STYLE.apply_form_label(form_label)
     super_bar=ProgressBar.new()
     super_bar.custom_minimum_size=Vector2(240,11)
     stack.add_child(super_bar)
     ability_label=Label.new()
     stack.add_child(ability_label)
+    HUD_STYLE.apply_ability_label(ability_label)
     status_label=Label.new()
-    status_label.position=Vector2(20,150)
+    status_label.position=Vector2(18,145)
     layer.add_child(status_label)
+    HUD_STYLE.apply_status_label(status_label)
 
 func _process(delta: float) -> void:
     lime_bomb.set_blocked((_boss_started and not _boss_dead) or _stage_complete)

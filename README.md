@@ -729,3 +729,14 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Impact bursts retain each world's color vocabulary and scale by opponent size; boss strikes are larger. The same independent 0.34-second fade works if the target dies immediately.
 - Hit effects are created only after the original damage acceptance gate. Spore Queen ceiling immunity, Author Ink Rewrite invulnerability, Mirror Step immunity, First Smith's scripted health floor and The Unmaking's protected regeneration remain authoritative.
 - tests/campaign_combat_impact_audit.gd runs all nine additional stages, attacks live enemies and bosses, and verifies effect creation and the absence of false effects in protected states. No combat, collision, AI or progression rules changed.
+
+## v14.4 — Readable Library and Clockwork HUD
+- Library and Clockwork now use the shared chapter-HUD visual style rather than bare default panels and unconstrained instruction labels. Both have a dark translucent framed panel, consistent form/ability typography and a bounded 420-pixel-wide status area.
+- Longer boss and puzzle instructions wrap into legible lines beneath the panel instead of stretching across active scenery and covering enemies. This also refines the width of the reusable status style already used by several earlier worlds.
+- The UI changes do not alter inputs, inventory, progression, health, level geometry, boss phases or save files. tests/library_clockwork_hud_readability.gd audits actual UI nodes and lengthy boss warning messages in both live scenes.
+
+## v14.4 — HUD consistency and art direction
+- The Library and Clockwork chapter HUDs now use the same translucent framed panel, consistent form label and ability text as other campaign stages.
+- Shared chapter status hints now have a deliberately constrained 420px wrap area below the main HUD. The HUD's instruction text remains unchanged; only its presentation/layout is improved.
+- The art bible now captures the requested original visual blend: tactile dark fantasy pixel animation inspired by Blasphemous 2, and colorful painterly depth and flowing motion inspired by Afterimage. No copyrighted assets or exact character designs will be reused.
+- tests/library_clockwork_hud_readability.gd checks both chapter layouts and line wrapping for long encounter hints.
