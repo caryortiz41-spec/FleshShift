@@ -115,6 +115,7 @@ func _draw()->void:
     draw_line(Vector2(-63,-278),Vector2(62,-278),Color("c96d95"),6,true)
     if phase==2:
         draw_line(Vector2(0,-316),Vector2(21,-280),Color("683355"),6,true)
+    _draw_confectioner_anatomy()
     if warning>0:
         if pattern==0:draw_rect(Rect2(-305,-170,610,340),Color(.98,.54,.65,.16))
         elif pattern==1:draw_arc(Vector2.ZERO,255,0,TAU,60,Color(1,.87,.58,.74),5,true)
@@ -125,3 +126,52 @@ func _draw()->void:
                 "SUGAR CRASH",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffefd5"))
     draw_rect(Rect2(-146,-353,292,13),Color("572b4a"))
     draw_rect(Rect2(-143,-348,286*health/MAX_HEALTH,7),tint)
+
+# v13.9 — false-friendly chef dissolves into an enormous candy predator.
+func _draw_confectioner_anatomy()->void:
+    var rattle:float=sin(clock*3)*5
+    var rage:float=1.0 if phase==2 else 0.0
+    var glaze:Color=Color("fff1d9")
+    # Jellybean shoulder pads, batter-smeared forearms and syrup claws.
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*97,-170+rattle),22,
+            Color("b96995"))
+        var elbow:=Vector2(side*149,-107+sin(clock*3+side)*11)
+        var wrist:=Vector2(side*171,-25+sin(clock*5+side)*14)
+        draw_line(Vector2(side*100,-165),elbow,Color("e69db3"),14,true)
+        draw_line(elbow,wrist,Color("a95b80"),11,true)
+        for finger in range(4):
+            draw_line(wrist,wrist+Vector2(side*(11+finger*5),
+                16+finger*6),glaze,3.2,true)
+    # Dripping confectionery cap and candy-button asymmetrical coat.
+    for drip in range(11):
+        var x:float=-93+drip*18
+        draw_line(Vector2(x,-100+rattle*.2),
+            Vector2(x+sin(clock+drip)*3,-81+drip%3*11+rattle*.2),
+            Color("f6c3d7"),5,true)
+    for button in range(5):
+        var x:float=15+button%2*19
+        draw_circle(Vector2(x,-105+button*20),5,
+            Color("ffdf94") if button%2==0 else Color("b6eddd"))
+    # The smile hides a deep throat with two serrated rows of sugar teeth.
+    var jaw:float=5+absf(sin(clock*4.6))*9+rage*10
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-47,-174),Vector2(48,-174),
+        Vector2(40,-160+jaw),Vector2(-41,-160+jaw)]),
+        Color("43233f"))
+    for tooth in range(11):
+        var x:float=-41+tooth*8
+        draw_line(Vector2(x,-171),Vector2(x+3,-162+jaw*.37),
+            glaze,3,true)
+        draw_line(Vector2(x,-158+jaw),Vector2(x+2,-166+jaw*.7),
+            glaze,2.4,true)
+    # Chef hat sprouts eerie candle flames when enraged.
+    for candle in range(6):
+        var x:float=-48+candle*19
+        draw_circle(Vector2(x,-320-rage*7+sin(clock*5+candle)*5),
+            3+rage*3,Color("ffe3ae"))
+    if phase==2:
+        for candy in range(10):
+            var a:float=TAU*candy/10+clock*.55
+            var point:Vector2=Vector2(0,-176)+Vector2.from_angle(a)*118
+            draw_circle(point,4,Color("ffdb9b"))

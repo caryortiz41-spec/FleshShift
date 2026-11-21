@@ -268,3 +268,6 @@ Heart Beast is a walking anatomical catastrophe, with bone arches suspended over
 
 ## v13.8 — Spore, Gravity and Library boss anatomy
 The Spore Queen is a fungal cathedral that hunts along ceilings with insectile limbs under a luminous forest of mushroom ribs and caps. The Inverted Monarch is an immense inverted, broken king: splintered floating crown, engraved royal plate armor, spectral ribbon mantle and a mask whose bite suggests the laws of space are failing. The Unwritten Author is an impossible ink deity, with orbiting manuscript pages, a hall of quills on its head and an extra eye among its text-born features. Their attack geometries, telegraphs and phase thresholds remain the current mechanical source of truth.
+
+## v13.9 — Clockkeeper, Other Self, Confectioner
+The Last Clockkeeper is a living cathedral clock made from violent engine pistons, bell armor, miniature gears and luminous eyes. The Other Self should remain a nightmare imitation of the player's body: asymmetrical reflective plates, faces that fracture at different times, and a sharp toothed maw among orbiting shards. The Confectioner starts with confectionery charm, then reveals sugary claws, flowing frosting, a horrendous jaw and phase-II candle flames. Preserve every original telegraph and movement rule.

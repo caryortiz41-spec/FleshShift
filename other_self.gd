@@ -199,6 +199,7 @@ func _draw()->void:
     for i in range(5):
         draw_line(Vector2(-75+i*38,-18),Vector2(-83+i*39,42+sin(clock*4+i)*7),
             Color(.57,.84,1,.6),4,true)
+    _draw_other_self_anatomy()
     if warning>0:
         if pattern==0:
             draw_rect(Rect2(-300,-155,600,315),Color(.4,.8,1,.13))
@@ -215,3 +216,46 @@ func _draw()->void:
                 "ECHO STRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("d8f8ff"))
     draw_rect(Rect2(-143,-318,286,12),Color("203449"))
     draw_rect(Rect2(-139,-314,279*health/MAX_HEALTH,6),tint)
+
+# v13.9 — mirror doppelganger: split body, dangling crystalline talons.
+func _draw_other_self_anatomy()->void:
+    var breath:float=sin(reflection_breath)*5
+    var glitch:float=roundf(sin(gesture_clock)*2)*4
+    var charge:float=clampf(warning/.95,0,1)
+    # Jagged transparent cape and multiple displaced broken-face shards.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*47,-194),Vector2(side*112,-234+breath),
+            Vector2(side*152,-138),Vector2(side*117,5),
+            Vector2(side*89,-52)]),Color(.35,.64,.79,.36))
+        for cut in range(4):
+            var yy:float=-199+cut*41
+            draw_line(Vector2(side*(83+cut*4),yy),
+                Vector2(side*(118+sin(clock+cut)*9),yy+17),
+                Color(.76,.97,1,.48),3,true)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-53,-217),Vector2(-14,-262+breath),
+        Vector2(37,-259),Vector2(51,-206),
+        Vector2(33,-128),Vector2(-35,-126)]),Color("3d6b85"))
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*24,-186+glitch*.35),12,
+            Color("102e46"))
+        draw_circle(Vector2(side*24,-186+glitch*.35),6+charge,
+            Color("e6fcff"))
+    # Shattered reflection jaw, one half moves in a different direction.
+    var gape:float=7+absf(sin(gesture_clock*.55))*7
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-29,-149),Vector2(30,-149),
+        Vector2(25,-143+gape),Vector2(-21,-143+gape)]),
+        Color("0c263d"))
+    for tooth in range(8):
+        var x:float=-26+tooth*7
+        draw_line(Vector2(x,-147),Vector2(x+2,-142+gape*.6),
+            Color("c5f2fd"),2,true)
+    if phase==2:
+        for shard in range(9):
+            var a:float=TAU*shard/9+clock*.44
+            var point:Vector2=Vector2(0,-164)+Vector2.from_angle(a)*112
+            draw_colored_polygon(PackedVector2Array([
+                point+Vector2(-5,-10),point+Vector2(6,-4),
+                point+Vector2(0,10)]),Color(.76,.94,1,.42))

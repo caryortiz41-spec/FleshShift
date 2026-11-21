@@ -156,6 +156,7 @@ func _draw()->void:
     draw_line(Vector2(0,-176),
         Vector2(0,-176)+Vector2.from_angle(hand_angle*3-PI*.5)*26,
         Color("f6d9a6"),3,true)
+    _draw_clockkeeper_anatomy()
     if warning>0:
         for spark in range(9):
             var spark_angle:float=TAU*spark/9+clock*2
@@ -195,3 +196,46 @@ func _draw()->void:
             Color(.99,.85,.47,.80*fade),12,true)
     draw_rect(Rect2(-144,-317,288,12),Color("302b2c"))
     draw_rect(Rect2(-141,-313,282*health/MAX_HEALTH,6),tint)
+
+# v13.9 — clockwork deity body-art; all attack timing remains unchanged.
+func _draw_clockkeeper_anatomy()->void:
+    var wind:float=sin(clock_breath)*5
+    var charge:float=clampf(warning/maxf(.1,warning_duration),0,1)
+    # Cathedral-like bell shoulders and elongated iron claws.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*55,-225),Vector2(side*93,-275),
+            Vector2(side*129,-229),Vector2(side*113,-151)]),
+            Color("53444d"))
+        draw_arc(Vector2(side*91,-208),27,PI*.05,PI*.95,20,
+            Color("e8b878"),3,true)
+        for finger in range(4):
+            var x:float=side*(108+finger*10)
+            draw_line(Vector2(side*100,-24),Vector2(x,10+finger*12),
+                Color("dbb08b"),3,true)
+    # Clock face beneath a separate ivory mask with multiple ticking eyes.
+    for eye in [-41.0,41.0]:
+        draw_circle(Vector2(eye,-197+wind*.2),15,Color("302731"))
+        draw_circle(Vector2(eye,-197+wind*.2),7+charge*2,
+            Color("ffe5b3"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-27,-149),Vector2(28,-149),
+        Vector2(17,-105),Vector2(-18,-105)]),Color("423944"))
+    for tooth in range(6):
+        var x:float=-24+tooth*9
+        draw_line(Vector2(x,-138),Vector2(x+3,-119),
+            Color("d7a875"),3,true)
+    # Smaller parasitic gears tick independently around the main dial.
+    for cog in range(8):
+        var a:float=TAU*cog/8+ticking_hands*.36
+        var pos:Vector2=Vector2(0,-175)+Vector2.from_angle(a)*105
+        draw_circle(pos,8,Color(.81,.65,.39,.63))
+        draw_circle(pos,3,Color("39303a"))
+        for tooth in range(4):
+            var n:Vector2=Vector2.from_angle(TAU*tooth/4+clock*.35)
+            draw_line(pos+n*7,pos+n*12,Color("f3d29c"),2,true)
+    if phase==2:
+        for spark in range(8):
+            var a:float=TAU*spark/8+clock*.7
+            draw_circle(Vector2(0,-170)+Vector2.from_angle(a)*141,
+                4,Color(1,.81,.45,.52))

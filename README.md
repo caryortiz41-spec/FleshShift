@@ -696,3 +696,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The Inverted Monarch gains orbiting broken crown fragments, gold-inlaid royal chest plates, gravity-distorted cloak ribbons, a multi-socket faceplate and biting jaw. The original gravity fields, pulse and attack warnings remain on top.
 - Unwritten Author gains a ring of floating annotated parchment, articulated manuscript sleeves and claws, a crown of living quills, an ink-black expanding mouth and illuminated third eye. Its teleport/ink-rewrite warning is untouched.
 - All changes are additional original in-engine drawings, not replacements for collision, audio, health, saved progression or attack timing. Added tests/midworld_boss_art_audit.gd covering entrance, art hooks, and phase II thresholds.
+
+## v13.9 — Clockkeeper, Other Self and Confectioner boss anatomy
+- Last Clockkeeper now has enormous bell-shaped shoulder armor, iron gripping claws, a face of watching illuminated eyes, counter-rotating parasite gears and age-old chimes. Its exact Clock Snare, bolt and zone telegraphs remain unchanged.
+- Other Self's mirror-double body now has fracture plates, a disjointed glass jaw with teeth, misaligned glowing eyes, draped reflective shards and orbiting splinters in phase II, while retaining its original Mirror Step and afterimage rules.
+- Confectioner keeps a cartoon-friendly chef silhouette but receives batter-smeared articulated arms, sharp pastry claws, icing drip seams, bright candy buttons and a giant double-rowed predator mouth. The chef hat sprouts additional glowing decorations during phase II.
+- The new methods are original procedural visuals only; all phase transitions, attack hitboxes, health, save progression and enemy warnings retain their existing implementation. tests/clockwork_mirror_sugar_boss_art_audit.gd checks their entrance, art hooks and phase transition.
