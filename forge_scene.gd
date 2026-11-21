@@ -12,10 +12,13 @@ const BOSS_UI = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
+const LOWER_CHAMBER = preload("res://forge_lower_chamber.gd")
+const FIRE_GEYSERS = preload("res://forge_fire_geysers.gd")
 const WIDTH := 3900.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490)]
 const PLATFORMS := [
-    Rect2(0,535,1060,155),Rect2(1140,535,1260,155),Rect2(2480,535,1420,155),
+    Rect2(0,535,1060,155),Rect2(1140,535,1260,155),
+    Rect2(2480,535,680,155),Rect2(3160,535,740,155),
     Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
     Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
     Rect2(2680,392,230,18)
@@ -47,6 +50,18 @@ var _unlock_notice := 0.0
 var _return_held := false
 var _finish_held := false
 var _field_clock := 0.0
+const LOWER_FLOOR_Y:=1295.0
+const COLLAPSE_DURATION:=2.6
+var _arena_floor_shape: CollisionShape2D
+var _lower_floor: StaticBody2D
+var _lower_chamber: Node2D
+var fire_geysers: Node2D
+var _phase2_started:=false
+var _phase2_landed:=false
+var _collapse_elapsed:=0.0
+var _fall_start_player:=Vector2.ZERO
+var _fall_start_boss:=Vector2.ZERO
+var _collapse_fragments: Array[Vector2] = []
 
 
 
@@ -63,6 +78,26 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    _lower_chamber=Node2D.new()
+    _lower_chamber.set_script(LOWER_CHAMBER)
+    _lower_chamber.name="HeartOfForge"
+    _lower_chamber.z_index=-7
+    add_child(_lower_chamber)
+    _lower_floor=StaticBody2D.new()
+    _lower_floor.name="UnderforgeFloor"
+    _lower_floor.position=Vector2(3520,1358)
+    var lower_shape:=CollisionShape2D.new()
+    var lower_rect:=RectangleShape2D.new()
+    lower_rect.size=Vector2(760,126)
+    lower_shape.shape=lower_rect
+    _lower_floor.add_child(lower_shape)
+    add_child(_lower_floor)
+    for i in range(18):
+        _collapse_fragments.append(Vector2(3165+i*41,535))
+    fire_geysers=Node2D.new()
+    fire_geysers.set_script(FIRE_GEYSERS)
+    fire_geysers.name="FireGeysers"
+    add_child(fire_geysers)
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -124,6 +159,7 @@ func _ready() -> void:
     add_child(first_smith)
     first_smith.defeated.connect(_on_first_smith_defeated)
     first_smith.entrance_finished.connect(_on_first_smith_entrance_finished)
+    first_smith.second_phase_requested.connect(_start_floor_collapse)
     camera = Camera2D.new()
     camera.position = Vector2(0,-94)
     camera.position_smoothing_enabled = true
@@ -131,7 +167,7 @@ func _ready() -> void:
     camera.limit_left=0
     camera.limit_right=int(WIDTH)
     camera.limit_top=-160
-    camera.limit_bottom=710
+    camera.limit_bottom=1510
     player.add_child(camera)
     camera.make_current()
     _build_hud()
@@ -183,6 +219,8 @@ func _make_platform(rect: Rect2) -> void:
     shape.size=rect.size
     hit.shape=shape
     floor.add_child(hit)
+    if rect.position.x>=3160 and rect.size.y>100:
+        _arena_floor_shape=hit
     add_child(floor)
     if rect.size.y<25:
         var cap := Node2D.new()
@@ -216,7 +254,50 @@ func _start_boss_combat() -> void:
     if is_instance_valid(first_smith) and first_smith.entrance_complete:
         first_smith.active=true
 
+func _start_floor_collapse() -> void:
+    if _phase2_started or _boss_dead or not is_instance_valid(first_smith):
+        return
+    _phase2_started=true
+    _phase2_landed=false
+    _collapse_elapsed=0.0
+    _fall_start_player=player.global_position
+    _fall_start_boss=first_smith.global_position
+    player.transport_locked=true
+    player.velocity=Vector2.ZERO
+    # Delay collision mutation to avoid changing physics state during a strike.
+    if is_instance_valid(_arena_floor_shape):
+        _arena_floor_shape.set_deferred("disabled",true)
+    first_smith.warning=0.0
+    first_smith.phase_transition_locked=true
+    _impact_flash=1.15
+    queue_redraw()
+
+func _advance_floor_collapse(delta:float)->void:
+    _collapse_elapsed=minf(COLLAPSE_DURATION,_collapse_elapsed+delta)
+    var progress_t:float=_collapse_elapsed/COLLAPSE_DURATION
+    var drop:float=progress_t*progress_t*(3-2*progress_t)
+    # Both bodies descend in view; player controls return on landing.
+    player.global_position=Vector2(_fall_start_player.x,
+        lerpf(_fall_start_player.y,LOWER_FLOOR_Y-24.0,drop))
+    first_smith.global_position=Vector2(_fall_start_boss.x,
+        lerpf(_fall_start_boss.y,LOWER_FLOOR_Y-54.0,drop))
+    player.velocity=Vector2.ZERO
+    camera.offset=Vector2(sin(_collapse_elapsed*76)*3.5*(1-drop),
+        cos(_collapse_elapsed*62)*5*(1-drop))
+    if _collapse_elapsed>=COLLAPSE_DURATION:
+        _phase2_landed=true
+        player.fall_limit_y=1600.0
+        player.set_checkpoint(Vector2(
+            clampf(player.global_position.x,3220,3690),LOWER_FLOOR_Y-24))
+        player._hurt_time=maxf(player._hurt_time,1.3)
+        player.transport_locked=false
+        first_smith.resume_second_phase()
+        fire_geysers.begin()
+        camera.offset=Vector2.ZERO
+    queue_redraw()
+
 func _on_first_smith_defeated(_xp: int) -> void:
+    fire_geysers.stop()
     _boss_dead=true
     _victory_notice=5.0
     boss_ui.explode()
@@ -256,6 +337,8 @@ func _process(delta: float) -> void:
     _victory_notice=maxf(0.0,_victory_notice-delta)
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _field_clock+=delta
+    if _phase2_started and not _phase2_landed:
+        _advance_floor_collapse(delta)
     if _boss_started and not _boss_dead and is_instance_valid(first_smith):
         if first_smith.entrance_playing:
             _entrance_clock=first_smith.entrance_elapsed
@@ -291,7 +374,7 @@ func _process(delta: float) -> void:
     if Input.is_action_just_pressed("restart"):
         get_tree().reload_current_scene()
         return
-    if player.global_position.y>815:
+    if not player.transport_locked and player.global_position.y>(1530 if _phase2_landed else 815):
         player._respawn_after_defeat()
     form_label.text="WORLD XI / "+player.form_name.to_upper()
     heart.set_health(player.health,player.max_health)
@@ -303,7 +386,16 @@ func _process(delta: float) -> void:
     else:
         ability_label.text="1-9/0/F/G/H/V/N HERO / K CYCLE / DODGE MOLTEN MARKS"
     status_label.text="FORGE OF GODS / T: WALKING GRAVEYARD / THE CRUCIBLES ARE AWAKE"
-    if _unlock_notice>0:
+    if _phase2_started and not _phase2_landed:
+        status_label.text="THE FLOOR IS COLLAPSING! / THE HEART OF THE FORGE AWAKENS!"
+    elif _phase2_landed and not _boss_dead:
+        if fire_geysers.warning_remaining>0:
+            status_label.text="FIRE GEYSER INCOMING! / MOVE OFF THE GLOWING FLOOR!"
+        elif fire_geysers.fire_remaining>0:
+            status_label.text="FLAMES! / DODGE THE ERUPTIONS AND FIGHT THE SMITH!"
+        else:
+            status_label.text="PHASE TWO / THE HEART OF THE FORGE / WATCH THE FLOOR!"
+    elif _unlock_notice>0:
         status_label.text="MOLTEN JUGGERNAUT UNLOCKED! PRESS N / L STARFALL"
     elif _boss_started and not _boss_dead and first_smith.entrance_playing:
         status_label.text="THE FORGE SHUDDERS... THE FIRST SMITH DESCENDS!"
@@ -354,6 +446,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
+    if _phase2_started:
+        var t:float=clampf(_collapse_elapsed/COLLAPSE_DURATION,0,1)
+        draw_rect(Rect2(3160,531,740,161),Color("171018"))
+        if not _phase2_landed:
+            for i in range(_collapse_fragments.size()):
+                var original:Vector2=_collapse_fragments[i]
+                var speed:float=.6+float(i%5)*.12
+                var fall_y:float=original.y+950*t*t*speed
+                var xx:float=original.x+sin(t*8+i)*float(5+i%5)*3
+                draw_colored_polygon(PackedVector2Array([
+                    Vector2(xx-20,fall_y),Vector2(xx+13,fall_y+7),
+                    Vector2(xx+4,fall_y+28),Vector2(xx-14,fall_y+21)
+                ]),Color(.4+.1*(i%3),.24,.20,1-t*.35))
     if _boss_started and is_instance_valid(first_smith) and not _boss_dead:
         if first_smith.entrance_playing:
             var t:float=first_smith.entrance_elapsed/first_smith.ENTRANCE_DURATION

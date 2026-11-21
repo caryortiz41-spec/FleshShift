@@ -184,6 +184,7 @@ var _aftershock_time: float = 0.0
 var _aftershock_fired: bool = false
 var _mutation_slam_ready: bool = true
 var transport_locked: bool = false
+var fall_limit_y:float=850.0
 # Enabled only by World III water volumes. Existing worlds remain unchanged.
 var water_swimming: bool = false
 # World V lift zones temporarily loosen gravity and add an upward force.
@@ -511,7 +512,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	# Falls always return to the checkpoint; Last Stand only rescues
 	# actual combat damage, never bottomless pits.
-	if health<=0.0 or global_position.y>850.0:
+	if health<=0.0 or global_position.y>fall_limit_y:
 		_respawn_after_defeat()
 	queue_redraw()
 

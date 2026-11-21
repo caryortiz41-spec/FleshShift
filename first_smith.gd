@@ -1,6 +1,7 @@
 extends Node2D
 signal defeated(xp:int)
 signal entrance_finished
+signal second_phase_requested
 const MAX_HEALTH:=900.0
 const ENTRANCE_DURATION:=3.8
 var health:float=MAX_HEALTH
@@ -9,6 +10,8 @@ var entrance_playing:=false
 var entrance_complete:=false
 var entrance_elapsed:=0.0
 var phase:=1
+var phase_transition_requested:=false
+var phase_transition_locked:=false
 var clock:=0.0
 var cooldown:=0.0
 var warning:=0.0
@@ -48,10 +51,19 @@ func _process(delta:float)->void:
             entrance_finished.emit()
         queue_redraw()
         return
-    if not active:
+    if not active or phase_transition_locked:
         queue_redraw()
         return
-    phase=2 if health<MAX_HEALTH*.5 else 1
+    # Only move to phase two after the stage has played its floor-collapse.
+    # Reaching half health pauses the combat and signals the stage once.
+    if health<=MAX_HEALTH*.5 and phase==1 and not phase_transition_requested:
+        phase_transition_requested=true
+        phase_transition_locked=true
+        warning=0.0
+        cooldown=0.0
+        second_phase_requested.emit()
+        queue_redraw()
+        return
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:_attack()
@@ -80,15 +92,33 @@ func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)-
     var diff:=nearest-rel
     return diff.length()<=reach and (omni or diff.x*facing>=-12)
 func take_damage(amount:float)->void:
-    if not active:return
-    health=maxf(0,health-amount)
+    if not active or phase_transition_locked:return
+    # Phase one cannot be burst past the scripted collapse with a super.
+    if phase==1:
+        health=maxf(MAX_HEALTH*.5,health-amount)
+    else:
+        health=maxf(0,health-amount)
     flash=.17
+    if phase==1 and health<=MAX_HEALTH*.5 and not phase_transition_requested:
+        phase_transition_requested=true
+        phase_transition_locked=true
+        warning=0.0
+        cooldown=0.0
+        second_phase_requested.emit()
+        return
     if health<=0:
         active=false
         remove_from_group("enemy")
         remove_from_group("forge_boss")
         defeated.emit(375)
         queue_free()
+func resume_second_phase()->void:
+    phase=2
+    phase_transition_locked=false
+    cooldown=0.0
+    warning=0.0
+    flash=.28
+
 func _draw()->void:
     var metal:Color=Color("fff9e1") if flash>0 else Color("ad8075")
     draw_colored_polygon(PackedVector2Array([
