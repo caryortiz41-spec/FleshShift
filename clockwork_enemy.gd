@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp:int)
 const BOLT=preload("res://clockwork_bolt.gd")
 var health:=100.0
@@ -59,6 +60,7 @@ func _fire()->void:
 func take_damage(amount:float)->void:
     health=maxf(0,health-amount)
     flash=.18
+    IMPACT_FX.spawn(self,amount,1.00,Color(1,0.77,0.4))
     if health<=0:
         defeated.emit(54)
         remove_from_group("enemy")

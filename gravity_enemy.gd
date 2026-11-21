@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Floating royal sentries fire slow, two-stage orbiting gravity discs.
 signal defeated(xp: int)
 var health := 76.0
@@ -51,6 +52,7 @@ func _fire() -> void:
 func take_damage(amount: float) -> void:
     health=maxf(0,health-amount)
     flash=.15
+    IMPACT_FX.spawn(self,amount,0.92,Color(0.83,0.72,1))
     if health<=0:
         defeated.emit(44)
         remove_from_group("enemy")

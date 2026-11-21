@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Reflection stalkers imitate the hero's previous position, with a wind-up.
 signal defeated(xp:int)
 var health:=92.0
@@ -48,6 +49,7 @@ func _process(delta:float)->void:
 func take_damage(amount:float)->void:
     health=maxf(0,health-amount)
     flash=.15
+    IMPACT_FX.spawn(self,amount,1.00,Color(0.61,0.94,1))
     if health<=0:
         defeated.emit(55)
         remove_from_group("enemy")

@@ -280,3 +280,6 @@ Transformation should feel like a new body violently breaking out of an old shel
 
 ## v14.2 — Universal combat contact language, starting in Worlds I–III
 Attacks that genuinely connect now produce a localized radial shock with sharp, quickly fading visual shards. Never substitute these sparks for damage confirmation or fabricate a hit when the enemy's existing damage method did not accept it. The impact is small for ordinary enemies, large and elemental for bosses, and lasts only an instant. Defeated enemies should leave the impact behind in the world briefly, even as their corpse disappears. This first implementation covers the Heart Beast, Dollmaker, Skywhale and their early-world minions; other worlds can adopt the effect after verification.
+
+## v14.3 — Hit effects across every campaign world
+The contact language begun in Worlds I–III now reaches the entire campaign. Fungal green, shattered violet, spectral book ink, mechanical amber, reflective cyan, deceptively sweet pink, ghostly bone-white, magma-orange and dimensional purple sparks differentiate the worlds without affecting damage math. A successful hit produces a fleeting radial fracture. An invulnerable phase produces no impact. The same standard applies to regular foes and all twelve bosses.

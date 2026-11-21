@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp:int)
 signal entrance_finished
 const MAX_HEALTH:=850.0
@@ -93,6 +94,7 @@ func take_damage(amount:float)->void:
     if not active:return
     health=maxf(0,health-amount)
     flash=.17
+    IMPACT_FX.spawn(self,amount,4.00,Color(0.8,1,0.82))
     if health<=0:
         active=false
         remove_from_group("enemy")

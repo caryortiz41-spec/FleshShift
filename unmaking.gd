@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp:int)
 signal entrance_finished
 const MAX_HEALTH:=1050.0
@@ -148,11 +149,13 @@ func take_damage(amount:float)->void:
         # Prevent even a massive single hit from skipping the spell.
         health=maxf(REGEN_THRESHOLD,health-amount)
         flash=.16
+        IMPACT_FX.spawn(self,amount,4.80,Color(0.83,0.57,1))
         if health<=REGEN_THRESHOLD:
             _begin_regeneration()
         return
     health=maxf(0,health-amount)
     flash=.16
+    IMPACT_FX.spawn(self,amount,4.80,Color(0.83,0.57,1))
     if health<=0:
         active=false
         remove_from_group("enemy")

@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Oversized rooted fungal boss with two telegraphed shock patterns.
 signal defeated(xp: int)
 signal entrance_finished
@@ -168,6 +169,7 @@ func take_damage(amount: float) -> void:
         return
     health=maxf(0.0,health-amount)
     flash=.18
+    IMPACT_FX.spawn(self,amount,3.30,Color(0.75,1,0.55))
     if health<=0:
         active=false
         remove_from_group("enemy")

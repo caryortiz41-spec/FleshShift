@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp:int)
 signal entrance_finished
 signal second_phase_requested
@@ -141,6 +142,7 @@ func take_damage(amount:float)->void:
     else:
         health=maxf(0,health-amount)
     flash=.17
+    IMPACT_FX.spawn(self,amount,4.40,Color(1,0.61,0.37))
     if phase==1 and health<=MAX_HEALTH*.5 and not phase_transition_requested:
         phase_transition_requested=true
         phase_transition_locked=true

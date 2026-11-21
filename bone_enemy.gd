@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Rattling skulls launch telegraphed bone volleys at a fixed position.
 signal defeated(xp:int)
 var health:=115.0
@@ -47,6 +48,7 @@ func _process(delta:float)->void:
 func take_damage(amount:float)->void:
     health=maxf(0,health-amount)
     flash=.13
+    IMPACT_FX.spawn(self,amount,1.00,Color(0.78,1,0.79))
     if health<=0:
         defeated.emit(60)
         remove_from_group("enemy")

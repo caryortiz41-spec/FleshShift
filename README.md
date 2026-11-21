@@ -723,3 +723,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Effects are parented directly to the world, so the visible shock sparks persist for 0.34 seconds even if a defeated foe immediately despawns. They never alter health, velocity, hitboxes, attack timing, saved game or enemy-target groups; everything is purely cosmetic.
 - Added combat_impact_fx.gd as a reusable noncolliding effect and tests/combat_impact_fx_audit.gd to verify real damage, visible FX spawning, automatic cleanup and independent death flashes.
 - tests/combat_impact_render.gd additionally compares real GPU frames before and during the impact to verify visible pixel changes, then ensures the visual cleans itself up after its 0.34-second life.
+
+## v14.3 — Campaign-wide hit-impact coverage (all twelve worlds)
+- The world-space combat_impact_fx.gd is now triggered by accepted enemy and boss damage across Spore Empire, Inverted Kingdom, Unwritten Library, Clockwork Wasteland, Mirror Realm, Sugar Nightmare, Graveyard, Forge and Void in addition to Worlds I–III.
+- Impact bursts retain each world's color vocabulary and scale by opponent size; boss strikes are larger. The same independent 0.34-second fade works if the target dies immediately.
+- Hit effects are created only after the original damage acceptance gate. Spore Queen ceiling immunity, Author Ink Rewrite invulnerability, Mirror Step immunity, First Smith's scripted health floor and The Unmaking's protected regeneration remain authoritative.
+- tests/campaign_combat_impact_audit.gd runs all nine additional stages, attacks live enemies and bosses, and verifies effect creation and the absence of false effects in protected states. No combat, collision, AI or progression rules changed.

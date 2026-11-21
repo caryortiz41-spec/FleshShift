@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Two fungal enemies: capcrawler patrol and a dangerous spore spitter.
 signal defeated(xp: int)
 var kind: int = 0
@@ -105,6 +106,7 @@ func take_damage(amount: float) -> void:
         return
     health=maxf(0.0,health-amount)
     flash=.2
+    IMPACT_FX.spawn(self,amount,0.90,Color(0.78,1,0.57))
     if health<=0:
         defeated.emit(32 if kind==0 else 48)
         remove_from_group("enemy")

@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Smiling gumdrop monsters burst into thorny candy spikes when close.
 signal defeated(xp:int)
 const TRIGGER_RADIUS:=125.0
@@ -33,6 +34,7 @@ func _burst()->void:
     queue_free()
 func take_damage(amount:float)->void:
     health-=amount
+    IMPACT_FX.spawn(self,amount,1.00,Color(1,.75,.87))
     if health<=0:
         defeated.emit(44)
         remove_from_group("enemy")
