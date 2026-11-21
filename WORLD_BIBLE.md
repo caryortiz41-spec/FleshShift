@@ -226,3 +226,6 @@ Glutton Beast is visually comic until its jaw opens far too wide: glossy candy s
 
 ## v12.4 — A new form must announce itself every time
 The experience of becoming a new creature matters just as much when a player earns a form through a pickup as it does when they use the cycle button or direct form shortcut. Transformations should have a consistent, brief form-colored burst and immediately expose the selected form's own super-energy state. Old readiness effects must not linger across different bodies. The Abyssal Leviathan retains its slightly longer initial morph because its aquatic anatomy should feel like a complete bodily restructuring. These effects must stay compact enough to preserve view of danger markers and nearby enemies.
+
+## v12.5 — A proper threshold into the campaign
+The FLESHSHIFT title screen is the player's first glimpse of the final metamorphosis: a restrained Chimera-derived silhouette surrounded by slowly orbiting fragments and a soft luminous heart. Its four deliberate options are Continue, Play World I, How to Play and Quit. Continue respects the world's checkpoint and victory history, while World I replay never overwrites that history. This is an entryway, not an invitation to reset the progress the player has earned.

@@ -605,3 +605,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Morph burst streaks are slightly shorter and less opaque to reduce obstruction of attacks and the newly enlarged late-game character silhouettes.
 - No damage, collision, movement, cooldown, progression flags or saved data values changed.
 - Added tests/morph_transition_consistency.gd covering all four unlock effects, meter switching, readiness reset, actual K-cycle input and preserved combat-stat arrays.
+
+## v12.5 — Playable demo title screen
+- The default FLESHSHIFT desktop shortcut now opens a polished, animated game title menu rather than dropping straight into combat. The actual World I scene and all twelve campaign chapters remain unchanged and can still be launched directly for development.
+- Continue resolves the most recently evidenced chapter using saved checkpoints, acquired forms and boss victories. It never clears or overwrites progress; Play World I deliberately replays the first chapter using the existing profile.
+- How To Play shows a compact keyboard reference. Enter can continue, and Quit exits normally. No destructive New Game option is offered.
+- The title's background, animated shards and Chimera-inspired silhouette are original procedural Godot artwork, with no paid assets. Added automated title navigation and 1152x648 rendered screenshot tests in tests/title_screen_audit.gd and tests/title_screen_capture.gd.

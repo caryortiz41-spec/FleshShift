@@ -1,9 +1,12 @@
-# FLESHSHIFT — Playable QA guide (v11.8)
+# FLESHSHIFT — Playable QA guide (v12.5)
 
 ## Launch the game
 On Genesis, double-click the existing FLESHSHIFT icon on the desktop.
-The main icon starts World I using the current saved profile. Other existing
-FLESHSHIFT World desktop shortcuts open their named stage for testing.
+The main icon now opens the animated title menu. **Continue** resumes the
+furthest saved chapter, **Play World I** replays the first level without
+deleting or resetting the save, **How to Play** opens a controls reference,
+and **Quit** exits. Other existing FLESHSHIFT World desktop shortcuts open
+their named stage for testing.
 The shortcuts are development/test entry points; normal progress uses the
 chapter exits inside the game.
 
@@ -19,6 +22,8 @@ difficulty or the final art is ready.
 - R: restart stage; other stage-specific controls are displayed in-game.
 
 ## Human playtest checklist
+- [ ] On the title screen, try Continue, How to Play and Play World I.
+      Check that replaying World I does not erase late-game progress.
 - [ ] Start World I; check HUD, character, enemies, jumping and checkpoint respawn.
 - [ ] Try each unlocked form, verifying silhouettes, movement and attack feel.
 - [ ] Cast a super, swap to another charged form; verify shared super recovery.
