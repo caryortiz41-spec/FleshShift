@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
@@ -25,7 +25,7 @@ var morph_break_flash: float = 0.0
 var _dodge_remaining: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _dodge_direction: float = 1.0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -39,10 +39,28 @@ var leviathan_unlocked: bool = false
 var spore_unlocked: bool = false
 var gravity_unlocked: bool = false
 var ink_unlocked: bool = false
+var chrono_unlocked: bool = false
+var temporal_slow_remaining: float = 0.0
+const TEMPORAL_SLOW_FACTOR := 0.55
+
+func apply_temporal_slow(duration:float=2.3) -> void:
+	# Temporal armor gives the Chrono Phantom a modest resistance.
+	var duration_factor:float=.55 if _form==10 else 1.0
+	temporal_slow_remaining=maxf(temporal_slow_remaining,duration*duration_factor)
 var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_chrono() -> void:
+	chrono_unlocked=true
+
+func unlock_chrono() -> void:
+	if chrono_unlocked:
+		return
+	chrono_unlocked=true
+	if morph_lock_remaining<=0:
+		select_hero(10)
 
 func restore_ink() -> void:
 	ink_unlocked=true
@@ -196,6 +214,8 @@ func select_hero(index: int) -> bool:
 		return false
 	if index==9 and not ink_unlocked:
 		return false
+	if index==10 and not chrono_unlocked:
+		return false
 	if _form==index:
 		return true
 	_form=index
@@ -236,6 +256,7 @@ func _respawn_after_defeat() -> void:
 	_dodge_remaining=0.0
 	_dodge_cooldown=0.0
 	last_stand_available=true
+	temporal_slow_remaining=0.0
 	# Restart safely in Human form, keeping all unlocked morphs available.
 	_form=0
 	form_name=FORMS[0]
@@ -246,6 +267,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		queue_redraw()
 		return
+	temporal_slow_remaining=maxf(0.0,temporal_slow_remaining-delta)
 	morph_lock_remaining=maxf(0.0,morph_lock_remaining-delta)
 	morph_break_flash=maxf(0.0,morph_break_flash-delta)
 	_dodge_remaining=maxf(0.0,_dodge_remaining-delta)
@@ -292,6 +314,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 9 and not ink_unlocked:
 				continue
+			if candidate == 10 and not chrono_unlocked:
+				continue
 			_form = candidate
 			break
 		form_name = FORMS[_form]
@@ -309,9 +333,10 @@ func _physics_process(delta: float) -> void:
 		_hurt_time=maxf(_hurt_time,DODGE_DURATION)
 	# Gravity Beast has lighter effective gravity and larger jumps in air.
 	var aquatic_boost := 1.75 if water_swimming and _form == 6 else 1.0
-	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost, delta * 2300.0 * aquatic_boost)
+	var slow_factor:float=TEMPORAL_SLOW_FACTOR if temporal_slow_remaining>0 else 1.0
+	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost*slow_factor, delta * 2300.0 * aquatic_boost*slow_factor)
 	if _dodge_remaining>0.0:
-		velocity.x=_dodge_direction*640.0
+		velocity.x=_dodge_direction*640.0*slow_factor
 	if water_swimming:
 		# Water pockets allow full vertical movement and buoyancy, without
 		# holding jump down as repeated jump events.
@@ -342,7 +367,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = -float(JUMPS[_form]) * 0.82
 			_extra_jump = false
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
-		_attack_time = 0.25 if _form == 1 else 0.38
+		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
 		_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and _form != 0 and charge >= 100.0:
@@ -357,6 +382,10 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			10:
+				# Time Fracture: a massive pulse and fast temporal dash.
+				_strike(225.0,400.0,true)
+				velocity.x=_facing*420.0
 			9:
 				# Rewrite Reality: tear through the written space around the actor.
 				_strike(205.0,375.0,true)
@@ -502,6 +531,28 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		10:
+			# Chrono Phantom: spectral cloak with a rotating amber dial.
+			var bob:float=sin(_visual_clock*3.0)*5.0
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-24,-41+bob),Vector2(-8,-64+bob),
+				Vector2(18,-61+bob),Vector2(33,-30+bob),
+				Vector2(28,19+bob),Vector2(0,38+bob),
+				Vector2(-27,22+bob)
+			]),Color("6b5a4a"))
+			draw_circle(Vector2(0,-30+bob),24,Color("edcf95"))
+			draw_circle(Vector2(0,-30+bob),18,Color("2a303d"))
+			for hour in range(8):
+				var angle:float=TAU*float(hour)/8
+				draw_circle(Vector2(0,-30+bob)+Vector2.from_angle(angle)*14,
+					1.8,Color("efdbac"))
+			draw_line(Vector2(0,-30+bob),Vector2(8,-41+bob),
+				Color("f3d49a"),3,true)
+			for fringe in range(4):
+				var xx:float=-22+float(fringe)*14
+				draw_line(Vector2(xx,20+bob),
+					Vector2(xx+sin(_visual_clock*3+fringe)*10,47+bob),
+					Color(.82,.62,.34,.7),3,true)
 		9:
 			# Ink Demon: flowing midnight ink, written runes and white eyes.
 			var float_y:=sin(_visual_clock*3.5)*5

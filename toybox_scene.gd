@@ -81,6 +81,8 @@ func _ready() -> void:
         player.restore_gravity()
     if bool(progress.get("ink",false)):
         player.restore_ink()
+    if bool(progress.get("chrono",false)):
+        player.restore_chrono()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:

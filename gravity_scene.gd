@@ -100,6 +100,8 @@ func _ready() -> void:
         player.restore_gravity()
     if bool(progress.get("ink",false)):
         player.restore_ink()
+    if bool(progress.get("chrono",false)):
+        player.restore_chrono()
         _unlock_saved = true
     else:
         var pickup := Node2D.new()

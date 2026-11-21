@@ -87,6 +87,8 @@ func _ready() -> void:
 		player.call("restore_gravity")
 	if bool(progress.get("ink",false)):
 		player.call("restore_ink")
+	if bool(progress.get("chrono",false)):
+		player.call("restore_chrono")
 	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
