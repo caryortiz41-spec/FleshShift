@@ -1,0 +1,129 @@
+extends CharacterBody2D
+
+# Prototype-only movement and morph data. All meters use the range 0..100.
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0]
+const REACH := [66.0, 76.0, 91.0, 105.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a")]
+
+var form_name: String = "Human"
+var charge: float = 0.0
+var health: float = 100.0
+var _form: int = 0
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0]
+var _facing: float = 1.0
+var _attack_time: float = 0.0
+var _super_time: float = 0.0
+var _morph_time: float = 0.0
+var _hurt_time: float = 0.0
+var _extra_jump: bool = true
+var _spawn: Vector2
+
+func _ready() -> void:
+	add_to_group("player")
+	_spawn = global_position
+
+func _physics_process(delta: float) -> void:
+	_attack_time = maxf(0.0, _attack_time - delta)
+	_super_time = maxf(0.0, _super_time - delta)
+	_morph_time = maxf(0.0, _morph_time - delta)
+	_hurt_time = maxf(0.0, _hurt_time - delta)
+	if Input.is_action_just_pressed("morph"):
+		_form = (_form + 1) % FORMS.size()
+		form_name = FORMS[_form]
+		_morph_time = 0.4
+	if _form != 0:
+		_meters[_form] = minf(100.0, _meters[_form] + delta * 9.0)
+	charge = _meters[_form]
+	var direction := Input.get_axis("ui_left", "ui_right")
+	if absf(direction) > 0.01:
+		_facing = signf(direction)
+	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]), delta * 2300.0)
+	if is_on_floor():
+		_extra_jump = true
+	else:
+		velocity.y += 1050.0 * delta
+		if _form == 3 and Input.is_action_pressed("ui_up") and velocity.y > 70.0:
+			velocity.y = 70.0
+	if Input.is_action_just_pressed("ui_up"):
+		if is_on_floor():
+			velocity.y = -float(JUMPS[_form])
+		elif _form == 1 and _extra_jump:
+			velocity.y = -float(JUMPS[_form]) * 0.82
+			_extra_jump = false
+	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
+		_attack_time = 0.25 if _form == 1 else 0.38
+		_strike(float(DAMAGE[_form]), float(REACH[_form]), false)
+	if Input.is_action_just_pressed("super") and _form != 0 and charge >= 100.0:
+		_meters[_form] = 0.0
+		charge = 0.0
+		_super_time = 0.65
+		match _form:
+			1:
+				_strike(72.0, 230.0, false)
+				velocity.x = _facing * 640.0
+			2:
+				_strike(95.0, 185.0, true)
+			3:
+				_strike(80.0, 265.0, true)
+	move_and_slide()
+	if health <= 0.0 or global_position.y > _spawn.y + 1000.0:
+		global_position = _spawn
+		velocity = Vector2.ZERO
+		health = 100.0
+		_hurt_time = 1.0
+	queue_redraw()
+
+func take_damage(amount: float) -> void:
+	if _hurt_time > 0.0:
+		return
+	health = maxf(0.0, health - amount * (0.55 if _form == 2 else 1.0))
+	_hurt_time = 0.8
+	velocity.y = -185.0
+
+func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if not enemy is Node2D or not enemy.has_method("take_damage"):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		if offset.length() <= reach and (omnidirectional or offset.x * _facing >= -12.0):
+			enemy.take_damage(amount)
+
+func _draw() -> void:
+	var tint: Color = TINTS[_form]
+	if _hurt_time > 0.0 and int(_hurt_time * 18.0) % 2 == 0:
+		tint = Color.WHITE
+	# Different silhouettes and strong colors make form changes clear without art assets.
+	match _form:
+		0:
+			draw_circle(Vector2(0, -16), 8, tint)
+			draw_rect(Rect2(-9, -8, 18, 20), tint)
+			draw_line(Vector2(-4, 10), Vector2(-6, 22), tint, 5)
+			draw_line(Vector2(4, 10), Vector2(7, 22), tint, 5)
+		1:
+			draw_colored_polygon(PackedVector2Array([Vector2(-13,-13), Vector2(-7,-27), Vector2(0,-19), Vector2(9,-27), Vector2(14,-9), Vector2(8,15), Vector2(-12,18)]), tint)
+			draw_circle(Vector2(_facing * 12,-9), 7, tint)
+			draw_line(Vector2(-10,10), Vector2(-_facing*25,0), tint, 5)
+			draw_line(Vector2(-8,12), Vector2(-11,23), tint, 6)
+			draw_line(Vector2(8,12), Vector2(9,23), tint, 6)
+		2:
+			draw_rect(Rect2(-13,-20,26,37), tint)
+			draw_rect(Rect2(-22,-11,8,23), tint.darkened(0.18))
+			draw_rect(Rect2(14,-11,8,23), tint.darkened(0.18))
+			draw_rect(Rect2(-12,15,10,9), tint)
+			draw_rect(Rect2(2,15,10,9), tint)
+			draw_circle(Vector2(0,-3), 6, Color("e9f8b0"))
+		3:
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
+			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
+			draw_colored_polygon(PackedVector2Array([Vector2(-8,12),Vector2(0,28),Vector2(8,12)]), Color("fff0a0"))
+	draw_circle(Vector2(_facing * 4,-14), 2.5, Color("152031"))
+	if _attack_time > 0.0:
+		draw_arc(Vector2.ZERO, float(REACH[_form]) * 0.72, -0.8 if _facing > 0 else PI - 0.8, 0.8 if _facing > 0 else PI + 0.8, 18, tint.lightened(0.35), 5.0, true)
+	if _super_time > 0.0:
+		var progress := 1.0 - _super_time / 0.65
+		draw_arc(Vector2.ZERO, 30.0 + progress * 180.0, 0.0, TAU, 48, Color(tint, _super_time / 0.65), 8.0, true)
+	if _morph_time > 0.0:
+		draw_arc(Vector2.ZERO, 35.0 + (0.4 - _morph_time) * 75.0, 0.0, TAU, 36, Color(tint, _morph_time / 0.4), 5.0, true)
