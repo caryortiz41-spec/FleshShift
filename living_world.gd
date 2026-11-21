@@ -121,4 +121,3 @@ func _draw() -> void:
         draw_circle(p, throb, Color("f66c82"))
     draw_string(_font, Vector2(100, 347), "THE LIVING WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 31, Color("f0b0bb"))
     draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS  /  V0.4", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))
-    draw_string(_font, Vector2(2400, 394), "HEART REGENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffc3b8"))

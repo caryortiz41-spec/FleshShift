@@ -3,6 +3,7 @@ extends Node2D
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
+const BOSS_PRESENTATION_SCRIPT = preload("res://boss_presentation.gd")
 const BIO_HAZARD_SCRIPT = preload("res://bio_hazard.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
@@ -36,6 +37,8 @@ var _save_notice: float = 0.0
 var _checkpoint_notice: float = 0.0
 var _evolution_notice: float = 0.0
 var evolution_banner: Label
+var boss_presentation: Control
+var _boss_intro_started: bool = false
 var _previous_parasite_stage: int = 1
 
 func _ready() -> void:
@@ -99,6 +102,19 @@ func _ready() -> void:
 	evolution_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reveal_layer.add_child(evolution_banner)
 	evolution_banner.visible = false
+	var boss_layer := CanvasLayer.new()
+	boss_layer.layer = 19
+	add_child(boss_layer)
+	boss_presentation = Control.new()
+	boss_presentation.name = "BossPresentation"
+	boss_presentation.set_script(BOSS_PRESENTATION_SCRIPT)
+	boss_layer.add_child(boss_presentation)
+	boss_presentation.intro_finished.connect(_begin_boss_fight)
+
+func _begin_boss_fight() -> void:
+	var boss := get_tree().get_first_node_in_group("boss")
+	if is_instance_valid(boss):
+		boss.encounter_active = true
 
 func _process(delta: float) -> void:
 	_save_notice = maxf(0.0, _save_notice - delta)
@@ -116,6 +132,14 @@ func _process(delta: float) -> void:
 		get_tree().reload_current_scene()
 		return
 	_update_progress()
+	if bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 2350.0 and Input.is_key_pressed(KEY_B):
+		_replay_boss()
+	var boss := get_tree().get_first_node_in_group("boss")
+	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 2350.0:
+		_boss_intro_started = true
+		boss_presentation.start_intro()
+	if is_instance_valid(boss) and _boss_intro_started:
+		boss_presentation.set_boss_health(float(boss.health), float(boss.max_health))
 	var form: String = str(player.get("form_name"))
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
@@ -133,14 +157,13 @@ func _process(delta: float) -> void:
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
-	if bool(progress["boss_defeated"]):
-		status_label.text = "HEART REGENT DEFEATED  /  +25 PERMANENT MAX HEALTH"
+	if bool(progress["boss_defeated"]) and not _had_boss:
+		status_label.text = "HEART REGENT DEFEATED  /  +25 MAX HEALTH  /  At arena: B to replay"
 	elif remaining == 0:
 		status_label.text = "ARENA CLEARED"
 	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
 	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
-		var boss: Node = get_tree().get_first_node_in_group("boss")
 		var enraged: bool = int(boss.get("phase")) == 2
 		status_label.text = "HEART REGENT PHASE II: Dodge red slam and wide PINK pulse!" if enraged else "HEART REGENT: J attack / L super; dodge RED ring. Enrages at half health."
 	else:
@@ -171,6 +194,7 @@ func _update_progress() -> void:
 			_save_game()
 	if _had_boss and get_tree().get_nodes_in_group("boss").is_empty():
 		_had_boss = false
+		boss_presentation.explode()
 		progress["boss_defeated"] = true
 		player.call("apply_boss_reward")
 		_save_game()
@@ -244,6 +268,15 @@ func _spawn_boss(pos: Vector2) -> void:
 	boss.position = pos
 	add_child(boss)
 	boss.defeated.connect(_on_enemy_defeated)
+
+func _replay_boss() -> void:
+	# Replay is temporary: the original permanent victory reward stays saved.
+	if _had_boss or not bool(progress["boss_defeated"]):
+		return
+	_spawn_boss(Vector2(2725, 467))
+	_had_boss = true
+	_boss_intro_started = false
+	boss_presentation.reset_presentation()
 
 func _on_enemy_defeated(xp: int) -> void:
 	if not bool(player.get("parasite_unlocked")):

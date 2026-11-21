@@ -11,6 +11,7 @@ var _hurt_flash: float = 0.0
 var _attack_cooldown: float = 1.6
 var _facing: float = -1.0
 var phase: int = 1
+var encounter_active: bool = false
 var _pulse_timer: float = 0.0
 var _pulse_warning: float = 0.0
 var _pulse_flash: float = 0.0
@@ -29,6 +30,8 @@ func _ready() -> void:
     _target = get_tree().get_first_node_in_group("player") as Node2D
 
 func _physics_process(delta: float) -> void:
+    if not encounter_active:
+        return
     _time += delta
     _hurt_flash = maxf(0.0, _hurt_flash - delta)
     _slam_flash = maxf(0.0, _slam_flash - delta)

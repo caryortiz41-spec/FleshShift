@@ -59,3 +59,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - The Heart Regent becomes enraged under 50% health: faster pursuit, stronger and larger slam attacks, and a separate telegraphed 250-unit pink shockwave every few seconds. The boss announces PHASE II above its head.
 - Variant foes grant 25/35/30 Parasite evolution XP respectively; existing boss, checkpoint, save, and controller systems remain compatible.
 - New enemy/hazard types are still procedural prototypes and will receive deeper art, attack anticipation, and level-tuning passes later.
+
+## v0.8 Heart Regent cinematic presentation
+- Approaching the boss arena (x >= 2350) starts an angled, glowing HEART REGENT title sliding in from the left.
+- The title rests at screen center, then shrinks/moves to the upper right. The boss becomes active when the title finishes docking.
+- A live health meter is drawn ABOVE the docked boss name. When defeated, meter and title shatter into drifting fragments and vanish.
+- Misleading static HEART REGENT text has been removed from the background.
+- If the boss was previously defeated, go to the far-right arena and press keyboard B to replay it; saved victory and +25 maximum HP remain intact. The same animation plays during replay.
+- No purchased art or font assets; lettering is skewed using the native CanvasItem transform.
