@@ -256,3 +256,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Checkpoints and the new morph and victory are saved using additional keys in the existing save version, preserving old worlds and saves. World IV's completion screen now offers ENTER to World V and ESC to return to World III. World V concludes with a teaser for World VI, the Library of Lost Realities.
 - World V is a first playable game slice, not the finished gravity art/mechanics pass. Playtest gravity-field traversal, fight readability and boss difficulty before tuning or building World VI.
 - All five worlds pass startup tests. Integration tests covered nine enemies, boss spawning, the ninth form, pickup persistence, gravity-field activation, aimed projectiles and dodging, checkpoint saving, Monarch silhouette, phase two, victory saving and world completion. Save backup restored after testing.
+
+## v3.1 — Inverted Monarch cinematic entrance
+- World V's Monarch is hidden before the player reaches the boss arena at x2880. The kingdom fractures with floating palace debris and luminous gravity rings as the Monarch falls from the inverted ceiling.
+- Over a 3.3-second arrival, the massive royal silhouette begins **upside down and distant**, rotates through 180 degrees, grows to full scale, then lands with a violet gravitational shockwave.
+- Only after the Monarch lands does the existing chrome **THE INVERTED MONARCH** title animate and dock. The boss remains invulnerable and unable to attack throughout the cinematic and title, then begins its original two-phase fight.
+- Arrival triggers again on fresh visits; saved boss victories, checkpoints, form unlocks, Lime Bomb behavior and existing attacks remain unchanged.
+- Tests confirmed pre-encounter hidden state, start trigger, suspended combat during descent and title, correct landing position/orientation, impact effect, boss activation and saved defeat. Saved progress was backed up and restored.

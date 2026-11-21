@@ -1,5 +1,11 @@
 extends Node2D
 signal defeated(xp: int)
+signal entrance_finished
+const ENTRANCE_DURATION := 3.3
+var entrance_playing := false
+var entrance_elapsed := 0.0
+var entrance_complete := false
+var _throne_position := Vector2.ZERO
 const MAX_HEALTH := 610.0
 var health: float=MAX_HEALTH
 var active:=false
@@ -14,9 +20,47 @@ func _ready()->void:
     add_to_group("enemy")
     add_to_group("gravity_boss")
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
+    _throne_position=position
+    visible=false
+
+func begin_entrance() -> void:
+    if entrance_playing or entrance_complete:
+        return
+    entrance_playing=true
+    entrance_elapsed=0.0
+    visible=true
+    position=_throne_position+Vector2(0,-640)
+    rotation=PI
+    scale=Vector2(.48,.48)
+    queue_redraw()
+
+func _advance_entrance(delta: float) -> void:
+    entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+    var t: float=entrance_elapsed/ENTRANCE_DURATION
+    # Inverted silhouette appears high overhead before rotating downward.
+    var turn: float=clampf((t-.18)/.52,0,1)
+    turn=turn*turn*(3-2*turn)
+    rotation=PI*(1-turn)
+    scale=Vector2.ONE*lerpf(.48,1.0,turn)
+    var fall: float=clampf((t-.28)/.57,0,1)
+    fall=1.0-pow(1.0-fall,3)
+    var overshoot: float=26.0*sin((t-.84)*PI/.16) if t>.84 and t<1.0 else 0.0
+    position=_throne_position+Vector2(0,lerpf(-640,0,fall)+overshoot)
+    if t>=1.0:
+        entrance_playing=false
+        entrance_complete=true
+        rotation=0.0
+        scale=Vector2.ONE
+        position=_throne_position
+        entrance_finished.emit()
+
 func _process(delta: float)->void:
     clock+=delta
     flash=maxf(0,flash-delta)
+    if entrance_playing:
+        _advance_entrance(delta)
+        queue_redraw()
+        return
     if not active:
         queue_redraw()
         return

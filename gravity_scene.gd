@@ -1,5 +1,5 @@
 extends Node2D
-## World IV first playable horizontal fungal kingdom.
+## World V: The Upside-Down Kingdom with a cinematic falling throne.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://gravity_world.gd")
 const FOE = preload("res://gravity_enemy.gd")
@@ -40,6 +40,9 @@ var super_bar: ProgressBar
 var _checkpoint := 0
 var _checkpoint_lanterns: Array[Node2D] = []
 var _boss_started := false
+var _entrance_clock := 0.0
+var _impact_flash := 0.0
+var _entrance_impact_done := false
 var _boss_dead := false
 var _stage_complete := false
 var _victory_notice := 0.0
@@ -110,6 +113,7 @@ func _ready() -> void:
     monarch.position = Vector2(3150,481)
     add_child(monarch)
     monarch.defeated.connect(_on_monarch_defeated)
+    monarch.entrance_finished.connect(_on_monarch_entrance_finished)
     camera = Camera2D.new()
     camera.position = Vector2(0,-94)
     camera.position_smoothing_enabled = true
@@ -193,8 +197,14 @@ func _on_foe_defeated(xp: int) -> void:
         progress["parasite_xp"]=player.parasite_xp
         PROGRESS.save_progress(progress)
 
+func _on_monarch_entrance_finished() -> void:
+    # Hold the first attack until the chrome boss title docks.
+    if not _boss_dead:
+        boss_ui.start_intro()
+
 func _start_boss_combat() -> void:
-    monarch.active=true
+    if is_instance_valid(monarch) and monarch.entrance_complete:
+        monarch.active=true
 
 func _on_monarch_defeated(_xp: int) -> void:
     _boss_dead=true
@@ -236,6 +246,13 @@ func _process(delta: float) -> void:
     _victory_notice=maxf(0.0,_victory_notice-delta)
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _field_clock+=delta
+    if _boss_started and not _boss_dead and is_instance_valid(monarch):
+        if monarch.entrance_playing:
+            _entrance_clock=monarch.entrance_elapsed
+            if not _entrance_impact_done and _entrance_clock>=2.85:
+                _entrance_impact_done=true
+                _impact_flash=1.1
+        _impact_flash=maxf(0.0,_impact_flash-delta)
     
     if player.gravity_unlocked and not _unlock_saved:
         _unlock_saved=true
@@ -257,7 +274,8 @@ func _process(delta: float) -> void:
             break
     if not _boss_started and player.global_position.x>=2880.0:
         _boss_started=true
-        boss_ui.start_intro()
+        _entrance_impact_done=false
+        monarch.begin_entrance()
     if _boss_started and is_instance_valid(monarch):
         boss_ui.set_boss_health(monarch.health,monarch.MAX_HEALTH)
     if Input.is_action_just_pressed("pause"):
@@ -280,6 +298,8 @@ func _process(delta: float) -> void:
     status_label.text="THE UPSIDE-DOWN KINGDOM / T: SPORE EMPIRE / E: EXIT AFTER MONARCH"
     if _unlock_notice>0:
         status_label.text="GRAVITY BEAST UNLOCKED! PRESS 9 / L GRAVITY COLLAPSE"
+    elif _boss_started and not _boss_dead and monarch.entrance_playing:
+        status_label.text="THE KINGDOM IS TURNING... THE INVERTED MONARCH DESCENDS!"
     elif _boss_started and not _boss_dead:
         status_label.text="THE INVERTED MONARCH / J ATTACK / L SUPER / EVADE GRAVITY RINGS"
     elif _victory_notice>0:
@@ -323,6 +343,30 @@ func _unhandled_key_input(event: InputEvent) -> void:
         get_tree().call_deferred("change_scene_to_file","res://spore.tscn")
 
 func _draw() -> void:
+    if _boss_started and is_instance_valid(monarch) and not _boss_dead:
+        # The palace peels away from its own ceiling as the throne falls.
+        if monarch.entrance_playing:
+            var t: float=monarch.entrance_elapsed/monarch.ENTRANCE_DURATION
+            var pulse: float=.36+.25*sin(_field_clock*13.0)
+            for i in range(8):
+                var x: float=2900.0+float(i)*63.0
+                var drop: float=t*245.0*(.65+float(i%3)*.16)
+                draw_colored_polygon(PackedVector2Array([
+                    Vector2(x,-145+drop),Vector2(x+18,-168+drop),
+                    Vector2(x+36,-144+drop),Vector2(x+30,-109+drop),
+                    Vector2(x+8,-112+drop)
+                ]),Color(.78,.69,1,.32))
+            for ring in range(3):
+                var radius: float=145.0+float(ring)*80.0+t*180.0
+                draw_arc(Vector2(3150,8),radius,PI*.09,PI*.91,58,
+                    Color(.83,.65,1,pulse*(1-t)),3.5,true)
+        if _impact_flash>0.0:
+            var intensity: float=_impact_flash/1.1
+            draw_circle(Vector2(3150,495),315*(1-intensity)+55,
+                Color(.88,.68,1,.19*intensity))
+            for ring in range(4):
+                draw_arc(Vector2(3150,510),110+float(ring)*85+(1-intensity)*270,
+                    PI*.12,PI*.88,70,Color(.92,.74,1,.6*intensity),5,true)
     for i in range(GRAVITY_FIELDS.size()):
         var region: Rect2=GRAVITY_FIELDS[i]
         var intensity:=.6+.25*sin(_field_clock*3.0+i)

@@ -88,3 +88,6 @@ Violet Volt Jellies announce a ranged attack with glowing rings and twin aiming 
 
 ## v3.0 — World V: The Upside-Down Kingdom
 First playable horizontal traversal prototype under an inverted royal city, with upward gravity currents, floating architecture, curving sentry projectiles and the Inverted Monarch's two telegraphed attacks. The Gravity Beast (ninth morph) has a higher jump, low gravity, and the charged Gravity Collapse radial attack. The Monarch is defeatable on each visit; the victory flag, new morph and checkpoints persist. Enter from World IV's completion screen. World VI remains planned, not playable.
+
+## v3.1 — Inverted Monarch entrance
+The upside-down throne seems part of the castle ceiling until the player's arrival. The ceiling breaks, crown and armor rotate right-side-up during a long fall, and the giant Monarch slams into the courtyard. Expanding violet gravity rings punctuate the landing, then the chrome boss title flies in and docks. Combat begins after the title—not during the spectacle. This establishes the standard for bespoke World V boss presentation.
