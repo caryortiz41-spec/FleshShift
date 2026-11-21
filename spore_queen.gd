@@ -225,6 +225,7 @@ func _draw() -> void:
         var x := -140.0+float(i)*35.0
         draw_line(Vector2(x,0),Vector2(x+sin(clock*(7 if ceiling_mode else 2)+i)*23,45),
             Color("7bab73"),6,true)
+    _draw_queen_anatomy()
     if warning>0:
         var intensity := .35+.3*sin(clock*17)
         if pattern==0:
@@ -234,3 +235,60 @@ func _draw() -> void:
             draw_arc(Vector2.ZERO,280,0,TAU,70,Color(.82,1,.44,intensity),6,true)
     draw_rect(Rect2(-145,-323,290,11),Color("14241a"))
     draw_rect(Rect2(-142,-320,284*health/MAX_HEALTH,5),glow)
+
+# v13.8 — purely decorative, articulated fungal queen structures.
+func _draw_queen_anatomy()->void:
+    var beat:float=sin(clock*3.7)*7
+    var scuttle:float=sin(ceiling_crawl_clock*7)*8
+    var rage:float=1.0 if phase==2 else 0.0
+    # Segmented long climbing extremities support her existing ceiling move.
+    for side in [-1.0,1.0]:
+        for limb in range(3):
+            var y:float=-93+limb*32
+            var elbow:=Vector2(side*(136+limb*16),y-18+scuttle)
+            var claw:=Vector2(side*(164+limb*18),y-72+beat*.6)
+            draw_line(Vector2(side*94,y),elbow,Color("506a59"),10,true)
+            draw_circle(elbow,6,Color("bfd4a0"))
+            draw_line(elbow,claw,Color("94b080"),7,true)
+            for talon in range(3):
+                draw_line(claw,claw+Vector2(side*(9+talon*6),
+                    -11-talon*6),Color("e0e8c2"),2.7,true)
+    # A scalloped canopy made of irregular fungal plates and soft pores.
+    for plate in range(9):
+        var x:float=-127+plate*32
+        var y:float=-236+sin(float(plate)*1.7)*11+beat*.23
+        draw_arc(Vector2(x,y),20,PI*1.04,PI*1.96,16,
+            Color("e3a0db"),4,true)
+        for pore in range(3):
+            draw_circle(Vector2(x-9+pore*8,y+8+sin(clock*2+pore)*2),
+                2.6+rage,Color("dcf5aa"))
+    # The grotesque underside is a breathing set of gill frills and blisters.
+    for gill in range(8):
+        var x:float=-105+gill*30
+        var swell:float=sin(clock*2.9+gill*.7)*5
+        draw_line(Vector2(x,-138),Vector2(x+swell,-98+beat*.2),
+            Color("b9d69c"),4,true)
+        draw_circle(Vector2(x+swell,-98+beat*.2),5+rage*2,
+            Color("e0f6a9"))
+    # Three asymmetric eyes open under the cap; the middle one swells.
+    for eye in range(3):
+        var x:float=-63+eye*63
+        var radius:float=10+absf(sin(clock*2.4+eye))*3
+        draw_circle(Vector2(x,-86),radius,Color("162a26"))
+        draw_circle(Vector2(x+sin(clock+eye)*2,-86),5.3,
+            Color("e7ffa6"))
+    var gape:float=6+absf(sin(clock*3.2))*8
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-39,-46),Vector2(39,-46),
+        Vector2(25,-45+gape),Vector2(-25,-45+gape)]),Color("273a2c"))
+    for tooth in range(9):
+        var xx:float=-32+tooth*8
+        draw_line(Vector2(xx,-46),Vector2(xx+3,-40+gape*.4),
+            Color("d6edb4"),2.5,true)
+    if ceiling_mode:
+        # Climbing limbs angle outward and luminescent spore dust falls.
+        for particle in range(12):
+            var phase_angle:float=fposmod(clock*.35+particle*.13,1)
+            var x:float=-135+particle*25
+            draw_circle(Vector2(x,-34+phase_angle*65),3*(1-phase_angle)+1,
+                Color(.68,1,.55,.52*(1-phase_angle)))

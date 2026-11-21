@@ -152,6 +152,7 @@ func _draw()->void:
         Vector2(26,-233+pulse),Vector2(59,-278+pulse-mantle*.5),
         Vector2(78,-217+pulse)
     ]),Color("d9c3f5"))
+    _draw_monarch_anatomy()
     if warning>0:
         if pattern==0:
             draw_rect(Rect2(-330,-140,660,280),Color(.77,.51,1,.15))
@@ -159,3 +160,58 @@ func _draw()->void:
             draw_arc(Vector2.ZERO,260,0,TAU,64,Color(.85,.73,1,.6),5,true)
     draw_rect(Rect2(-142,-322,284,12),Color("241e37"))
     draw_rect(Rect2(-139,-319,278*health/MAX_HEALTH,6),Color("dbb9ff"))
+
+# v13.8 — ornate gravity-cursed royal anatomy, without touching attack logic.
+func _draw_monarch_anatomy()->void:
+    var floating:float=sin(inversion_clock)*6
+    var cloak:float=sin(mantle_clock)*13
+    var charged:float=clampf(warning/.95,0,1)
+    # Floating crown fragments orbit at different heights above the old crown.
+    for shard in range(9):
+        var theta:float=TAU*shard/9+court_clock*.42
+        var dir:Vector2=Vector2.from_angle(theta)
+        var origin:Vector2=Vector2(0,-252)+dir*(68+sin(clock*2+shard)*8)
+        draw_colored_polygon(PackedVector2Array([
+            origin+Vector2(-5,-10),origin+Vector2(5,-5),
+            origin+Vector2(1,11)]),
+            Color(.82,.72,1,.45+charged*.25))
+    # Gold inlay and broken marble breastplate, breathing in two directions.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*21,-193+floating),
+            Vector2(side*77,-199+cloak*.3),
+            Vector2(side*91,-134),Vector2(side*42,-107)]),
+            Color("4f4a76"))
+        for engraved in range(4):
+            var y:float=-182+engraved*17+floating*.2
+            draw_line(Vector2(side*39,y),Vector2(side*(72-engraved*4),y+7),
+                Color("d5c7fc"),2,true)
+        # Hanging gravity-broken cape ribbons flutter independently.
+        for ribbon in range(4):
+            var x:float=side*(82+ribbon*12)
+            draw_line(Vector2(side*70,-169),
+                Vector2(x+sin(mantle_clock*.7+ribbon)*14,-23-ribbon*7),
+                Color(.49,.41,.73,.65),5,true)
+    # Faceplate with multiple sockets, an angular nose and toothed mouth.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-35,-197+floating),Vector2(-19,-219+floating),
+        Vector2(23,-219+floating),Vector2(37,-196+floating),
+        Vector2(24,-153+floating),Vector2(-24,-153+floating)]),
+        Color("373047"))
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*16,-190+floating),10,Color("17182d"))
+        draw_circle(Vector2(side*16,-190+floating),5+charged*2,
+            Color("e5c1fa"))
+    var speaking:float=2+absf(sin(court_clock*3))*4
+    draw_line(Vector2(-18,-167+floating),
+        Vector2(18,-167+floating+speaking),Color("b7a3e0"),4,true)
+    for fang in range(6):
+        var x:float=-15+fang*6
+        draw_line(Vector2(x,-166+floating),Vector2(x+2,-160+speaking*.4+floating),
+            Color("f1e4ff"),2,true)
+    if phase==2:
+        # Coronation by reversed gravity: inverted slivers gather below.
+        for shard in range(7):
+            var x:float=-112+shard*36
+            draw_line(Vector2(x,-12),Vector2(x+sin(clock+shard)*9,29),
+                Color(.76,.5,1,.47),3,true)

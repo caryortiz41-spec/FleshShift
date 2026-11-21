@@ -191,6 +191,7 @@ func _draw()->void:
         var x:float=-115+float(i)*28
         draw_line(Vector2(x,-62),Vector2(x+sin(clock*2+i)*18,-8),
             Color(.75,.65,.95,.65),3,true)
+    _draw_author_anatomy()
     if warning>0:
         if pattern==0:
             draw_rect(Rect2(-345,-135,690,270),Color(.63,.41,1,.17))
@@ -198,3 +199,58 @@ func _draw()->void:
             draw_arc(Vector2.ZERO,270,0,TAU,62,Color(.83,.75,1,.62),5,true)
     draw_rect(Rect2(-145,-320,290,12),Color("201a36"))
     draw_rect(Rect2(-141,-316,282*health/MAX_HEALTH,6),Color("d4baf7"))
+
+# v13.8 — levitating manuscript anatomy and a vicious living quill crown.
+func _draw_author_anatomy()->void:
+    var inhale:float=sin(clock*2.0)*6
+    var charge:float=clampf(warning/.9,0,1)
+    # A floating ring of annotated pages opens around the hood.
+    for page in range(12):
+        var angle:float=TAU*page/12+clock*.28
+        var direction:Vector2=Vector2.from_angle(angle)
+        var center:Vector2=Vector2(0,-164)+direction*(121+sin(clock*3+page)*11)
+        draw_colored_polygon(PackedVector2Array([
+            center+Vector2(-9,-14),center+Vector2(7,-12),
+            center+Vector2(10,13),center+Vector2(-7,11)]),
+            Color(.79,.7,.9,.33+charge*.12))
+        for row in range(3):
+            draw_line(center+Vector2(-5,-7+row*6),
+                center+Vector2(5,-8+row*6),Color(.28,.17,.43,.55),1.3,true)
+    # Manuscript ribbons and sleeve claws stretch over the existing body.
+    for side in [-1.0,1.0]:
+        var curl:float=sin(clock*3+side)*12
+        for ribbon in range(3):
+            var offset:float=float(ribbon)*14
+            draw_line(Vector2(side*(81+offset),-153),
+                Vector2(side*(106+offset)+curl,-12+offset+inhale),
+                Color(.55,.43,.7,.68),5,true)
+        var wrist:=Vector2(side*(119+curl),-35-charge*25)
+        draw_line(Vector2(side*91,-139),wrist,Color("a88dbb"),9,true)
+        for talon in range(4):
+            draw_line(wrist,wrist+Vector2(side*(10+talon*5),
+                15+talon*5),Color("e5d7f6"),2.8,true)
+    # Quill halo pierces the hood at asymmetric angles.
+    for quill in range(7):
+        var x:float=-78+quill*26
+        var tall:float=32+quill%3*15
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x-6,-253+inhale),Vector2(x+3,-253-tall+inhale),
+            Vector2(x+10,-250+inhale)]),
+            Color("e4cafa") if quill%2==0 else Color("70587c"))
+    # Central third eye and ink splitting the author's mouth.
+    draw_circle(Vector2(0,-188+inhale),15,Color("251c38"))
+    draw_circle(Vector2(0,-188+inhale),7+charge*3,Color("e2adfc"))
+    var maw:float=6+absf(sin(ink_shift_clock*2+clock))*8+charge*8
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-32,-119),Vector2(31,-119),
+        Vector2(25,-116+maw),Vector2(-24,-116+maw)]),
+        Color("241630"))
+    for tooth in range(10):
+        var x:float=-28+tooth*6
+        draw_line(Vector2(x,-118),Vector2(x+2,-113+maw*.4),
+            Color("ebdcff"),2.3,true)
+    if phase==2:
+        for droplet in range(8):
+            var a:float=TAU*droplet/8+clock*.8
+            var point:Vector2=Vector2(0,-176)+Vector2.from_angle(a)*92
+            draw_circle(point,4,Color(.64,.39,.89,.62))

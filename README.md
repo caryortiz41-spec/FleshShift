@@ -690,3 +690,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Ocean Skywhale now has layered back scales, flexible gill ribs, massive articulated flippers, luminous organ sacs, enhanced tooth rows and escaping bioluminescent vent bubbles in its second phase. These details render in the existing cinematic breach transform rather than using a separate static image.
 - Original boss mechanics, hitboxes, saved checkpoints, health values, entrances, attack windups, warning rings and phase thresholds are unchanged. New detailed procedural methods are called from the current live boss drawing passes; this is an early boss-art polish pass, not the final fully painted character animation.
 - Added tests/first_three_boss_art_audit.gd for all three bosses, their new art hooks, original phase transitions and encounter health.
+
+## v13.8 — Spore Queen, Inverted Monarch and Unwritten Author boss anatomy
+- Spore Queen gains several pairs of articulated ceiling-crawling fungal limbs, cap ridges and pores, breathing gill sacs, three lit eyes, a predatory maw, and falling spores during the original ceiling-walk state. Existing ceiling-drop and attacks are unchanged.
+- The Inverted Monarch gains orbiting broken crown fragments, gold-inlaid royal chest plates, gravity-distorted cloak ribbons, a multi-socket faceplate and biting jaw. The original gravity fields, pulse and attack warnings remain on top.
+- Unwritten Author gains a ring of floating annotated parchment, articulated manuscript sleeves and claws, a crown of living quills, an ink-black expanding mouth and illuminated third eye. Its teleport/ink-rewrite warning is untouched.
+- All changes are additional original in-engine drawings, not replacements for collision, audio, health, saved progression or attack timing. Added tests/midworld_boss_art_audit.gd covering entrance, art hooks, and phase II thresholds.
