@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const PHOENIX_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/phoenix_ascendant_atlas.png")
+const PHOENIX_FRAME_SIZE:=Vector2(112,112)
+const PHOENIX_FRAME_COUNT:=10
 const GOLEM_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/golem_reliquary_atlas.png")
 const GOLEM_FRAME_SIZE:=Vector2(100,112)
 const GOLEM_FRAME_COUNT:=10
@@ -686,7 +689,7 @@ func _draw() -> void:
 		2:
 			_draw_golem_sprite()
 		3:
-			_draw_phoenix_art(tint)
+			_draw_phoenix_sprite()
 		4:
 			_draw_parasite_art(tint)
 		15:
@@ -1602,6 +1605,21 @@ func _draw_golem_art(tint:Color) -> void:
 		Vector2(18,-30+thud),Vector2(0,-25+thud)]),Color("6f6565"))
 	draw_line(Vector2(-12,-38+thud),Vector2(12,-38+thud),gold,5,true)
 	draw_circle(Vector2(0,-10),6,Color("fff2aa"))
+
+# Authored wingbeat, glide, flame strike and damage poses.
+func _phoenix_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*8.0))%4
+	return int(floor(_visual_clock*2.1))%2
+
+func _draw_phoenix_sprite()->void:
+	var frame:int=_phoenix_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*PHOENIX_FRAME_SIZE.x,0),PHOENIX_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(PHOENIX_PIXEL_ATLAS,Rect2(-45,-62,90,90),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_phoenix_art(tint:Color) -> void:
 	var flap:float=sin(_visual_clock*10.0)*12.0

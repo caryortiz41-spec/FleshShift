@@ -757,3 +757,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Golem now uses a distinct original ten-frame 1000x112 transparent sprite sheet instead of only procedural drawing. Its enormous carved stone body, rune-lit chest, jagged horn crown, layered shoulders, fist plates and separate heavy leg steps distinguish its movement from the Human and Wolf.
 - Frames follow idle x2, walking x4, airborne x1, massive punch x2 and hurt x1. The original damage resistance, movement stats, strike reach, super meter, and all hitboxes are unchanged.
 - tools/generate_golem_pixel_sprites.py creates its original asset locally. tests/golem_sprite_pilot_audit.gd validates all poses and active rendered punch frames.
+
+### Phoenix authored sprite milestone (2026-11-21)
+- Added original ten-pose Phoenix Ascendant pixel-art atlas and generator.
+- Phoenix renders authored wingbeat, running, flight, attack, and damage states.
+- Phoenix sprite audit validates 10 non-empty poses and unchanged combat/movement arrays.
