@@ -1,6 +1,6 @@
 # Metamorph v0.2 development build
 
-The original v0.1 baseline is preserved in Git branch `v0.1-baseline`. Current work is on `develop/v0.2`. The prototype arena now includes the Heart Regent boss near its far right end. Watch for its red radius telegraph and dodge before the slam. The full twelve-world plan is in `WORLD_BIBLE.md`.
+The original v0.1 baseline is preserved in Git branch `v0.1-baseline`. Current work is on `develop/v0.2`. The test arena has the first Living World visual pass: breathing hills, ribs, flesh platforms, spores and pulsating landmarks. The original morphs now have distinct combat and transformation visual effects. The prototype arena includes the Heart Regent boss at the far right. Watch for its red radius telegraph and dodge before the slam. These are placeholder procedural visuals, not finished sprite art. All twelve planned worlds are documented in `WORLD_BIBLE.md`.
 
 ## Original v0.1 controls and gameplay
 

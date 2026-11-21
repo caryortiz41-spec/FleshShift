@@ -1,0 +1,77 @@
+extends Node2D
+## Living World visual prototype. Original procedural drawing; no external assets.
+const WORLD_WIDTH := 2880.0
+const PLATFORMS := [
+    Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
+    Rect2(1435, 530, 1445, 140),
+    Rect2(330, 425, 145, 18), Rect2(550, 365, 170, 18),
+    Rect2(800, 415, 190, 18), Rect2(1080, 320, 185, 18),
+    Rect2(1285, 425, 195, 18), Rect2(1550, 340, 190, 18),
+    Rect2(1810, 260, 200, 18), Rect2(2070, 365, 180, 18),
+    Rect2(2375, 440, 230, 18)
+]
+var _t := 0.0
+var _font: Font
+
+func _ready() -> void:
+    _font = ThemeDB.fallback_font
+
+func _process(delta: float) -> void:
+    _t += delta
+    queue_redraw()
+
+func _draw() -> void:
+    # A night sky filled with distant floating spores and a red organic eclipse.
+    draw_rect(Rect2(0, -200, WORLD_WIDTH, 990), Color("100e20"))
+    for band in range(22):
+        var v := float(band) / 22.0
+        draw_rect(Rect2(0, -200 + band * 43, WORLD_WIDTH, 44), Color("171326").lerp(Color("50253e"), v))
+    for x in [540.0, 1680.0, 2660.0]:
+        draw_circle(Vector2(x, 90), 79.0, Color("8b3a60"))
+        draw_circle(Vector2(x + 21, 77), 73.0, Color("211528"))
+        draw_arc(Vector2(x, 90), 80.0, 0, TAU, 64, Color("ef7394"), 2.0, true)
+    for i in range(125):
+        var px := float((i * 1739 + 117) % int(WORLD_WIDTH))
+        var py := float((i * 619 + 83) % 610) - 100.0
+        var pulse := 0.45 + sin(_t * 1.2 + float(i) * 2.7) * 0.25
+        draw_circle(Vector2(px, py), 1.2 + float(i % 3), Color(0.95, 0.39, 0.56, pulse))
+    # Breath-like silhouettes suggest that the terrain is part of a vast organism.
+    for layer in range(3):
+        var ridge := PackedVector2Array([Vector2(0, 660)])
+        for i in range(33):
+            var xx := float(i * 96)
+            var yy := 280.0 + layer * 75.0 + sin(float(i) * 1.43 + layer * 2.1 + _t * (0.13 + layer * 0.07)) * (38.0 + layer * 12.0)
+            ridge.append(Vector2(xx, yy))
+        ridge.append(Vector2(3000, 790))
+        ridge.append(Vector2(0, 790))
+        draw_colored_polygon(ridge, [Color("25152d"), Color("381b36"), Color("4b293c")][layer])
+    # Vertebrae rise from the distance; each is subtly alive.
+    for x in range(95, 2920, 285):
+        var base := Vector2(float(x), 525)
+        var sway := sin(_t * 0.95 + float(x) * 0.02) * 12.0
+        draw_line(base, Vector2(float(x) + sway, 228), Color("65384d"), 23, true)
+        for j in range(4):
+            var y := float(255 + j * 55)
+            var root := float(x) + sway * (525.0 - y) / 297.0
+            draw_arc(Vector2(root, y), 45.0, 0.20, PI - 0.20, 19, Color("93516b"), 9.0, true)
+    # Sturdy collidable platforms are painted as glowing living tissue.
+    for rect in PLATFORMS:
+        draw_rect(rect, Color("3e2137"))
+        draw_rect(Rect2(rect.position, Vector2(rect.size.x, minf(rect.size.y, 12.0))), Color("8b4b60"))
+        draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), Color("da8293"), 3)
+        for xx in range(int(rect.position.x) + 25, int(rect.end.x), 75):
+            var xx_f := float(xx)
+            var y0: float = rect.position.y + 12.0
+            var y1: float = minf(rect.end.y, y0 + 55.0)
+            draw_line(Vector2(xx_f, y0), Vector2(xx_f + 17, y1), Color("a74e65"), 3, true)
+            draw_circle(Vector2(xx_f + 17, y1), 3.0, Color("dd7888"))
+    # Luminescent hearts function as visual landmarks.
+    for x in [190.0, 990.0, 2510.0]:
+        var p := Vector2(x, 453)
+        var throb := 8.0 + sin(_t * 4.0 + x) * 2.5
+        draw_line(p + Vector2(0, 26), p + Vector2(0, 66), Color("713547"), 7, true)
+        draw_circle(p, throb * 2.0, Color(0.98, 0.26, 0.39, 0.12))
+        draw_circle(p, throb, Color("f66c82"))
+    draw_string(_font, Vector2(100, 347), "THE LIVING WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 31, Color("f0b0bb"))
+    draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS  /  V0.2", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))
+    draw_string(_font, Vector2(2400, 394), "HEART REGENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffc3b8"))

@@ -127,3 +127,43 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 30.0 + progress * 180.0, 0.0, TAU, 48, Color(tint, _super_time / 0.65), 8.0, true)
 	if _morph_time > 0.0:
 		draw_arc(Vector2.ZERO, 35.0 + (0.4 - _morph_time) * 75.0, 0.0, TAU, 36, Color(tint, _morph_time / 0.4), 5.0, true)
+	_draw_combat_fx(tint)
+
+func _draw_combat_fx(tint: Color) -> void:
+	# Every morph has its own readable visual signature during attacks and supers.
+	if _morph_time > 0.0:
+		var wave := (0.4 - _morph_time) * 2.5
+		for i in range(12):
+			var angle := TAU * float(i) / 12.0 + wave * 2.0
+			var start := Vector2.from_angle(angle) * (23.0 + wave * 36.0)
+			var finish := start + Vector2.from_angle(angle) * (12.0 + wave * 23.0)
+			draw_line(start, finish, Color(tint, _morph_time / 0.4), 3.0, true)
+	if _attack_time > 0.0:
+		match _form:
+			1: # Wolf claws
+				for i in range(3):
+					var x := _facing * (32.0 + float(i) * 9.0)
+					draw_line(Vector2(x, -26), Vector2(x + _facing * 19.0, 13), Color("b9d9ff"), 3.0, true)
+			2: # Golem shock fractures
+				for i in range(4):
+					var x := _facing * (28.0 + float(i) * 15.0)
+					draw_line(Vector2(x, 24), Vector2(x + _facing * 6.0, 9 - float(i % 2) * 9.0), Color("f2c887"), 4.0, true)
+			3: # Phoenix embers
+				for i in range(6):
+					var x := _facing * (30.0 + float(i) * 13.0)
+					draw_circle(Vector2(x, -17.0 + sin(float(i) * 2.0) * 14.0), 4.0, Color("ffb457"))
+	if _super_time > 0.0:
+		var power := _super_time / 0.65
+		match _form:
+			1:
+				for i in range(5):
+					draw_line(Vector2(-_facing * (12.0 + i * 12.0), -30 + i * 12), Vector2(-_facing * (58.0 + i * 17.0), -30 + i * 12), Color(0.45, 0.76, 1.0, power), 4.0, true)
+			2:
+				for i in range(8):
+					var a := TAU * float(i) / 8.0
+					draw_line(Vector2.from_angle(a) * 50.0, Vector2.from_angle(a) * 155.0, Color(0.96, 0.72, 0.4, power), 6.0, true)
+			3:
+				for i in range(12):
+					var a := TAU * float(i) / 12.0
+					var pos := Vector2.from_angle(a) * (60.0 + 40.0 * (1.0 - power))
+					draw_circle(pos, 8.0 * power + 2.0, Color(1.0, 0.44 + float(i % 3) * 0.1, 0.12, power))

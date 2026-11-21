@@ -3,6 +3,7 @@ extends Node2D
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
+const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
 	Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
@@ -22,6 +23,11 @@ var status_label: Label
 var ability_label: Label
 
 func _ready() -> void:
+	var scenery := Node2D.new()
+	scenery.name = "LivingWorld"
+	scenery.set_script(LIVING_WORLD_SCRIPT)
+	scenery.z_index = -5
+	add_child(scenery)
 	_register_controls()
 	for platform in PLATFORMS:
 		_make_platform(platform)
@@ -207,49 +213,3 @@ func _bar(parent: Control, color: Color) -> ProgressBar:
 	parent.add_child(bar)
 	return bar
 
-func _draw() -> void:
-	# Original procedural artwork: layers of night sky, mountains and ruins.
-	draw_rect(Rect2(0, -150, WORLD_WIDTH, 850), Color("161827"))
-	for band in range(24):
-		var tint := Color("131525").lerp(Color("544052"), float(band) / 24.0)
-		draw_rect(Rect2(0, -150 + band * 30, WORLD_WIDTH, 31), tint)
-	for x in [280, 1210, 2160]:
-		draw_circle(Vector2(x, 100), 56, Color("e5cbae"))
-		draw_circle(Vector2(x + 15, 91), 52, Color("292539"))
-	for i in range(120):
-		var star_x: float = float((i * 1777) % WORLD_WIDTH)
-		var star_y: float = float((i * 71) % 300) - 100.0
-		draw_circle(Vector2(star_x, star_y), 1.0 + float(i % 3) * 0.35, Color(0.86, 0.8, 0.73, 0.48))
-	for layer in range(3):
-		var ridge := PackedVector2Array([Vector2(0, 560)])
-		for i in range(31):
-			var xx := float(i * 100)
-			var yy := 295.0 + layer * 58.0 + sin(i * 1.76 + layer * 3) * 72 + cos(i * 0.7) * 31
-			ridge.append(Vector2(xx, yy))
-		ridge.append(Vector2(3000, 700))
-		ridge.append(Vector2(0, 700))
-		draw_colored_polygon(ridge, [Color("343044"), Color("292739"), Color("222334")][layer])
-	for x in range(160, WORLD_WIDTH, 240):
-		var tower_h := float(100 + (x * 13) % 150)
-		var top := 530.0 - tower_h
-		draw_rect(Rect2(x, top, 65, tower_h), Color("282c39"))
-		for j in range(3):
-			draw_rect(Rect2(x + j * 24, top - 14, 16, 14), Color("282c39"))
-		draw_rect(Rect2(x + 25, top + 35, 14, 42), Color("151924"))
-		draw_arc(Vector2(x + 32, top + 35), 7, PI, TAU, 10, Color("151924"), 14)
-	for rect in PLATFORMS:
-		draw_rect(rect, Color("262836"))
-		draw_rect(Rect2(rect.position, Vector2(rect.size.x, minf(rect.size.y, 9.0))), Color("727079"))
-		draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), Color("aaa28c"), 2)
-		if rect.size.y > 60:
-			for x in range(int(rect.position.x), int(rect.end.x), 64):
-				draw_line(Vector2(x, rect.position.y + 12), Vector2(x + 20, rect.position.y + 75), Color("3c3c46"), 2)
-	# Wayfinding and a distant shrine make the test area feel intentional.
-	for marker in [Vector2(190, 520), Vector2(990, 520), Vector2(2510, 520)]:
-		draw_rect(Rect2(marker - Vector2(3, 65), Vector2(6, 65)), Color("77604c"))
-		draw_circle(marker - Vector2(0, 65), 22, Color(0.95, 0.57, 0.3, 0.10))
-		draw_circle(marker - Vector2(0, 65), 9, Color("e0a156"))
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(96, 360), "THE HOLLOW KEEP", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("d2bd9e"))
-	draw_string(font, Vector2(96, 384), "TRIAL GROUNDS  /  V0.1", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("a19a9e"))
-	draw_string(font, Vector2(2410, 390), "THE ANCIENT SHRINE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("d2bd9e"))
