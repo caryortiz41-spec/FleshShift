@@ -188,3 +188,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Failed disk saves report an error instead of falsely claiming success. Gamepad bindings remain untouched.
 - The feedback text area was enlarged so the actual changes are readable.
 - A headless menu test changed Attack to H, confirmed visible custom highlighting, restored J plus both jump keys, verified the saved config, and verified the already-default message. Existing user controls config was backed up and restored during testing.
+
+## v1.9 — Skywhale replay fix
+- A saved Skywhale victory previously suppressed the boss on repeat World III visits. It now spawns every visit and performs its complete background-water breach, title and combat sequence.
+- The World III exit unlocks only once the boss is beaten on that visit. Existing saved victories and other progress remain preserved; no duplicate unlock reward.
+- Headless integration test confirmed spawn despite a saved victory, breach, fight, re-defeat and final exit. Original save was restored after testing.

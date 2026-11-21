@@ -101,10 +101,9 @@ func _ready() -> void:
     player.add_child(camera)
     camera.make_current()
     _make_hud()
-    if not bool(progress.get("skywhale_defeated",false)):
-        _spawn_skywhale()
-    else:
-        _boss_dead = true
+    # A saved victory is permanent progression, not a reason to remove the
+    # boss from repeat visits. Always stage the complete Skywhale encounter.
+    _spawn_skywhale()
     var boss_layer := CanvasLayer.new()
     boss_layer.layer = 19
     add_child(boss_layer)
