@@ -27,6 +27,19 @@ Creative direction approved 2026-11-21
 
 Names, boss concepts and mechanics above are design seeds, not finished or implemented content.
 
+## World III — The Ocean Above: vertical ascent and background leviathans
+- **Vertical progression:** A player-controlled bottom-to-top platforming world, not forced autoscrolling. The camera tracks upward from drowned ruins through floating water pockets and inverted waterfalls to the ocean suspended above the sky. Occasional rising-water challenges can add urgency.
+- **Signature traversal:** Airborne pools of water allow free-direction swimming while ordinary platforms retain grounded movement. The Abyssal Leviathan morph swims and launches upward through water, with **Tsunami Drop** as its super.
+- **Ambient sea monster parade:** Multiple *distinct*, colossal and unsettling sea creatures appear at **random intervals, heights, directions, scales and distances**, floating or swimming across the deep parallax background. These are not only palette swaps:
+  - **The Hollowjaw:** an immense eel with an unhinged, glowing-toothed mouth that passes close enough to eclipse scenery
+  - **The Bellmother:** a monstrous translucent jellyfish, trailing luminous tendrils and dangling indistinct shapes
+  - **The Ribcage Titan:** a skeletal whale/ancient carcass with hollow ribs and strange lights moving inside
+  - **The Many-Eyed Manta:** an impossibly wide ray covered in blinking eyes that briefly watches the player
+  - **The Lantern Angler:** a distant black shape whose enormous lure appears long before its body
+- **Presentation:** Strong silhouettes, different movement signatures, slow far-off crossings and occasional sudden near-background glides. Some emerge only partly from clouds or water so their size remains unknowable. Sparse glowing highlights and muffled ambience distinguish the creatures from the small foreground enemies.
+- **Fairness:** These crossings are atmospheric and **non-colliding by default**, like the Toybox ghost train. If a creature ever becomes a hazard, make it a separate, clearly warned scripted encounter with reliable dodge windows rather than surprise random damage.
+- **Boss:** The Skywhale must remain visually identifiable and distinct from the ambient monsters. The final ascent culminates in a dramatic boss confrontation at the inverted ocean.
+
 ## Scope targets
 - Full vision: 12 worlds, approximately 3 distinct morphs per world (36 total), each with one rechargeable super; minimum 12 major bosses.
 - v0.1 already playable: four sandbox forms, 7 spirits, simple HUD and side-scrolling controls.
