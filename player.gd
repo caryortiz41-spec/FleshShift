@@ -133,6 +133,26 @@ func unlock_parasite() -> void:
 	_morph_time = 0.4
 	charge = _meters[_form]
 
+func select_hero(index: int) -> bool:
+	if index<0 or index>=FORMS.size():
+		return false
+	if index==4 and not parasite_unlocked:
+		return false
+	if index==5 and not windup_unlocked:
+		return false
+	if index==6 and not leviathan_unlocked:
+		return false
+	if index==7 and not spore_unlocked:
+		return false
+	if _form==index:
+		return true
+	_form=index
+	form_name=FORMS[_form]
+	_morph_time=0.4
+	charge=_meters[_form]
+	queue_redraw()
+	return true
+
 func _physics_process(delta: float) -> void:
 	if transport_locked:
 		velocity = Vector2.ZERO
@@ -158,6 +178,11 @@ func _physics_process(delta: float) -> void:
 	if camera != null:
 		camera.offset = Vector2(sin(_visual_clock * 78.0), cos(_visual_clock * 105.0)) * (_shake_time * 8.0)
 	evolution_flash = maxf(0.0, evolution_flash - delta)
+	# Number row 1–8 directly selects the corresponding hero; K still cycles.
+	# Ignore locked forms rather than silently changing to another hero.
+	for slot in range(FORMS.size()):
+		if Input.is_action_just_pressed(StringName("hero_%d" % (slot+1))):
+			select_hero(slot)
 	if Input.is_action_just_pressed("morph"):
 		# Cycle past locked forms instead of resetting to Human. This is
 		# especially important for an earned late-game morph on a fresh run.

@@ -44,12 +44,25 @@ static func _replace_keyboard_binding(action: StringName, key: int) -> void:
         secondary.physical_keycode = KEY_W
         InputMap.action_add_event(action, secondary)
 
+# Fixed default hero slots are separate from custom action bindings.
+# Both the number row and numpad trigger the same numbered forms.
+static func install_hero_shortcuts() -> void:
+    for i in range(8):
+        var action := StringName("hero_%d" % (i+1))
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        for key in [KEY_1+i,KEY_KP_1+i]:
+            var event := InputEventKey.new()
+            event.physical_keycode=key
+            if not InputMap.action_has_event(action,event):
+                InputMap.action_add_event(action,event)
+
 func open_menu() -> void:
     _waiting_action = ""
     _refresh()
     visible = true
     get_tree().paused = true
-    _message.text = "Select an action, then press a key. ESC always closes this menu."
+    _message.text = "1-8 switch heroes directly; K cycles. Select a key to rebind, ESC closes."
 
 func close_menu() -> void:
     _waiting_action = ""
@@ -75,6 +88,10 @@ func _input(event: InputEvent) -> void:
         return
     if key <= 0:
         _message.text = "Please use a physical keyboard key."
+        return
+    if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,
+               KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8]:
+        _message.text = "Number keys 1-8 are reserved for direct hero selection."
         return
     for action in ACTIONS:
         if action != _waiting_action and _key_for_action(action) == key:
@@ -144,7 +161,7 @@ func _refresh() -> void:
             "%s  [changed]" % OS.get_keycode_string(key))
         button.add_theme_color_override("font_color", Color("c5ffd4") if is_default else Color("ffe29a"))
     if _summary != null:
-        _summary.text = "All 7 keys use defaults (W + Space jump)" if custom_count == 0 else (
+        _summary.text = "1-8 select heroes / K cycles / 7 keys at default" if custom_count == 0 else (
             "%d customized key(s) highlighted in yellow" % custom_count)
 
 func _build_menu() -> void:
@@ -154,7 +171,7 @@ func _build_menu() -> void:
     shade.mouse_filter = Control.MOUSE_FILTER_STOP
     add_child(shade)
     _menu_panel = PanelContainer.new()
-    _menu_panel.position = Vector2(315, 29)
+    _menu_panel.position = Vector2(315, 14)
     _menu_panel.custom_minimum_size = Vector2(520, 583)
     var style := StyleBoxFlat.new()
     style.bg_color = Color("1c1d30")
@@ -177,6 +194,11 @@ func _build_menu() -> void:
     _summary.add_theme_font_size_override("font_size", 13)
     _summary.add_theme_color_override("font_color", Color("c5ffd4"))
     stack.add_child(_summary)
+    var hero_legend := Label.new()
+    hero_legend.text = "1 Human    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan"
+    hero_legend.add_theme_font_size_override("font_size",13)
+    hero_legend.add_theme_color_override("font_color",Color("bcebd0"))
+    stack.add_child(hero_legend)
     for i in range(ACTIONS.size()):
         var row := HBoxContainer.new()
         row.add_theme_constant_override("separation", 12)

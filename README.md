@@ -214,3 +214,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **Progression:** Two saving checkpoints and permanent unlock/victory fields added to the existing version-1 save format, retaining backward compatibility. World III's completion screen now offers ENTER to play World IV and ESC to return to Toybox. World IV's completion screen previews the planned World V and returns to Ocean Above.
 - A morph-cycling fix also skips unearned forms instead of blocking access to later earned forms.
 - All four worlds start without script errors. Integration tests verified the core pickup and save, nine enemies, poison immunity, checkpoints, boss intro and phase 2, victory save, player melee against the boss silhouette, Lime Bomb immunity for bosses/offscreen foes, and preserved Leviathan unlock from the user's original saved game.
+
+## v2.1 — World IV playability and hero quick-select
+- **Default direct hero selection:** 1 Human, 2 Wolf, 3 Golem, 4 Phoenix, 5 Parasite, 6 Wind-Up Warrior, 7 Abyssal Leviathan, 8 Spore Titan. The number row and numpad are supported on all four worlds. Locked heroes ignore selection; **K still cycles** unlocked heroes. Keybinding menu includes an always-visible numbered hero legend and reserves those keys when remapping ordinary controls.
+- **Smaller Lime Bomb:** its artwork is now rendered at 72% of the original v1.11 illustrated size (approximately 12% smaller than v1.12). Its flight timing, collection radius, and effects remain unchanged.
+- **World IV Spore Spitter polish:** orange targeting warning and a visible, traveling, glowing spore projectile replace the old invisible distance-based damage. Players can jump or move out of its fixed trajectory during the warning. Collision checks use a swept segment to avoid tunneling.
+- **Checkpoint visibility:** two mushroom lanterns activate as saved checkpoints are reached, and accurately light up when previously reached checkpoints are loaded.
+- The new input, saved checkpoint markers, spitter projectile dodging/hits and all four world start-ups were tested headlessly; the existing save file was restored after gameplay tests.

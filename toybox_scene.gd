@@ -181,6 +181,7 @@ func _ensure_input_actions() -> void:
         event.physical_keycode = entry[1]
         if not InputMap.action_has_event(entry[0], event):
             InputMap.action_add_event(entry[0], event)
+    CONTROLS_MENU.install_hero_shortcuts()
     CONTROLS_MENU.apply_saved_bindings()
 
 func _make_platform(rect: Rect2) -> void:

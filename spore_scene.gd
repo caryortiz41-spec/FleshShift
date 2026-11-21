@@ -11,6 +11,7 @@ const CONTROLS = preload("res://controls_menu.gd")
 const BOSS_UI = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
+const CHECKPOINT_VISUAL = preload("res://spore_checkpoint.gd")
 const WIDTH := 3400.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1390,490),Vector2(2490,490)]
 const PLATFORMS := [
@@ -37,6 +38,7 @@ var status_label: Label
 var heart: Control
 var super_bar: ProgressBar
 var _checkpoint := 0
+var _checkpoint_lanterns: Array[Node2D] = []
 var _boss_started := false
 var _boss_dead := false
 var _stage_complete := false
@@ -60,6 +62,14 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    for i in range(1,CHECKPOINTS.size()):
+        var marker := Node2D.new()
+        marker.set_script(CHECKPOINT_VISUAL)
+        marker.position=CHECKPOINTS[i]+Vector2(0,23)
+        marker.name="SporeCheckpoint%d" % i
+        marker.activated=i<=_checkpoint
+        add_child(marker)
+        _checkpoint_lanterns.append(marker)
     player = CharacterBody2D.new()
     player.set_script(PLAYER_SCRIPT)
     player.name = "Player"
@@ -146,6 +156,7 @@ func _setup_input() -> void:
         event.physical_keycode=entry[1]
         if not InputMap.action_has_event(entry[0],event):
             InputMap.action_add_event(entry[0],event)
+    CONTROLS.install_hero_shortcuts()
     CONTROLS.apply_saved_bindings()
 
 func _make_platform(rect: Rect2) -> void:
@@ -235,6 +246,8 @@ func _process(delta: float) -> void:
         if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
             _checkpoint=i
             player.set_checkpoint(CHECKPOINTS[i])
+            for marker_index in range(_checkpoint_lanterns.size()):
+                _checkpoint_lanterns[marker_index].activated=marker_index+1<=_checkpoint
             progress["spore_checkpoint"]=i
             PROGRESS.save_progress(progress)
     if _cloud_damage_clock<=0.0 and player.form_name!="Spore Titan":

@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_child(scenery)
 	scenery.call("set_active_checkpoint", _last_checkpoint)
 	_register_controls()
+	CONTROLS_MENU_SCRIPT.install_hero_shortcuts()
 	CONTROLS_MENU_SCRIPT.apply_saved_bindings()
 	for platform in PLATFORMS:
 		_make_platform(platform)
@@ -480,7 +481,7 @@ func _make_hud() -> void:
 	status_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	canvas.add_child(status_label)
 	var help := Label.new()
-	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   K MORPH   L SUPER   R RESTART   ESC CONTROLS"
+	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   1-8 HERO   K CYCLE   L SUPER   R RESTART   ESC CONTROLS"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color("e8dcc9"))
 	help.add_theme_color_override("font_shadow_color", Color.BLACK)
