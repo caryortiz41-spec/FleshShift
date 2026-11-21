@@ -762,3 +762,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Added original ten-pose Phoenix Ascendant pixel-art atlas and generator.
 - Phoenix renders authored wingbeat, running, flight, attack, and damage states.
 - Phoenix sprite audit validates 10 non-empty poses and unchanged combat/movement arrays.
+
+### Parasite authored sprite milestone (2026-11-21)
+- Parasite now uses a 30-pose original atlas: ten actions in each of Awakening, Mutation, and Ascension.
+- The evolution stage selects a distinct sprite row without changing movement, damage, reach, or existing stage mechanics.
+- Parasite audit validates all thirty frames and action-state selectors.

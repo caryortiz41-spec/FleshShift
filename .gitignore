@@ -2,3 +2,6 @@
 *.tmp
 qa/screenshots/
 qa/reports/
+
+# Godot generates script UIDs while importing assets in headless runs.
+*.gd.uid

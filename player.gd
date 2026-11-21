@@ -1,6 +1,10 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const PARASITE_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/parasite_evolution_atlas.png")
+const PARASITE_FRAME_SIZE:=Vector2(112,112)
+const PARASITE_FRAME_COUNT:=10
+const PARASITE_STAGES:=3
 const PHOENIX_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/phoenix_ascendant_atlas.png")
 const PHOENIX_FRAME_SIZE:=Vector2(112,112)
 const PHOENIX_FRAME_COUNT:=10
@@ -691,7 +695,7 @@ func _draw() -> void:
 		3:
 			_draw_phoenix_sprite()
 		4:
-			_draw_parasite_art(tint)
+			_draw_parasite_sprite()
 		15:
 			_draw_chimera_prime_art(tint)
 		14:
@@ -1212,6 +1216,22 @@ func _draw_mirror_wraith_art(_tint:Color)->void:
 		draw_circle(Vector2(eye,-34+y+flicker),5.3,pale)
 		draw_circle(Vector2(eye+_facing,-34+y+flicker),2,Color("193b56"))
 # v12.1 — striking second set of transformations, all artwork-only.
+# Three original parasite evolution rows; each has ten action poses.
+func _parasite_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*9.0))%4
+	return int(floor(_visual_clock*2.4))%2
+
+func _draw_parasite_sprite()->void:
+	var frame:int=_parasite_sprite_frame()
+	var stage:int=clampi(parasite_stage,1,PARASITE_STAGES)
+	var region:=Rect2(Vector2(float(frame)*PARASITE_FRAME_SIZE.x,float(stage-1)*PARASITE_FRAME_SIZE.y),PARASITE_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(PARASITE_PIXEL_ATLAS,Rect2(-44,-61,88,91),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
 func _draw_parasite_art(_tint:Color)->void:
 	var t:float=_visual_clock
 	var stage:int=clampi(parasite_stage,1,3)
