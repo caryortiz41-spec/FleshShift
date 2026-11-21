@@ -331,3 +331,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - After collecting the fragment in **The Missing Chapter**, the first recovered page displays **13**, **“The floor they erased still remembers you.”**, and an added marginal hint about an untrustworthy elevator.
 - The journal is registered once globally, reloads the existing local save when opened and works after crossing between worlds; no new progress keys, paid tools or active secret-floor portal have been added.
 - Automated tests verified no spoilers before discovery, pause/unpause and reentrancy, persistent clue visibility, a world change and save readback. All six scenes start cleanly.
+
+## v4.9 — The Forgotten Lift teases the secret Thirteenth Floor
+- World V now contains a decaying **Forgotten Lift** near x1875. Its old floor indicator skips directly from **12** to **14** and the panel has an obviously missing thirteenth button.
+- Press **E** nearby to inspect. Without the Library's missing-chapter Memory Fragment, the lift simply reports no record of floor 13. With that saved discovery, the empty button briefly displays a ghostly **13** and the message **“The button is missing. But something on the other side heard you.”**
+- This is a deliberately optional, non-colliding mystery prop, not an unfinished transport or hidden softlock. It does not open Level 13 yet, change current world, start the boss or modify save data.
+- Automated tests checked proximity, the absent/present clue states, repeat interactions, no transport/combat triggers and unchanged player state. All six world startup checks remain in the release process.

@@ -121,3 +121,6 @@ A bookshelf in the Library of Lost Realities contains a subtly misplaced violet 
 
 ## v4.8 — The Lost Pages journal
 A tiny, game-wide journal retains secrets that would otherwise be easy to forget across worlds. **P** opens it, pausing gameplay; P or Escape closes it. Before a discovery, only atmospheric hints appear. Finding the Library's Memory Fragment causes the first page to emerge, bearing the number **13** and the phrase **“The floor they erased still remembers you.”**, with a marginal note about an elevator. This does not unlock an unfinished Level 13; it prepares the player for a future pay-off without making the secret mandatory.
+
+## v4.9 — World V: The Forgotten Lift
+The Upside-Down Kingdom contains an old elevator abandoned between the inverted palace's corridors. Its dial conspicuously skips **13**; the corresponding button is a blank, damaged recess. An uninitiated visitor receives only an out-of-service notice. After finding the Memory Fragment in World VI, the protagonist can revisit the lift and press E: a spectral 13 briefly appears and something behind the walls seems to acknowledge the player. No immediate secret-level transition occurs. This is a second environmental clue rewarding attention and memory without turning the planned hidden thirteenth floor into ordinary mainline content.

@@ -12,6 +12,7 @@ const BOSS_UI = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
+const FORGOTTEN_ELEVATOR = preload("res://forgotten_elevator.gd")
 const WIDTH := 3500.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490)]
 const PLATFORMS := [
@@ -51,6 +52,8 @@ var _unlock_notice := 0.0
 var _return_held := false
 var _finish_held := false
 var _field_clock := 0.0
+var forgotten_elevator: Node2D
+var _elevator_use_held := false
 
 
 func _ready() -> void:
@@ -109,6 +112,10 @@ func _ready() -> void:
     if bool(progress.get("dollmaker_defeated",false)):
         player.apply_toybox_reward()
     _spawn_enemies()
+    forgotten_elevator=Node2D.new()
+    forgotten_elevator.set_script(FORGOTTEN_ELEVATOR)
+    forgotten_elevator.position=Vector2(1875,510)
+    add_child(forgotten_elevator)
     monarch = Node2D.new()
     monarch.set_script(QUEEN)
     monarch.name = "InvertedMonarch"
@@ -298,6 +305,16 @@ func _process(delta: float) -> void:
     else:
         ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / LIFT FIELDS REVERSE GRAVITY"
     status_label.text="THE UPSIDE-DOWN KINGDOM / T: SPORE EMPIRE / E: EXIT AFTER MONARCH"
+    var near_lift:bool=forgotten_elevator.near_player(player)
+    var elevator_e:bool=Input.is_key_pressed(KEY_E)
+    if near_lift and elevator_e and not _elevator_use_held:
+        forgotten_elevator.interact(bool(progress.get("library_secret_found",false)))
+    _elevator_use_held=elevator_e
+    if near_lift:
+        if forgotten_elevator.response_remaining>0:
+            status_label.text=forgotten_elevator.response
+        else:
+            status_label.text="A LIFT WITH NO THIRTEENTH BUTTON / PRESS E TO INSPECT"
     if _unlock_notice>0:
         status_label.text="GRAVITY BEAST UNLOCKED! PRESS 9 / L GRAVITY COLLAPSE"
     elif _boss_started and not _boss_dead and monarch.entrance_playing:
