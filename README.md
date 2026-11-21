@@ -1,10 +1,10 @@
-# Metamorph v0.2 development build
+# Fleshshift v0.2 development build
 
 The original v0.1 baseline is preserved in Git branch `v0.1-baseline`. Current work is on `develop/v0.2`. The test arena has the first Living World visual pass: breathing hills, ribs, flesh platforms, spores and pulsating landmarks. The original morphs now have distinct combat and transformation visual effects. The prototype arena includes the Heart Regent boss at the far right. Watch for its red radius telegraph and dodge before the slam. These are placeholder procedural visuals, not finished sprite art. All twelve planned worlds are documented in `WORLD_BIBLE.md`.
 
 ## Original v0.1 controls and gameplay
 
-First playable mechanics prototype. Run with Godot 4 or the Metamorph Prototype desktop launcher on Genesis.
+First playable mechanics prototype. Run with Godot 4 or the Fleshshift Prototype desktop launcher on Genesis.
 
 Controls: A/D or arrows to move; Space/W/Up to jump; J to attack; K to cycle forms; L for super; R to restart. Controller: left stick/D-pad, A jump, X attack, Y morph, B super, Start restart.
 

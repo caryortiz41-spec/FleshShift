@@ -1,4 +1,4 @@
-# METAMORPH — World Bible
+# FLESHSHIFT — World Bible
 Creative direction approved 2026-11-21
 
 ## Pillars
@@ -23,7 +23,7 @@ Creative direction approved 2026-11-21
 | 9 | The Sugar Apocalypse | Candy-bright surfaces hide predatory horrors | Glutton Beast | Sugar Rush | The Confectioner |
 | 10 | The Walking Graveyard | Levels move on colossal walking skeletons | Bone Colossus | Grave Awakening | The Bone Cathedral |
 | 11 | The Forge of Gods | Cosmic engines manufacture stars and weapons | Molten Juggernaut | Starfall | The First Smith |
-| 12 | The End of Everything | Previous worlds collide; rules and morphs combine | Chimera Prime | Metamorphosis | The Unmaking |
+| 12 | The End of Everything | Previous worlds collide; rules and morphs combine | Chimera Prime | Fleshshiftosis | The Unmaking |
 
 Names, boss concepts and mechanics above are design seeds, not finished or implemented content.
 

@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 	var form: String = str(player.get("form_name"))
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
-	form_label.text = "METAMORPH      /      " + form.to_upper()
+	form_label.text = "FLESHSHIFT      /      " + form.to_upper()
 	match form:
 		"Wolf": ability_label.text = "PRIMAL FURY  /  Double jump and quick strike"
 		"Golem": ability_label.text = "EARTHSHATTER  /  Armored heavy attacks"
@@ -133,7 +133,7 @@ func _update_progress() -> void:
 func _save_game() -> void:
 	var error: Error = PROGRESS.save_progress(progress)
 	if error != OK:
-		push_warning("Metamorph save failed: " + error_string(error))
+		push_warning("Fleshshift save failed: " + error_string(error))
 	else:
 		_save_notice = 2.0
 
@@ -260,7 +260,7 @@ func _make_hud() -> void:
 	info.custom_minimum_size = Vector2(184, 0)
 	info.add_theme_constant_override("separation", 4)
 	layout.add_child(info)
-	form_label = _label(info, "METAMORPH", 16, Color("f1d3a3"))
+	form_label = _label(info, "FLESHSHIFT", 16, Color("f1d3a3"))
 	_label(info, "SUPER ENERGY", 10, Color("c4b6bf"))
 	super_bar = _bar(info, Color("d9ac54"))
 	super_bar.custom_minimum_size = Vector2(170, 10)

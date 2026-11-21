@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Metamorph v0.2 prototype boss: a telegraphed ground-slam encounter.
+## Fleshshift v0.2 prototype boss: a telegraphed ground-slam encounter.
 @export var max_health: float = 420.0
 var health: float = 420.0
 var _time: float = 0.0

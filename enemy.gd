@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## A patrol creature for the Metamorph vertical slice. Uses no external art.
+## A patrol creature for the Fleshshift vertical slice. Uses no external art.
 
 @export var patrol_distance: float = 96.0
 @export var move_speed: float = 65.0
