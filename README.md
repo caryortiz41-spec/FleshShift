@@ -72,3 +72,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - HEART REGENT keeps the slanted magenta lettering but gains a layered steel-shadow, silver bevel and bright chrome edge matching the heart health HUD.
 - The upper-right boss health meter uses a matching raised silver bezel and small white glints.
 - Boss intro movement, docking, defeat fragmentation and stored progress are unchanged.
+
+## v0.9 — Living World chapter finale
+- The Heart Regent's death unlocks a beating silver-violet dimensional exit at the extreme right of the stage. Before victory it is visibly sealed.
+- Stand near the newly opened exit (x around 2810) and press E to enter. This opens a screen announcing WORLD I COMPLETE and teasing WORLD II: THE FORGOTTEN TOYBOX.
+- Enter, Space, or Escape closes the interlude and resumes Living World gameplay. The second playable world has not yet been built.
+- Chapter completion is recorded as world_complete=true in the existing backward-compatible local save.
+- Existing boss victories already qualify: the exit is available on next load without repeating the fight. Replaying the Heart Regent with B temporarily reseals the doorway until defeated again.
+- The completion overlay pauses gameplay while displayed; all existing controls, checkpoints, health rewards, and morph progression are preserved.

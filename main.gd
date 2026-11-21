@@ -4,6 +4,8 @@ const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
 const BOSS_PRESENTATION_SCRIPT = preload("res://boss_presentation.gd")
+const WORLD_EXIT_SCRIPT = preload("res://world_exit.gd")
+const WORLD_COMPLETE_SCRIPT = preload("res://world_complete.gd")
 const BIO_HAZARD_SCRIPT = preload("res://bio_hazard.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
@@ -40,6 +42,10 @@ var evolution_banner: Label
 var boss_presentation: Control
 var _boss_intro_started: bool = false
 var _previous_parasite_stage: int = 1
+var world_exit: Node2D
+var world_complete_screen: Control
+var _exit_key_held: bool = false
+var _world_screen_open: bool = false
 
 func _ready() -> void:
 	progress = PROGRESS.load_progress()
@@ -78,6 +84,12 @@ func _ready() -> void:
 		_had_boss = true
 	if not bool(progress["parasite"]):
 		_spawn_parasite_pickup(Vector2(1170, 275))
+	world_exit = Node2D.new()
+	world_exit.name = "LivingWorldExit"
+	world_exit.set_script(WORLD_EXIT_SCRIPT)
+	world_exit.position = Vector2(2810, 526)
+	world_exit.enabled = bool(progress["boss_defeated"]) and not _had_boss
+	add_child(world_exit)
 	_make_hud()
 	var ui := CanvasLayer.new()
 	ui.layer = 25
@@ -110,6 +122,32 @@ func _ready() -> void:
 	boss_presentation.set_script(BOSS_PRESENTATION_SCRIPT)
 	boss_layer.add_child(boss_presentation)
 	boss_presentation.intro_finished.connect(_begin_boss_fight)
+	var chapter_layer := CanvasLayer.new()
+	chapter_layer.layer = 30
+	add_child(chapter_layer)
+	world_complete_screen = Control.new()
+	world_complete_screen.name = "WorldComplete"
+	world_complete_screen.set_script(WORLD_COMPLETE_SCRIPT)
+	chapter_layer.add_child(world_complete_screen)
+	world_complete_screen.closed.connect(_close_world_complete)
+	world_complete_screen.visible = false
+
+func _open_world_complete() -> void:
+	if _world_screen_open or not bool(progress["boss_defeated"]) or _had_boss:
+		return
+	_world_screen_open = true
+	if not bool(progress.get("world_complete", false)):
+		progress["world_complete"] = true
+		_save_game()
+	world_complete_screen.visible = true
+	get_tree().paused = true
+
+func _close_world_complete() -> void:
+	if not _world_screen_open:
+		return
+	_world_screen_open = false
+	world_complete_screen.visible = false
+	get_tree().paused = false
 
 func _begin_boss_fight() -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
@@ -132,6 +170,12 @@ func _process(delta: float) -> void:
 		get_tree().reload_current_scene()
 		return
 	_update_progress()
+	world_exit.enabled = bool(progress["boss_defeated"]) and not _had_boss
+	var near_exit: bool = player.global_position.distance_to(Vector2(2810, 485)) < 115.0
+	var exit_pressed: bool = Input.is_key_pressed(KEY_E)
+	if world_exit.enabled and near_exit and exit_pressed and not _exit_key_held:
+		_open_world_complete()
+	_exit_key_held = exit_pressed
 	if bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 2350.0 and Input.is_key_pressed(KEY_B):
 		_replay_boss()
 	var boss := get_tree().get_first_node_in_group("boss")
@@ -158,7 +202,7 @@ func _process(delta: float) -> void:
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
 	if bool(progress["boss_defeated"]) and not _had_boss:
-		status_label.text = "HEART REGENT DEFEATED  /  +25 MAX HEALTH  /  At arena: B to replay"
+		status_label.text = "WORLD EXIT OPEN! Far right: E to enter  /  B to replay boss"
 	elif remaining == 0:
 		status_label.text = "ARENA CLEARED"
 	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
