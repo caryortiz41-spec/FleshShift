@@ -11,6 +11,13 @@ const PLATFORMS := [
     Rect2(2375, 440, 230, 18)
 ]
 var _t := 0.0
+var active_checkpoint: int = 0
+var activation_flash: float = 0.0
+
+func set_active_checkpoint(index: int) -> void:
+    if index > active_checkpoint:
+        activation_flash = 2.0
+    active_checkpoint = index
 var _font: Font
 
 func _ready() -> void:
@@ -18,6 +25,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     _t += delta
+    activation_flash = maxf(0.0, activation_flash - delta)
     queue_redraw()
 
 func _draw() -> void:
@@ -66,14 +74,23 @@ func _draw() -> void:
             draw_line(Vector2(xx_f, y0), Vector2(xx_f + 17, y1), Color("a74e65"), 3, true)
             draw_circle(Vector2(xx_f + 17, y1), 3.0, Color("dd7888"))
     # Checkpoints are shown as distinct amber arches, separate from scenery.
-    for x in [1000.0, 2110.0]:
-        var ground_y := 530.0 if x < 2000.0 else 365.0
+    for i in range(1, 3):
+        var x := 1000.0 if i == 1 else 2110.0
+        var ground_y := 530.0 if i == 1 else 365.0
         var top := Vector2(x, ground_y - 70.0)
+        var activated := i <= active_checkpoint
+        var color := Color("7bffab") if activated else Color("ffbb68")
         var glow := 0.55 + sin(_t * 3.0 + x) * 0.3
-        draw_line(Vector2(x-20.0, ground_y), top, Color("ffbb68"), 5.0, true)
-        draw_line(Vector2(x+20.0, ground_y), top, Color("ffbb68"), 5.0, true)
-        draw_circle(top, 14.0, Color(1.0, 0.65, 0.24, glow))
-        draw_string(_font, Vector2(x-49, ground_y-86), "CHECKPOINT", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffe0a9"))
+        draw_line(Vector2(x-20.0, ground_y), top, color, 6.0, true)
+        draw_line(Vector2(x+20.0, ground_y), top, color, 6.0, true)
+        draw_circle(top, 23.0, Color(color, 0.2))
+        draw_circle(top, 14.0, Color(color, glow))
+        if activated:
+            draw_line(top + Vector2(-8, 0), top + Vector2(-1, 8), Color("103825"), 4.0, true)
+            draw_line(top + Vector2(-1, 8), top + Vector2(10, -8), Color("103825"), 4.0, true)
+            if activation_flash > 0.0 and i == active_checkpoint:
+                draw_arc(top, 25.0 + (2.0-activation_flash) * 60.0, 0.0, TAU, 48, Color(color, activation_flash / 2.0), 5.0, true)
+        draw_string(_font, Vector2(x-54, ground_y-105), "ACTIVATED" if activated else "CHECKPOINT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, color)
     # Luminescent hearts function as visual landmarks.
     for x in [190.0, 990.0, 2510.0]:
         var p := Vector2(x, 453)

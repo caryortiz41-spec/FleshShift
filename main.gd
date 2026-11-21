@@ -6,6 +6,7 @@ const BOSS_SCRIPT = preload("res://boss.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
 const PROGRESS = preload("res://progress.gd")
+const HEALTH_HEART_SCRIPT = preload("res://health_heart.gd")
 const CHECKPOINT_POSITIONS = [Vector2(100, 490), Vector2(1000, 490), Vector2(2110, 325)]
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
@@ -20,7 +21,8 @@ const PLATFORMS = [
 
 var player: CharacterBody2D
 var form_label: Label
-var health_bar: ProgressBar
+var health_heart: Control
+var scenery: Node2D
 var super_bar: ProgressBar
 var status_label: Label
 var ability_label: Label
@@ -28,15 +30,17 @@ var progress: Dictionary = {}
 var _last_checkpoint: int = 0
 var _had_boss: bool = false
 var _save_notice: float = 0.0
+var _checkpoint_notice: float = 0.0
 
 func _ready() -> void:
 	progress = PROGRESS.load_progress()
 	_last_checkpoint = int(progress["checkpoint"])
-	var scenery := Node2D.new()
+	scenery = Node2D.new()
 	scenery.name = "LivingWorld"
 	scenery.set_script(LIVING_WORLD_SCRIPT)
 	scenery.z_index = -5
 	add_child(scenery)
+	scenery.call("set_active_checkpoint", _last_checkpoint)
 	_register_controls()
 	for platform in PLATFORMS:
 		_make_platform(platform)
@@ -58,6 +62,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_save_notice = maxf(0.0, _save_notice - delta)
+	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)
 	if Input.is_action_just_pressed("restart"):
 		get_tree().reload_current_scene()
 		return
@@ -72,8 +77,7 @@ func _process(delta: float) -> void:
 		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
 		"Parasite": ability_label.text = "HEARTQUAKE  /  Double jump and bio-shockwave"
 		_: ability_label.text = "HUMAN  /  Morph to unleash ancient powers"
-	health_bar.max_value = float(player.get("max_health"))
-	health_bar.value = hp
+	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
 	if bool(progress["boss_defeated"]):
@@ -83,15 +87,17 @@ func _process(delta: float) -> void:
 	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
 	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
-		status_label.text = "BOSS: THE HEART REGENT  /  Watch for the red slam warning"
+		status_label.text = "HEART REGENT BOSS: J attack / L super. Dodge the RED ring before it slams! Defeat it for +25 max HP."
 	else:
 		var progress_text: String = "SUPER READY" if energy >= 100.0 else "Super recharging..."
 		if form == "Human":
 			progress_text = "No super in human form"
 		status_label.text = "%d foes remain  /  %s  /  CHECKPOINT %d" % [remaining, progress_text, _last_checkpoint + 1]
 
-	if _save_notice > 0.0:
-		status_label.text += "   /   PROGRESS SAVED"
+	if _checkpoint_notice > 0.0:
+		status_label.text = "CHECKPOINT ACTIVATED! Respawn point saved."
+	elif _save_notice > 0.0:
+		status_label.text += "   /   SAVED"
 
 func _update_progress() -> void:
 	if bool(player.get("parasite_unlocked")) and not bool(progress["parasite"]):
@@ -103,6 +109,8 @@ func _update_progress() -> void:
 			_last_checkpoint = i
 			progress["checkpoint"] = i
 			player.call("set_checkpoint", CHECKPOINT_POSITIONS[i])
+			scenery.call("set_active_checkpoint", i)
+			_checkpoint_notice = 2.5
 			_save_game()
 	if _had_boss and get_tree().get_nodes_in_group("boss").is_empty():
 		_had_boss = false
@@ -216,36 +224,52 @@ func _make_hud() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
-	panel.custom_minimum_size = Vector2(380, 170)
+	panel.position = Vector2(14, 14)
+	panel.custom_minimum_size = Vector2(300, 116)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.045, 0.08, 0.94)
+	style.bg_color = Color(0.035, 0.045, 0.08, 0.90)
 	style.border_color = Color("8f7963")
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 15
-	style.content_margin_right = 15
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
 	panel.add_theme_stylebox_override("panel", style)
 	canvas.add_child(panel)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 4)
-	panel.add_child(stack)
-	form_label = _label(stack, "METAMORPH", 20, Color("f1d3a3"))
-	_label(stack, "VITALITY", 11, Color("c4b6bf"))
-	health_bar = _bar(stack, Color("c64c59"))
-	_label(stack, "SUPER POWER", 11, Color("c4b6bf"))
-	super_bar = _bar(stack, Color("d9ac54"))
-	status_label = _label(stack, "", 12, Color("c4b6bf"))
-	ability_label = _label(stack, "", 12, Color("f1d3a3"))
+	var layout := HBoxContainer.new()
+	layout.add_theme_constant_override("separation", 5)
+	panel.add_child(layout)
+	health_heart = Control.new()
+	health_heart.set_script(HEALTH_HEART_SCRIPT)
+	layout.add_child(health_heart)
+	var info := VBoxContainer.new()
+	info.custom_minimum_size = Vector2(184, 0)
+	info.add_theme_constant_override("separation", 4)
+	layout.add_child(info)
+	form_label = _label(info, "METAMORPH", 16, Color("f1d3a3"))
+	_label(info, "SUPER ENERGY", 10, Color("c4b6bf"))
+	super_bar = _bar(info, Color("d9ac54"))
+	super_bar.custom_minimum_size = Vector2(170, 10)
+	ability_label = _label(info, "", 11, Color("f1d3a3"))
+	ability_label.custom_minimum_size = Vector2(184, 28)
+	ability_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Messages appear below the compact HUD instead of widening the health panel.
+	status_label = Label.new()
+	status_label.position = Vector2(16, 140)
+	status_label.custom_minimum_size = Vector2(510, 24)
+	status_label.size = Vector2(510, 70)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.add_theme_font_size_override("font_size", 13)
+	status_label.add_theme_color_override("font_color", Color("ffe6c9"))
+	status_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	canvas.add_child(status_label)
 	var help := Label.new()
-	help.text = "MOVE A / D     JUMP SPACE     ATTACK J     MORPH K     SUPER L     RESTART R\nGAMEPAD: STICK / D-PAD     JUMP A     ATTACK X     MORPH Y     SUPER B     RESTART START"
-	help.add_theme_font_size_override("font_size", 13)
+	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   K MORPH   L SUPER   R RESTART"
+	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color("e8dcc9"))
 	help.add_theme_color_override("font_shadow_color", Color.BLACK)
-	help.add_theme_constant_override("shadow_offset_y", 2)
-	help.position = Vector2(16, 200)
+	help.position = Vector2(16, 213)
 	canvas.add_child(help)
 
 func _label(parent: Control, caption: String, size: int, color: Color) -> Label:

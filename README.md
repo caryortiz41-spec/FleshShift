@@ -26,3 +26,8 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Press R to reload the stage at your saved checkpoint. Enemy kills do not yet persist.
 - The first defeat of the Heart Regent grants +25 permanent maximum health (125 total), persisted between sessions. Boss does not respawn once defeated.
 - v0.3 only tracks these three progress fields; multiple save slots, settings menu, stage selection, and full campaign persistence are future work.
+
+## v0.3 usability update
+- Player health now uses a compact heart-shaped HUD indicator, with the current percentage centered inside. Red fill drains downward as damage is taken. The permanent +25 HP boss reward is reflected in the percentage against the new max.
+- Checkpoints change from amber CHECKPOINT to green ACTIVATED with a checkmark and brief pulse. Activated state is restored from the saved furthest checkpoint.
+- The Heart Regent is the stage boss at the far right. Use J to attack, L for a charged morph super, and avoid the large red circle before its slam. Defeat grants a permanent +25 maximum health.
