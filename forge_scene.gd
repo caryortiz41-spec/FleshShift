@@ -14,11 +14,13 @@ const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
 const LOWER_CHAMBER = preload("res://forge_lower_chamber.gd")
 const FIRE_GEYSERS = preload("res://forge_fire_geysers.gd")
-const WIDTH := 3900.0
-const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490)]
+const WIDTH := 5600.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490),Vector2(4500,490),Vector2(5020,490)]
 const PLATFORMS := [
     Rect2(0,535,1060,155),Rect2(1140,535,1260,155),
     Rect2(2480,535,680,155),Rect2(3160,535,740,155),
+    Rect2(3880,535,430,155),Rect2(4420,535,300,155),Rect2(4830,535,770,155),
+    Rect2(4150,414,210,18),Rect2(4630,358,210,18),Rect2(5000,420,210,18),
     Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
     Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
     Rect2(2680,392,230,18)
@@ -74,7 +76,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint = clampi(int(progress.get("forge_checkpoint",0)),0,2)
+    _checkpoint = clampi(int(progress.get("forge_checkpoint",0)),0,4)
     scenery = Node2D.new()
     scenery.set_script(SCENERY)
     scenery.z_index = -8
@@ -82,6 +84,15 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(3900,0)
+    extension_art.region_color=Color("f7a75d")
+    extension_art.gap_lefts=[410.0,820.0]
+    extension_art.gap_widths=[110.0,110.0]
+    extension_art.z_index=-6
+    add_child(extension_art)
     _lower_chamber=Node2D.new()
     _lower_chamber.set_script(LOWER_CHAMBER)
     _lower_chamber.name="HeartOfForge"
@@ -89,7 +100,7 @@ func _ready() -> void:
     add_child(_lower_chamber)
     _lower_floor=StaticBody2D.new()
     _lower_floor.name="UnderforgeFloor"
-    _lower_floor.position=Vector2(3520,1358)
+    _lower_floor.position=Vector2(5220,1358)
     var lower_shape:=CollisionShape2D.new()
     var lower_rect:=RectangleShape2D.new()
     lower_rect.size=Vector2(760,126)
@@ -97,7 +108,7 @@ func _ready() -> void:
     _lower_floor.add_child(lower_shape)
     add_child(_lower_floor)
     for i in range(18):
-        _collapse_fragments.append(Vector2(3165+i*41,535))
+        _collapse_fragments.append(Vector2(4865+i*41,535))
     fire_geysers=Node2D.new()
     fire_geysers.set_script(FIRE_GEYSERS)
     fire_geysers.name="FireGeysers"
@@ -162,7 +173,7 @@ func _ready() -> void:
     first_smith = Node2D.new()
     first_smith.set_script(QUEEN)
     first_smith.name = "TheFirstSmith"
-    first_smith.position = Vector2(3470,481)
+    first_smith.position = Vector2(5170,481)
     add_child(first_smith)
     first_smith.defeated.connect(_on_first_smith_defeated)
     first_smith.entrance_finished.connect(_on_first_smith_entrance_finished)
@@ -227,7 +238,7 @@ func _make_platform(rect: Rect2) -> void:
     shape.size=rect.size
     hit.shape=shape
     floor.add_child(hit)
-    if rect.position.x>=3160 and rect.size.y>100:
+    if rect.position.x>=4830 and rect.size.y>100:
         _arena_floor_shape=hit
     add_child(floor)
     if rect.size.y<25:
@@ -243,6 +254,14 @@ func _spawn_enemies() -> void:
         foe.set_script(FOE)
         foe.position=Vector2([410,705,995,1210,1460,1730,2000,2270,2490,2730,2940,3160][i],370)
         foe.name="MoltenSentry"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+    for x in [4090.0,4220.0,4550.0,4690.0,4980.0]:
+        var foe:=Node2D.new()
+        foe.set_script(FOE)
+        foe.position=Vector2(x,370)
+        foe.name="ForgeExtensionSentry"
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
 
@@ -317,7 +336,7 @@ func _advance_floor_collapse(delta:float)->void:
         _phase2_landed=true
         player.fall_limit_y=1600.0
         player.set_checkpoint(Vector2(
-            clampf(player.global_position.x,3220,3690),LOWER_FLOOR_Y-24))
+            clampf(player.global_position.x,4920,5390),LOWER_FLOOR_Y-24))
         player._hurt_time=maxf(player._hurt_time,1.3)
         player.transport_locked=false
         first_smith.resume_second_phase()
@@ -396,7 +415,7 @@ func _process(delta: float) -> void:
             PROGRESS.save_progress(progress)
     player.gravity_lift=false
     # Forge sentries telegraph molten strikes at a fixed ground location.
-    if not _boss_started and player.global_position.x>=3180.0:
+    if not _boss_started and player.global_position.x>=4880.0:
         _boss_started=true
         _entrance_impact_done=false
         first_smith.begin_entrance()
@@ -450,7 +469,7 @@ func _process(delta: float) -> void:
         get_tree().call_deferred("change_scene_to_file","res://graveyard.tscn")
     _return_held=Input.is_key_pressed(KEY_T)
     var finish_pressed := Input.is_key_pressed(KEY_E)
-    if _boss_dead and player.global_position.x>=3730 and finish_pressed and not _finish_held:
+    if _boss_dead and player.global_position.x>=5430 and finish_pressed and not _finish_held:
         _show_end()
     _finish_held=finish_pressed
     queue_redraw()
@@ -508,7 +527,7 @@ func _draw() -> void:
                 draw_circle(p,2+float(spark%3),Color(1,.81,.37,.85*(1-fraction)))
     if _phase2_started:
         var t:float=clampf(_collapse_elapsed/COLLAPSE_DURATION,0,1)
-        draw_rect(Rect2(3160,531,740,161),Color("171018"))
+        draw_rect(Rect2(4860,531,740,161),Color("171018"))
         if not _phase2_landed:
             for i in range(_collapse_fragments.size()):
                 var original:Vector2=_collapse_fragments[i]
@@ -524,7 +543,7 @@ func _draw() -> void:
             var t:float=first_smith.entrance_elapsed/first_smith.ENTRANCE_DURATION
             for i in range(28):
                 var angle:float=TAU*float(i)/28+_field_clock*.4
-                var center:=Vector2(3470,250)
+                var center:=Vector2(5170,250)
                 var radius:float=310*(1-t)+65
                 var pos:=center+Vector2.from_angle(angle)*radius
                 draw_line(pos,pos+Vector2.from_angle(angle)*22,
@@ -532,5 +551,5 @@ func _draw() -> void:
         if _impact_flash>0:
             var power:float=_impact_flash/1.1
             for ring in range(4):
-                draw_arc(Vector2(3470,500),95+float(ring)*55+(1-power)*240,
+                draw_arc(Vector2(5170,500),95+float(ring)*55+(1-power)*240,
                     PI,TAU,60,Color(1,.61,.32,.66*power),5,true)

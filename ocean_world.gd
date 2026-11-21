@@ -2,14 +2,15 @@ extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/ocean_backdrop.png")
 ## World III: a surreal vertical ocean at the ceiling of the sky.
 const WIDTH := 1280.0
-const TOP := -3200.0
+const TOP := -4400.0
 const BOTTOM := 580.0
 const POCKETS := [
     Rect2(295,-360,680,915),
     Rect2(215,-1120,770,820),
     Rect2(330,-1880,660,830),
-    Rect2(195,-2600,795,850),
-    Rect2(270,-3370,760,870)
+    Rect2(200,-3150,860,1500),
+    Rect2(195,-3800,795,850),
+    Rect2(270,-4570,760,870)
 ]
 const MONSTER_NAMES := [
     "HOLLOWJAW", "BELLMOTHER", "RIBCAGE TITAN",
@@ -52,7 +53,7 @@ func _draw_aurora() -> void:
             var wavex1 := sin(x1*0.0055+phase+float(curtain)*1.2)
             var detail0 := sin(x0*0.018-phase*0.8+float(curtain))
             var detail1 := sin(x1*0.018-phase*0.8+float(curtain))
-            var upper := -3050.0+layer_offset
+            var upper := -4250.0+layer_offset
             var y0 := upper+wavex0*86.0+detail0*22.0
             var y1 := upper+wavex1*86.0+detail1*22.0
             var tip0 := y0+540.0+sin(x0*0.011+phase*1.9)*110.0

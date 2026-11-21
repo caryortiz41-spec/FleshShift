@@ -31,8 +31,8 @@ var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var marked:=Vector2.ZERO
 # In the underforge, the Smith stalks and withdraws while lining up strikes.
-const UNDERFORGE_MIN_X:=3220.0
-const UNDERFORGE_MAX_X:=3790.0
+const UNDERFORGE_MIN_X:=4920.0
+const UNDERFORGE_MAX_X:=5490.0
 var stride_clock:=0.0
 var stride_direction:float=1.0
 # Unlike clockwork enemies, the Smith is alive inside a heavy furnace suit:

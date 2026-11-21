@@ -1,7 +1,7 @@
 extends Node2D
 ## Random lanes, fixed telegraphs, active flame and cooldown cycles.
 ## The player gets time to recognize a floor warning before fire erupts.
-const LANES := [3228.0,3340.0,3452.0,3564.0,3676.0,3790.0]
+const LANES := [4928.0,5040.0,5152.0,5264.0,5376.0,5490.0]
 const FLOOR_Y:=1293.0
 const WARN_DURATION:=1.0
 const BURN_DURATION:=.72

@@ -7,7 +7,7 @@ signal defeated(xp: int)
 
 const MAX_HEALTH := 600.0
 const BREACH_DURATION := 3.1
-const CENTER := Vector2(715,-3025)
+const CENTER := Vector2(715,-4225)
 var health: float = MAX_HEALTH
 var phase: int = 1
 var state: String = "hidden"

@@ -11,18 +11,22 @@ const BOSS_UI_SCRIPT = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEART_SCRIPT = preload("res://health_heart.gd")
 const CONTROLS_MENU = preload("res://controls_menu.gd")
-const STAGE_TOP := -3150.0
+const STAGE_TOP := -4350.0
 const STAGE_FLOOR := 530.0
 const START := Vector2(620,482)
-const CHECKPOINTS := [Vector2(620,482),Vector2(590,-840),Vector2(620,-1810)]
+const CHECKPOINTS := [Vector2(620,482),Vector2(590,-840),Vector2(620,-1810),Vector2(590,-2650),Vector2(650,-3650)]
 const LEDGES := [
     Rect2(0,530,1280,155),
     Rect2(310,175,260,18), Rect2(710,-75,280,18),
     Rect2(245,-425,260,18),Rect2(700,-720,265,18),
     Rect2(310,-1020,240,18),Rect2(640,-1310,305,18),
-    Rect2(280,-1600,310,18),Rect2(680,-1900,245,18),
-    Rect2(285,-2180,275,18),Rect2(665,-2470,270,18),
-    Rect2(300,-2770,260,18),Rect2(555,-3060,395,20)
+    Rect2(280,-1600,310,18),
+    # New mid/upper ascent: climb and swim through another five chambers.
+    Rect2(700,-1850,255,18),Rect2(275,-2100,255,18),
+    Rect2(695,-2350,250,18),Rect2(275,-2610,245,18),
+    Rect2(650,-2860,250,18),Rect2(680,-3100,245,18),
+    Rect2(285,-3380,275,18),Rect2(665,-3670,270,18),
+    Rect2(300,-3970,260,18),Rect2(555,-4260,395,20)
 ]
 var lime_bomb: Control
 var player: CharacterBody2D
@@ -53,7 +57,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint_index = clampi(int(progress.get("ocean_checkpoint",0)),0,2)
+    _checkpoint_index = clampi(int(progress.get("ocean_checkpoint",0)),0,4)
     ocean_world = Node2D.new()
     ocean_world.set_script(WORLD_SCRIPT)
     ocean_world.name = "InvertedOcean"
@@ -115,7 +119,7 @@ func _ready() -> void:
     camera.position_smoothing_speed = 6.5
     camera.limit_left = 0
     camera.limit_right = 1280
-    camera.limit_top = -3320
+    camera.limit_top = -4520
     camera.limit_bottom = 685
     player.add_child(camera)
     camera.make_current()
@@ -150,10 +154,13 @@ func _spawn_ocean_enemies() -> void:
         [850.0,-380.0,2],[435.0,-600.0,0],
         [770.0,-920.0,1],[350.0,-1100.0,2],
         [830.0,-1340.0,0],[425.0,-1550.0,1],
-        [850.0,-1780.0,2],[380.0,-2010.0,0],
-        [770.0,-2220.0,1],[480.0,-2470.0,2],
+        [850.0,-1780.0,2],[380.0,-3210.0,0],
+        [770.0,-3420.0,1],[480.0,-3670.0,2],
+        [390.0,-1870.0,0],[840.0,-2070.0,1],
+        [340.0,-2260.0,2],[875.0,-2460.0,3],
+        [440.0,-2700.0,0],[785.0,-2920.0,1],
         [925.0,105.0,3],[340.0,-780.0,3],
-        [905.0,-1635.0,3],[385.0,-2310.0,3]
+        [905.0,-1635.0,3],[385.0,-3510.0,3]
     ]:
         var foe := Node2D.new()
         foe.set_script(OCEAN_ENEMY_SCRIPT)
@@ -254,7 +261,7 @@ func _process(_delta: float) -> void:
     # Just beneath the inverted ocean, the shadow grows and breaches from
     # the water into the foreground. A short locked cinematic guarantees
     # the emergence is visible rather than an offscreen surprise.
-    if not _boss_dead and not _boss_intro_started and player.global_position.y < -2650.0:
+    if not _boss_dead and not _boss_intro_started and player.global_position.y < -3850.0:
         _boss_intro_started = true
         player.transport_locked = true
         player.velocity = Vector2.ZERO

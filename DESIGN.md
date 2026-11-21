@@ -56,3 +56,8 @@ identity before the finished-art pass.
 
 ## World length overhaul (2026-11-21)
 The original 2.7k–3.9k horizontal chapters were too short. World I and Toybox have longer traversals and eight subsequent horizontal worlds gained 1,700 game units, two traversable pits with raised alternate paths, five new foes, two checkpoint lanterns and relocated bosses/end gates. The expansion includes biome-tinted architectural scenery and persistent checkpoint save slots. Preserve the original world pickups and progression. Ocean (vertical stage) and Forge (scripted two-phase arena) require individual layout work rather than the generic horizontal extension.
+
+### Ocean and Forge exceptions completed
+- World III Ocean: an additional 1,200 vertical units; five new ledges, connected swimming pockets, six additional foes, two saved ascent checkpoints, higher Skywhale arena and camera limits.
+- World XI Forge: an additional 1,700 horizontal units with added sentries, platform paths, and two checkpoints; the First Smith's second-phase collapse floor, underground chamber, fire geysers, and boss bounds all move together.
+- All twelve campaign worlds have expanded layouts. The existing save format remains backward compatible.
