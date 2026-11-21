@@ -266,7 +266,11 @@ func _process(_delta: float) -> void:
     _form_label.text = "WORLD III  /  " + player.form_name.to_upper()
     _health.set_health(player.health,player.max_health)
     _super.value = player.charge
-    if player.form_name == "Abyssal Leviathan":
+    if player.morph_lock_remaining>0:
+        _ability_label.text = "HUMAN LAST STAND / SHIFT DODGE / %.0fs MORPH LOCK" % ceilf(player.morph_lock_remaining)
+    elif player.form_name == "Human":
+        _ability_label.text = "HUMAN / SHIFT DODGE / 1-8 HERO / K CYCLE"
+    elif player.form_name == "Abyssal Leviathan":
         _ability_label.text = "ABYSSAL LEVIATHAN: FAST SWIM / L TSUNAMI DROP"
     elif submerged:
         _ability_label.text = "WATER POCKET: W / SPACE SWIM UP, S SWIM DOWN"
@@ -294,8 +298,7 @@ func _process(_delta: float) -> void:
     _top_held = top_pressed
 
 func _respawn() -> void:
-    player.global_position = CHECKPOINTS[_checkpoint_index]
-    player.velocity = Vector2.ZERO
+    player._respawn_after_defeat()
 
 func _show_end() -> void:
     _stage_complete = true

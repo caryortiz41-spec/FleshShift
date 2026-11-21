@@ -265,7 +265,7 @@ func _process(delta: float) -> void:
 			var xp: int = int(player.get("parasite_xp"))
 			var required: String = "MAX" if stage == 3 else str(75 if stage == 1 else 200)
 			ability_label.text = "PARASITE %s  %d/%s XP  /  HEARTQUAKE" % [player.call("parasite_stage_name"), xp, required]
-		_: ability_label.text = "HUMAN  /  Morph to unleash ancient powers"
+		_: ability_label.text = "HUMAN / SHIFT DODGE / 1-8 HERO / K CYCLE"
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
@@ -284,7 +284,9 @@ func _process(delta: float) -> void:
 			progress_text = "No super in human form"
 		status_label.text = "%d foes remain  /  %s  /  CHECKPOINT %d" % [remaining, progress_text, _last_checkpoint + 1]
 
-	if _transporting:
+	if player.morph_lock_remaining>0:
+		status_label.text = "MORPH BREAK! HUMAN LAST STAND / SHIFT DODGE / %.0fs TO REMORPH" % ceilf(player.morph_lock_remaining)
+	elif _transporting:
 		status_label.text = "ASCENDING THROUGH THE WORLD GATE..."
 	elif _evolution_notice > 0.0:
 		status_label.text = "PARASITE EVOLVED: %s! Stronger tendrils and Heartquake." % player.call("parasite_stage_name")

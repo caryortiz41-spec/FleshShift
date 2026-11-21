@@ -13,6 +13,18 @@ var charge: float = 0.0
 var health: float = 100.0
 var max_health: float = 100.0
 var _form: int = 0
+# The first lethal hit while morphed breaks the form rather than ending the
+# attempt. The rescue recharges only after a real checkpoint respawn.
+const LAST_STAND_HP := 35.0
+const MORPH_BREAK_LOCK := 9.0
+const DODGE_DURATION := 0.32
+const DODGE_COOLDOWN := 1.3
+var last_stand_available: bool = true
+var morph_lock_remaining: float = 0.0
+var morph_break_flash: float = 0.0
+var _dodge_remaining: float = 0.0
+var _dodge_cooldown: float = 0.0
+var _dodge_direction: float = 1.0
 var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
@@ -37,6 +49,8 @@ func unlock_spore() -> void:
 	if spore_unlocked:
 		return
 	spore_unlocked = true
+	if morph_lock_remaining>0.0:
+		return
 	_form = 7
 	form_name = FORMS[_form]
 	_morph_time = 0.4
@@ -49,6 +63,8 @@ func unlock_leviathan() -> void:
 	if leviathan_unlocked:
 		return
 	leviathan_unlocked = true
+	if morph_lock_remaining>0.0:
+		return
 	_form = 6
 	form_name = FORMS[_form]
 	_morph_time = 0.5
@@ -61,6 +77,8 @@ func unlock_windup() -> void:
 	if windup_unlocked:
 		return
 	windup_unlocked = true
+	if morph_lock_remaining>0.0:
+		return
 	_form = 5
 	form_name = FORMS[_form]
 	_morph_time = 0.4
@@ -128,6 +146,8 @@ func unlock_parasite() -> void:
 	if parasite_unlocked:
 		return
 	parasite_unlocked = true
+	if morph_lock_remaining>0.0:
+		return
 	_form = 4
 	form_name = FORMS[_form]
 	_morph_time = 0.4
@@ -135,6 +155,8 @@ func unlock_parasite() -> void:
 
 func select_hero(index: int) -> bool:
 	if index<0 or index>=FORMS.size():
+		return false
+	if morph_lock_remaining>0.0 and index!=0:
 		return false
 	if index==4 and not parasite_unlocked:
 		return false
@@ -153,11 +175,51 @@ func select_hero(index: int) -> bool:
 	queue_redraw()
 	return true
 
+func last_stand_status() -> String:
+	if morph_lock_remaining>0.0:
+		return "  /  HUMAN LAST STAND %.0fs / SHIFT DODGE" % ceilf(morph_lock_remaining)
+	if _form==0:
+		return "  /  SHIFT DODGE"
+	return ""
+
+func _begin_morph_break() -> void:
+	last_stand_available=false
+	_form=0
+	form_name=FORMS[0]
+	charge=0.0
+	health=minf(max_health,LAST_STAND_HP)
+	morph_lock_remaining=MORPH_BREAK_LOCK
+	morph_break_flash=1.4
+	_hurt_time=1.8
+	_dodge_remaining=0.0
+	velocity=Vector2(0,-190)
+	_shake_time=.36
+	queue_redraw()
+
+func _respawn_after_defeat() -> void:
+	global_position=_spawn
+	velocity=Vector2.ZERO
+	health=max_health
+	_hurt_time=1.0
+	morph_lock_remaining=0.0
+	morph_break_flash=0.0
+	_dodge_remaining=0.0
+	_dodge_cooldown=0.0
+	last_stand_available=true
+	# Restart safely in Human form, keeping all unlocked morphs available.
+	_form=0
+	form_name=FORMS[0]
+	charge=0.0
+
 func _physics_process(delta: float) -> void:
 	if transport_locked:
 		velocity = Vector2.ZERO
 		queue_redraw()
 		return
+	morph_lock_remaining=maxf(0.0,morph_lock_remaining-delta)
+	morph_break_flash=maxf(0.0,morph_break_flash-delta)
+	_dodge_remaining=maxf(0.0,_dodge_remaining-delta)
+	_dodge_cooldown=maxf(0.0,_dodge_cooldown-delta)
 	_attack_time = maxf(0.0, _attack_time - delta)
 	_super_time = maxf(0.0, _super_time - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
@@ -183,7 +245,7 @@ func _physics_process(delta: float) -> void:
 	for slot in range(FORMS.size()):
 		if Input.is_action_just_pressed(StringName("hero_%d" % (slot+1))):
 			select_hero(slot)
-	if Input.is_action_just_pressed("morph"):
+	if Input.is_action_just_pressed("morph") and morph_lock_remaining<=0.0:
 		# Cycle past locked forms instead of resetting to Human. This is
 		# especially important for an earned late-game morph on a fresh run.
 		for offset in range(1, FORMS.size() + 1):
@@ -206,8 +268,15 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
 	if absf(direction) > 0.01:
 		_facing = signf(direction)
+	if _form==0 and Input.is_action_just_pressed("dodge") and _dodge_cooldown<=0.0:
+		_dodge_remaining=DODGE_DURATION
+		_dodge_cooldown=DODGE_COOLDOWN
+		_dodge_direction=_facing
+		_hurt_time=maxf(_hurt_time,DODGE_DURATION)
 	var aquatic_boost := 1.75 if water_swimming and _form == 6 else 1.0
 	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost, delta * 2300.0 * aquatic_boost)
+	if _dodge_remaining>0.0:
+		velocity.x=_dodge_direction*640.0
 	if water_swimming:
 		# Water pockets allow full vertical movement and buoyancy, without
 		# holding jump down as repeated jump events.
@@ -279,18 +348,21 @@ func _physics_process(delta: float) -> void:
 					_aftershock_time = 0.6
 					_aftershock_fired = false
 	move_and_slide()
-	if health <= 0.0 or global_position.y > 850.0:
-		global_position = _spawn
-		velocity = Vector2.ZERO
-		health = max_health
-		_hurt_time = 1.0
+	# Falls always return to the checkpoint; Last Stand only rescues
+	# actual combat damage, never bottomless pits.
+	if health<=0.0 or global_position.y>850.0:
+		_respawn_after_defeat()
 	queue_redraw()
 
 func take_damage(amount: float) -> void:
 	if transport_locked or _hurt_time > 0.0:
 		return
-	health = maxf(0.0, health - amount * (0.55 if _form == 2 else 1.0))
-	_hurt_time = 0.8
+	var actual_damage: float=amount*(0.55 if _form==2 else 1.0)
+	if actual_damage>=health and _form!=0 and last_stand_available:
+		_begin_morph_break()
+		return
+	health=maxf(0.0,health-actual_damage)
+	_hurt_time=0.8
 	_shake_time = 0.18
 	velocity.y = -185.0
 
@@ -316,6 +388,21 @@ func _draw() -> void:
 	var tint: Color = TINTS[_form]
 	if _hurt_time > 0.0 and int(_hurt_time * 18.0) % 2 == 0:
 		tint = Color.WHITE
+	# Human's bright blue evasive trail and Morph Break emergency pulse.
+	if _dodge_remaining>0.0:
+		var strength := _dodge_remaining/DODGE_DURATION
+		for i in range(4):
+			var pos := Vector2(-_dodge_direction*(18.0+float(i)*20.0),-6)
+			draw_circle(pos,13.0-float(i)*2.0,Color(.4,.8,1.0,strength*(.29-float(i)*.04)))
+	if morph_break_flash>0.0:
+		var burst := 1.0-morph_break_flash/1.4
+		for ring in range(3):
+			draw_arc(Vector2(0,-6),40+burst*165+ring*25,0,TAU,48,
+				Color(.63,.88,1.0,.62*(morph_break_flash/1.4)),5,true)
+	if morph_lock_remaining>0.0:
+		draw_string(ThemeDB.fallback_font,Vector2(-55,-74),
+			"LAST STAND %.0fs" % ceilf(morph_lock_remaining),
+			HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("d0f6ff"))
 	# Different silhouettes and strong colors make form changes clear without art assets.
 	match _form:
 		0:

@@ -79,3 +79,6 @@ Three jack-in-the-box sentries fire bouncing cursed marbles after a clear pink t
 
 ## World I ranged enemy — rooted Vein Launcher (v2.3)
 Three stationary vascular turrets give a red aiming warning, then pump a three-beat volley of wobbling crimson projectiles. Their attacks are patterned and avoidable, contrasting with Toybox's bouncing marbles and Spore Empire's single aimed shots.
+
+## v2.4 — Human Last Stand prototype
+To give Human a meaningful survival identity, lethal combat damage while transformed can trigger one emergency Morph Break per life: Human returns with 35 HP, a temporary 9-second transformation lock and 1.8 seconds of invulnerability. Human gains a short Shift Dodge with a 1.3-second cooldown. If Human then dies, a normal checkpoint respawn resets the rescue. Falls never trigger Morph Break. Playtest balance, player comprehension and boss difficulty before treating these values as final.

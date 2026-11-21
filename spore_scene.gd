@@ -268,12 +268,18 @@ func _process(delta: float) -> void:
         get_tree().reload_current_scene()
         return
     if player.global_position.y>815:
-        player.global_position=CHECKPOINTS[_checkpoint]
-        player.velocity=Vector2.ZERO
+        player._respawn_after_defeat()
     form_label.text="WORLD IV / "+player.form_name.to_upper()
     heart.set_health(player.health,player.max_health)
     super_bar.value=player.charge
-    ability_label.text="SPORE TITAN / L MYCELIUM UPRISING / IMMUNE TO SPORE CLOUDS" if player.form_name=="Spore Titan" else "FIND THE SPORE CORE / DODGE POISON CLOUDS"
+    if player.morph_lock_remaining>0:
+        ability_label.text="HUMAN LAST STAND / SHIFT DODGE / MORPH LOCK %.0fs" % ceilf(player.morph_lock_remaining)
+    elif player.form_name=="Human":
+        ability_label.text="HUMAN / SHIFT DODGE / 1-8 HERO / K CYCLE"
+    elif player.form_name=="Spore Titan":
+        ability_label.text="SPORE TITAN / L MYCELIUM UPRISING / IMMUNE TO SPORE CLOUDS"
+    else:
+        ability_label.text="FIND THE SPORE CORE / DODGE POISON CLOUDS"
     status_label.text="THE SPORE EMPIRE / T: OCEAN / E: EXIT AFTER QUEEN"
     if _unlock_notice>0:
         status_label.text="SPORE TITAN UNLOCKED! PRESS K TO MORPH / L MYCELIUM UPRISING"

@@ -233,3 +233,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Projectiles are visible and avoidable, have bounded lifetimes and use swept hit detection. Vein Launchers can be defeated with normal attacks or the Lime Bomb and award mutation XP when appropriate.
 - The original world hazards, enemies, Heart Regent, saved progress and unlocks remain intact.
 - Verified three launchers, targeting warnings, all three shots spawning, successful dodging, projectile collision damage, launcher defeat, and clean startup of all four worlds. Existing save file was restored after testing.
+
+## v2.4 — Human Last Stand / Morph Break (playtest prototype)
+- **A transformed character's first lethal combat hit does not immediately respawn them.** Their transformation bursts apart in a blue-white emergency shockwave and they revert to Human with **35 HP**, approximately **1.8 seconds** of damage invulnerability, and a visible **9-second morph lockout**.
+- **Human now has Shift Dodge:** a fast horizontal 0.32-second evasive burst with matching short invulnerability and a 1.3-second cooldown, useful when choosing Human voluntarily or recovering during Last Stand. Shift is reserved in the controls menu.
+- While the Last Stand lockout is active, both direct hero keys (1–8) and K cycling cannot change back into morphs. The UI explains the countdown and Shift Dodge.
+- Only one Last Stand rescue is available per life; the next lethal hit while Human sends the player back to the checkpoint, restores their ordinary health, and replenishes the rescue. Falling into a pit always sends the player back to the checkpoint immediately.
+- Existing morph unlocks, progression and saved checkpoints remain unchanged. This is **a gameplay prototype for balancing**, not a final design decision.
+- Godot headless tests verified lethal Morph Break, 35 HP, cooldown lock, no bypass by direct selection, Human death/respawn, no infinite rescues, re-morphing when the lock expires, dodge invulnerability, and successful rescue/respawn behavior in all four worlds. The saved-game file was backed up and restored during testing.

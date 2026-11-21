@@ -242,12 +242,15 @@ func _process(_delta: float) -> void:
         get_tree().reload_current_scene()
         return
     if player.global_position.y > 760:
-        player.global_position = _checkpoint
-        player.velocity = Vector2.ZERO
+        player._respawn_after_defeat()
     _form_label.text = "WORLD II / " + player.form_name.to_upper()
     _super_bar.value = player.charge
     _heart.set_health(player.health,player.max_health)
-    if player.form_name == "Wind-Up Warrior":
+    if player.morph_lock_remaining>0:
+        _ability_label.text = "HUMAN LAST STAND / SHIFT DODGE / MORPHS LOCKED %.0fs" % ceilf(player.morph_lock_remaining)
+    elif player.form_name == "Human":
+        _ability_label.text = "HUMAN / SHIFT DODGE / 1-8 CHOOSE HERO / K CYCLE"
+    elif player.form_name == "Wind-Up Warrior":
         _ability_label.text = "TOY TANTRUM - L SUPER / SPRING LEAP"
     else:
         _ability_label.text = "FIND THE GLOWING WIND-UP KEY"

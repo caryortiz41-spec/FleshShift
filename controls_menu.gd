@@ -47,6 +47,12 @@ static func _replace_keyboard_binding(action: StringName, key: int) -> void:
 # Fixed default hero slots are separate from custom action bindings.
 # Both the number row and numpad trigger the same numbered forms.
 static func install_hero_shortcuts() -> void:
+    if not InputMap.has_action(&"dodge"):
+        InputMap.add_action(&"dodge")
+    var dodge_key := InputEventKey.new()
+    dodge_key.physical_keycode=KEY_SHIFT
+    if not InputMap.action_has_event(&"dodge",dodge_key):
+        InputMap.action_add_event(&"dodge",dodge_key)
     for i in range(8):
         var action := StringName("hero_%d" % (i+1))
         if not InputMap.has_action(action):
@@ -62,7 +68,7 @@ func open_menu() -> void:
     _refresh()
     visible = true
     get_tree().paused = true
-    _message.text = "1-8 switch heroes directly; K cycles. Select a key to rebind, ESC closes."
+    _message.text = "1-8 switch heroes; K cycles; Human uses Shift to dodge. ESC closes."
 
 func close_menu() -> void:
     _waiting_action = ""
@@ -88,6 +94,9 @@ func _input(event: InputEvent) -> void:
         return
     if key <= 0:
         _message.text = "Please use a physical keyboard key."
+        return
+    if key == KEY_SHIFT:
+        _message.text = "Shift is reserved for Human's dodge."
         return
     if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,
                KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8]:
@@ -195,7 +204,7 @@ func _build_menu() -> void:
     _summary.add_theme_color_override("font_color", Color("c5ffd4"))
     stack.add_child(_summary)
     var hero_legend := Label.new()
-    hero_legend.text = "1 Human    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan"
+    hero_legend.text = "1 Human (Shift dodge)    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan"
     hero_legend.add_theme_font_size_override("font_size",13)
     hero_legend.add_theme_color_override("font_color",Color("bcebd0"))
     stack.add_child(hero_legend)

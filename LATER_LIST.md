@@ -102,7 +102,7 @@ Ranged enemies are a recurring combat feature. Keep the player moving, jumping, 
 **Combat guardrails:** visible wind-up/telegraph, readable projectile speed and collision, space to dodge, fair cooldowns, and distinct enemy silhouettes; rare stronger enemies may combine patterns. Do not let offscreen enemies spam invisible damage, and keep boss/normal-enemy attack identities distinct. Build reusable projectile and telegraph logic when expanding combat systems. Keep the original eight-hero controls and game progress intact.
 
 ## 7. Give the Human form a meaningful gameplay purpose — "Last Stand"
-**Status:** User-requested design review / to-do. **Do not implement until tested and approved.** The user observes that normal Human currently feels useless compared with powered morphs. Evaluate whether to add positive reasons to choose Human and/or let losing all health eject the player from a morph instead of immediately respawning at a checkpoint.
+**Status:** v2.4 prototype implemented after user approval; **needs user playtesting and balancing**. The user observes that normal Human currently feels useless compared with powered morphs. Evaluate whether to add positive reasons to choose Human and/or let losing all health eject the player from a morph instead of immediately respawning at a checkpoint.
 
 **Preferred prototype: "Morph Break" / Human Last Stand**
 - While transformed, the **first lethal hit** in an encounter shatters the current morph instead of immediately returning to a checkpoint.
