@@ -241,3 +241,6 @@ Toybox's abandoned playroom is now a grand ruined nursery of crooked shelving, g
 
 ## v12.9 — Fungal Empire and inverted royal skies
 World IV now contains an original layered illustrated forest of mushroom cathedrals, lit spores and towering fungal pillars. The atmosphere may feel overgrown but must never obscure the visually open lethal ground gaps. World V is instead a broken palace hung from the ceiling of its own world: inverted towers, fractured gravity rings, floating crystalline debris and endless violet space. The painted backdrops remain behind stage architecture, enemies, boss attacks, and player UI, preserving the procedural systems until later full-art replacements.
+
+## v13.0 — Impossible libraries and broken-time cities
+World VI is the Unwritten Library, an archive too large for sensible architecture. Receding ogival arches, repeating deep shelves, orbiting manuscript fragments and muted violet light imply that entire realities may be catalogued here. Its collidable platforms and warnings remain distinct from background volumes. World VII is a wrecked city whose machinery still runs without obeying a common clock: suspended gear skeletons, tall clock houses, iron cables, brass windows and clouds of clockwork soot. Painted assets support, rather than obscure, moving gear attacks, time zones, pits and traversal.

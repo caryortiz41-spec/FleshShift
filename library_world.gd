@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/library_backdrop.png")
 ## Twilight library: shelves slide in parallax, sentences drift out of books.
 const WIDTH := 3560.0
 var clock := 0.0
@@ -7,10 +8,8 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-225,WIDTH,995),Color("101726"))
-    for row in range(16):
-        var yy:float=-225+float(row)*62
-        draw_rect(Rect2(0,yy,WIDTH,63),Color("172740").lerp(Color("23314a"),float(row)/16))
+    # Original illustrated architecture behind moving shelves and gameplay.
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-225))
     for shelf in range(24):
         var x:float=float(shelf)*150+sin(clock*.35+shelf)*10
         draw_rect(Rect2(x,-140,114,570),Color("131d2c"))

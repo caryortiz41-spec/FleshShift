@@ -636,3 +636,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Inverted Kingdom imports a new 3500x1060 painted upside-down palace landscape, with hanging inverted towers, broken spatial rings, floating architectural fragments, receding city structures and violet starry particles. Existing gravity lifts, sentries and marked pits remain above the painting.
 - Both generated locally with Pillow from tools/generate_spore_gravity_art.py with no purchased or downloaded art. Level geometry, attacks, saved progression and hazard warning timings are unchanged.
 - Added tests/spore_gravity_art_audit.gd to verify texture imports, the precise original gap bounds and negative scenery draw order. All twelve worlds remain accessible.
+
+## v13.0 — The Unwritten Library and Clockwork Wasteland painted environments
+- World VI now imports an original 3560x995 haunted-library illustration with receding Gothic archways, ornamental rose windows, deep book galleries, floating tomes and dust-filled atmosphere. Existing animated bookcases, spell projectiles, enemies, checkpoint platforms and visible pitfalls remain in the foreground.
+- World VII now imports an original 3700x1060 mechanical-city painting with distant clock towers, enormous meshing gear silhouettes, aged smokestacks, bronze piping, drive belts and drifting embers. Existing animated gears, time-distortion hazards, boss mechanics and gameplay architecture remain on top.
+- All imagery was generated on Genesis with Pillow from tools/generate_library_clockwork_art.py; no outside assets or paid services. Geometry, combat timing, platform gaps and saved progression are unchanged.
+- Added tests/library_clockwork_art_audit.gd to validate imported dimensions, background draw order and original gap dimensions, alongside all twelve rendered world captures. Further level-title and HUD-overlap polish is still needed.

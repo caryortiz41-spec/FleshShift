@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/clockwork_backdrop.png")
 ## A fractured timeline: enormous rusted gears turn behind a ruined clock city.
 const WIDTH:=3700.0
 var clock:=0.0
@@ -7,10 +8,8 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-230,WIDTH,1060),Color("111d29"))
-    for i in range(18):
-        var y:float=-220+i*59
-        draw_rect(Rect2(0,y,WIDTH,60),Color("162532").lerp(Color("514131"),float(i)/18))
+    # Original clock-city painting beneath the animated gears and ground.
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-230))
     for gear in range(20):
         var x:float=100+gear*192.0
         var y:float=115+float(gear%5)*47
