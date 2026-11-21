@@ -37,3 +37,10 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Bindings persist locally at user://metamorph_controls.cfg and are loaded at game startup. Existing controller bindings remain intact. ESC is reserved for pause/menu access.
 - Living World checkpoints are biome-specific organic arches with swaying tendrils, floating light motes, veins and increasingly complex ornamentation. Activated checkpoints remain green, display a check, and pulse on activation.
 - The compact heart HUD now has a polished silver/chrome-like multilayer border with white highlights.
+
+## v0.5 Parasite evolution
+- Parasite has three stages: Awakening (0-74 XP), Mutation (75-199 XP), Ascension (200+ XP).
+- Defeating normal enemies awards 25 mutation XP and the Heart Regent awards 120 XP after Parasite is unlocked. XP persists even if the player is using another form when an enemy dies.
+- Later stages change the Parasite's shape, color accents, tendril count, eye count, melee damage and reach, and Heartquake radius and damage. A green evolution flash and temporary message appear when a new stage is earned.
+- Current stage and XP are visible in the HUD while Parasite is selected. Progress is saved alongside existing checkpoint/unlock data using the same save file.
+- This is the first evolution vertical-slice prototype; it does not yet add new levels or final art.

@@ -1,4 +1,5 @@
 extends CharacterBody2D
+signal defeated(xp: int)
 ## Fleshshift v0.2 prototype boss: a telegraphed ground-slam encounter.
 @export var max_health: float = 420.0
 var health: float = 420.0
@@ -57,6 +58,7 @@ func take_damage(amount: float) -> void:
     health = maxf(0.0, health - amount)
     _hurt_flash = 0.16
     if health <= 0.0:
+        defeated.emit(120)
         remove_from_group("enemy")
         remove_from_group("boss")
         queue_free()

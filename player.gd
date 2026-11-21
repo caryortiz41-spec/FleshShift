@@ -22,6 +22,28 @@ var _hurt_time: float = 0.0
 var _extra_jump: bool = true
 var _spawn: Vector2
 var parasite_unlocked: bool = false
+var parasite_xp: int = 0
+var parasite_stage: int = 1
+var evolution_flash: float = 0.0
+
+func restore_parasite_evolution(xp: int) -> void:
+	parasite_xp = clampi(xp, 0, 9999)
+	_update_parasite_stage(false)
+
+func add_mutation_xp(amount: int) -> void:
+	if not parasite_unlocked:
+		return
+	parasite_xp = clampi(parasite_xp + maxi(0, amount), 0, 9999)
+	_update_parasite_stage(true)
+
+func _update_parasite_stage(animate: bool) -> void:
+	var new_stage := 3 if parasite_xp >= 200 else (2 if parasite_xp >= 75 else 1)
+	if new_stage > parasite_stage and animate:
+		evolution_flash = 1.2
+	parasite_stage = new_stage
+
+func parasite_stage_name() -> String:
+	return ["", "AWAKENING", "MUTATION", "ASCENSION"][parasite_stage]
 
 func _ready() -> void:
 	add_to_group("player")
@@ -51,6 +73,7 @@ func _physics_process(delta: float) -> void:
 	_super_time = maxf(0.0, _super_time - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
 	_hurt_time = maxf(0.0, _hurt_time - delta)
+	evolution_flash = maxf(0.0, evolution_flash - delta)
 	if Input.is_action_just_pressed("morph"):
 		_form = (_form + 1) % FORMS.size()
 		if _form == 4 and not parasite_unlocked:
@@ -78,7 +101,8 @@ func _physics_process(delta: float) -> void:
 			_extra_jump = false
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
 		_attack_time = 0.25 if _form == 1 else 0.38
-		_strike(float(DAMAGE[_form]), float(REACH[_form]), false)
+		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
+		_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and _form != 0 and charge >= 100.0:
 		_meters[_form] = 0.0
 		charge = 0.0
@@ -93,7 +117,7 @@ func _physics_process(delta: float) -> void:
 				_strike(80.0, 265.0, true)
 			4:
 				# Heartquake: an expanding omni-directional bio-shockwave.
-				_strike(115.0, 245.0, true)
+				_strike(115.0 + float(parasite_stage - 1) * 40.0, 245.0 + float(parasite_stage - 1) * 45.0, true)
 	move_and_slide()
 	if health <= 0.0 or global_position.y > 850.0:
 		global_position = _spawn
@@ -142,15 +166,19 @@ func _draw() -> void:
 			draw_rect(Rect2(2,15,10,9), tint)
 			draw_circle(Vector2(0,-3), 6, Color("e9f8b0"))
 		4:
-			# Glowing segmented body, tendrils and multiple eyes.
-			draw_circle(Vector2(0, -8), 17, tint.darkened(0.45))
-			for i in range(5):
-				var a := float(i) * TAU / 5.0
+			# Each stage grows a larger core and additional living tendrils.
+			var core_radius := 17.0 + float(parasite_stage - 1) * 6.0
+			draw_circle(Vector2(0, -8), core_radius, tint.darkened(0.45))
+			for i in range(4 + parasite_stage * 2):
+				var a := float(i) * TAU / float(4 + parasite_stage * 2)
 				var v := Vector2.from_angle(a)
-				draw_line(v * 11.0 + Vector2(0, -7), v * 34.0 + Vector2(0, -7), tint, 5, true)
-				draw_circle(v * 34.0 + Vector2(0, -7), 5, tint.lightened(0.25))
-			for i in range(3):
-				draw_circle(Vector2(-9 + i * 9, -15), 3.4, Color("f5ffb0"))
+				var tip := v * (28.0 + float(parasite_stage) * 8.0) + Vector2(0, -7)
+				draw_line(v * core_radius * 0.7 + Vector2(0, -7), tip, tint, 4.0 + parasite_stage, true)
+				draw_circle(tip, 4.0 + float(parasite_stage), tint.lightened(0.25))
+			for i in range(2 + parasite_stage):
+				draw_circle(Vector2(-14 + i * 8, -16), 3.0 + float(parasite_stage) * 0.4, Color("f5ffb0"))
+			if parasite_stage == 3:
+				draw_arc(Vector2(0,-8), 45.0, 0, TAU, 40, Color("dfff91"), 3.0, true)
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -164,6 +192,9 @@ func _draw() -> void:
 	if _morph_time > 0.0:
 		draw_arc(Vector2.ZERO, 35.0 + (0.4 - _morph_time) * 75.0, 0.0, TAU, 36, Color(tint, _morph_time / 0.4), 5.0, true)
 	_draw_combat_fx(tint)
+	if _form == 4 and evolution_flash > 0.0:
+		for ring in range(3):
+			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)
 
 func _draw_combat_fx(tint: Color) -> void:
 	# Every morph has its own readable visual signature during attacks and supers.

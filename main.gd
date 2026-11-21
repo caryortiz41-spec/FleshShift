@@ -33,6 +33,8 @@ var _last_checkpoint: int = 0
 var _had_boss: bool = false
 var _save_notice: float = 0.0
 var _checkpoint_notice: float = 0.0
+var _evolution_notice: float = 0.0
+var _previous_parasite_stage: int = 1
 
 func _ready() -> void:
 	progress = PROGRESS.load_progress()
@@ -52,6 +54,8 @@ func _ready() -> void:
 	player.call("set_checkpoint", CHECKPOINT_POSITIONS[_last_checkpoint])
 	if bool(progress["parasite"]):
 		player.call("restore_parasite")
+	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
+	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
 		player.call("apply_boss_reward")
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
@@ -72,6 +76,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_save_notice = maxf(0.0, _save_notice - delta)
 	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)
+	_evolution_notice = maxf(0.0, _evolution_notice - delta)
 	if Input.is_action_just_pressed("pause"):
 		controls_menu.call("open_menu")
 		return
@@ -87,7 +92,11 @@ func _process(delta: float) -> void:
 		"Wolf": ability_label.text = "PRIMAL FURY  /  Double jump and quick strike"
 		"Golem": ability_label.text = "EARTHSHATTER  /  Armored heavy attacks"
 		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
-		"Parasite": ability_label.text = "HEARTQUAKE  /  Double jump and bio-shockwave"
+		"Parasite":
+			var stage: int = int(player.get("parasite_stage"))
+			var xp: int = int(player.get("parasite_xp"))
+			var required: String = "MAX" if stage == 3 else str(75 if stage == 1 else 200)
+			ability_label.text = "PARASITE %s  %d/%s XP  /  HEARTQUAKE" % [player.call("parasite_stage_name"), xp, required]
 		_: ability_label.text = "HUMAN  /  Morph to unleash ancient powers"
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
@@ -106,7 +115,9 @@ func _process(delta: float) -> void:
 			progress_text = "No super in human form"
 		status_label.text = "%d foes remain  /  %s  /  CHECKPOINT %d" % [remaining, progress_text, _last_checkpoint + 1]
 
-	if _checkpoint_notice > 0.0:
+	if _evolution_notice > 0.0:
+		status_label.text = "PARASITE EVOLVED: %s! Stronger tendrils and Heartquake." % player.call("parasite_stage_name")
+	elif _checkpoint_notice > 0.0:
 		status_label.text = "CHECKPOINT ACTIVATED! Respawn point saved."
 	elif _save_notice > 0.0:
 		status_label.text += "   /   SAVED"
@@ -176,6 +187,7 @@ func _spawn_enemy(pos: Vector2) -> void:
 	enemy.position = pos
 	enemy.add_to_group("enemy")
 	add_child(enemy)
+	enemy.defeated.connect(_on_enemy_defeated)
 
 func _spawn_parasite_pickup(pos: Vector2) -> void:
 	var pickup := Node2D.new()
@@ -190,6 +202,18 @@ func _spawn_boss(pos: Vector2) -> void:
 	boss.set_script(BOSS_SCRIPT)
 	boss.position = pos
 	add_child(boss)
+	boss.defeated.connect(_on_enemy_defeated)
+
+func _on_enemy_defeated(xp: int) -> void:
+	if not bool(player.get("parasite_unlocked")):
+		return
+	player.call("add_mutation_xp", xp)
+	var new_stage: int = int(player.get("parasite_stage"))
+	if new_stage > _previous_parasite_stage:
+		_evolution_notice = 3.0
+	_previous_parasite_stage = new_stage
+	progress["parasite_xp"] = int(player.get("parasite_xp"))
+	_save_game()
 
 func _register_controls() -> void:
 	for action in [&"attack", &"morph", &"super", &"restart", &"pause"]:

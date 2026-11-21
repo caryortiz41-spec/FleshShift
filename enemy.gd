@@ -1,4 +1,5 @@
 extends CharacterBody2D
+signal defeated(xp: int)
 ## A patrol creature for the Fleshshift vertical slice. Uses no external art.
 
 @export var patrol_distance: float = 96.0
@@ -63,6 +64,7 @@ func take_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)
 	_hit_flash = 0.18
 	if health <= 0.0:
+		defeated.emit(25)
 		remove_from_group("enemy")
 		queue_free()
 	queue_redraw()
