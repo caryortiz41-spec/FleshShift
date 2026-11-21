@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const GRAVITY_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/gravity_beast_atlas.png")
+const GRAVITY_FRAME_SIZE:=Vector2(128,132)
+const GRAVITY_FRAME_COUNT:=10
 const SPORE_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/spore_titan_atlas.png")
 const SPORE_FRAME_SIZE:=Vector2(128,128)
 const SPORE_FRAME_COUNT:=10
@@ -720,7 +723,7 @@ func _draw() -> void:
 		9:
 			_draw_ink_demon_art(tint)
 		8:
-			_draw_gravity_beast_art(tint)
+			_draw_gravity_sprite()
 		7:
 			_draw_spore_sprite()
 		6:
@@ -1028,6 +1031,21 @@ func _draw_chimera_prime_art(_tint:Color)->void:
 			pt+Vector2(-5,-7),pt+Vector2(6,-3),pt+Vector2(1,10)]),
 			Color(.8,.7,1,.35))
 # v12.2 — four supernatural bodies with different physical languages.
+# Singular gravity core, orbiting fragments, jumping and attack states.
+func _gravity_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*8.0))%4
+	return int(floor(_visual_clock*2.1))%2
+
+func _draw_gravity_sprite()->void:
+	var frame:int=_gravity_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*GRAVITY_FRAME_SIZE.x,0),GRAVITY_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(GRAVITY_PIXEL_ATLAS,Rect2(-53,-77,106,110),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
 func _draw_gravity_beast_art(_tint:Color)->void:
 	var t:float=_visual_clock
 	var float_y:float=sin(t*3.4)*6

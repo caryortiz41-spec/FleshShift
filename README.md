@@ -780,3 +780,7 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Introduced ten mushroom-guardian poses with cap breathing, rooted gait, spore leap, and heavy slam.
 - Verified ten sprite frames and unchanged movement/combat parameters in headless Godot.
 - Updated legacy Wolf and Golem sprite audits to use deterministic atlas pixel checks rather than unavailable headless viewport captures.
+
+### Gravity Beast authored sprite milestone (2026-11-21)
+- Introduced ten original floating Gravity Beast poses with orbiting shards, singularity core, attacks, and injury.
+- Verified ten sprite frames and unchanged movement/combat arrays in headless Godot.
