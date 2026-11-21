@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## The Skywhale: a boss that breaches from behind the inverted ocean into
 ## the player's foreground. All drawing is original placeholder art.
 signal emerged
@@ -111,6 +112,7 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0,health-amount)
     _hurt_flash = 0.14
+    IMPACT_FX.spawn(self,amount,4.6,Color("a3fff6"))
     if health <= 0.0:
         state = "dead"
         remove_from_group("enemy")

@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp: int)
 signal entrance_finished
 const ENTRANCE_DURATION := 3.2
@@ -136,6 +137,7 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0, health - amount)
     _hurt_flash = 0.16
+    IMPACT_FX.spawn(self,amount,3.0,Color("ff9ab0"))
     if health <= 0.0:
         defeated.emit(120)
         remove_from_group("enemy")

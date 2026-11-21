@@ -716,3 +716,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - All motion effects use the player velocity and existing timers only. No physics, health, hitboxes, attack reach, super cooldown, save state or gameplay timers are changed; the drawings are noncollidable.
 - Added tests/kinetic_hero_animation.gd, which renders normal, running, airborne, morphing and Chimera states on the game camera and compares real image pixels, and checks that all 16 forms' movement and damage arrays are unchanged.
 - This is presentation polish for the working procedural character animations, not a finished hand-drawn sprite animation pipeline.
+
+## v14.2 — Shared combat hit reaction particles (Worlds I–III)
+- The first three world enemies and their bosses now emit original fast, physical noncolliding combat-impact visuals on real damage: a radial impact ring, high-contrast outward shock shards, contact glow and rapid afterimage fade.
+- Burst size and color are scaled to target class: World I organic scarlet, Toybox porcelain, Ocean bioluminescent teal, and significantly larger Heart Beast / Dollmaker / Skywhale impacts.
+- Effects are parented directly to the world, so the visible shock sparks persist for 0.34 seconds even if a defeated foe immediately despawns. They never alter health, velocity, hitboxes, attack timing, saved game or enemy-target groups; everything is purely cosmetic.
+- Added combat_impact_fx.gd as a reusable noncolliding effect and tests/combat_impact_fx_audit.gd to verify real damage, visible FX spawning, automatic cleanup and independent death flashes.
+- tests/combat_impact_render.gd additionally compares real GPU frames before and during the impact to verify visible pixel changes, then ensures the visual cleans itself up after its 0.34-second life.

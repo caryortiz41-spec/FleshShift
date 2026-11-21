@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 signal defeated(xp: int)
 ## A patrol creature for the Fleshshift vertical slice. Uses no external art.
 
@@ -102,6 +103,7 @@ func take_damage(amount: float) -> void:
 		return
 	health = maxf(0.0, health - amount)
 	_hit_flash = 0.18
+	IMPACT_FX.spawn(self,amount,.84,Color("ffb49f"))
 	if health <= 0.0:
 		defeated.emit(25 if kind == 0 else (35 if kind == 1 else 30))
 		remove_from_group("enemy")

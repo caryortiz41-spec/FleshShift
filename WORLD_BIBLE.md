@@ -277,3 +277,6 @@ Bone Cathedral is not a skull floating over a rib cage but a colossal walking os
 
 ## v14.1 — Kinetic language of metamorphosis
 Transformation should feel like a new body violently breaking out of an old shell. A rapid rotating chrysalis of light breaks away in a new form's color, then fades without halting the player's movement. Bodies moving quickly should communicate speed with small trailing wisps, a ripping-claw streak for Wolf and Chimera, and vertical wind or luminous plumes during a jump or fall. The effects are physically noninteractive and should never obscure telegraphs. This is the first universal motion-presentation pass; higher-detail frame animation will follow.
+
+## v14.2 — Universal combat contact language, starting in Worlds I–III
+Attacks that genuinely connect now produce a localized radial shock with sharp, quickly fading visual shards. Never substitute these sparks for damage confirmation or fabricate a hit when the enemy's existing damage method did not accept it. The impact is small for ordinary enemies, large and elemental for bosses, and lasts only an instant. Defeated enemies should leave the impact behind in the world briefly, even as their corpse disappears. This first implementation covers the Heart Beast, Dollmaker, Skywhale and their early-world minions; other worlds can adopt the effect after verification.

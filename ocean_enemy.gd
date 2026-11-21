@@ -1,4 +1,5 @@
 extends Node2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## World III foreground foes: hunters, electric jellies, bonefish, barracudas.
 ## Distinct from the enormous non-colliding atmospheric sea giants.
 signal defeated(xp: int)
@@ -161,6 +162,7 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0,health-amount)
     _flash = 0.18
+    IMPACT_FX.spawn(self,amount,1.1,Color("90f9eb"))
     if health<=0.0:
         defeated.emit([35,48,42,65][kind])
         remove_from_group("enemy")

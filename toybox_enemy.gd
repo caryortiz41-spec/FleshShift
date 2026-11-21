@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## Original Toybox foes: wind-up tin soldiers and hostile stitched dolls.
 signal defeated(xp: int)
 @export_enum("Tin Soldier", "Stitched Doll") var kind: int = 0
@@ -67,6 +68,7 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0,health-amount)
     _hit_flash = 0.15
+    IMPACT_FX.spawn(self,amount,.95,Color("f9d1bc"))
     if health <= 0.0:
         defeated.emit(45 if kind == 0 else 35)
         remove_from_group("enemy")

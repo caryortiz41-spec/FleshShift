@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const IMPACT_FX=preload("res://combat_impact_fx.gd")
 ## World II boss: a porcelain doll puppeteer with readable attack telegraphs.
 signal defeated(xp: int)
 signal entrance_finished
@@ -152,6 +153,7 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0,health-amount)
     _hurt_flash = 0.16
+    IMPACT_FX.spawn(self,amount,3.1,Color("f8bedc"))
     if health<=0.0:
         remove_from_group("toybox_boss")
         remove_from_group("boss")
