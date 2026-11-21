@@ -34,6 +34,11 @@ const UNDERFORGE_MIN_X:=3220.0
 const UNDERFORGE_MAX_X:=3790.0
 var stride_clock:=0.0
 var stride_direction:float=1.0
+# Unlike clockwork enemies, the Smith is alive inside a heavy furnace suit:
+# slow bellows, deliberate dragging steps and a hammer that shakes with heat.
+var bellows_clock:float=0.0
+var forge_piston_clock:float=0.0
+var exhaust_clock:float=0.0
 func _ready()->void:
     _home=position
     visible=false
@@ -49,6 +54,9 @@ func begin_entrance()->void:
     visible=true
 func _process(delta:float)->void:
     clock+=delta
+    bellows_clock+=delta*(3.4 if phase==2 else 2.0)
+    forge_piston_clock+=delta*(9.0 if warning>0 or slam_playing else 4.0)
+    exhaust_clock+=delta*(2.1 if phase==2 else 1.25)
     flash=maxf(0,flash-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
@@ -174,21 +182,54 @@ func resume_second_phase()->void:
 
 func _draw()->void:
     var metal:Color=Color("fff9e1") if flash>0 else Color("ad8075")
+    var inhale:float=sin(bellows_clock)*7.5
+    var hammer_tremor:float=sin(forge_piston_clock)*5.0
+    var windup:float=1.0-warning/(1.0 if phase==1 else .73) if warning>0 else 0.0
+    # Heavy feet and dragging joints: phase two strides in the Underforge.
+    for side in [-1.0,1.0]:
+        var step:float=sin(stride_clock*8+(0.0 if side<0 else PI))*12.0 if phase==2 else sin(clock*2+side)*2.5
+        draw_line(Vector2(side*78,-36),Vector2(side*97+step,40+absf(step)*.2),
+            Color("765d58"),20,true)
+        draw_circle(Vector2(side*97+step,40+absf(step)*.2),15,
+            Color("b58a75"))
+        # Pistons on the shoulders compress before the next hammer strike.
+        var pump:float=absf(sin(forge_piston_clock+side))*12
+        draw_line(Vector2(side*106,-207),
+            Vector2(side*(142+pump),-131-55*windup),
+            Color("8d6660"),17,true)
+        draw_circle(Vector2(side*(142+pump),-131-55*windup),
+            12,Color("cf9673"))
+    # Soot and embers leak from the hot, breathing furnace head.
+    for ember in range(10):
+        var t:float=fposmod(exhaust_clock+float(ember)*.12,1.0)
+        var pos:Vector2=Vector2(-45+float(ember)*10+sin(clock*4+ember)*12,
+            -293-115*t)
+        draw_circle(pos,2.2+(1-t)*2.5,
+            Color(1,.47+.25*(1-t),.16,(1-t)*.48))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-127,-15),Vector2(-149,-230),Vector2(-65,-284),
-        Vector2(0,-350),Vector2(65,-284),Vector2(149,-230),Vector2(127,-15)
+        Vector2(-127-inhale*.15,-15),
+        Vector2(-149-inhale,-230),
+        Vector2(-65-inhale*.3,-284),
+        Vector2(0,-350-inhale*.5),
+        Vector2(65+inhale*.3,-284),
+        Vector2(149+inhale,-230),
+        Vector2(127+inhale*.15,-15)
     ]),Color("342a33"))
     for i in range(7):
         var x:float=-115+i*38
         draw_line(Vector2(x,-20),Vector2(x*.7,-253),metal,11,true)
-    draw_circle(Vector2(0,-251),61,Color("bd6a4b"))
-    draw_circle(Vector2(0,-251),48,Color("53333b"))
+    draw_circle(Vector2(0,-251),61+inhale*.45,Color("bd6a4b"))
+    draw_circle(Vector2(0,-251),48+inhale*.25,Color("53333b"))
+    for vent in range(6):
+        var x:float=-38+vent*15
+        draw_line(Vector2(x,-232),Vector2(x+sin(forge_piston_clock+vent)*3,-218),
+            Color("ffb16c"),5,true)
     for eye in [-24.0,24.0]:
         draw_circle(Vector2(eye,-257),15,Color("ffd9a1"))
         draw_circle(Vector2(eye,-257),6,Color("4b3133"))
     # Animating the hammer separately means its strike visibly CAUSES the
     # arena break instead of the floor arbitrarily vanishing at half health.
-    var hammer_head:=Vector2(153,-270)
+    var hammer_head:=Vector2(153+hammer_tremor,-270)
     var shaft_base:=Vector2(93,-96)
     if slam_playing:
         if slam_elapsed<SLAM_WINDUP:
@@ -207,6 +248,14 @@ func _draw()->void:
     draw_line(shaft_base,hammer_head,Color("78656b"),17,true)
     draw_rect(Rect2(hammer_head+Vector2(-42,-26),Vector2(104,57)),Color("76575a"))
     draw_rect(Rect2(hammer_head+Vector2(-34,-15),Vector2(88,38)),Color("dc7b48"))
+    # The active hammer has a furnace-hot edge and orbiting metal sparks.
+    draw_line(hammer_head+Vector2(-31,20),
+        hammer_head+Vector2(55,20),Color(1,.74,.35,.62),6,true)
+    for spark in range(5):
+        var a:float=TAU*float(spark)/5+clock*2.2
+        var radius:float=47+sin(clock*6+spark)*7
+        draw_circle(hammer_head+Vector2(8,0)+Vector2.from_angle(a)*radius,
+            2.5,Color(1,.81,.42,.48))
     if slam_playing:
         var glow:float=slam_glow
         draw_circle(hammer_head+Vector2(10,0),39+11*sin(clock*24),

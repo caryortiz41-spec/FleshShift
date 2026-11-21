@@ -496,3 +496,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **The Bone Cathedral** now expands and contracts through breathing ribcages, shambles on alternating heavy bone legs, drags huge skeletal arms and finger claws, flexes its jaw and shudders its tallest spire during its attack windups. The animation speeds up during phase two.
 - All motion is procedural drawing; health values, warning periods, damage, group signals, progression, checkpoint and stored morphs remain untouched.
 - Added `tests/graveyard_creature_animation.gd` to check animation timing and preservation of the dodgeable Bone Rain/Bone Spire attack markers and second-phase health threshold.
+
+## v11.1 — World XI: The Forge animation polish
+- Molten sentries now walk on articulated heavy clamp legs, compress and extend two furnace pistons, breathe with expanding molten cores, and shed sparks as their pressure rises before a **Molten Strike**. The existing marked blast and damage timing are unchanged.
+- The First Smith now pumps visible bellows inside its living furnace armor, drags heavy feet while stalking the Underforge, flexes enormous shoulder pistons before hammer strikes, vents soot and embers, and carries a shimmering, furnace-hot hammer with independent sparks.
+- The Smith's cinematic phase transition retains its original **50% health floor-collapse trigger**, hammer slam, fall to the Underforge, player movement, and fire-geyser hazards; the added visuals do not override the scripted hammer animation.
+- Added `tests/forge_creature_animation.gd` validating molten enemies' animation clocks, dodgeable attacks, the boss's new motion, scripted floor collapse, and lower-chamber stalking.

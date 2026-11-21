@@ -9,6 +9,12 @@ var target:CharacterBody2D
 var marked:=Vector2.ZERO
 var flash:=0.0
 var origin:=Vector2.ZERO
+# Molten sentries shudder like failing furnaces, leaking sparks as their
+# pressure rises before a fixed-target molten strike.
+var piston_clock:float=0.0
+var furnace_pulse:float=0.0
+var ember_clock:float=0.0
+var strike_recoil:float=0.0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -16,6 +22,10 @@ func _ready()->void:
     add_to_group("forge_enemy")
 func _process(delta:float)->void:
     clock+=delta
+    piston_clock+=delta*(10.0 if warning>0 else 4.6)
+    furnace_pulse+=delta*(12.0 if warning>0 else 3.2)
+    ember_clock+=delta*1.8
+    strike_recoil=maxf(0.0,strike_recoil-delta)
     flash=maxf(0,flash-delta)
     position=origin+Vector2(sin(clock*.9)*16,sin(clock*1.5)*10)
     if not is_instance_valid(target):
@@ -23,6 +33,7 @@ func _process(delta:float)->void:
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0 and is_instance_valid(target):
+            strike_recoil=.32
             if target.global_position.distance_to(marked)<72:
                 target.take_damage(22)
     elif is_instance_valid(target) and target.global_position.distance_to(global_position)<475:
@@ -41,13 +52,47 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var metal:Color=Color("fff1c9") if flash>0 else Color("ad7466")
+    var pressure:float=sin(furnace_pulse)*4.5
+    var lurch:float=sin(piston_clock)*5.0
+    var charging:float=1.0-warning/.95 if warning>0 else 0.0
+    # Heavy articulated clamps alternately drag behind a molten shell.
+    for side in [-1.0,1.0]:
+        var step:float=sin(piston_clock+(0.0 if side<0 else PI))*9
+        draw_line(Vector2(side*22,6),
+            Vector2(side*(34+step),32+absf(step)*.5),
+            Color("88605b"),9,true)
+        draw_circle(Vector2(side*(34+step),32+absf(step)*.5),
+            8,Color("c28a73"))
+        draw_line(Vector2(side*24,-30),
+            Vector2(side*(48+step),-6-21*charging),
+            Color("a96a59"),8,true)
+        draw_circle(Vector2(side*(48+step),-6-21*charging),
+            7,Color("eaa371"))
+    # Cooling plates open and squeeze while sparks escape the furnace.
+    for spark in range(6):
+        var age:float=fposmod(ember_clock+float(spark)*.18,1.0)
+        var x:float=-22+float(spark)*9+sin(clock*3+spark)*5
+        draw_circle(Vector2(x,-50-age*26),
+            1.8+2.4*(1.0-age),
+            Color(1,.63,.24,(1.0-age)*(.4+.4*charging)))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-26,-40),Vector2(0,-66),Vector2(29,-40),
-        Vector2(40,12),Vector2(0,37),Vector2(-39,12)
+        Vector2(-26-pressure*.2,-40+lurch),
+        Vector2(0,-66-pressure*.5),
+        Vector2(29+pressure*.2,-40-lurch),
+        Vector2(40+pressure*.3,12),
+        Vector2(0,37),Vector2(-39-pressure*.3,12)
     ]),Color("4e343b"))
     for i in range(4):
         draw_line(Vector2(-29+i*18,-22),Vector2(-15+i*15,30),metal,7,true)
-    draw_circle(Vector2(0,-19),21,Color("ff9d53"))
+    draw_circle(Vector2(0,-19),21+pressure*.45+charging*5,
+        Color("ff9d53"))
+    draw_circle(Vector2(0,-19),10+charging*6,
+        Color(1,.78,.32,.24+.35*charging))
+    if strike_recoil>0:
+        for shard in range(9):
+            var angle:float=TAU*float(shard)/9+clock
+            draw_circle(Vector2.from_angle(angle)*(20+(1-strike_recoil/.32)*35),
+                3,Color(1,.65,.32,strike_recoil/.32*.7))
     draw_circle(Vector2(-11,-25),7,Color("fff1d9"))
     draw_circle(Vector2(11,-25),7,Color("fff1d9"))
     draw_circle(Vector2(-11,-25),3,Color("4f2c37"))
