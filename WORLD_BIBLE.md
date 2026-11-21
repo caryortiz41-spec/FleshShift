@@ -205,3 +205,6 @@ Gravity creatures seem to disagree with the location of their own bodies. Sentri
 
 ## v11.5 — Keep transformation and movement controls dependable
 Direct transformation shortcuts must remain unique, even when a player remaps their normal attack and movement keys. The fixed late-game F/G/H/V/N/M and number-form selectors must not silently trigger competing actions. Both default jump keys, Space and W, count as occupied when checking for conflicts. The menu rejects unavailable keys with a clear explanation but allows nonconflicting custom bindings, saves them, and closes with Escape. This usability principle applies across all twelve worlds.
+
+## v11.6 — Honest danger signals
+A boss's warning must describe the attack that actually occurs, not only approximate it. When the Dollmaker begins a directional thread lash, its direction is committed and does not flip if the player dodges behind her. The Skywhale's horizontal surge indicator fills the same region its water can damage. The Heart Regent's enraged slam marker grows to the full increased reach. Maintain this contract for future boss designs: visual telegraphs, collision ranges, attack locks and strike timing must agree.

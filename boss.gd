@@ -194,7 +194,9 @@ func _draw() -> void:
     # Telegraph is intentionally visible before damage lands.
     if _windup > 0.0:
         draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.25,0.28,0.75),5.0,true)
-        draw_line(Vector2(-160,48),Vector2(160,48),Color(1.0,0.25,0.28,0.8),4.0)
+        var slam_radius:float=190.0 if phase==2 else 160.0
+        draw_line(Vector2(-slam_radius,48),Vector2(slam_radius,48),
+            Color(1.0,0.25,0.28,0.8),4.0)
     if _slam_flash > 0.0:
         draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.58,0.32,_slam_flash/0.35),12.0,true)
     draw_rect(Rect2(-65,-92,130,10),Color("191923"))

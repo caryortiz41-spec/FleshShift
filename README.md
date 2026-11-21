@@ -528,3 +528,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The remapping UI now reserves all named direct-hero keys, rejects duplicate assignments against **every** physical-key event bound to another action, and also rejects invalid mappings loaded from the saved controls configuration. Human Shift dodge, numbered hero shortcuts, Space/W default jump, remapping, and ESC closing remain usable.
 - Added `tests/controls_audit.gd` to exercise reserved hero keys, the secondary W jump alias, Shift dodge, number shortcuts, normal custom saves, and ESC menu closure. The regression harness backs up/restores both the saved progress and the player's own control preferences.
 - This begins the full-campaign polish stage. Visual quality and difficulty still require real-time interactive playtesting; headless scene checks and assertions alone do not certify them.
+
+## v11.6 — Boss attack telegraph fairness audit
+- The Dollmaker's thread lash now commits its facing direction when its warning starts. Moving behind her during the windup no longer makes the entire warned lash instantly reverse; the onscreen warning lines and actual damaging direction are identical.
+- The Skywhale's pressure-water blast now draws its rectangular warning across the full real hit area (x ±490, y ±88 relative to the boss), correcting an earlier visual under-warning by 13 vertical pixels.
+- The Heart Regent now draws its phase-two floor-slam line all the way to its actual 190-pixel hit radius instead of the phase-one 160-pixel span.
+- All attack damage values, health thresholds, windup durations, movement speeds, unlocks and existing save files are unchanged.
+- Added tests/boss_telegraph_fairness.gd verifying the doll's locked lash, the whale's inside/outside damage boundary, and the Heart Regent's phase-two slam radius.

@@ -22,6 +22,9 @@ var _attack_kind: int = 0
 var _attack_index: int = 0
 var _target: CharacterBody2D
 var _facing: float = -1.0
+# Attack direction is locked when the visible warning begins so
+# a player can safely dodge *behind* the warned thread lash.
+var _locked_attack_facing:float = -1.0
 var _phase_warning: float = 0.0
 var _center_x: float = 0.0
 var _puppet_twitch:float=0.0
@@ -105,7 +108,9 @@ func _physics_process(delta: float) -> void:
     velocity.x = 0.0
     if is_instance_valid(_target):
         var dx := _target.global_position.x-global_position.x
-        if absf(dx)>0.1:
+        # Outside attack windups, track the player normally. The pose and
+        # damage direction must not flip midway through a shown warning.
+        if absf(dx)>0.1 and _warning_timer<=0.0:
             _facing = signf(dx)
         if absf(dx)>110.0 and absf(dx)<410.0 and absf(global_position.x-_center_x)<135.0 and _warning_timer<=0.0:
             velocity.x = _facing*(105.0 if phase==1 else 154.0)
@@ -124,6 +129,7 @@ func _physics_process(delta: float) -> void:
             _attack_timer = 0.0
             _attack_kind = _attack_index%2
             _attack_index += 1
+            _locked_attack_facing=_facing
             _warning_timer = 0.95 if phase==1 else 0.72
     move_and_slide()
     queue_redraw()
@@ -134,7 +140,7 @@ func _resolve_attack() -> void:
     var offset := _target.global_position-global_position
     if _attack_kind==0:
         # Thread lashes stretch forward. Dodge behind or jump away.
-        if offset.x*_facing>=-22.0 and absf(offset.x)<=245.0 and absf(offset.y)<100.0:
+        if offset.x*_locked_attack_facing>=-22.0 and absf(offset.x)<=245.0 and absf(offset.y)<100.0:
             _target.take_damage(19.0 if phase==1 else 26.0)
     else:
         # Falling puppet strings create an ominous zone around the doll.
@@ -204,8 +210,10 @@ func _draw() -> void:
         draw_arc(Vector2(0,-44),100.0+sin(_clock*12.0)*12.0,0,TAU,44,Color(1,0.35,0.59,0.7),5,true)
     if _warning_timer>0.0:
         if _attack_kind==0:
-            draw_line(Vector2(0,-32),Vector2(_facing*245,-32),Color(0.95,0.4,0.7,0.75),9,true)
-            draw_line(Vector2(0,18),Vector2(_facing*245,18),Color(1,0.64,0.85,0.55),3,true)
+            draw_line(Vector2(0,-32),Vector2(_locked_attack_facing*245,-32),
+                Color(0.95,0.4,0.7,0.75),9,true)
+            draw_line(Vector2(0,18),Vector2(_locked_attack_facing*245,18),
+                Color(1,0.64,0.85,0.55),3,true)
         else:
             draw_arc(Vector2.ZERO,155.0,0,TAU,44,Color(0.96,0.5,0.9,0.8),6,true)
             for j in range(7):

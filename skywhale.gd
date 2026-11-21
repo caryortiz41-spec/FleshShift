@@ -198,9 +198,13 @@ func _draw() -> void:
     if state == "fight":
         if _windup > 0.0:
             if _attack_type == 0:
-                draw_rect(Rect2(-485,-75,970,150),Color(0.35,0.84,1.0,0.18))
-                draw_line(Vector2(-490,-75),Vector2(490,-75),Color(0.72,0.95,1.0,0.74),5,true)
-                draw_line(Vector2(-490,75),Vector2(490,75),Color(0.72,0.95,1.0,0.74),5,true)
+                # Warning bounds deliberately match the real blast's
+                # +/-490 horizontal and +/-88 vertical hit region.
+                draw_rect(Rect2(-490,-88,980,176),Color(0.35,0.84,1.0,0.18))
+                draw_line(Vector2(-490,-88),Vector2(490,-88),
+                    Color(0.72,0.95,1.0,0.74),5,true)
+                draw_line(Vector2(-490,88),Vector2(490,88),
+                    Color(0.72,0.95,1.0,0.74),5,true)
             else:
                 draw_arc(Vector2.ZERO,230 if phase==1 else 295,0,TAU,58,Color(0.42,0.88,1,0.77),6,true)
         if _attack_flash > 0.0:
