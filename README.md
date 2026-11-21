@@ -656,3 +656,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - All three generated locally using Pillow in tools/generate_final_world_art.py, without purchased or downloaded imagery. Original foreground procedural animations, collision gaps, boss fights, cinematics and save progression remain unchanged.
 - This completes the first in-engine painted backdrop pass for all twelve worlds; it is a major visual-development milestone, not final sprite art or completed human gameplay QA.
 - Added tests/final_world_art_audit.gd to verify imported textures, source dimensions, unchanged pit bounds and paint ordering.
+
+## v13.3 — World I enemy silhouette and idle animation upgrade
+- World I's three enemies no longer share the same simplified body. Stalker is a hunched, skeletal crawler with a moving torn mantle, exposed ribs, dragging uneven arms, finger claws and an opening tooth-lined jaw.
+- Leaper is now a distinct batlike predator with long jointed membrane wings, bony struts, hooked talons, digitigrade legs and sharp fangs. Wing poses respond to upward velocity and the existing lunge warning.
+- Spore creature becomes a squat cluster of fungi, with multiple growing caps, luminous pustules, swollen breathing, three glassy eyes and airborne spores when coughing. The existing 120-pixel burst-warning ring is preserved.
+- This is detailed procedural in-game art and motion, not yet hand-painted frame animation. All three remain bound to the original 30x38 enemy hitbox, patrol speed, lunge mechanics, poison timing, health, damage and XP rewards.
+- Added tests/living_enemy_art_audit.gd to check that all three enemy types still spawn with expected original hitboxes and combat stats. The ordinary 12-world visual smoke capture continues to work.

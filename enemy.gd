@@ -109,78 +109,211 @@ func take_damage(amount: float) -> void:
 	queue_redraw()
 
 
+# v13.3: expressive World I enemy silhouettes. Visuals only, no hitbox edits.
 func _draw() -> void:
-	var bob: float = sin(_animation_time * 8.0) * 1.5
-	var body_color := (Color("503744") if kind == 0 else (Color("6d3453") if kind == 1 else Color("466c64"))) if _hit_flash <= 0.0 else Color("ffbab0")
-	var outline := Color("201624")
-	var accent := Color("fa805c") if kind == 0 else (Color("ffa3dc") if kind == 1 else Color("8bffce"))
-	var stride: float = sin(_limb_clock) * (7.0 if kind==0 else 5.0)
-	var inhale: float = sin(_breath_clock)*(2.7 if kind==0 else 4.6)
-	var leap: float = clampf(-velocity.y/420.0,0,1) if kind==1 else 0.0
-	var cough: bool = kind==2 and fposmod(_cough_clock,4.9)>4.15
-	# A dragging pair of sickly arms with uneven wrist movements.
+	match kind:
+		0:
+			_draw_stalker()
+		1:
+			_draw_leaper()
+		2:
+			_draw_spore()
+	_draw_health()
+
+func _draw_health() -> void:
+	# Small, centered health bar raised above the tallest silhouettes.
+	var top:float=-58.0 if kind==1 else -49.0
+	var accent:Color=Color("eaa88b") if kind==0 else (Color("f2a8eb") if kind==1 else Color("8bffce"))
+	draw_rect(Rect2(-18,top,36,5),Color("201624"))
+	draw_rect(Rect2(-17,top+1,34*clampf(health/maxf(max_health,1),0,1),3),accent)
+
+func _draw_stalker() -> void:
+	var t:float=_animation_time
+	var breath:float=sin(_breath_clock)*2.5
+	var gait:float=sin(_limb_clock)*6
+	var darkness:Color=Color("231e2f")
+	var hide:Color=Color("624451") if _hit_flash<=0 else Color("ffbab0")
+	var tendon:Color=Color("a36c70")
+	var claw:Color=Color("e6c7ac")
+	# Stalker is long, thin, asymmetrical and bent forward. Its back drags a
+	# ragged tissue cape which moves independently of the feet.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-17,-19+breath),Vector2(-25,4),Vector2(-19,19),
+		Vector2(2,12),Vector2(12,-22+breath)]),Color("42303c"))
 	for side in [-1.0,1.0]:
-		var drag:float = sin(_limb_clock+side*1.6)*7.0
-		draw_line(Vector2(side*13,-9+bob),
-			Vector2(side*(22+drag),9+leap*-16),
-			outline,5,true)
-		draw_line(Vector2(side*(22+drag),9+leap*-16),
-			Vector2(side*(29+drag),17+absf(drag)*.3),
-			accent,3,true)
-	# Angular silhouette: hunched shoulders, horned mask, clawed feet.
-	draw_line(Vector2(-9, 7), Vector2(-12 + stride, 18), outline, 7.0, true)
-	draw_line(Vector2(9, 7), Vector2(12 - stride, 18), outline, 7.0, true)
+		var step:float=gait*side
+		var knee:Vector2=Vector2(side*10,6+step*.5)
+		var foot:Vector2=Vector2(side*(15+step*.3),20-absf(step)*.24)
+		draw_line(Vector2(side*6,-1),knee,darkness,7,true)
+		draw_line(knee,foot,hide,6,true)
+		for toe in range(3):
+			draw_line(foot,foot+Vector2(side*(7+toe*3),2+toe),
+				claw,2.2,true)
+	# Breathing exposed ribs are visible through a split belly.
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(-16-inhale*.3, -5 + bob),
-		Vector2(-11-inhale*.25, -17 + bob),
-		Vector2(4, -17-inhale + bob),
-		Vector2(15+inhale*.3, -9 + bob),
-		Vector2(12+inhale*.25, 10 + bob),
-		Vector2(-11, 12 + bob)
-	]), body_color)
-	var horn := PackedVector2Array([
-		Vector2(-12, -13 + bob), Vector2(-16, -25 + bob),
-		Vector2(-6, -20 + bob), Vector2(-4, -15 + bob)
-	])
-	draw_colored_polygon(horn, outline)
+		Vector2(-17,-30+breath),Vector2(-6,-36+breath),
+		Vector2(17,-20+breath),Vector2(13,8),
+		Vector2(-11,9)]),hide)
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(5, -15 + bob), Vector2(9, -25 + bob),
-		Vector2(15, -20 + bob), Vector2(12, -12 + bob)
-	]), outline)
-	var eye_position := Vector2(_direction * 7.0, -9.0 + bob)
-	draw_circle(eye_position, 5.0, Color(1.0, 0.3, 0.2, 0.17))
-	draw_circle(eye_position, 2.0, accent)
-	draw_line(Vector2(-11, 0 + bob), Vector2(10, 3 + bob), outline, 2.0)
-	if kind == 1:
-		# Bone-winged leaper: wings expand and flap during the jump.
-		var wing_lift:float = 23*leap+sin(_limb_clock*1.6)*5
+		Vector2(-9,-24+breath),Vector2(0,-27+breath),
+		Vector2(6,4),Vector2(-7,2)]),Color("30252f"))
+	for rib in range(4):
+		var yy:float=-23+rib*7+breath
+		draw_line(Vector2(-9,yy),Vector2(4,yy+4),tendon,2.2,true)
+	# One reaching arm, one dragging arm, with separate idle tremors.
+	for side in [-1.0,1.0]:
+		var reach:float=sin(t*3.2+side*1.5)*5.0
+		var elbow:Vector2=Vector2(side*(24+reach),-10+breath+side*5)
+		var hand:Vector2=Vector2(side*(32+reach),10+side*7+reach)
+		draw_line(Vector2(side*13,-21+breath),elbow,darkness,8,true)
+		draw_line(elbow,hand,tendon,5,true)
+		for finger in range(3):
+			draw_line(hand,hand+Vector2(side*(6+finger*4),8+finger*2),
+				claw,2,true)
+	# Narrow hanging skull, asymmetrical horn stubs, single exposed jaw.
+	var nod:float=sin(t*3.6)*2.6
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12,-37+nod+breath),Vector2(-16,-48+nod+breath),
+		Vector2(-8,-52+nod+breath),Vector2(11,-46+nod+breath),
+		Vector2(17,-31+nod+breath),Vector2(5,-24+nod+breath),
+		Vector2(-11,-27+nod+breath)]),hide)
+	for side in [-1.0,1.0]:
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(-8,-14),Vector2(-28,-47-wing_lift),
-			Vector2(-31,-11+wing_lift*.3)]), accent)
+			Vector2(side*10,-47+nod+breath),
+			Vector2(side*(16+side*2),-59+nod+breath),
+			Vector2(side*17,-42+nod+breath)]),darkness)
+	draw_circle(Vector2(_direction*6,-39+nod+breath),4,Color("eaa381"))
+	draw_circle(Vector2(_direction*7,-39+nod+breath),1.8,Color("221820"))
+	var jaw:float=1.5+absf(sin(t*4.5))*3.5
+	draw_line(Vector2(-7,-28+nod+breath),Vector2(12,-27+jaw+nod+breath),
+		darkness,4,true)
+	for tooth in range(4):
+		var xx:float=-4+tooth*4
+		draw_line(Vector2(xx,-28+nod+breath),
+			Vector2(xx+2,-24+jaw+nod+breath),claw,1.8,true)
+
+func _draw_leaper() -> void:
+	var t:float=_animation_time
+	var leap:float=clampf(-velocity.y/420.0,0,1)
+	var wing:float=leap*18+sin(_limb_clock*1.5)*5+_lunge_shiver*8
+	var body:Color=Color("553148") if _hit_flash<=0 else Color("ffbab0")
+	var bone:Color=Color("dfbad5")
+	var web:Color=Color("a36caa")
+	# Membrane wings hinge behind the body, with individual skeletal struts.
+	for side in [-1.0,1.0]:
+		var tip:Vector2=Vector2(side*51,-57-wing)
+		var inner:Vector2=Vector2(side*18,-22)
+		var lower:Vector2=Vector2(side*49,-5+wing*.4)
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(8,-14),Vector2(28,-47-wing_lift),
-			Vector2(31,-11+wing_lift*.3)]), accent)
-		if _lunge_shiver>0:
-			for shard in range(4):
-				var a:float=TAU*shard/4+_animation_time
-				draw_circle(Vector2.from_angle(a)*22,2.2,
-					Color(1,.62,.86,_lunge_shiver*.9))
-	elif kind == 2:
-		# Spore cluster expands, contracts and visibly coughs spores.
-		if cough:
-			var cough_t:float=(fposmod(_cough_clock,4.9)-4.15)/.75
-			for mote in range(7):
-				var a:float=TAU*float(mote)/7+_animation_time
-				var distance:float=12+cough_t*(15+mote*4)
-				draw_circle(Vector2.from_angle(a)*distance+Vector2(0,-5),
-					3.3,Color(.52,1,.79,.6*(1-cough_t)))
-		# Spore cluster with a visible expanding blast warning.
-		for i in range(6):
-			var a := float(i) * TAU / 6.0 + _animation_time * 0.4
-			draw_circle(Vector2.from_angle(a) * (15.0+inhale*.55)
-				+ Vector2(0,-6), 5.0+inhale*.15, accent)
-		if _warn > 0.0:
-			draw_arc(Vector2.ZERO, 120.0, 0.0, TAU, 40, Color(0.43,1.0,0.74,0.65), 3.0, true)
-	# Clearly readable hit points for the prototype.
-	draw_rect(Rect2(-17, -34, 34, 4), outline)
-	draw_rect(Rect2(-16, -33, 32.0 * clampf(health / max_health, 0.0, 1.0), 2), accent)
+			inner,tip,Vector2(side*34,-29-wing*.65),lower,
+			Vector2(side*22,3)]),Color("874c81"))
+		draw_colored_polygon(PackedVector2Array([
+			inner,Vector2(side*43,-48-wing*.8),
+			Vector2(side*34,-15),Vector2(side*22,3)]),web)
+		draw_line(inner,tip,bone,4,true)
+		draw_line(inner,lower,bone,3,true)
+		for claw in range(2):
+			draw_line(tip,tip+Vector2(side*(5+claw*5),-7+claw*4),
+				Color("efd6e3"),2.5,true)
+	# Powerful digitigrade spring legs tuck during the upward lunge.
+	for side in [-1.0,1.0]:
+		var kick:float=sin(_limb_clock+side*1.6)*4
+		draw_line(Vector2(side*9,2),Vector2(side*20,13-leap*15+kick),
+			Color("30253a"),9,true)
+		draw_line(Vector2(side*20,13-leap*15+kick),
+			Vector2(side*12,24-leap*10-kick),body,7,true)
+		for toe in range(3):
+			draw_line(Vector2(side*12,24-leap*10-kick),
+				Vector2(side*(19+toe*3),27-leap*10-kick),
+				bone,2.3,true)
+	var inhale:float=sin(_breath_clock)*3.3
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-20,-24+inhale),Vector2(-6,-38+inhale),
+		Vector2(16,-31+inhale),Vector2(23,-7),
+		Vector2(13,10),Vector2(-15,8)]),body)
+	for rib in range(3):
+		var yy:float=-21+rib*8+inhale
+		draw_arc(Vector2(0,yy),12+rib*2,.25,PI-.25,16,bone,2,true)
+	# Batlike angular head with long ears and bright predatory twin eyes.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-19,-35+inhale),Vector2(-28,-61+inhale),
+		Vector2(-6,-50+inhale),Vector2(11,-54+inhale),
+		Vector2(29,-64+inhale),Vector2(22,-34+inhale),
+		Vector2(7,-23+inhale),Vector2(-10,-25+inhale)]),body)
+	for side in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*20,-48+inhale),Vector2(side*26,-58+inhale),
+			Vector2(side*12,-43+inhale)]),Color("b96c98"))
+		draw_circle(Vector2(side*10,-40+inhale),4.5,Color("fff2b9"))
+		draw_circle(Vector2(side*10+_direction*1.5,-40+inhale),1.9,Color("4c2447"))
+	draw_line(Vector2(-11,-28+inhale),Vector2(13,-28+inhale),
+		Color("231d2b"),4,true)
+	for fang in range(4):
+		var x:float=-9+fang*6
+		draw_line(Vector2(x,-29+inhale),Vector2(x+2,-23+inhale),bone,2,true)
+	if _lunge_shiver>0:
+		for shard in range(6):
+			var a:float=TAU*shard/6+t
+			draw_circle(Vector2.from_angle(a)*35,2.5,
+				Color(1,.64,.91,_lunge_shiver*.75))
+	if _warn>0:
+		draw_arc(Vector2.ZERO,35+_warn*15,0,TAU,42,
+			Color(1,.66,.88,_warn*.85),3,true)
+
+func _draw_spore() -> void:
+	var t:float=_animation_time
+	var breath:float=sin(_breath_clock)*3.4
+	var cough_age:float=fposmod(_cough_clock,4.9)
+	var coughing:bool=cough_age>4.15
+	var olive:Color=Color("314d43") if _hit_flash<=0 else Color("ffbab0")
+	var rind:Color=Color("5b8067")
+	var glow:Color=Color("b6ff9b")
+	# Broad and short silhouette, small rooted feet and a pulsating cyst body.
+	for side in [-1.0,1.0]:
+		var step:float=sin(_limb_clock+side)*2
+		draw_line(Vector2(side*10,2),Vector2(side*17,20+step),
+			olive,8,true)
+		for root in range(3):
+			draw_line(Vector2(side*17,20+step),
+				Vector2(side*(22+root*5),24+root*2+step),
+				rind,2.5,true)
+	draw_circle(Vector2(0,-16),23+breath*.55,olive)
+	draw_circle(Vector2(0,-19),19+breath*.5,rind)
+	# Crown of differently sized capped fungi creates a readable silhouette.
+	for cap in range(5):
+		var x:float=-18+cap*9
+		var yy:float=-36+absf(sin(float(cap)*1.8))*8+sin(t*2+cap)*2
+		draw_line(Vector2(x*.68,-21),Vector2(x,yy+4),
+			Color("719a7a"),4,true)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x-9,yy+2),Vector2(x-6,yy-6),
+			Vector2(x,yy-11),Vector2(x+7,yy-5),
+			Vector2(x+10,yy+2)]),
+			Color("a8de8e") if cap%2==0 else Color("83bf9c"))
+		for spot in range(2):
+			draw_circle(Vector2(x+(spot-.5)*7,yy-3),2,
+				Color("efffc7"))
+	# Luminous blisters inflate as the timed cough draws close.
+	var charge:float=clampf((cough_age-3.7)/.45,0,1)
+	for sac in range(8):
+		var a:float=TAU*float(sac)/8+t*.18
+		var pos:Vector2=Vector2(0,-17)+Vector2.from_angle(a)*(17+breath*.35)
+		draw_circle(pos,4.0+sin(t*2+sac)*.9+charge*1.5,glow)
+		draw_circle(pos,1.4,Color("e6ffe1"))
+	# Glassy multiple eyes and a breathing fungal slit.
+	for eye in [-9.0,0.0,9.0]:
+		draw_circle(Vector2(eye,-17),4,Color("f1ffc7"))
+		draw_circle(Vector2(eye+_direction*1.1,-16.5),1.7,
+			Color("2a4035"))
+	draw_line(Vector2(-7,-7),Vector2(8,-8+breath*.2),
+		Color("263c36"),3,true)
+	if coughing:
+		var age:float=(cough_age-4.15)/.75
+		for mote in range(10):
+			var angle:float=TAU*float(mote)/10+t
+			draw_circle(Vector2(0,-15)+Vector2.from_angle(angle)*(19+age*(18+mote*3)),
+				2.4,Color(.68,1,.71,(1-age)*.72))
+	if _warn>0:
+		# The existing 120px blast indicator remains prominent.
+		draw_arc(Vector2.ZERO,120,0,TAU,48,
+			Color(.5,1,.73,.75),3,true)
