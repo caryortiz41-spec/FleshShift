@@ -265,8 +265,8 @@ func _update_clockwork_transport(delta: float) -> void:
         _show_toybox_complete()
 
 func _show_toybox_complete() -> void:
-    # The third world doesn't exist yet: show a real chapter ending, not a
-    # misleading loading transition into a nonexistent level.
+    # World III is now a playable vertical prototype. This interlude
+    # gives the player a choice to continue or remain in the Toybox.
     var layer := CanvasLayer.new()
     layer.layer = 29
     add_child(layer)
@@ -286,9 +286,9 @@ THE FORGOTTEN TOYBOX
 
 NEXT: WORLD III - THE OCEAN ABOVE
 
-COMING IN A FUTURE BUILD
+VERTICAL ASCENT NOW PLAYABLE
 
-ENTER OR ESC TO RETURN"
+ENTER TO ASCEND / ESC TO RETURN"
     _preview_overlay.add_child(label)
     get_tree().paused = true
 
@@ -298,10 +298,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE,KEY_SPACE]:
         get_viewport().set_input_as_handled()
         get_tree().paused = false
-        _preview_overlay.get_parent().queue_free()
-        _preview_overlay = null
-        player.transport_locked = false
-        player.global_position = Vector2(2490,490)
+        if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+            get_tree().call_deferred("change_scene_to_file","res://ocean.tscn")
+        else:
+            _preview_overlay.get_parent().queue_free()
+            _preview_overlay = null
+            player.transport_locked = false
+            player.global_position = Vector2(2490,490)
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()

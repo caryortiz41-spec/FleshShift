@@ -47,6 +47,8 @@ var _aftershock_time: float = 0.0
 var _aftershock_fired: bool = false
 var _mutation_slam_ready: bool = true
 var transport_locked: bool = false
+# Enabled only by World III water volumes. Existing worlds remain unchanged.
+var water_swimming: bool = false
 
 func on_enemy_defeated() -> void:
 	# Ascension's new passive: Devour grants health on every kill.
@@ -139,14 +141,20 @@ func _physics_process(delta: float) -> void:
 	if absf(direction) > 0.01:
 		_facing = signf(direction)
 	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]), delta * 2300.0)
-	if is_on_floor():
+	if water_swimming:
+		# Water pockets allow full vertical movement and buoyancy, without
+		# holding jump down as repeated jump events.
+		var up_axis := Input.get_action_strength("ui_up")
+		var down_axis := 1.0 if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) else 0.0
+		velocity.y = move_toward(velocity.y, (down_axis - up_axis) * 285.0 - 68.0, delta * 760.0)
+	elif is_on_floor():
 		_extra_jump = true
 		_mutation_slam_ready = true
 	else:
 		velocity.y += 1050.0 * delta
 		if _form == 3 and Input.is_action_pressed("ui_up") and velocity.y > 70.0:
 			velocity.y = 70.0
-	if Input.is_action_just_pressed("ui_up"):
+	if Input.is_action_just_pressed("ui_up") and not water_swimming:
 		if is_on_floor():
 			velocity.y = -float(JUMPS[_form])
 			if _form == 5:

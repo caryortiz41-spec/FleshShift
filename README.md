@@ -120,3 +120,13 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Defeating the Dollmaker unlocks the Toybox's **Clockwork Gate** permanently and grants **+15 permanent maximum health** (125 to 140 after Heart Regent). This victory is saved in the existing local progress configuration and restored in both worlds without resetting any prior game data.
 - Existing Toybox enemy cleanup is no longer required to open the gate; the gate is tied to the Dollmaker's defeat. Press **B** in the Toybox's far-right arena after victory to replay the boss without duplicating the reward; the gate reseals during the replay.
 - The Clockwork Gate still leads to a World III preview, as The Ocean Above has not been implemented yet.
+
+## v1.2 — World III: The Ocean Above (vertical prototype)
+- **World III is playable** through the Clockwork Gate after defeating The Dollmaker. At the World II chapter-complete interlude, press **Enter** to ascend into the new vertical level, or **Escape** to remain in the Toybox.
+- The stage progresses **bottom-to-top**, with player-controlled movement and a following vertical Camera2D rather than a compulsory scrolling timer. It opens amid drowned ruins and rises through five overlapping floating water pockets, skyward waterfalls, broken elevated ledges and the inverted sea overhead.
+- **Water movement:** Swim in all four directions in turquoise water pockets (A/D horizontal, W or Space upward, S downward); leaving the pocket restores normal gravity, jumping and morph combat. Existing Worlds I and II retain their original movement.
+- **Five giant randomly passing sea creatures**, drawn procedurally far behind the level, appear at irregular intervals, heights, scales, directions and speeds: Hollowjaw, Bellmother, Ribcage Titan, Many-Eyed Manta and Lantern Angler. Each has a separate readable silhouette. The monsters are intentionally atmospheric and **cannot damage** the player.
+- **Vertical checkpoints:** Two milestone checkpoints save to the backward-compatible local progress config. The player can resume World III from their latest checkpoint without altering the previous worlds' progress.
+- On reaching the inverted sea at the top, press **E** to finish the vertical prototype and preview the future Skywhale encounter. Enter/Escape returns to the Toybox. **T** returns to the Toybox while exploring.
+- This is the first *playable slice* of World III. The Abyssal Leviathan morph, new enemies, the Skywhale boss and final art/sound are later milestones.
+- Automated tests validated upward movement, intersecting swim volumes, all five ambient creatures, checkpoint persistence, chapter completion, and Toybox-to-Ocean scene transition.
