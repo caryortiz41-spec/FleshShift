@@ -100,3 +100,21 @@ Ranged enemies are a recurring combat feature. Keep the player moving, jumping, 
 - **Future worlds:** use different recognizable patterns (burst volleys, arcing trajectories, slow homing shots, charged beams, sweeping lines), matched to each world's fiction.
 
 **Combat guardrails:** visible wind-up/telegraph, readable projectile speed and collision, space to dodge, fair cooldowns, and distinct enemy silhouettes; rare stronger enemies may combine patterns. Do not let offscreen enemies spam invisible damage, and keep boss/normal-enemy attack identities distinct. Build reusable projectile and telegraph logic when expanding combat systems. Keep the original eight-hero controls and game progress intact.
+
+## 7. Give the Human form a meaningful gameplay purpose — "Last Stand"
+**Status:** User-requested design review / to-do. **Do not implement until tested and approved.** The user observes that normal Human currently feels useless compared with powered morphs. Evaluate whether to add positive reasons to choose Human and/or let losing all health eject the player from a morph instead of immediately respawning at a checkpoint.
+
+**Preferred prototype: "Morph Break" / Human Last Stand**
+- While transformed, the **first lethal hit** in an encounter shatters the current morph instead of immediately returning to a checkpoint.
+- Flash a spectacular transformation-break effect and return the player to **Human with ~30–35 HP**, briefly invulnerable (~1.5–2 seconds).
+- To prevent instantly pressing a number key and negating the consequence, briefly restrict re-transforming (initial prototype ~8–10 seconds), shown by a clear indicator; tune this for fun, not frustration.
+- If the unprotected Human loses that remaining health, **then respawn at the current checkpoint**. The emergency rescue is once per life/checkpoint attempt, not endlessly renewable. Health recovery or a newly obtained morph must not enable infinite Last Stand loops.
+- Human should have an *active survival identity*, not just feel like a punishment: prototype a quick **dodge roll / evasive burst**, possibly slightly faster general-purpose movement or faster meter recovery. Keep damage modest; focus on escaping danger and earning the next morph.
+- Give an optional, positive reason to deliberately choose Human in ordinary play (e.g. precision dodge/parry or an emergency meter-recovery perk) rather than only being forced into it.
+
+**Design alternatives to compare:**
+1. Keep existing checkpoint-on-death behavior and only give Human a useful ability.
+2. Use Morph Break without a Human-exclusive ability (probably too punishing / not enough incentive).
+3. Use Last Stand plus useful Human evasive ability (**recommended first playtest**).
+
+**Constraints:** Keep unlocks and existing checkpoint/save data intact; don't create unavoidable extra deaths during boss fights; support number-key hero shortcuts and K cycling; ensure armor/health upgrades interact predictably with Morph Break; clearly telegraph the fallback and recovery. Playtest difficulty and whether the extra life makes the game too easy before adopting across all worlds.
