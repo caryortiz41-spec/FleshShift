@@ -81,8 +81,29 @@ func _draw() -> void:
         var activated := i <= active_checkpoint
         var color := Color("7bffab") if activated else Color("ffbb68")
         var glow := 0.55 + sin(_t * 3.0 + x) * 0.3
-        draw_line(Vector2(x-20.0, ground_y), top, color, 6.0, true)
-        draw_line(Vector2(x+20.0, ground_y), top, color, 6.0, true)
+        # Biome identity: living ribs and pulsing veins.
+        var growth := float(i)
+        for side in [-1.0, 1.0]:
+            var foot := Vector2(x + side * (20.0 + 5.0 * growth), ground_y)
+            var shoulder := Vector2(x + side * (20.0 + 7.0 * growth), ground_y - 44.0)
+            draw_line(foot, shoulder, Color("56304d"), 13.0, true)
+            draw_line(shoulder, top + Vector2(side * 4.0, 0), Color("a35a70"), 9.0, true)
+            draw_line(foot, top + Vector2(side * 3.0, 0), color.darkened(0.36), 2.0, true)
+            # Checkpoint two grows extra feelers; animations strengthen as world progresses.
+            for j in range(i + 1):
+                var offset := float(j) * 17.0
+                var sway := sin(_t * (1.7 + i * 0.2) + float(j) + side) * (5.0 + growth * 2.0)
+                var start := Vector2(x + side * (22.0 + offset), ground_y - 22.0 - offset)
+                var tip := start + Vector2(side * (12.0 + growth * 6.0) + sway, -28.0 - 6.0 * growth)
+                draw_line(start, tip, Color("bf7184"), 3.0 + 0.5 * growth, true)
+                draw_circle(tip, 3.2 + 0.5 * growth, color)
+        # Bioluminescent roots brighten when activated.
+        for j in range(i + 3):
+            var a := TAU * float(j) / float(i + 3) + _t * (0.25 + 0.1 * growth)
+            var orb := top + Vector2.from_angle(a) * (30.0 + sin(_t * 2.0 + j) * 4.0)
+            draw_circle(orb, 3.0 + growth * 0.6, Color(color, 0.9 if activated else 0.45))
+        draw_line(Vector2(x-20.0, ground_y), top, color, 3.5, true)
+        draw_line(Vector2(x+20.0, ground_y), top, color, 3.5, true)
         draw_circle(top, 23.0, Color(color, 0.2))
         draw_circle(top, 14.0, Color(color, glow))
         if activated:
@@ -99,5 +120,5 @@ func _draw() -> void:
         draw_circle(p, throb * 2.0, Color(0.98, 0.26, 0.39, 0.12))
         draw_circle(p, throb, Color("f66c82"))
     draw_string(_font, Vector2(100, 347), "THE LIVING WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 31, Color("f0b0bb"))
-    draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS  /  V0.2", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))
+    draw_string(_font, Vector2(100, 378), "THE FLESHBOUND RUINS  /  V0.4", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c88eaa"))
     draw_string(_font, Vector2(2400, 394), "HEART REGENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffc3b8"))

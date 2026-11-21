@@ -30,8 +30,18 @@ func _draw() -> void:
     var filled := _clip_below(_outline, cutoff)
     if filled.size() >= 3:
         draw_colored_polygon(filled, Color("db304a"))
+    # Multilayer metallic rim: dark chrome shadow, midtone silver and bright bevel.
     for i in range(_outline.size()):
-        draw_line(_outline[i], _outline[(i + 1) % _outline.size()], Color("ffd0d0"), 2.3, true)
+        var a := _outline[i]
+        var b := _outline[(i + 1) % _outline.size()]
+        draw_line(a + Vector2(1.4, 1.6), b + Vector2(1.4, 1.6), Color("242837"), 6.5, true)
+        draw_line(a, b, Color("8b9aaa"), 5.0, true)
+        var shine := clampf(0.65 - 0.28 * (a.x - 43.0) / 43.0 - 0.14 * (a.y - 40.0) / 42.0, 0.12, 1.0)
+        var metal := Color("a3adba").lerp(Color("f5f9ff"), shine)
+        draw_line(a, b, metal, 2.3, true)
+    # Glints imply a polished silver edge rather than a flat white border.
+    draw_line(Vector2(17, 25), Vector2(24, 16), Color(1.0, 1.0, 1.0, 0.92), 2.0, true)
+    draw_line(Vector2(65, 18), Vector2(73, 25), Color(0.97, 1.0, 1.0, 0.6), 1.5, true)
     var caption := "%d%%" % roundi(ratio * 100.0)
     var font := ThemeDB.fallback_font
     var size := 19

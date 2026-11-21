@@ -31,3 +31,9 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Player health now uses a compact heart-shaped HUD indicator, with the current percentage centered inside. Red fill drains downward as damage is taken. The permanent +25 HP boss reward is reflected in the percentage against the new max.
 - Checkpoints change from amber CHECKPOINT to green ACTIVATED with a checkmark and brief pulse. Activated state is restored from the saved furthest checkpoint.
 - The Heart Regent is the stage boss at the far right. Use J to attack, L for a charged morph super, and avoid the large red circle before its slam. Defeat grants a permanent +25 maximum health.
+
+## v0.4 controls and visual polish
+- ESC pauses the game and opens the keyboard binding menu. Click any action to capture a physical keyboard key; ESC cancels capture or closes the menu. Duplicate keys are rejected, and Restore defaults returns to the original mapping.
+- Bindings persist locally at user://metamorph_controls.cfg and are loaded at game startup. Existing controller bindings remain intact. ESC is reserved for pause/menu access.
+- Living World checkpoints are biome-specific organic arches with swaying tendrils, floating light motes, veins and increasingly complex ornamentation. Activated checkpoints remain green, display a check, and pulse on activation.
+- The compact heart HUD now has a polished silver/chrome-like multilayer border with white highlights.

@@ -7,6 +7,7 @@ const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEALTH_HEART_SCRIPT = preload("res://health_heart.gd")
+const CONTROLS_MENU_SCRIPT = preload("res://controls_menu.gd")
 const CHECKPOINT_POSITIONS = [Vector2(100, 490), Vector2(1000, 490), Vector2(2110, 325)]
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
@@ -22,6 +23,7 @@ const PLATFORMS = [
 var player: CharacterBody2D
 var form_label: Label
 var health_heart: Control
+var controls_menu: Control
 var scenery: Node2D
 var super_bar: ProgressBar
 var status_label: Label
@@ -42,6 +44,7 @@ func _ready() -> void:
 	add_child(scenery)
 	scenery.call("set_active_checkpoint", _last_checkpoint)
 	_register_controls()
+	CONTROLS_MENU_SCRIPT.apply_saved_bindings()
 	for platform in PLATFORMS:
 		_make_platform(platform)
 	_spawn_player()
@@ -59,10 +62,19 @@ func _ready() -> void:
 	if not bool(progress["parasite"]):
 		_spawn_parasite_pickup(Vector2(1170, 275))
 	_make_hud()
+	var ui := CanvasLayer.new()
+	ui.layer = 25
+	add_child(ui)
+	controls_menu = Control.new()
+	controls_menu.set_script(CONTROLS_MENU_SCRIPT)
+	ui.add_child(controls_menu)
 
 func _process(delta: float) -> void:
 	_save_notice = maxf(0.0, _save_notice - delta)
 	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)
+	if Input.is_action_just_pressed("pause"):
+		controls_menu.call("open_menu")
+		return
 	if Input.is_action_just_pressed("restart"):
 		get_tree().reload_current_scene()
 		return
@@ -180,7 +192,7 @@ func _spawn_boss(pos: Vector2) -> void:
 	add_child(boss)
 
 func _register_controls() -> void:
-	for action in [&"attack", &"morph", &"super", &"restart"]:
+	for action in [&"attack", &"morph", &"super", &"restart", &"pause"]:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 	_bind_key(&"ui_left", KEY_A)
@@ -191,6 +203,7 @@ func _register_controls() -> void:
 	_bind_key(&"morph", KEY_K)
 	_bind_key(&"super", KEY_L)
 	_bind_key(&"restart", KEY_R)
+	_bind_key(&"pause", KEY_ESCAPE)
 	_bind_button(&"ui_left", JOY_BUTTON_DPAD_LEFT)
 	_bind_button(&"ui_right", JOY_BUTTON_DPAD_RIGHT)
 	_bind_button(&"ui_up", JOY_BUTTON_A)
@@ -265,7 +278,7 @@ func _make_hud() -> void:
 	status_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	canvas.add_child(status_label)
 	var help := Label.new()
-	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   K MORPH   L SUPER   R RESTART"
+	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   K MORPH   L SUPER   R RESTART   ESC CONTROLS"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color("e8dcc9"))
 	help.add_theme_color_override("font_shadow_color", Color.BLACK)
