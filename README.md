@@ -502,3 +502,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The First Smith now pumps visible bellows inside its living furnace armor, drags heavy feet while stalking the Underforge, flexes enormous shoulder pistons before hammer strikes, vents soot and embers, and carries a shimmering, furnace-hot hammer with independent sparks.
 - The Smith's cinematic phase transition retains its original **50% health floor-collapse trigger**, hammer slam, fall to the Underforge, player movement, and fire-geyser hazards; the added visuals do not override the scripted hammer animation.
 - Added `tests/forge_creature_animation.gd` validating molten enemies' animation clocks, dodgeable attacks, the boss's new motion, scripted floor collapse, and lower-chamber stalking.
+
+## v11.2 — World XII: The End of Everything animation polish
+- Void creatures now breathe with out-of-phase silhouettes, flicker their eyes at different times, twist dissolving limbs, leave trailing loose fragments, and spray fading reality splinters after their existing Reality Rip attack. The fixed target marker and hit timing remain untouched.
+- **The Unmaking** now continuously unravels and reforms: its chest expands irregularly, eight independently twisting arms dissolve into floating fragments, each eye flickers separately, and temporary broken silhouettes linger after its **Reality Warp** teleport.
+- Its one-time **Reality Restoration** healing spell now visibly stitches scattered body chunks back toward the center with converging energy lines while the existing runes and health-value display remain visible.
+- Combat health thresholds, spell timing, warp safety, phase-two permanence, attack ranges and checkpoint files are unchanged.
+- Added `tests/void_creature_animation.gd` covering motion channels, dodgeable Reality Rip, teleport afterimage, half-health regeneration, return to 75% health and prevention of recasting.

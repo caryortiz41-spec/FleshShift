@@ -34,6 +34,12 @@ var warp_warning:=0.0
 var warp_recovery:=0.0
 var warp_destination:=Vector2.ZERO
 var warp_count:=0
+# The final boss never holds a stable shape. Its limbs unravel, the chest
+# pulses, and torn pieces visibly stitch together during restoration.
+var reality_breath:float=0.0
+var entropy_clock:float=0.0
+var limb_clock:float=0.0
+var warp_afterimage:float=0.0
 func _ready()->void:
     _home=position
     visible=false
@@ -49,6 +55,10 @@ func begin_entrance()->void:
     visible=true
 func _process(delta:float)->void:
     clock+=delta
+    reality_breath+=delta*(3.7 if phase==2 else 2.2)
+    entropy_clock+=delta*(1.8 if regeneration_casting else 1.1)
+    limb_clock+=delta*(11.0 if warning>0 or regeneration_casting else 5.0)
+    warp_afterimage=maxf(0.0,warp_afterimage-delta)
     flash=maxf(0,flash-delta)
     regeneration_flash=maxf(0,regeneration_flash-delta)
     if entrance_playing:
@@ -80,6 +90,7 @@ func _process(delta:float)->void:
         if warp_warning<=0:
             position=warp_destination
             warp_recovery=WARP_RECOVERY
+            warp_afterimage=.7
             cooldown=0
         queue_redraw()
         return
@@ -180,6 +191,29 @@ func _advance_regeneration(delta:float)->void:
         phase=2
 func _draw()->void:
     var aura:Color=Color("fff5ff") if flash>0 else Color("bda0eb")
+    var inhale:float=sin(reality_breath)*9
+    var distortion:float=sin(limb_clock)*5.0
+    var anticipation:float=1.0-warning/(1.05 if phase==1 else .7) if warning>0 else 0.0
+    # Multiple fading versions of the boss briefly overlap after teleport.
+    if warp_afterimage>0:
+        for copy in range(3):
+            var offset:float=(float(copy)-1.0)*42
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-119+offset,6),Vector2(-136+offset,-205),
+                Vector2(offset,-317),Vector2(136+offset,-205),
+                Vector2(119+offset,6)
+            ]),Color(.73,.42,.95,.09*warp_afterimage/.7))
+    # Nonphysical arms drift independently, tearing at their own endpoints.
+    for limb in range(8):
+        var side:float=-1.0 if limb%2==0 else 1.0
+        var layer:float=float(limb/2)
+        var base:Vector2=Vector2(side*(88+layer*11),-203+layer*44)
+        var wriggle:float=sin(limb_clock*.65+limb)*23
+        var tip:Vector2=base+Vector2(side*(43+wriggle),17-53*anticipation)
+        draw_line(base,tip,Color(.63,.4,.82,.61),8,true)
+        var fragment:float=fposmod(entropy_clock+float(limb)*.14,1.0)
+        draw_circle(tip+Vector2(0,-fragment*28),5-fragment*2,
+            Color(.89,.59,1,(1-fragment)*.69))
     if warp_warning>0:
         var destination:Vector2=warp_destination-global_position
         draw_arc(destination+Vector2(0,-175),86,0,TAU,65,Color(.92,.57,1,.82),6,true)
@@ -196,19 +230,48 @@ func _draw()->void:
             var pos:=Vector2(0,-177)+Vector2.from_angle(a)*r
             draw_line(pos,pos+Vector2.from_angle(a)*15,aura,5,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-126,7),Vector2(-143,-215),Vector2(0,-324),
-        Vector2(143,-215),Vector2(126,7)
+        Vector2(-126-inhale*.2,7),
+        Vector2(-143-inhale,-215+distortion),
+        Vector2(distortion,-324-inhale*.55),
+        Vector2(143+inhale,-215-distortion),
+        Vector2(126+inhale*.2,7)
     ]),Color("2e2440"))
-    draw_circle(Vector2(0,-210),68,aura)
-    draw_circle(Vector2(0,-210),50,Color("211b32"))
+    draw_circle(Vector2(0,-210),68+inhale*.4,aura)
+    draw_circle(Vector2(0,-210),50+inhale*.24,Color("211b32"))
+    for tear in range(7):
+        var a:float=TAU*float(tear)/7+entropy_clock*.8
+        var radius:float=54+10*sin(entropy_clock*3+tear)
+        var p:Vector2=Vector2(0,-210)+Vector2.from_angle(a)*radius
+        draw_line(p,p+Vector2.from_angle(a+.5)*12,
+            Color(.83,.58,.97,.48),4,true)
     for eye in [-24.0,24.0]:
-        draw_circle(Vector2(eye,-222),13,Color("e7c8ff"))
-    draw_line(Vector2(-42,-163),Vector2(42,-163),Color("d8aaf7"),9,true)
+        var blink:bool=fposmod(clock+(0.4 if eye>0 else 0.0),5.3)<.16
+        if blink:
+            draw_line(Vector2(eye-12,-222),Vector2(eye+12,-222),
+                Color("e7c8ff"),5,true)
+        else:
+            draw_circle(Vector2(eye+distortion*.4,-222+sin(clock*4+eye)*3),
+                13,Color("e7c8ff"))
+    draw_line(Vector2(-42,-163),Vector2(42,-163+sin(limb_clock)*4),
+        Color("d8aaf7"),9,true)
     if regeneration_casting:
         # Prismatic sigils spiral inward while torn reality stitches itself
         # back around the boss. The green light makes healing unmistakable.
         var progress_t:float=regeneration_time/REGEN_TOTAL
         var glow:float=.35+.2*sin(clock*12)
+        # Regeneration looks like disconnected chunks of the monster
+        # reattaching, with healing seams converging on its heart.
+        for piece in range(10):
+            var a:float=TAU*float(piece)/10+clock*.4
+            var distance:float=lerpf(164,58,progress_t)
+            var piece_pos:Vector2=Vector2(0,-196)+Vector2.from_angle(a)*distance
+            draw_line(piece_pos,Vector2(0,-196),
+                Color(.4,1,.7,.14+.25*progress_t),2,true)
+            draw_colored_polygon(PackedVector2Array([
+                piece_pos+Vector2(-9,-11),
+                piece_pos+Vector2(12,-4),
+                piece_pos+Vector2(-2,15)
+            ]),Color(.55,1,.71,.6+.3*progress_t))
         draw_circle(Vector2(0,-180),103,Color(.39,.98,.66,.12+glow*.3))
         for i in range(3):
             var radius:float=165-i*35+sin(clock*2+i)*10
