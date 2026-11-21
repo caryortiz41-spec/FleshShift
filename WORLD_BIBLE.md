@@ -244,3 +244,6 @@ World IV now contains an original layered illustrated forest of mushroom cathedr
 
 ## v13.0 — Impossible libraries and broken-time cities
 World VI is the Unwritten Library, an archive too large for sensible architecture. Receding ogival arches, repeating deep shelves, orbiting manuscript fragments and muted violet light imply that entire realities may be catalogued here. Its collidable platforms and warnings remain distinct from background volumes. World VII is a wrecked city whose machinery still runs without obeying a common clock: suspended gear skeletons, tall clock houses, iron cables, brass windows and clouds of clockwork soot. Painted assets support, rather than obscure, moving gear attacks, time zones, pits and traversal.
+
+## v13.1 — Mirrors that lie and sweets that bite
+Mirror Realm now extends into a frozen palace made from asymmetrical reflections, crystalline ribs and great diamond-shaped mirrors that appear to disagree with the architecture behind them. Sugar Nightmare presents a reassuring confectionery city of cake formations, candy canes and pink pastry towers, with unsettling faces and dark windows to foreshadow the lethal treats. Both paintings stay behind combat geometry and do not conceal pits or attack telegraphs.

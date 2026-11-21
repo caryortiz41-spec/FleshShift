@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/mirror_backdrop.png")
 ## Fractured glass halls: reflected versions of distant architecture drift apart.
 const WIDTH := 3750.0
 var clock:=0.0
@@ -7,10 +8,8 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-245,WIDTH,1120),Color("0b1524"))
-    for band in range(15):
-        var y:float=-230+band*65.0
-        draw_rect(Rect2(0,y,WIDTH,66),Color("142b3b").lerp(Color("34405d"),float(band)/15))
+    # Original painted hall beneath animated shifting reflections.
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-245))
     # Tall imperfect mirrors: duplicated horizons move in opposite directions.
     for i in range(24):
         var x:float=45+i*165.0

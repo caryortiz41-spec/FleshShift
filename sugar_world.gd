@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/sugar_backdrop.png")
 ## A candy-colored paradise whose sweets conceal teeth and bruised flesh.
 const WIDTH:=3750.0
 var clock:=0.0
@@ -7,10 +8,8 @@ func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
 func _draw()->void:
-    draw_rect(Rect2(0,-250,WIDTH,1100),Color("5c315c"))
-    for band in range(16):
-        var y:float=-245+band*65
-        draw_rect(Rect2(0,y,WIDTH,66),Color("b969aa").lerp(Color("fdbead"),float(band)/16))
+    # False-sweet painted candy city under active predatory sweets.
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-250))
     for i in range(24):
         var x:float=70+i*165.0
         var y:float=190+sin(float(i)*.7)*42

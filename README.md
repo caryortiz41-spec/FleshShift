@@ -642,3 +642,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World VII now imports an original 3700x1060 mechanical-city painting with distant clock towers, enormous meshing gear silhouettes, aged smokestacks, bronze piping, drive belts and drifting embers. Existing animated gears, time-distortion hazards, boss mechanics and gameplay architecture remain on top.
 - All imagery was generated on Genesis with Pillow from tools/generate_library_clockwork_art.py; no outside assets or paid services. Geometry, combat timing, platform gaps and saved progression are unchanged.
 - Added tests/library_clockwork_art_audit.gd to validate imported dimensions, background draw order and original gap dimensions, alongside all twelve rendered world captures. Further level-title and HUD-overlap polish is still needed.
+
+## v13.1 — Mirror Realm and Sugar Nightmare illustrated backdrops
+- Mirror Realm now imports an original 3750x1120 fractured palace background featuring impossible Gothic reflections, deep crystalline windows, hanging diamond mirrors, floating mirror splinters and cold blue mist.
+- Sugar Nightmare now imports an original 3750x1100 false-sweet candy citadel of giant cake terraces, ruined candy canes, frosted gingerbread towers and disturbingly watchful sugary architecture, supporting the world's trickster monsters.
+- Both paintings are original local Pillow-generated assets using tools/generate_mirror_sugar_art.py. Moving mirror panels, sentries, cupcakes, combat markers, checkpoints, level geometry and visible pits continue unchanged in the foreground.
+- Added tests/mirror_sugar_art_audit.gd to verify dimensions, dangerous gap coordinates, and backdrop ordering.
