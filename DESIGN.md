@@ -21,3 +21,35 @@ An original dark-fantasy action-platformer with side-scrolling gameplay. Transfo
 
 ## Acceptance criteria
 Game runs in Godot 4; each form visibly differs and plays differently; enemies take damage; supers drain and recharge independently; HUD displays current form, health and charge. No paid dependencies.
+
+
+## Combat identity design — each transformation must play differently
+
+Every form needs a unique repeatable BASIC attack, a distinctive traversal/defense
+interaction, and its existing rechargeable SUPER. Damage, reach and speed changes
+alone do not count as distinct playstyles. Preserve the existing 16-form progression.
+
+| Form | Basic attack direction | Player skill expression |
+| --- | --- | --- |
+| Human | Three-step blade chain, timing-based parry | Deliberate spacing and precise dodge counters |
+| Wolf Revenant | Claw-lunge bites | Momentum, wall movement, and chaining close-range takedowns |
+| Golem | **Implemented:** remove/roll stone head, piercing several enemies | Align bowling lanes and set up knockdowns; head returns |
+| Phoenix | Short feather fire volleys | Air positioning, glide and lingering burn |
+| Parasite | Extending grasping tendrils | Stage-dependent reach, pull and positional control |
+| Wind-Up Warrior | **Implemented:** bouncing metal gears | Angle ricochets off arena walls and enemy bodies |
+| Abyssal Leviathan | Pressurized water lance | Master amphibious control, push targets into hazards |
+| Spore Titan | Spore pod that bursts into a cloud | Area denial and spreading environmental damage |
+| Gravity Beast | Pull-and-fling small debris | Move enemies and manipulate verticality |
+| Ink Demon | Liquid whip that paints persistent hazard lines | Traps, evasive seep and space control |
+| Chrono Phantom | Temporal cuts that mark a target | Timing and delayed combo payoffs |
+| Mirror Wraith | Mirror slash with a short-lived duplicate | Bait-and-counter play |
+| Glutton Beast | Jaw grab and chew | Risk/reward feeding and growth |
+| Bone Colossus | Launch detachable skeletal spikes | Terrain-pinning ranged siege |
+| Molten Juggernaut | Heavy fist leaving lava patches | Slow unstoppable forward pressure |
+| Chimera Prime | Modular combo combining earlier signatures | Mastery and switching attack rhythms |
+
+Implementation requirement: test distinct projectiles, multiple-target behavior,
+terrain interaction, cooldown balance and behavior on boss hitboxes. Keep
+signature basic attacks independent from each form's super charge and existing
+unlock progression. Visual and audio telegraphs should signal each attack's
+identity before the finished-art pass.
