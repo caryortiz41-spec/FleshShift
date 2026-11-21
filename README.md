@@ -509,3 +509,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Its one-time **Reality Restoration** healing spell now visibly stitches scattered body chunks back toward the center with converging energy lines while the existing runes and health-value display remain visible.
 - Combat health thresholds, spell timing, warp safety, phase-two permanence, attack ranges and checkpoint files are unchanged.
 - Added `tests/void_creature_animation.gd` covering motion channels, dodgeable Reality Rip, teleport afterimage, half-health regeneration, return to 75% health and prevention of recasting.
+
+## v11.3 — World I: The Living World creature animation pass
+- Stalkers drag independently swaying clawed arms and pant through expanding, contracting torsos. Bone-winged leapers tense and spread their wings while airborne and shed a brief shimmer during lunges. Spore creatures pulse, inflate clusters and periodically cough clouds of loose spores.
+- Living Vein Launchers animate breathing root muscles, twitching anchor veins, leaking droplets and a pressurizing heart sac before the original three-pulse shot volley.
+- The Heart Regent breathes through living ribs, raises dragging claws during slam windups, and beats its exposed organ faster in phase two. Existing encounter entrance, ground-slam range, 50% phase-two trigger and pulse attack remain unchanged.
+- Added tests/living_creature_animation.gd to verify creature animation channels, three-beat launcher volley and the boss entrance/second phase, including replay testing on profiles that already defeated the boss.

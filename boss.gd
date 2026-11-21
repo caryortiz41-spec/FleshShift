@@ -24,6 +24,11 @@ var _pulse_timer: float = 0.0
 var _pulse_warning: float = 0.0
 var _pulse_flash: float = 0.0
 var _target: Node2D
+# The heart-beast has living ribs, dragging claws and an exposed
+# organ that convulses ahead of a slam.
+var _rib_breath:float=0.0
+var _claw_clock:float=0.0
+var _heart_pulse:float=0.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -81,6 +86,9 @@ func _physics_process(delta: float) -> void:
     if not encounter_active:
         return
     _time += delta
+    _rib_breath+=delta*(4.8 if phase==2 else 2.5)
+    _claw_clock+=delta*(10.0 if _windup>0 else 5.0)
+    _heart_pulse+=delta*(13.0 if phase==2 else 8.0)
     _hurt_flash = maxf(0.0, _hurt_flash - delta)
     _slam_flash = maxf(0.0, _slam_flash - delta)
     _pulse_flash = maxf(0.0, _pulse_flash - delta)
@@ -140,17 +148,39 @@ func _draw() -> void:
     var color := (Color("d65a81") if phase == 2 else Color("b36674")) if _hurt_flash <= 0.0 else Color("ffddd5")
     var heart := Color("ff4e70")
     var bob := sin(_time * 2.7) * 3.0
+    var inhale:float=sin(_rib_breath)*6.0
+    var windup:float=1.0-_windup/.7 if _windup>0 else 0.0
+    # Dragging claws and a hunched, pulsing chest precede the attack.
+    for hand in [-1.0,1.0]:
+        var drag:float=sin(_claw_clock+hand*1.8)*14
+        var wrist:Vector2=Vector2(hand*(64+drag),-8-55*windup)
+        draw_line(Vector2(hand*35,-34+bob),wrist,color,13,true)
+        for finger in range(3):
+            draw_line(wrist,wrist+Vector2(hand*(10+finger*5),15+finger*7),
+                Color("8b3f57"),4,true)
     # Ribs, horns and a beating heart: original placeholder boss silhouette.
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-30,-41+bob),Vector2(-43,-20+bob),Vector2(-35,31+bob),
-        Vector2(0,46+bob),Vector2(35,31+bob),Vector2(43,-20+bob),
-        Vector2(30,-41+bob)]), Color("482838"))
+        Vector2(-30-inhale*.25,-41+bob),
+        Vector2(-43-inhale,-20+bob),
+        Vector2(-35-inhale*.25,31+bob),
+        Vector2(0,46+bob),
+        Vector2(35+inhale*.25,31+bob),
+        Vector2(43+inhale,-20+bob),
+        Vector2(30+inhale*.25,-41+bob)]), Color("482838"))
     for side in [-1, 1]:
         draw_line(Vector2(side*21,-33+bob),Vector2(side*52,-70+bob),color,10.0,true)
         draw_line(Vector2(side*30,16+bob),Vector2(side*48,45+bob),color,12.0,true)
         for rib in range(3):
-            draw_line(Vector2(side*8,-13+rib*13+bob),Vector2(side*34,-20+rib*12+bob),color,5.0,true)
-    draw_circle(Vector2(0,-8+bob),14.0+sin(_time*6.0)*2.0,heart)
+            draw_line(Vector2(side*8,-13+rib*13+bob),
+                Vector2(side*(34+inhale*.65),-20+rib*12+bob),
+                color,5.0,true)
+    draw_circle(Vector2(0,-8+bob),14.0+sin(_heart_pulse)*3.5+
+        windup*4.0,heart)
+    for vein in range(5):
+        var a:float=TAU*float(vein)/5+_time*.4
+        var pos:Vector2=Vector2.from_angle(a)*18+Vector2(0,-8+bob)
+        draw_line(pos,pos+Vector2.from_angle(a)*10,
+            Color(1,.38,.57,.48),3,true)
     draw_circle(Vector2(_facing*13,-45+bob),5.0,Color("ffe4b6"))
     if phase == 2:
         for i in range(6):

@@ -14,6 +14,9 @@ var shot_direction := Vector2.RIGHT
 var shot_count := 0
 var flash := 0.0
 var target: CharacterBody2D
+var breathing_clock:float=0.0
+var root_clock:float=0.0
+var pressure_clock:float=0.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -22,6 +25,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     clock+=delta
+    breathing_clock+=delta*(11.0 if warning>0 else 4.2)
+    root_clock+=delta*3.5
+    pressure_clock+=delta*(16.0 if volley_remaining>0 else 5.0)
     flash=maxf(0.0,flash-delta)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -75,17 +81,31 @@ func take_damage(amount: float) -> void:
         queue_free()
 
 func _draw() -> void:
-    var throb := sin(clock*6.0)*4.0
+    var throb := sin(breathing_clock)*4.0
+    var pressure:float=1.0-warning/.95 if warning>0 else 0.0
     var rim := Color("ffd0bc") if flash>0 else Color("8f3d5d")
     # Dark roots permanently anchor the launcher to the ground.
     for side in [-1.0,1.0]:
         draw_line(Vector2(0,-16),Vector2(side*23,5),Color("562a43"),9,true)
-        draw_line(Vector2(side*23,5),Vector2(side*52,10),Color("71374d"),5,true)
-        draw_line(Vector2(side*9,-29),Vector2(side*26,-58+throb),Color("9d5268"),5,true)
-    draw_circle(Vector2(0,-39),31.0+throb*.3,Color("361c33"))
+        var twitch:float=sin(root_clock+side*2.1)*9.0
+        draw_line(Vector2(side*23,5),Vector2(side*52+twitch,10),
+            Color("71374d"),5,true)
+        draw_line(Vector2(side*9,-29),
+            Vector2(side*26+twitch,-58+throb),Color("9d5268"),5,true)
+    # The heart's membrane swells like a working lung and spurts
+    # tiny beads as it charges its three-beat volley.
+    for drip in range(6):
+        var t:float=fposmod(clock*.55+drip*.19,1.0)
+        var x:float=-25+drip*10+sin(root_clock+drip)*4
+        draw_circle(Vector2(x,-10+t*27),2.5,
+            Color(.96,.39,.55,(1-t)*(.3+pressure*.45)))
+    draw_circle(Vector2(0,-39),31.0+throb*.3+pressure*4,
+        Color("361c33"))
     draw_circle(Vector2(0,-39),24.0+throb*.3,rim)
-    draw_circle(Vector2(0,-40),15.0+throb*.4,Color("bf6379"))
-    draw_circle(Vector2(0,-43),8.5,Color("ffab8d"))
+    draw_circle(Vector2(0,-40),15.0+throb*.4+pressure*3,
+        Color("bf6379"))
+    draw_circle(Vector2(0,-43),8.5+sin(pressure_clock)*2.0,
+        Color("ffab8d"))
     for i in range(6):
         var a := TAU*float(i)/6.0+clock*.3
         var offset := Vector2.from_angle(a)*19.0

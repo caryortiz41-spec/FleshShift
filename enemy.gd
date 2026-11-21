@@ -16,6 +16,12 @@ var _direction: float = 1.0
 var _hit_flash: float = 0.0
 var _contact_cooldown: float = 0.0
 var _animation_time: float = 0.0
+# Each flesh creature animates differently: stalkers drag and pant,
+# leapers tense their wing-bones, and spores swell before coughing.
+var _breath_clock: float = 0.0
+var _limb_clock: float = 0.0
+var _cough_clock: float = 0.0
+var _lunge_shiver: float = 0.0
 
 
 func _ready() -> void:
@@ -46,6 +52,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_animation_time += delta
+	_breath_clock += delta * (5.0 if kind==1 else 2.8 if kind==0 else 4.1)
+	_limb_clock += delta * (11.0 if kind==1 else 5.5)
+	_cough_clock += delta
+	_lunge_shiver = maxf(0.0,_lunge_shiver-delta)
 	_hit_flash = maxf(0.0, _hit_flash - delta)
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_special_clock += delta
@@ -60,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		_direction = signf(target.global_position.x-global_position.x)
 		velocity.x = _direction * 230.0
 		velocity.y = -420.0
+		_lunge_shiver = 0.55
 		_special_clock = 0.0
 		_warn = 0.45
 	elif kind == 2:
@@ -103,14 +114,29 @@ func _draw() -> void:
 	var body_color := (Color("503744") if kind == 0 else (Color("6d3453") if kind == 1 else Color("466c64"))) if _hit_flash <= 0.0 else Color("ffbab0")
 	var outline := Color("201624")
 	var accent := Color("fa805c") if kind == 0 else (Color("ffa3dc") if kind == 1 else Color("8bffce"))
-	var stride: float = sin(_animation_time * 11.0) * 4.0
+	var stride: float = sin(_limb_clock) * (7.0 if kind==0 else 5.0)
+	var inhale: float = sin(_breath_clock)*(2.7 if kind==0 else 4.6)
+	var leap: float = clampf(-velocity.y/420.0,0,1) if kind==1 else 0.0
+	var cough: bool = kind==2 and fposmod(_cough_clock,4.9)>4.15
+	# A dragging pair of sickly arms with uneven wrist movements.
+	for side in [-1.0,1.0]:
+		var drag:float = sin(_limb_clock+side*1.6)*7.0
+		draw_line(Vector2(side*13,-9+bob),
+			Vector2(side*(22+drag),9+leap*-16),
+			outline,5,true)
+		draw_line(Vector2(side*(22+drag),9+leap*-16),
+			Vector2(side*(29+drag),17+absf(drag)*.3),
+			accent,3,true)
 	# Angular silhouette: hunched shoulders, horned mask, clawed feet.
 	draw_line(Vector2(-9, 7), Vector2(-12 + stride, 18), outline, 7.0, true)
 	draw_line(Vector2(9, 7), Vector2(12 - stride, 18), outline, 7.0, true)
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(-16, -5 + bob), Vector2(-11, -17 + bob),
-		Vector2(4, -17 + bob), Vector2(15, -9 + bob),
-		Vector2(12, 10 + bob), Vector2(-11, 12 + bob)
+		Vector2(-16-inhale*.3, -5 + bob),
+		Vector2(-11-inhale*.25, -17 + bob),
+		Vector2(4, -17-inhale + bob),
+		Vector2(15+inhale*.3, -9 + bob),
+		Vector2(12+inhale*.25, 10 + bob),
+		Vector2(-11, 12 + bob)
 	]), body_color)
 	var horn := PackedVector2Array([
 		Vector2(-12, -13 + bob), Vector2(-16, -25 + bob),
@@ -126,14 +152,33 @@ func _draw() -> void:
 	draw_circle(eye_position, 2.0, accent)
 	draw_line(Vector2(-11, 0 + bob), Vector2(10, 3 + bob), outline, 2.0)
 	if kind == 1:
-		# Bone-winged leaper.
-		draw_colored_polygon(PackedVector2Array([Vector2(-8,-14),Vector2(-28,-47),Vector2(-31,-11)]), accent)
-		draw_colored_polygon(PackedVector2Array([Vector2(8,-14),Vector2(28,-47),Vector2(31,-11)]), accent)
+		# Bone-winged leaper: wings expand and flap during the jump.
+		var wing_lift:float = 23*leap+sin(_limb_clock*1.6)*5
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-8,-14),Vector2(-28,-47-wing_lift),
+			Vector2(-31,-11+wing_lift*.3)]), accent)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(8,-14),Vector2(28,-47-wing_lift),
+			Vector2(31,-11+wing_lift*.3)]), accent)
+		if _lunge_shiver>0:
+			for shard in range(4):
+				var a:float=TAU*shard/4+_animation_time
+				draw_circle(Vector2.from_angle(a)*22,2.2,
+					Color(1,.62,.86,_lunge_shiver*.9))
 	elif kind == 2:
+		# Spore cluster expands, contracts and visibly coughs spores.
+		if cough:
+			var cough_t:float=(fposmod(_cough_clock,4.9)-4.15)/.75
+			for mote in range(7):
+				var a:float=TAU*float(mote)/7+_animation_time
+				var distance:float=12+cough_t*(15+mote*4)
+				draw_circle(Vector2.from_angle(a)*distance+Vector2(0,-5),
+					3.3,Color(.52,1,.79,.6*(1-cough_t)))
 		# Spore cluster with a visible expanding blast warning.
 		for i in range(6):
 			var a := float(i) * TAU / 6.0 + _animation_time * 0.4
-			draw_circle(Vector2.from_angle(a) * 15.0 + Vector2(0,-6), 5.0, accent)
+			draw_circle(Vector2.from_angle(a) * (15.0+inhale*.55)
+				+ Vector2(0,-6), 5.0+inhale*.15, accent)
 		if _warn > 0.0:
 			draw_arc(Vector2.ZERO, 120.0, 0.0, TAU, 40, Color(0.43,1.0,0.74,0.65), 3.0, true)
 	# Clearly readable hit points for the prototype.
