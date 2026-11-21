@@ -310,7 +310,12 @@ func _process(delta: float) -> void:
     elif _boss_started and not _boss_dead and unmaking.entrance_playing:
         status_label.text="REALITY FOLDS... THE UNMAKING EMERGES!"
     elif _boss_started and not _boss_dead:
-        if unmaking.warning>0 and unmaking.pattern==2:
+        if unmaking.regeneration_casting:
+            if unmaking.regeneration_time<unmaking.REGEN_WINDUP:
+                status_label.text="THE UNMAKING CASTS REALITY RESTORATION! / HEALTH SPELL CHARGING!"
+            else:
+                status_label.text="THE UNMAKING IS REGENERATING! / PREPARE FOR PHASE TWO!"
+        elif unmaking.warning>0 and unmaking.pattern==2:
             status_label.text="ERASE INCOMING / LEAVE THE PURPLE MARKER!"
         else:
             status_label.text="THE UNMAKING / J ATTACK / L SUPER / DODGE REALITY WAVES"

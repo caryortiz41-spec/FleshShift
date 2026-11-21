@@ -3,12 +3,22 @@ signal defeated(xp:int)
 signal entrance_finished
 const MAX_HEALTH:=1050.0
 const ENTRANCE_DURATION:=4.0
+const REGEN_THRESHOLD:=MAX_HEALTH*.5
+const REGEN_TARGET:=MAX_HEALTH*.75
+const REGEN_WINDUP:=1.15
+const REGEN_HEAL_DURATION:=1.45
+const REGEN_TOTAL:=REGEN_WINDUP+REGEN_HEAL_DURATION
 var health:float=MAX_HEALTH
 var active:=false
 var entrance_playing:=false
 var entrance_complete:=false
 var entrance_elapsed:=0.0
 var phase:=1
+var regeneration_used:=false
+var regeneration_casting:=false
+var regeneration_time:=0.0
+var regeneration_start_health:=0.0
+var regeneration_flash:=0.0
 var clock:=0.0
 var cooldown:=0.0
 var warning:=0.0
@@ -33,6 +43,7 @@ func begin_entrance()->void:
 func _process(delta:float)->void:
     clock+=delta
     flash=maxf(0,flash-delta)
+    regeneration_flash=maxf(0,regeneration_flash-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
         var p:float=clampf((entrance_elapsed/ENTRANCE_DURATION-.1)/.76,0,1)
@@ -50,7 +61,13 @@ func _process(delta:float)->void:
     if not active:
         queue_redraw()
         return
-    phase=2 if health<MAX_HEALTH*.5 else 1
+    if regeneration_casting:
+        _advance_regeneration(delta)
+        queue_redraw()
+        return
+    # Phase two is permanent after the one-time regeneration, even if the
+    # spell restores health above the original 50% threshold.
+    phase=2 if regeneration_used else 1
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:_attack()
@@ -72,14 +89,21 @@ func _attack()->void:
     elif pattern==2 and target.global_position.distance_to(marked)<91:
         target.take_damage(38 if phase==1 else 48)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
-    if not active:return false
+    if not active or regeneration_casting:return false
     var rel:Vector2=attacker-global_position
     var rect:=Rect2(-143,-295,286,318)
     var near:=Vector2(clampf(rel.x,rect.position.x,rect.end.x),clampf(rel.y,rect.position.y,rect.end.y))
     var diff:=near-rel
     return diff.length()<=reach and (omni or diff.x*facing>=-12)
 func take_damage(amount:float)->void:
-    if not active:return
+    if not active or regeneration_casting:return
+    if not regeneration_used:
+        # Prevent even a massive single hit from skipping the spell.
+        health=maxf(REGEN_THRESHOLD,health-amount)
+        flash=.16
+        if health<=REGEN_THRESHOLD:
+            _begin_regeneration()
+        return
     health=maxf(0,health-amount)
     flash=.16
     if health<=0:
@@ -88,6 +112,33 @@ func take_damage(amount:float)->void:
         remove_from_group("void_boss")
         defeated.emit(450)
         queue_free()
+
+func _begin_regeneration()->void:
+    if regeneration_used or regeneration_casting:
+        return
+    regeneration_used=true
+    regeneration_casting=true
+    regeneration_time=0.0
+    regeneration_start_health=health
+    warning=0.0
+    cooldown=0.0
+    phase=2
+    regeneration_flash=.7
+
+func _advance_regeneration(delta:float)->void:
+    regeneration_time=minf(REGEN_TOTAL,regeneration_time+delta)
+    if regeneration_time>=REGEN_WINDUP:
+        var fraction:float=clampf(
+            (regeneration_time-REGEN_WINDUP)/REGEN_HEAL_DURATION,0.0,1.0)
+        var eased:float=fraction*fraction*(3.0-2.0*fraction)
+        health=lerpf(regeneration_start_health,REGEN_TARGET,eased)
+    if regeneration_time>=REGEN_TOTAL:
+        regeneration_casting=false
+        health=REGEN_TARGET
+        regeneration_flash=1.0
+        cooldown=0.0
+        warning=0.0
+        phase=2
 func _draw()->void:
     var aura:Color=Color("fff5ff") if flash>0 else Color("bda0eb")
     for ring in range(4):
@@ -106,6 +157,32 @@ func _draw()->void:
     for eye in [-24.0,24.0]:
         draw_circle(Vector2(eye,-222),13,Color("e7c8ff"))
     draw_line(Vector2(-42,-163),Vector2(42,-163),Color("d8aaf7"),9,true)
+    if regeneration_casting:
+        # Prismatic sigils spiral inward while torn reality stitches itself
+        # back around the boss. The green light makes healing unmistakable.
+        var progress_t:float=regeneration_time/REGEN_TOTAL
+        var glow:float=.35+.2*sin(clock*12)
+        draw_circle(Vector2(0,-180),103,Color(.39,.98,.66,.12+glow*.3))
+        for i in range(3):
+            var radius:float=165-i*35+sin(clock*2+i)*10
+            draw_arc(Vector2(0,-183),radius,0,TAU,68,
+                Color(.48,1,.72,.50+.2*sin(clock*5+i)),6,true)
+        for sigil in range(12):
+            var a:float=TAU*float(sigil)/12-clock*(1.4+progress_t)
+            var pos:=Vector2(0,-187)+Vector2.from_angle(a)*(167-progress_t*66)
+            draw_colored_polygon(PackedVector2Array([
+                pos+Vector2(-8,-13),pos+Vector2(12,-6),pos+Vector2(0,17)
+            ]),Color(.58,1,.79,.8))
+        var text_label:String="REALITY RESTORATION!" if regeneration_time<REGEN_WINDUP else "REGENERATING..."
+        draw_string(ThemeDB.fallback_font,Vector2(-141,-434),
+            text_label,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("b9ffd5"))
+        if regeneration_time>=REGEN_WINDUP:
+            draw_string(ThemeDB.fallback_font,Vector2(-92,-404),
+                "+%.0f HP" % (health-regeneration_start_health),
+                HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("dbffe9"))
+    elif regeneration_flash>0:
+        draw_arc(Vector2(0,-180),105+(1-regeneration_flash)*55,
+            0,TAU,60,Color(.63,1,.78,.75*regeneration_flash),6,true)
     if phase==2:
         for i in range(7):
             var a:float=TAU*i/7+clock*.9

@@ -425,3 +425,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World XI's completion screen now sends ENTER into World XII (ESC returns to World X); World XII returns to World XI on its end screen.
 - Backward-compatible keys `chimera`, `void_checkpoint`, and `unmaking_defeated` were added. Existing saves and unlocks remain supported, and no paid assets or services were needed.
 - Automated tests verified enemy count, form unlock and M shortcut, dodgeable projectiles, boss entrance/title/combat, second phase, saved victory and finale screen. Save was backed up and restored after the gameplay test. Visual and balance playtesting across worlds is still needed.
+
+## v10.1 — The Unmaking's one-time Reality Restoration
+- World XII's final boss **The Unmaking** now casts **Reality Restoration** exactly once, immediately when its health reaches 50% (525 of 1050 HP). A single huge attack cannot kill it before the scripted transformation.
+- The boss cancels normal attacks, becomes briefly invulnerable, and charges for **1.15 seconds** with green prismatic sigils and an obvious HUD warning. Its HP then regenerates smoothly to **75% maximum health** over **1.45 seconds**, with the total sequence lasting 2.6 seconds.
+- After regeneration the boss stays in **phase two** permanently, even though its health is back above 50%. Falling below 50% again will not trigger another heal. The spell does not add save keys or alter unlocked morphs.
+- Automated tests verified the threshold, immunity during casting, gradual healing, healing cap, HUD text, permanent phase-two aggression, no repeat cast, ordinary boss defeat and victory saving. The saved progress file was backed up and restored after testing.
