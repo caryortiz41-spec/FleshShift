@@ -91,6 +91,8 @@ func _ready() -> void:
         player.restore_bone()
     if bool(progress.get("molten",false)):
         player.restore_molten()
+    if bool(progress.get("chimera",false)):
+        player.restore_chimera()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:

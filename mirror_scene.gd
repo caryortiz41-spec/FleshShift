@@ -109,6 +109,8 @@ func _ready() -> void:
         player.restore_bone()
     if bool(progress.get("molten",false)):
         player.restore_molten()
+    if bool(progress.get("chimera",false)):
+        player.restore_chimera()
         _unlock_saved=true
     else:
         var pickup:=Node2D.new()

@@ -102,6 +102,8 @@ func _ready() -> void:
         player.restore_bone()
     if bool(progress.get("molten",false)):
         player.restore_molten()
+    if bool(progress.get("chimera",false)):
+        player.restore_chimera()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):

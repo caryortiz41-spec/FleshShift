@@ -1,0 +1,123 @@
+extends Node2D
+signal defeated(xp:int)
+signal entrance_finished
+const MAX_HEALTH:=1050.0
+const ENTRANCE_DURATION:=4.0
+var health:float=MAX_HEALTH
+var active:=false
+var entrance_playing:=false
+var entrance_complete:=false
+var entrance_elapsed:=0.0
+var phase:=1
+var clock:=0.0
+var cooldown:=0.0
+var warning:=0.0
+var pattern:=0
+var flash:=0.0
+var _home:=Vector2.ZERO
+var target:CharacterBody2D
+var marked:=Vector2.ZERO
+func _ready()->void:
+    _home=position
+    visible=false
+    target=get_tree().get_first_node_in_group("player") as CharacterBody2D
+    add_to_group("enemy")
+    add_to_group("void_boss")
+func begin_entrance()->void:
+    if entrance_playing or entrance_complete:return
+    entrance_playing=true
+    entrance_elapsed=0
+    position=_home+Vector2(0,-360)
+    scale=Vector2(.18,.18)
+    visible=true
+func _process(delta:float)->void:
+    clock+=delta
+    flash=maxf(0,flash-delta)
+    if entrance_playing:
+        entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+        var p:float=clampf((entrance_elapsed/ENTRANCE_DURATION-.1)/.76,0,1)
+        p=p*p*(3-2*p)
+        position=_home+Vector2(0,-360*(1-p))
+        scale=Vector2.ONE*lerpf(.18,1,p)
+        if entrance_elapsed>=ENTRANCE_DURATION:
+            entrance_playing=false
+            entrance_complete=true
+            position=_home
+            scale=Vector2.ONE
+            entrance_finished.emit()
+        queue_redraw()
+        return
+    if not active:
+        queue_redraw()
+        return
+    phase=2 if health<MAX_HEALTH*.5 else 1
+    if warning>0:
+        warning=maxf(0,warning-delta)
+        if warning<=0:_attack()
+    else:
+        cooldown+=delta
+        if cooldown>(2.45 if phase==1 else 1.38):
+            cooldown=0
+            warning=1.05 if phase==1 else .7
+            pattern=(pattern+1)%3
+            if is_instance_valid(target):marked=target.global_position
+    queue_redraw()
+func _attack()->void:
+    if not is_instance_valid(target):return
+    var d:Vector2=target.global_position-global_position
+    if pattern==0 and absf(d.x)<330 and absf(d.y)<195:
+        target.take_damage(32 if phase==1 else 42)
+    elif pattern==1 and d.length()<285:
+        target.take_damage(30 if phase==1 else 41)
+    elif pattern==2 and target.global_position.distance_to(marked)<91:
+        target.take_damage(38 if phase==1 else 48)
+func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
+    if not active:return false
+    var rel:Vector2=attacker-global_position
+    var rect:=Rect2(-143,-295,286,318)
+    var near:=Vector2(clampf(rel.x,rect.position.x,rect.end.x),clampf(rel.y,rect.position.y,rect.end.y))
+    var diff:=near-rel
+    return diff.length()<=reach and (omni or diff.x*facing>=-12)
+func take_damage(amount:float)->void:
+    if not active:return
+    health=maxf(0,health-amount)
+    flash=.16
+    if health<=0:
+        active=false
+        remove_from_group("enemy")
+        remove_from_group("void_boss")
+        defeated.emit(450)
+        queue_free()
+func _draw()->void:
+    var aura:Color=Color("fff5ff") if flash>0 else Color("bda0eb")
+    for ring in range(4):
+        var r:float=82+ring*29
+        draw_arc(Vector2(0,-177),r,0,TAU,60,Color(.6,.37,.84,.32),7,true)
+        for shard in range(6):
+            var a:float=TAU*shard/6+clock*(.14 if ring%2 else -.21)
+            var pos:=Vector2(0,-177)+Vector2.from_angle(a)*r
+            draw_line(pos,pos+Vector2.from_angle(a)*15,aura,5,true)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-126,7),Vector2(-143,-215),Vector2(0,-324),
+        Vector2(143,-215),Vector2(126,7)
+    ]),Color("2e2440"))
+    draw_circle(Vector2(0,-210),68,aura)
+    draw_circle(Vector2(0,-210),50,Color("211b32"))
+    for eye in [-24.0,24.0]:
+        draw_circle(Vector2(eye,-222),13,Color("e7c8ff"))
+    draw_line(Vector2(-42,-163),Vector2(42,-163),Color("d8aaf7"),9,true)
+    if phase==2:
+        for i in range(7):
+            var a:float=TAU*i/7+clock*.9
+            var pos:=Vector2(0,-190)+Vector2.from_angle(a)*160
+            draw_circle(pos,7,Color(.95,.58,1,.75))
+    if warning>0:
+        if pattern==0:draw_rect(Rect2(-330,-184,660,380),Color(.7,.4,1,.14))
+        elif pattern==1:draw_arc(Vector2.ZERO,285,0,TAU,65,Color(.82,.51,1,.73),5,true)
+        else:
+            var aim:Vector2=marked-global_position
+            draw_arc(aim,91,0,TAU,60,Color(.92,.65,1,.87),5,true)
+            draw_string(ThemeDB.fallback_font,aim+Vector2(-75,-105),
+                "ERASE",HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("f8ddff"))
+    draw_rect(Rect2(-154,-387,308,13),Color("2d223d"))
+    draw_rect(Rect2(-150,-383,300*health/MAX_HEALTH,7),aura)

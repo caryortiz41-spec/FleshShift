@@ -415,3 +415,13 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - A new `slam_impact_triggered` signal tells the World XI scene precisely when the hammer hits. The visible impact produces an ember burst, expanding ring, camera rumble, and **0.43 seconds of glowing cracks spreading across the floor** before the collision gives way.
 - The pre-existing 2.6-second cinematic drop, lower-room checkpoint, stronger phase-two boss patterns, randomized warned fire geysers, and victory fire shutdown remain unchanged. Attacks never resume or geysers activate until after both combatants land.
 - Automated encounter tests verified that the floor remains solid during the wind-up and charged hold, that the slam impact starts the cracks, that the floor collision disables only after the crack delay, that both fighters reach the underforge, that fire still deals damage and that victory extinguishes the hazards. Prior save was backed up and restored; no save-format changes.
+
+## v10.0 — World XII: The End of Everything (first playable finale)
+- All **twelve planned main worlds** are now represented by playable Godot scenes. The End of Everything is a dark fractured realm where floating shards of older worlds drift through a fading sky.
+- Twelve **Reality Fragments** stalk the final stage and target the hero's previous position with readable, dodgeable Reality Rip markers.
+- The **Chimera Seed** unlocks the 16th playable form, **Chimera Prime**, assembled from fragments of earlier transformations. Press **M** to select it. Its super, **Fleshshiftosis**, launches a powerful prismatic radial burst.
+- **The Unmaking** is the final main-route boss, emerging from the collapsing sky and introduced through a dramatic boss title. It has two combat phases and three telegraphed attack patterns, including **Erase**, which targets a fixed location.
+- The final victory scene credits the defeat of The Unmaking and closes the main story while deliberately preserving the optional mystery of the **13th Floor**. It does not transport the player into an unbuilt bonus level.
+- World XI's completion screen now sends ENTER into World XII (ESC returns to World X); World XII returns to World XI on its end screen.
+- Backward-compatible keys `chimera`, `void_checkpoint`, and `unmaking_defeated` were added. Existing saves and unlocks remain supported, and no paid assets or services were needed.
+- Automated tests verified enemy count, form unlock and M shortcut, dodgeable projectiles, boss entrance/title/combat, second phase, saved victory and finale screen. Save was backed up and restored after the gameplay test. Visual and balance playtesting across worlds is still needed.

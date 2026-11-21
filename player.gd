@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith", "Glutton Beast", "Bone Colossus", "Molten Juggernaut"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0, 275.0, 225.0, 255.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0, 480.0, 450.0, 485.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0, 60.0, 64.0, 70.0, 74.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0, 190.0, 205.0, 230.0, 240.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a"), Color("b9eaff"), Color("ffacd0"), Color("d4ead8"), Color("ffb16e")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith", "Glutton Beast", "Bone Colossus", "Molten Juggernaut", "Chimera Prime"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0, 275.0, 225.0, 255.0, 365.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0, 480.0, 450.0, 485.0, 620.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0, 60.0, 64.0, 70.0, 74.0, 82.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0, 190.0, 205.0, 230.0, 240.0, 265.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a"), Color("b9eaff"), Color("ffacd0"), Color("d4ead8"), Color("ffb16e"), Color("d5baff")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
@@ -25,7 +25,7 @@ var morph_break_flash: float = 0.0
 var _dodge_remaining: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _dodge_direction: float = 1.0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -44,6 +44,7 @@ var mirror_unlocked: bool = false
 var glutton_unlocked: bool = false
 var bone_unlocked: bool = false
 var molten_unlocked: bool = false
+var chimera_unlocked: bool = false
 var temporal_slow_remaining: float = 0.0
 var temporal_slow_total: float = 0.0
 var temporal_release_flash: float = 0.0
@@ -60,6 +61,16 @@ var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_chimera() -> void:
+	chimera_unlocked=true
+
+func unlock_chimera() -> void:
+	if chimera_unlocked:
+		return
+	chimera_unlocked=true
+	if morph_lock_remaining<=0:
+		select_hero(15)
 
 func restore_molten() -> void:
 	molten_unlocked=true
@@ -274,6 +285,8 @@ func select_hero(index: int) -> bool:
 		return false
 	if index==14 and not molten_unlocked:
 		return false
+	if index==15 and not chimera_unlocked:
+		return false
 	if _form==index:
 		return true
 	_form=index
@@ -389,6 +402,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 14 and not molten_unlocked:
 				continue
+			if candidate == 15 and not chimera_unlocked:
+				continue
 			_form = candidate
 			break
 		form_name = FORMS[_form]
@@ -455,6 +470,10 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			15:
+				# Fleshshiftosis: a fused pulse of all remembered forms.
+				_strike(355.0,550.0,true)
+				velocity.y=-260.0
 			14:
 				# Starfall shatters metal and showers the field in flame.
 				_strike(305.0,490.0,true)
@@ -657,6 +676,21 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		15:
+			# Chimera Prime: several past bodies stitched into one final form.
+			var pulse:float=sin(_visual_clock*4)*5
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-36,-47),Vector2(0,-77+pulse),Vector2(36,-47),
+				Vector2(29,23),Vector2(0,44),Vector2(-29,23)
+			]),Color("483760"))
+			for wing in [-1.0,1.0]:
+				draw_line(Vector2(wing*23,-27),Vector2(wing*54,-51+pulse),
+					Color("88d4da"),8,true)
+				draw_line(Vector2(wing*18,-4),Vector2(wing*43,20),
+					Color("ec9977"),7,true)
+			for eye in [-12.0,12.0]:
+				draw_circle(Vector2(eye,-40+pulse),7,Color("f4e2ff"))
+			draw_circle(Vector2(0,-3),18,Color("b293e7"))
 		14:
 			# Molten Juggernaut: obsidian plates separated by a lava core.
 			var heat:float=sin(_visual_clock*5)*4
@@ -899,6 +933,11 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			15: # Final morph fires alternating prismatic claws.
+				for i in range(8):
+					var x:float=_facing*(31+float(i)*19)
+					draw_line(Vector2(x,-38),Vector2(x+_facing*13,28),
+						Color("c2a4f4"),5,true)
 			14: # Molten hammer punches the air.
 				for i in range(7):
 					var x:float=_facing*(30+float(i)*20)
@@ -957,6 +996,14 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			15:
+				# Fleshshiftosis becomes a halo of all the previous powers.
+				for i in range(18):
+					var a:float=TAU*float(i)/18+_visual_clock
+					var origin:=Vector2.from_angle(a)*(60+470*(1-power))
+					draw_circle(origin,11,
+						[Color(1,.69,.43,.9*power),Color(.48,.89,.85,.9*power),
+						 Color(.79,.64,1,.9*power)][i%3])
 			14:
 				# Starfall meteor rings.
 				for i in range(16):
