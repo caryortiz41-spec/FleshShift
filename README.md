@@ -311,3 +311,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Books visibly hint at the missing page with dashed outlines, glow while idle, and mark themselves **PAGE WRITTEN** after activation. A short on-screen message confirms that reality changed.
 - Each book can be used once per visit. Newly written bridges remain solid until leaving or restarting the stage, with no save-format changes. The original jump routes and checkpoints remain available.
 - Integration tests confirmed both independently positioned bridge collision bodies, initial inactive state, proximity detection, single activation, animation completion and intact checkpoint state. All six worlds passed Godot startup checks. Recommended visual playtest for prompt readability and platform spacing.
+
+## v4.6 — The Falling Page temporarily rewrites gravity
+- World VI now has a new readable, reusable **Falling Page** manuscript near x1550. Approach within 102px and press **E** to activate a glowing violet gravity field across the next library shelf.
+- For **6.5 seconds**, the marked region reverses normal gravity in mid-air, including for heroes other than the Gravity Beast; normal physics resumes immediately outside the area or at the end of the effect.
+- The book displays its remaining active time, visible upward-flowing runes and particles, plus a short **2.2-second recharge** before it can be used again. It has no collision of its own and cannot lock the player inside the effect.
+- The two existing books that write solid bridges still work, and no existing save format or unlock data was changed. The area can be crossed normally without activating the book.
+- Integration tests verified activation, field-only gravity changes, exit/timeout restoration, cooldown/reactivation, existing bridge creation and checkpoint persistence. All six world scenes passed Godot startup checks. The user should visually playtest the upward acceleration and area placement.

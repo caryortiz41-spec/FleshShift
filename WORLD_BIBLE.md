@@ -112,3 +112,6 @@ The double heartbeat is an environmental cue, not just scenery. Approaching the 
 
 ## v4.5 — Library reality rewriting: books become bridges
 Early World VI gameplay now demonstrates its rule mechanically. The player encounters glowing manuscripts labelled **UNWRITTEN PAGE** by floor gaps. Pressing E nearby causes illuminated lines to spread from a book, writing a physical paper-and-ink bridge into previously empty air. The collision exists only after the writing action. The result is optional, avoids softlocks, and teaches the larger promise that a book can rewrite the physical world. Later levels can build on this with more elaborate alternate realities.
+
+## v4.6 — The Falling Page: a temporary law of motion
+World VI's second book-rewriting rule is physical, not cosmetic. Activating an engraved manuscript temporarily inverts gravity inside a narrow, visibly glowing region next to a shelf; ink motes drift upward, runes show the affected area and a countdown warns when ordinary gravity will return. Its charge refreshes after a short cooldown. The mechanic demonstrates that the Library can rewrite how the world works, not only where floors exist. Old routes remain open, and it cannot trap the player.

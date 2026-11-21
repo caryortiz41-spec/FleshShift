@@ -17,6 +17,7 @@ const INK_SHAKE = preload("res://library_ink_shake.gd")
 const SCREEN_INK = preload("res://library_screen_ink.gd")
 const INK_BOMBER = preload("res://library_ink_bomber.gd")
 const REWRITE_TOME = preload("res://library_rewrite_tome.gd")
+const GRAVITY_TOME = preload("res://library_gravity_tome.gd")
 const WIDTH := 3560.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
 const PLATFORMS := [
@@ -67,6 +68,8 @@ var _intro_splash_fired := false
 var _rewrite_tomes: Array[Node2D] = []
 var _rewrite_press_held := false
 var _rewrite_notice := 0.0
+var _gravity_tome: Node2D
+var _gravity_launch_pending := false
 
 
 func _ready() -> void:
@@ -82,6 +85,7 @@ func _ready() -> void:
     for r in PLATFORMS:
         _make_platform(r)
     _spawn_rewrite_tomes()
+    _spawn_gravity_tome()
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -251,6 +255,18 @@ func _setup_input() -> void:
     CONTROLS.install_hero_shortcuts()
     CONTROLS.apply_saved_bindings()
 
+func _spawn_gravity_tome() -> void:
+    _gravity_tome=Node2D.new()
+    _gravity_tome.set_script(GRAVITY_TOME)
+    _gravity_tome.position=Vector2(1550,510)
+    _gravity_tome.name="GravityRewriteTome"
+    add_child(_gravity_tome)
+    _gravity_tome.rewritten.connect(_on_gravity_rewritten)
+
+func _on_gravity_rewritten() -> void:
+    _gravity_launch_pending=true
+    _rewrite_notice=3.0
+
 func _spawn_rewrite_tomes() -> void:
     # Each tome replaces missing paper with a permanent collidable page.
     # All are optional routes, so failing to interact never blocks progress.
@@ -387,8 +403,13 @@ func _process(delta: float) -> void:
     _rewrite_notice=maxf(0.0,_rewrite_notice-delta)
     var nearby_tome:Node2D=_nearest_rewrite_tome()
     var use_pressed:bool=Input.is_key_pressed(KEY_E)
-    if nearby_tome!=null and use_pressed and not _rewrite_press_held:
-        nearby_tome.activate()
+    var near_gravity:bool=_gravity_tome.can_activate() and (
+        player.global_position.distance_to(_gravity_tome.global_position)<102.0)
+    if use_pressed and not _rewrite_press_held:
+        if nearby_tome!=null:
+            nearby_tome.activate()
+        elif near_gravity:
+            _gravity_tome.activate()
     _rewrite_press_held=use_pressed
     if _boss_started and not _boss_dead and is_instance_valid(author):
         if author.entrance_playing:
@@ -411,8 +432,14 @@ func _process(delta: float) -> void:
                 _checkpoint_lanterns[marker_index].activated=marker_index+1<=_checkpoint
             progress["library_checkpoint"]=i
             PROGRESS.save_progress(progress)
-    # Ink corridors ripple visually; they do not change physics.
-    player.gravity_lift=false
+    # The Falling Page temporarily reverses gravity inside its outlined area.
+    # Outside it, normal physics always resumes even if the book remains open.
+    player.gravity_lift=_gravity_tome.is_rewriting() and (
+        _gravity_tome.field_rect.has_point(player.global_position))
+    if _gravity_launch_pending:
+        _gravity_launch_pending=false
+        if player.gravity_lift:
+            player.velocity.y=minf(player.velocity.y,-240.0)
     if not _boss_started and player.global_position.x>=2930.0:
         _boss_started=true
         _entrance_impact_done=false
@@ -439,8 +466,12 @@ func _process(delta: float) -> void:
     status_label.text="LIBRARY OF LOST REALITIES / T: KINGDOM / E: EXIT AFTER AUTHOR"
     if nearby_tome!=null:
         status_label.text="UNWRITTEN PAGE NEARBY / PRESS E TO REWRITE THE BRIDGE"
+    elif near_gravity:
+        status_label.text="THE FALLING PAGE / PRESS E TO REVERSE GRAVITY IN THE VIOLET FIELD"
+    elif player.gravity_lift:
+        status_label.text="REALITY REWRITTEN! GRAVITY FLOWS UP / %.1fs" % _gravity_tome.active_remaining
     elif _rewrite_notice>0:
-        status_label.text="REALITY REWRITTEN! THE MISSING PATH IS NOW SOLID."
+        status_label.text="REALITY REWRITTEN / THE LIBRARY CHANGED A PHYSICAL LAW"
     if _unlock_notice>0:
         status_label.text="INK DEMON UNLOCKED! PRESS 0 / L REWRITE REALITY"
     elif _boss_started and not _boss_dead and author.entrance_playing:
