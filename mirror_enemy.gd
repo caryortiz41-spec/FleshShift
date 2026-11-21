@@ -12,6 +12,10 @@ var center:=Vector2.ZERO
 var reflected:=false
 var mirror_axis_x:=0.0
 var flash:=0.0
+# Each reflection has its own broken cadence rather than organic breathing.
+var fracture_clock:=0.0
+var stutter_clock:=0.0
+var recoil_clock:=0.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -19,6 +23,9 @@ func _ready()->void:
     add_to_group("mirror_enemy")
 func _process(delta:float)->void:
     clock+=delta
+    fracture_clock+=delta*3.9
+    stutter_clock+=delta*11.0
+    recoil_clock=maxf(0.0,recoil_clock-delta)
     flash=maxf(0,flash-delta)
     position=center+Vector2(sin(clock*1.1)*19,sin(clock*1.8)*12)
     if not is_instance_valid(target):
@@ -26,6 +33,7 @@ func _process(delta:float)->void:
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0 and is_instance_valid(target):
+            recoil_clock=.34
             if (target.global_position-mirror_aim).length()<64:
                 target.take_damage(19)
             elif reflected and (target.global_position-Vector2(mirror_axis_x*2-mirror_aim.x,mirror_aim.y)).length()<64:
@@ -46,15 +54,52 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("f2feff") if flash>0 else Color("8ac4e5")
+    var stutter:float=roundf(sin(stutter_clock)*2.0)*2.5
+    var fracture:float=sin(fracture_clock)*4.0
+    var buildup:float=1.0-warning/.92 if warning>0 else 0.0
+    # Ghostly duplicate panels follow behind as though one reflection
+    # cannot quite catch up with the other.
+    for echo in range(3,0,-1):
+        var delay:float=float(echo)*8.0
+        var sway:float=sin(fracture_clock-float(echo)*.55)*9.0
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(-23-delay*.25+sway,-42),
+            Vector2(0+sway,-61-delay*.20),
+            Vector2(25+delay*.25+sway,-38),
+            Vector2(23+sway,21),Vector2(0+sway,39),
+            Vector2(-22+sway,25)
+        ]),Color(.55,.85,1,.055+float(4-echo)*.025))
+    # Arms droop and twitch independently; they snap upright for the strike.
+    for side in [-1.0,1.0]:
+        var snap:float=sin(stutter_clock+side*1.7)*7.0
+        draw_line(Vector2(side*23,-24),
+            Vector2(side*(35+snap),10-25*buildup+fracture),
+            Color(.49,.78,.97,.7),6,true)
+        draw_line(Vector2(side*(35+snap),10-25*buildup+fracture),
+            Vector2(side*(43+snap),36-35*buildup),
+            Color("d1efff"),4,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-25,-40),Vector2(-1,-58),Vector2(27,-38),
-        Vector2(26,24),Vector2(0,40),Vector2(-24,25)
+        Vector2(-25+stutter,-40+fracture),Vector2(-1,-58-fracture),
+        Vector2(27+stutter,-38),Vector2(26,24-fracture),
+        Vector2(0,40),Vector2(-24,25+fracture)
     ]),Color("1e3856"))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-20,-38),Vector2(-2,-52),Vector2(0,32)
+        Vector2(-20+stutter,-38),Vector2(-2,-52-fracture),Vector2(0,32)
     ]),tint)
-    draw_circle(Vector2(-10,-18),6,Color("f6faff"))
-    draw_circle(Vector2(11,-18),6,Color("f6faff"))
+    # One eye is always a beat behind the other. Occasionally both blink.
+    var blinking:bool=fposmod(clock,5.7)<.14
+    if blinking:
+        draw_line(Vector2(-15,-18),Vector2(-5,-18),Color("f6faff"),3,true)
+        draw_line(Vector2(6,-18),Vector2(16,-18),Color("f6faff"),3,true)
+    else:
+        draw_circle(Vector2(-10+stutter*.25,-18),6,Color("f6faff"))
+        draw_circle(Vector2(11-stutter*.25,-18+sin(fracture_clock-.8)*2),6,Color("f6faff"))
+    if recoil_clock>0:
+        for piece in range(7):
+            var a:float=TAU*float(piece)/7+clock
+            var dist:float=19+(1-recoil_clock/.34)*33
+            draw_circle(Vector2.from_angle(a)*dist,3,
+                Color(.63,.92,1,recoil_clock/.34*.7))
     for i in range(5):
         draw_line(Vector2(-22+i*11,24),Vector2(-34+i*13,46+sin(clock*3+i)*8),
             Color(.55,.84,.96,.7),3,true)

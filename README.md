@@ -484,3 +484,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The Last Clockkeeper now has giant independent pistons, animated legs, a pumping bellows-shaped body, a rotating secondary gear and clock hands that step in discrete ticks; electricity sparks around it while attacks charge.
 - All changes are procedural drawing animation. Enemy patrol movement, dual-bolt attacks, time dilation, Clock Snare, damage and boss phases remain unchanged.
 - Added `tests/clockwork_creature_animation.gd` to verify both types' animation clocks, the two-bolt volleys, the Clockkeeper's windup and slow effect, and the phase-two health transition. Existing save backed up/restored during testing.
+
+## v10.9 — World VIII: Mirror Realm creature animation
+- **Reflection Stalkers** display three offset, semi-transparent trailing silhouettes; crooked, jerky reflective body panels; independently twitching eyes and jointed arms which rise sharply during attack windups. A brief burst of crystalline motes accompanies their existing delayed strike.
+- **The Other Self** now breathes as mismatched glass slabs, blinks out of rhythm, twitches its asymmetric glass eyes, and gestures with five independently moving arms. Each **Mirror Step** leaves fading fractured copies behind at its new location for 0.65 seconds.
+- These changes deliberately preserve the existing fixed-position echo attack markers, Mirror Step windup, arena boundaries and second-phase health transition.
+- Added `tests/mirror_creature_animation.gd` to verify the motion clocks, dodgeable strike warning, teleport afterimage and preserved boss phase changes.

@@ -25,6 +25,9 @@ var step_warning:=0.0
 var step_recovery:=0.0
 var step_destination:=Vector2.ZERO
 var step_count:=0
+var reflection_breath:float=0.0
+var gesture_clock:float=0.0
+var afterimage_remaining:float=0.0
 func _ready()->void:
     _home=position
     visible=false
@@ -41,6 +44,9 @@ func begin_entrance()->void:
     visible=true
 func _process(delta:float)->void:
     clock+=delta
+    reflection_breath+=delta*(3.2 if phase==2 else 2.0)
+    gesture_clock+=delta*(9.5 if warning>0 else 4.1)
+    afterimage_remaining=maxf(0.0,afterimage_remaining-delta)
     flash=maxf(0,flash-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
@@ -66,6 +72,7 @@ func _process(delta:float)->void:
         if step_warning<=0:
             position=step_destination
             step_recovery=STEP_RECOVERY
+            afterimage_remaining=.65
             cooldown=0
         queue_redraw()
         return
@@ -144,21 +151,51 @@ func _draw()->void:
     if step_recovery>0:
         draw_arc(Vector2(0,-132),80,0,TAU,45,Color(.73,.97,1,.68),5,true)
     var wobble:float=sin(clock*3)*6
+    var breath:float=sin(reflection_breath)*6.0
+    var stutter:float=roundf(sin(gesture_clock)*2.0)*4.0
+    var anticipation:float=1.0-warning/(.95 if phase==1 else .7) if warning>0 else 0.0
+    # It briefly leaves overlapping fractured silhouettes after Mirror Step.
+    if afterimage_remaining>0:
+        for ghost in range(3):
+            var offset:float=(-1 if ghost%2==0 else 1)*float(30+ghost*24)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-95+offset,-18),Vector2(-124+offset,-200),
+                Vector2(offset,-280),Vector2(125+offset,-200),
+                Vector2(95+offset,-18)
+            ]),Color(.46,.83,1,.07*afterimage_remaining/.65))
+    # Five segmented arms hang at different angles and snap up in warning.
+    for limb in range(5):
+        var side:float=-1.0 if limb%2==0 else 1.0
+        var anchor:Vector2=Vector2(side*(65+limb*7),-183+limb*28)
+        var swing:float=sin(gesture_clock+limb*1.4)*16.0
+        draw_line(anchor,
+            anchor+Vector2(side*(36+swing),36-48*anticipation),
+            Color(.45,.79,.95,.52),7,true)
+        draw_circle(anchor+Vector2(side*(36+swing),36-48*anticipation),
+            6,Color("c6f5ff"))
     # Dozens of glass panels fold into a many-faceted version of the player.
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-98,-17),Vector2(-126,-206+wobble),Vector2(0,-287+wobble),
-        Vector2(126,-206+wobble),Vector2(98,-17)
+        Vector2(-98-breath*.25,-17),Vector2(-126-breath,-206+wobble),
+        Vector2(stutter,-287+wobble-breath),
+        Vector2(126+breath,-206+wobble),Vector2(98+breath*.25,-17)
     ]),Color("203b56"))
     for i in range(7):
         var x:float=-98+float(i)*32
         draw_line(Vector2(x,-31),Vector2(x*1.13,-208+wobble),
             Color(.45,.84,1,.44),4,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-72,-221+wobble),Vector2(0,-273+wobble),
-        Vector2(72,-221+wobble),Vector2(0,-167+wobble)
+        Vector2(-72+stutter,-221+wobble),Vector2(stutter,-273+wobble-breath*.4),
+        Vector2(72+stutter,-221+wobble),Vector2(stutter,-167+wobble)
     ]),tint)
-    draw_circle(Vector2(-30,-150+wobble),12,Color("11263e"))
-    draw_circle(Vector2(30,-150+wobble),12,Color("11263e"))
+    # Eyes twitch independently, producing a disturbing mismatch.
+    var blink:bool=fposmod(clock,6.1)<.17
+    for eye in [-30.0,30.0]:
+        if blink:
+            draw_line(Vector2(eye-12,-150+wobble),
+                Vector2(eye+12,-150+wobble),Color("11263e"),6,true)
+        else:
+            draw_circle(Vector2(eye+stutter*.4,-150+wobble+sin(clock*5+eye)*3),
+                12,Color("11263e"))
     for i in range(5):
         draw_line(Vector2(-75+i*38,-18),Vector2(-83+i*39,42+sin(clock*4+i)*7),
             Color(.57,.84,1,.6),4,true)
