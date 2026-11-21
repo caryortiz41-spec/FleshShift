@@ -275,6 +275,7 @@ func _draw()->void:
         for i in range(4):
             draw_line(Vector2(136+i*19,-260),Vector2(132+i*19,-329),
                 Color(.98,.56,.26,.8),4,true)
+    _draw_smith_anatomy()
     if warning>0:
         if pattern==0:draw_rect(Rect2(-320,-180,640,355),Color(1,.48,.23,.17))
         elif pattern==1:draw_arc(Vector2.ZERO,280,0,TAU,60,Color(1,.65,.34,.75),5,true)
@@ -285,3 +286,61 @@ func _draw()->void:
                 HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("ffe0b9"))
     draw_rect(Rect2(-153,-390,306,13),Color("302734"))
     draw_rect(Rect2(-150,-385,300*health/MAX_HEALTH,7),metal)
+
+# v14.0 — smith anatomy, added around the existing floor-smash hammer.
+func _draw_smith_anatomy()->void:
+    var heat:float=sin(bellows_clock)*6
+    var piston:float=sin(forge_piston_clock)*7
+    var brute:Color=Color("3d323a")
+    var iron:Color=Color("8b7675")
+    var flame:Color=Color("ffc08a")
+    # Oversized horned forge helm and dark iron faceplate.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*44,-282),Vector2(side*79,-359+piston*.25),
+            Vector2(side*93,-352+piston*.25),
+            Vector2(side*72,-270)]),iron)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-66,-289),Vector2(-32,-321),
+        Vector2(32,-321),Vector2(70,-287),
+        Vector2(57,-214),Vector2(-56,-214)]),brute)
+    draw_line(Vector2(-53,-288),Vector2(55,-288),Color("d58a68"),7,true)
+    for eye in [-29.0,29.0]:
+        draw_circle(Vector2(eye,-262),11,Color("2b222c"))
+        draw_circle(Vector2(eye,-262),6,flame)
+    # Piston cheek joints and vents belch heat with each mechanical breath.
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*70,-248),15,iron)
+        draw_circle(Vector2(side*70,-248),5,flame)
+        for rib in range(5):
+            var y:float=-195+rib*34
+            draw_line(Vector2(side*17,y),Vector2(side*(76+heat*.4),y+7),
+                Color("a56a55"),7,true)
+            draw_line(Vector2(side*30,y+4),Vector2(side*58,y+4),
+                Color("f49d61"),2.7,true)
+    # Continuous forged-plate torso ribbing reinforces giant scale.
+    for plate in range(7):
+        var x:float=-72+plate*24
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x-8,-195),Vector2(x+7,-204),
+            Vector2(x+19,-146),Vector2(x,-140)]),
+            iron if plate%2==0 else Color("5f4d51"))
+    # Glowing triangular furnace grille beneath the face.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-43,-220),Vector2(40,-220),Vector2(0,-170)]),
+        Color("332b2e"))
+    for vent in range(7):
+        var x:float=-32+vent*11
+        draw_line(Vector2(x,-211),Vector2(x+3,-199+heat*.3),
+            flame,3,true)
+    # Bellows-pumped smoke wisps are visible on both phases.
+    for smoke in range(9):
+        var lift:float=fposmod(exhaust_clock+smoke*.19,1)
+        var x:float=-57+smoke*14+sin(clock+smoke)*7
+        draw_circle(Vector2(x,-344-lift*59),
+            4*(1-lift)+1,Color(.95,.55,.34,.35*(1-lift)))
+    if phase==2:
+        for blast in range(7):
+            var x:float=-116+blast*40
+            draw_line(Vector2(x,-16),Vector2(x,-34-absf(sin(clock*4+blast))*18),
+                Color(.99,.56,.22,.65),4,true)

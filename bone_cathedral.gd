@@ -164,6 +164,7 @@ func _draw()->void:
         for ring in range(3):
             draw_arc(Vector2(0,-200),110+ring*28,0,TAU,42,
                 Color(.59,1,.72,.32),3,true)
+    _draw_cathedral_anatomy()
     if warning>0:
         if pattern==0:draw_rect(Rect2(-310,-170,620,340),Color(.58,.94,.69,.14))
         elif pattern==1:draw_arc(Vector2.ZERO,270,0,TAU,60,Color(.6,1,.76,.72),5,true)
@@ -174,3 +175,59 @@ func _draw()->void:
                 HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("e1ffe5"))
     draw_rect(Rect2(-150,-391,300,14),Color("233a36"))
     draw_rect(Rect2(-147,-388,294*health/MAX_HEALTH,7),tint)
+
+# v14.0 — bone architecture is fully part of the monster, not background.
+func _draw_cathedral_anatomy()->void:
+    var breath:float=sin(rib_breath_clock)*8
+    var rattle:float=sin(bone_clatter_clock)*4
+    var wrath:float=1.0 if phase==2 else 0.0
+    var ivory:Color=Color("e5e7d2")
+    var crypt:Color=Color("536d65")
+    # Rib buttresses jut out to form a walking Gothic cathedral.
+    for side in [-1.0,1.0]:
+        for tier in range(5):
+            var y:float=-253+tier*42
+            var width:float=67+tier*10+breath*.32
+            draw_line(Vector2(side*38,y-25),
+                Vector2(side*width,y+12+rattle*.1),ivory,8,true)
+            draw_line(Vector2(side*width,y+12+rattle*.1),
+                Vector2(side*(width+14),y+42),crypt,5,true)
+            draw_circle(Vector2(side*width,y+12+rattle*.1),4,ivory)
+        # Spires made from long femur shafts sweep above skull and shoulders.
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*66,-268),Vector2(side*88,-373-rattle),
+            Vector2(side*114,-278)]),ivory)
+        draw_line(Vector2(side*88,-318),Vector2(side*97,-278),
+            crypt,3,true)
+    # Rattling central sternum and vaulted rose-window sockets.
+    for vertebra in range(10):
+        var y:float=-257+vertebra*28
+        draw_circle(Vector2(rattle*.2,y),5.5,ivory)
+        for side in [-1.0,1.0]:
+            draw_arc(Vector2(side*33,y+7),17,
+                PI*.1 if side>0 else PI*1.1,
+                PI*.9 if side>0 else PI*1.9,16,ivory,2.5,true)
+    for eye in [-25.0,25.0]:
+        draw_circle(Vector2(eye,-270),19,Color("263e36"))
+        draw_circle(Vector2(eye,-270),9+wrath*3,
+            Color("b8ffd0"))
+    # Skull-crown, opening jaw and elongated fossil teeth.
+    for crown in range(7):
+        var x:float=-51+crown*17
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x-8,-292),Vector2(x,-317-(crown%2)*18+rattle),
+            Vector2(x+8,-292)]),ivory)
+    var jaws:float=7+absf(sin(jaw_clench_clock))*9
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-39,-223),Vector2(41,-223),
+        Vector2(31,-219+jaws),Vector2(-30,-219+jaws)]),
+        Color("26392f"))
+    for tooth in range(11):
+        var x:float=-34+tooth*7
+        draw_line(Vector2(x,-222),Vector2(x+2,-217+jaws*.45),
+            ivory,3,true)
+    if phase==2:
+        for wisp in range(9):
+            var a:float=TAU*wisp/9+clock*.42
+            var pos:Vector2=Vector2(0,-215)+Vector2.from_angle(a)*125
+            draw_circle(pos,4,Color(.65,1,.74,.52))

@@ -254,6 +254,7 @@ func _draw()->void:
                 13,Color("e7c8ff"))
     draw_line(Vector2(-42,-163),Vector2(42,-163+sin(limb_clock)*4),
         Color("d8aaf7"),9,true)
+    _draw_unmaking_anatomy()
     if regeneration_casting:
         # Prismatic sigils spiral inward while torn reality stitches itself
         # back around the boss. The green light makes healing unmistakable.
@@ -308,3 +309,62 @@ func _draw()->void:
                 "ERASE",HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("f8ddff"))
     draw_rect(Rect2(-154,-387,308,13),Color("2d223d"))
     draw_rect(Rect2(-150,-383,300*health/MAX_HEALTH,7),aura)
+
+# v14.0 — the final body becomes an impossible many-limbed creature.
+# The existing regeneration sigils are drawn AFTER this so they remain visible.
+func _draw_unmaking_anatomy()->void:
+    var breath:float=sin(reality_breath)*8
+    var shiver:float=sin(limb_clock)*5
+    var mending:float=1.0 if regeneration_casting else 0.0
+    # Asymmetrical antlers and overlapping crystalline jaws suggest fragments
+    # of every form that came before.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*44,-268+breath*.2),
+            Vector2(side*65,-349+shiver),
+            Vector2(side*98,-380+shiver),
+            Vector2(side*82,-297+breath*.2)]),
+            Color("b59bcf"))
+        for limb in range(4):
+            var y:float=-184+limb*49
+            var twitch:float=sin(limb_clock*.42+limb+side)*12
+            var elbow:Vector2=Vector2(side*(134+limb*4),y-21+twitch)
+            var hand:Vector2=Vector2(side*(158+limb*4),y+22+twitch)
+            draw_line(Vector2(side*78,y-13),elbow,
+                Color(.55,.36,.74,.83),9,true)
+            draw_line(elbow,hand,Color("c49ce4"),6,true)
+            for digit in range(3):
+                draw_line(hand,hand+Vector2(side*(10+digit*6),
+                    10+digit*7),Color("e6c9fb"),2.8,true)
+    # Many overlapping faceplates surround a dark central void.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-58,-251+breath*.15),
+        Vector2(-24,-289+breath*.15),Vector2(34,-286),
+        Vector2(64,-246),Vector2(46,-160),Vector2(-49,-157)]),
+        Color("65517f"))
+    for eye in [-39.0,-14.0,15.0,40.0]:
+        draw_circle(Vector2(eye,-228+shiver*.2),8,Color("271d3e"))
+        draw_circle(Vector2(eye,-228+shiver*.2),4+mending*2,
+            Color("d8bdff") if eye<0 else Color("a5ffce"))
+    # Six inward-pointing teeth and expanding cosmic heart.
+    var mouth:float=8+absf(sin(entropy_clock*4))*10
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-34,-177),Vector2(36,-177),
+        Vector2(28,-175+mouth),Vector2(-28,-175+mouth)]),
+        Color("160e29"))
+    for tooth in range(8):
+        var x:float=-30+tooth*8
+        draw_line(Vector2(x,-175),Vector2(x+2,-168+mouth*.4),
+            Color("f1dfff"),2.8,true)
+    draw_circle(Vector2(0,-84),24+breath*.3,
+        Color("5a426b"))
+    draw_circle(Vector2(0,-84),12+mending*5,
+        Color("b9ffde") if regeneration_casting else Color("e6baff"))
+    # A rotating ring of foreign body fragments marks the final phase.
+    for fragment in range(13):
+        var a:float=TAU*fragment/13+entropy_clock*.38
+        var point:Vector2=Vector2(0,-157)+Vector2.from_angle(a)*135
+        draw_colored_polygon(PackedVector2Array([
+            point+Vector2(-5,-10),point+Vector2(6,-4),
+            point+Vector2(0,11)]),
+            Color(.64,.48,.86,.28+mending*.2))
