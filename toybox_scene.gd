@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://toybox_enemy.gd")
 const SCENERY_SCRIPT = preload("res://toybox_scenery.gd")
 const PICKUP_SCRIPT = preload("res://toybox_pickup.gd")
+const EXIT_SCRIPT = preload("res://toybox_exit.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEART = preload("res://health_heart.gd")
 const CONTROLS_MENU = preload("res://controls_menu.gd")
@@ -19,10 +20,18 @@ var _super_bar: ProgressBar
 var _controls: Control
 var _saved_windup := false
 var _checkpoint := Vector2(130,480)
+var clockwork_gate: Node2D
+var _gate_key_held: bool = false
+var _gate_transporting: bool = false
+var _gate_clock: float = 0.0
+var _gate_origin: Vector2
+var _preview_overlay: ColorRect
+const GATE_DURATION := 1.85
 
 func _ready() -> void:
     # World II must also work when launched directly from the editor.
     _ensure_input_actions()
+    process_mode = Node.PROCESS_MODE_ALWAYS
     progress = PROGRESS.load_progress()
     var scenery := Node2D.new()
     scenery.set_script(SCENERY_SCRIPT)
@@ -61,6 +70,11 @@ func _ready() -> void:
         enemy.kind = int(spec[1])
         add_child(enemy)
         enemy.defeated.connect(_on_foe_defeated)
+    clockwork_gate = Node2D.new()
+    clockwork_gate.name = "ClockworkGate"
+    clockwork_gate.set_script(EXIT_SCRIPT)
+    clockwork_gate.position = Vector2(2580,527)
+    add_child(clockwork_gate)
     var camera := Camera2D.new()
     camera.position = Vector2(0,-105)
     camera.position_smoothing_enabled = true
@@ -112,6 +126,13 @@ func _on_foe_defeated(xp: int) -> void:
         PROGRESS.save_progress(progress)
 
 func _process(_delta: float) -> void:
+    # The scene root remains available for dismissing the paused interlude.
+    if _preview_overlay != null:
+        return
+    if _gate_transporting:
+        _update_clockwork_transport(_delta)
+        if _preview_overlay != null:
+            return
     if player.windup_unlocked and not _saved_windup:
         _saved_windup = true
         if not bool(progress.get("windup",false)):
@@ -133,10 +154,81 @@ func _process(_delta: float) -> void:
         _ability_label.text = "TOY TANTRUM - L SUPER / SPRING LEAP"
     else:
         _ability_label.text = "FIND THE GLOWING WIND-UP KEY"
-    _return_label.text = "FORGOTTEN TOYBOX - PROTOTYPE / T TO RETURN TO LIVING WORLD"
-    if Input.is_key_pressed(KEY_T) and not _back_requested:
+    clockwork_gate.enabled = get_tree().get_nodes_in_group("enemy").is_empty()
+    var nearby := player.global_position.distance_to(Vector2(2580,479)) < 120.0
+    var key_now := Input.is_key_pressed(KEY_E)
+    if nearby and clockwork_gate.enabled and key_now and not _gate_key_held and not _gate_transporting and _preview_overlay == null:
+        _begin_clockwork_transport()
+    _gate_key_held = key_now
+    if _preview_overlay != null:
+        _return_label.text = "WORLD II COMPLETE - WORLD III: THE OCEAN ABOVE (COMING LATER)"
+    elif clockwork_gate.enabled:
+        _return_label.text = "CLOCKWORK GATE OPEN - FAR RIGHT: E ENTER / T RETURN"
+    else:
+        _return_label.text = "CLOCKWORK GATE LOCKED - DEFEAT ALL TOYBOX ENEMIES / T RETURN"
+    if Input.is_key_pressed(KEY_T) and not _back_requested and not _gate_transporting and _preview_overlay == null:
         _back_requested = true
         get_tree().call_deferred("change_scene_to_file","res://main.tscn")
+
+func _begin_clockwork_transport() -> void:
+    _gate_transporting = true
+    _gate_clock = 0.0
+    _gate_origin = player.global_position
+    player.transport_locked = true
+    player.velocity = Vector2.ZERO
+    clockwork_gate.set_transport(true,0.0)
+
+func _update_clockwork_transport(delta: float) -> void:
+    _gate_clock += delta
+    var t := clampf(_gate_clock/GATE_DURATION,0.0,1.0)
+    var ease := t*t*(3.0-2.0*t)
+    player.global_position = _gate_origin.lerp(Vector2(2580,465),minf(1.0,ease*2.3))
+    player.modulate.a = 1.0-clampf((t-0.55)/0.45,0.0,1.0)
+    clockwork_gate.set_transport(true,t)
+    if t >= 1.0:
+        _gate_transporting = false
+        clockwork_gate.set_transport(false,0.0)
+        player.modulate.a = 1.0
+        _show_toybox_complete()
+
+func _show_toybox_complete() -> void:
+    # The third world doesn't exist yet: show a real chapter ending, not a
+    # misleading loading transition into a nonexistent level.
+    var layer := CanvasLayer.new()
+    layer.layer = 29
+    add_child(layer)
+    _preview_overlay = ColorRect.new()
+    _preview_overlay.color = Color(0.055,0.035,0.095,0.96)
+    _preview_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _preview_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    layer.add_child(_preview_overlay)
+    var label := Label.new()
+    label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_size_override("font_size",28)
+    label.add_theme_color_override("font_color",Color("f4dfbb"))
+    label.text = "WORLD II COMPLETE!
+THE FORGOTTEN TOYBOX
+
+NEXT: WORLD III - THE OCEAN ABOVE
+
+COMING IN A FUTURE BUILD
+
+ENTER OR ESC TO RETURN"
+    _preview_overlay.add_child(label)
+    get_tree().paused = true
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if _preview_overlay == null or not event.pressed or event.echo:
+        return
+    if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE,KEY_SPACE]:
+        get_viewport().set_input_as_handled()
+        get_tree().paused = false
+        _preview_overlay.get_parent().queue_free()
+        _preview_overlay = null
+        player.transport_locked = false
+        player.global_position = Vector2(2490,490)
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()

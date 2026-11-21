@@ -105,3 +105,9 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - The non-colliding haunted locomotive now selects one of three flight heights independently on each pass: high, middle, or low.
 - Its trail is a long animated purple flame plume (roughly 540 world pixels), made of layered translucent violet ribbons, flickering tongues, ghost-white cinders, and the existing purple fog.
 - The train remains purely scenic for now; low passes do not harm the player. A future hazard version would require a clear warning cue before impact.
+
+### Toybox-specific chapter exit — Clockwork Gate
+- The Forgotten Toybox now ends at an enormous haunted **toy chest** with a rotating wind-up key, sinister doll-like eyes, metallic gears, and a spinning purple music-box gateway. It has an entirely different silhouette from the organic portal in World I.
+- The chest begins locked. Since The Dollmaker boss is not built yet, defeating the five Toybox foes temporarily unlocks the gate. This will become the boss-clear condition when The Dollmaker is added.
+- Stand near the far-right gate (x=2580) and press **E**. The player is pulled into rotating brass rings and luminous clockwork sparks; then a World II completion screen previews **The Ocean Above**. This is a preview, not an implemented third level.
+- Press Enter/Escape/Space to return to the Toybox; **T** still returns to The Living World. All effects are original procedural drawings and no new saved-game schema is needed.
