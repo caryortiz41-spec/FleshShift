@@ -88,6 +88,8 @@ func _ready() -> void:
         add_child(pearl)
     if bool(progress.get("spore",false)):
         player.restore_spore()
+    if bool(progress.get("gravity",false)):
+        player.restore_gravity()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):
@@ -269,7 +271,7 @@ func _process(_delta: float) -> void:
     if player.morph_lock_remaining>0:
         _ability_label.text = "HUMAN LAST STAND / SHIFT DODGE / %.0fs MORPH LOCK" % ceilf(player.morph_lock_remaining)
     elif player.form_name == "Human":
-        _ability_label.text = "HUMAN / SHIFT DODGE / 1-8 HERO / K CYCLE"
+        _ability_label.text = "HUMAN / SHIFT DODGE / 1-9 HERO / K CYCLE"
     elif player.form_name == "Abyssal Leviathan":
         _ability_label.text = "ABYSSAL LEVIATHAN: FAST SWIM / L TSUNAMI DROP"
     elif submerged:

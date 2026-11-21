@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
@@ -25,7 +25,7 @@ var morph_break_flash: float = 0.0
 var _dodge_remaining: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _dodge_direction: float = 1.0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -37,10 +37,22 @@ var parasite_unlocked: bool = false
 var windup_unlocked: bool = false
 var leviathan_unlocked: bool = false
 var spore_unlocked: bool = false
+var gravity_unlocked: bool = false
 var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_gravity() -> void:
+	gravity_unlocked=true
+
+func unlock_gravity() -> void:
+	if gravity_unlocked:
+		return
+	gravity_unlocked=true
+	if morph_lock_remaining>0:
+		return
+	select_hero(8)
 
 func restore_spore() -> void:
 	spore_unlocked = true
@@ -95,6 +107,8 @@ var _mutation_slam_ready: bool = true
 var transport_locked: bool = false
 # Enabled only by World III water volumes. Existing worlds remain unchanged.
 var water_swimming: bool = false
+# World V lift zones temporarily loosen gravity and add an upward force.
+var gravity_lift: bool = false
 
 func on_enemy_defeated() -> void:
 	# Ascension's new passive: Devour grants health on every kill.
@@ -165,6 +179,8 @@ func select_hero(index: int) -> bool:
 	if index==6 and not leviathan_unlocked:
 		return false
 	if index==7 and not spore_unlocked:
+		return false
+	if index==8 and not gravity_unlocked:
 		return false
 	if _form==index:
 		return true
@@ -258,6 +274,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 7 and not spore_unlocked:
 				continue
+			if candidate == 8 and not gravity_unlocked:
+				continue
 			_form = candidate
 			break
 		form_name = FORMS[_form]
@@ -273,6 +291,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_cooldown=DODGE_COOLDOWN
 		_dodge_direction=_facing
 		_hurt_time=maxf(_hurt_time,DODGE_DURATION)
+	# Gravity Beast has lighter effective gravity and larger jumps in air.
 	var aquatic_boost := 1.75 if water_swimming and _form == 6 else 1.0
 	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost, delta * 2300.0 * aquatic_boost)
 	if _dodge_remaining>0.0:
@@ -288,7 +307,8 @@ func _physics_process(delta: float) -> void:
 		_extra_jump = true
 		_mutation_slam_ready = true
 	else:
-		velocity.y += 1050.0 * delta
+		velocity.y += ((-740.0 if gravity_lift else 580.0) if _form==8 else
+			(-550.0 if gravity_lift else 1050.0)) * delta
 		if _form == 3 and Input.is_action_pressed("ui_up") and velocity.y > 70.0:
 			velocity.y = 70.0
 	if Input.is_action_just_pressed("ui_up") and not water_swimming:
@@ -321,6 +341,10 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			8:
+				# Gravity Collapse: violent distortion of a broad radius.
+				_strike(190.0,355.0,true)
+				velocity.y=-260.0
 			7:
 				# Mycelium Uprising: a wide burst of living roots that
 				# entangles and crushes any ordinary foe nearby.
@@ -458,6 +482,28 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		8:
+			# Gravity Beast: long violet limbs, an inverted royal crest,
+			# and a bright singularity in the center of the body.
+			var levitate := sin(_visual_clock*4.0)*4.0
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-20,-36+levitate),Vector2(0,-60+levitate),
+				Vector2(22,-36+levitate),Vector2(28,17+levitate),
+				Vector2(0,29+levitate),Vector2(-26,17+levitate)
+			]),Color("6359a5"))
+			for side in [-1.0,1.0]:
+				draw_line(Vector2(side*23,-16+levitate),Vector2(side*42,17+levitate),
+					Color("a69adf"),8,true)
+				draw_circle(Vector2(side*42,17+levitate),6,Color("decfff"))
+				draw_line(Vector2(side*12,17+levitate),Vector2(side*23,35+levitate),
+					Color("9d8acb"),8,true)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-28,-52+levitate),Vector2(-17,-79+levitate),
+				Vector2(0,-67+levitate),Vector2(18,-80+levitate),
+				Vector2(31,-52+levitate)
+			]),Color("b2a5e6"))
+			draw_circle(Vector2(0,-13+levitate),13,Color("272044"))
+			draw_circle(Vector2(0,-13+levitate),7,Color("f3eaff"))
 		7:
 			# Spore Titan: hulking cap-crowned fungus with gilled arms.
 			var breathing := sin(_visual_clock*3.1)*4.0
@@ -581,6 +627,10 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			8: # Gravitational tear on heavy melee.
+				for i in range(4):
+					var pos:=Vector2(_facing*(35+float(i)*23),-7)
+					draw_arc(pos,16,0,TAU,24,Color("ebceff"),3,true)
 			7: # Spore Titan's thorned fungal strike.
 				for i in range(5):
 					var x := _facing*(25.0+float(i)*22.0)
@@ -611,6 +661,10 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			8:
+				for i in range(7):
+					draw_arc(Vector2(0,-8),50+float(i)*46*(1-power),0,TAU,50,
+						Color(.77,.57,1,.66*power),5,true)
 			7:
 				# Broad erupting roots, luminous spores and expanding mycelium.
 				for i in range(14):

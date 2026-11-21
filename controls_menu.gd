@@ -53,7 +53,7 @@ static func install_hero_shortcuts() -> void:
     dodge_key.physical_keycode=KEY_SHIFT
     if not InputMap.action_has_event(&"dodge",dodge_key):
         InputMap.action_add_event(&"dodge",dodge_key)
-    for i in range(8):
+    for i in range(9):
         var action := StringName("hero_%d" % (i+1))
         if not InputMap.has_action(action):
             InputMap.add_action(action)
@@ -68,7 +68,7 @@ func open_menu() -> void:
     _refresh()
     visible = true
     get_tree().paused = true
-    _message.text = "1-8 switch heroes; K cycles; Human uses Shift to dodge. ESC closes."
+    _message.text = "1-9 switch heroes; K cycles; Human uses Shift to dodge. ESC closes."
 
 func close_menu() -> void:
     _waiting_action = ""
@@ -98,9 +98,9 @@ func _input(event: InputEvent) -> void:
     if key == KEY_SHIFT:
         _message.text = "Shift is reserved for Human's dodge."
         return
-    if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,
-               KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8]:
-        _message.text = "Number keys 1-8 are reserved for direct hero selection."
+    if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,
+               KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9]:
+        _message.text = "Number keys 1-9 are reserved for direct hero selection."
         return
     for action in ACTIONS:
         if action != _waiting_action and _key_for_action(action) == key:
@@ -170,7 +170,7 @@ func _refresh() -> void:
             "%s  [changed]" % OS.get_keycode_string(key))
         button.add_theme_color_override("font_color", Color("c5ffd4") if is_default else Color("ffe29a"))
     if _summary != null:
-        _summary.text = "1-8 select heroes / K cycles / 7 keys at default" if custom_count == 0 else (
+        _summary.text = "1-9 select heroes / K cycles / 7 keys at default" if custom_count == 0 else (
             "%d customized key(s) highlighted in yellow" % custom_count)
 
 func _build_menu() -> void:
@@ -204,7 +204,7 @@ func _build_menu() -> void:
     _summary.add_theme_color_override("font_color", Color("c5ffd4"))
     stack.add_child(_summary)
     var hero_legend := Label.new()
-    hero_legend.text = "1 Human (Shift dodge)    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan"
+    hero_legend.text = "1 Human (Shift dodge)    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan    9 Gravity Beast"
     hero_legend.add_theme_font_size_override("font_size",13)
     hero_legend.add_theme_color_override("font_color",Color("bcebd0"))
     stack.add_child(hero_legend)

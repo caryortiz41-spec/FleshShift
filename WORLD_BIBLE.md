@@ -85,3 +85,6 @@ To give Human a meaningful survival identity, lethal combat damage while transfo
 
 ## World III ranged enemy — Volt Jelly electric pair (v2.5)
 Violet Volt Jellies announce a ranged attack with glowing rings and twin aiming guides. After the charge, two angled, crackling lightning bolts travel along fixed paths through water or air. The player can evade using vertical swimming, lateral movement or timing. This contrasts with Living World's heartbeat volleys, Toybox's ballistic ricochets and the Spore Empire's targeted spore shots.
+
+## v3.0 — World V: The Upside-Down Kingdom
+First playable horizontal traversal prototype under an inverted royal city, with upward gravity currents, floating architecture, curving sentry projectiles and the Inverted Monarch's two telegraphed attacks. The Gravity Beast (ninth morph) has a higher jump, low gravity, and the charged Gravity Collapse radial attack. The Monarch is defeatable on each visit; the victory flag, new morph and checkpoints persist. Enter from World IV's completion screen. World VI remains planned, not playable.

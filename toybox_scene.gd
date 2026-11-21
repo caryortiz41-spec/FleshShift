@@ -74,6 +74,8 @@ func _ready() -> void:
         player.restore_leviathan()
     if bool(progress.get("spore",false)):
         player.restore_spore()
+    if bool(progress.get("gravity",false)):
+        player.restore_gravity()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:

@@ -247,3 +247,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Lightning bolts have violet zigzag trails, fixed trajectories after launch, bounded flight distance and lifetime, and swept collision for reliable high-speed hits. The attack can be dodged by changing position during the warning or passing between the split shots.
 - Existing Razorfin, Bonefish, Barracuda, Skywhale, inverted ocean ascent, green aurora, permanent save data, and Lime Bomb behavior are unchanged.
 - Godot tests covered all 16 existing sea enemies, jelly charge and locked aim, two projectile spawns, motion, dodging, reliable damage collisions, Skywhale preservation, and clean startup across all four worlds. Save data was preserved while testing.
+
+## v3.0 — World V: The Upside-Down Kingdom (playable prototype)
+- New playable scene `gravity.tscn` with original purple-and-silver inverted palace skyline, suspended royal towers, upward-pulling gravity fields, floating checkpoint crowns and nine patrolling **Gravity Sentries**.
+- Sentries telegraph their direction before releasing **slow curving gravity discs**; shots remain dodgeable because their route does not track the player.
+- Collect the **Gravity Crown** near x840 to permanently unlock the **ninth morph, Gravity Beast**, with lightweight falling physics, a stronger jump and the **Gravity Collapse** (L) charged radial super. Select it directly with **9** (top row or numpad), or cycle with K.
+- **The Inverted Monarch** guards the end of the stage. Its wide silhouette is hittable by melee attacks; two alternating, signaled attacks accelerate once the Monarch reaches phase two. Normal enemies can be cleared by the level's one-time Lime Bomb, which is blocked during the boss fight.
+- Checkpoints and the new morph and victory are saved using additional keys in the existing save version, preserving old worlds and saves. World IV's completion screen now offers ENTER to World V and ESC to return to World III. World V concludes with a teaser for World VI, the Library of Lost Realities.
+- World V is a first playable game slice, not the finished gravity art/mechanics pass. Playtest gravity-field traversal, fight readability and boss difficulty before tuning or building World VI.
+- All five worlds pass startup tests. Integration tests covered nine enemies, boss spawning, the ninth form, pickup persistence, gravity-field activation, aimed projectiles and dodging, checkpoint saving, Monarch silhouette, phase two, victory saving and world completion. Save backup restored after testing.

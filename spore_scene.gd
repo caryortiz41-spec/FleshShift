@@ -97,6 +97,8 @@ func _ready() -> void:
         pickup.position = Vector2(900,311)
         pickup.name = "SporeCore"
         add_child(pickup)
+    if bool(progress.get("gravity",false)):
+        player.restore_gravity()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):
@@ -275,7 +277,7 @@ func _process(delta: float) -> void:
     if player.morph_lock_remaining>0:
         ability_label.text="HUMAN LAST STAND / SHIFT DODGE / MORPH LOCK %.0fs" % ceilf(player.morph_lock_remaining)
     elif player.form_name=="Human":
-        ability_label.text="HUMAN / SHIFT DODGE / 1-8 HERO / K CYCLE"
+        ability_label.text="HUMAN / SHIFT DODGE / 1-9 HERO / K CYCLE"
     elif player.form_name=="Spore Titan":
         ability_label.text="SPORE TITAN / L MYCELIUM UPRISING / IMMUNE TO SPORE CLOUDS"
     else:
@@ -313,7 +315,7 @@ func _show_end() -> void:
     txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
-    txt.text="WORLD IV COMPLETE\nTHE SPORE EMPIRE\n\nTHE SPORE QUEEN HAS FALLEN\n\nWORLD V: THE UPSIDE-DOWN KINGDOM (COMING LATER)\n\nENTER / ESC: RETURN TO THE OCEAN ABOVE"
+    txt.text="WORLD IV COMPLETE\nTHE SPORE EMPIRE\n\nTHE SPORE QUEEN HAS FALLEN\n\nWORLD V: THE UPSIDE-DOWN KINGDOM AWAITS\n\nENTER: WORLD V / ESC: RETURN TO THE OCEAN ABOVE"
     shade.add_child(txt)
     get_tree().paused=true
 
@@ -323,7 +325,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused=false
-        get_tree().call_deferred("change_scene_to_file","res://ocean.tscn")
+        var next_scene := "res://ocean.tscn" if event.keycode==KEY_ESCAPE else "res://gravity.tscn"
+        get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
     # Mushroom spores telegraph damaging environmental zones.
