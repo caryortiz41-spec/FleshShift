@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const SPORE_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/spore_titan_atlas.png")
+const SPORE_FRAME_SIZE:=Vector2(128,128)
+const SPORE_FRAME_COUNT:=10
 const LEVIATHAN_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/abyssal_leviathan_atlas.png")
 const LEVIATHAN_FRAME_SIZE:=Vector2(160,120)
 const LEVIATHAN_FRAME_COUNT:=10
@@ -719,7 +722,7 @@ func _draw() -> void:
 		8:
 			_draw_gravity_beast_art(tint)
 		7:
-			_draw_spore_titan_art(tint)
+			_draw_spore_sprite()
 		6:
 			_draw_leviathan_sprite()
 		5:
@@ -1416,6 +1419,21 @@ func _draw_leviathan_art(_tint:Color)->void:
 		var v:float=fposmod(t*.55+bubble*.19,1)
 		draw_circle(Vector2(-31+bubble*13+sin(t+bubble)*4,18-80*v),
 			2.2,Color(.64,1,.98,(1-v)*.45))
+
+# Authored mushroom titan breathing, roots, spore jump and slam poses.
+func _spore_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*7.0))%4
+	return int(floor(_visual_clock*1.9))%2
+
+func _draw_spore_sprite()->void:
+	var frame:int=_spore_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*SPORE_FRAME_SIZE.x,0),SPORE_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(SPORE_PIXEL_ATLAS,Rect2(-53,-75,106,109),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_spore_titan_art(_tint:Color)->void:
 	var t:float=_visual_clock

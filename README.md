@@ -775,3 +775,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 ### Abyssal Leviathan authored sprite milestone (2026-11-21)
 - Added ten original wide sea-dragon/manta sprite poses, including swimming strokes, attack and injury.
 - The Leviathan sprite audit checks swimming and combat action state selection while preserving existing mechanics.
+
+### Spore Titan authored sprite milestone (2026-11-21)
+- Introduced ten mushroom-guardian poses with cap breathing, rooted gait, spore leap, and heavy slam.
+- Verified ten sprite frames and unchanged movement/combat parameters in headless Godot.
+- Updated legacy Wolf and Golem sprite audits to use deterministic atlas pixel checks rather than unavailable headless viewport captures.
