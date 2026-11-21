@@ -1,0 +1,52 @@
+# FLESHSHIFT — Playable QA guide (v11.8)
+
+## Launch the game
+On Genesis, double-click the existing FLESHSHIFT icon on the desktop.
+The main icon starts World I using the current saved profile. Other existing
+FLESHSHIFT World desktop shortcuts open their named stage for testing.
+The shortcuts are development/test entry points; normal progress uses the
+chapter exits inside the game.
+
+The current game is a Godot 4 development build. Graphics are procedural
+placeholders and a successful automated test is not proof that pacing,
+difficulty or the final art is ready.
+
+## Controls
+- A/D or arrows: move; Space/W/Up: jump or swim upward.
+- J: melee attack; K: change form; L: use that form's charged super.
+- 1–9, 0, F, G, H, V, N, M: select a specific available form.
+- Shift: human dodge; Escape: controls/pause menu.
+- R: restart stage; other stage-specific controls are displayed in-game.
+
+## Human playtest checklist
+- [ ] Start World I; check HUD, character, enemies, jumping and checkpoint respawn.
+- [ ] Try each unlocked form, verifying silhouettes, movement and attack feel.
+- [ ] Cast a super, swap to another charged form; verify shared super recovery.
+- [ ] Remap a key in Escape menu; verify reserved transformation and jump keys.
+- [ ] Living: dodge Heart Regent's red slam and enlarged phase-two indicator.
+- [ ] Toybox: move behind the Dollmaker during a locked thread-lash warning.
+- [ ] Ocean: swim, dodge barracuda, jelly bolts and Skywhale's water blast.
+- [ ] Spore: verify queen's ceiling crawl and dive warning.
+- [ ] Gravity: test lift zones and avoid spinning royal sentry discs.
+- [ ] Library: avoid ink and the author's teleport warning.
+- [ ] Clockwork: experience time zones and clock attacks.
+- [ ] Mirror: observe teleport and mirrored enemy trails.
+- [ ] Sugar: approach a greeting cupcake, try escaping its surprise bite.
+- [ ] Graveyard: dodge Bone Rain and Bone Spire circles.
+- [ ] Forge: see the hammer slam, collapsing floor and Underforge chase.
+- [ ] Void: verify teleport warning and single regeneration at 50% HP.
+- [ ] Check for unreadable attack warnings, HUD overlap, overbright effects,
+      unfair damage, dead ends or performance stutters.
+
+Record issues with world, checkpoint, form, what happened and steps to reproduce.
+
+## Repeatable automated visual smoke test
+Run on Genesis:
+
+    cd ~/Metamorph
+    ./qa/run_visual_smoke.sh
+
+Actual Godot rendering is captured for all twelve worlds and saved as
+PNG images inside qa/screenshots/. Both save progress and custom controls
+are backed up/restored, even on a test error. Screenshots are QA artifacts
+and are not tracked by Git.

@@ -1,6 +1,14 @@
-# Fleshshift v0.2 development build
+# FLESHSHIFT — playable twelve-world Godot development build
 
-The original v0.1 baseline is preserved in Git branch `v0.1-baseline`. Current work is on `develop/v0.2`. The test arena has the first Living World visual pass: breathing hills, ribs, flesh platforms, spores and pulsating landmarks. The original morphs now have distinct combat and transformation visual effects. The prototype arena includes the Heart Regent boss at the far right. Watch for its red radius telegraph and dodge before the slam. These are placeholder procedural visuals, not finished sprite art. All twelve planned worlds are documented in `WORLD_BIBLE.md`.
+The original v0.1 baseline is preserved in Git. This working project
+includes twelve campaign worlds, sixteen playable forms, boss fights,
+procedural enemy animations, transformations and saved progression.
+
+Play on Genesis via the existing FLESHSHIFT desktop icon. For the human
+QA walk-through and controls, see qa/PLAYTEST.md. Run the visual screenshot
+smoke test with ./qa/run_visual_smoke.sh.
+Graphics remain procedural placeholder art, not release-ready sprites.
+The historical development notes below document how the project evolved.
 
 ## Original v0.1 controls and gameplay
 
@@ -542,3 +550,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Form selection triggers a distinctive radial burst. Existing transformation rings now clamp their visual progress and opacity correctly for both 0.4- and 0.5-second morph intervals, avoiding backward/negative growth and overbright blending.
 - No change to damage, reach, attack recovery, separate form meters, 2.4-second shared super recovery, locked forms, progression, or saved profiles.
 - Added tests/transform_feedback.gd checking the readiness threshold, one-shot pulse, form burst, successful hit confirmation, original combat stats, and respawn rules.
+
+## v11.8 — Playable quality assurance and rendered world captures
+- Introduced qa/run_visual_smoke.sh, a real-window Godot render harness that opens all 12 playable scenes, captures a 1152×648 PNG of each, and verifies that each is nonblank.
+- The wrapper restores the player's current saved progress and control preferences even if the capture fails. PNG outputs are kept locally in qa/screenshots/ and excluded from Git.
+- Created qa/PLAYTEST.md with practical Genesis launch instructions and manual testing checks for all twelve worlds, morphs, combat, checkpoints and boss transitions.
+- Updated the README introduction to describe the current playable campaign rather than only the old v0.2 prototype. The existing Genesis FLESHSHIFT desktop launcher is still the normal way to play.
+- This is a visual startup QA baseline, not a claim that all twelve worlds have passed human playtesting, difficulty balancing, or final visual acceptance.
