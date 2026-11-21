@@ -52,12 +52,16 @@ var _finish_held := false
 var _field_clock := 0.0
 const LOWER_FLOOR_Y:=1295.0
 const COLLAPSE_DURATION:=2.6
+const FRACTURE_DURATION:=.43
 var _arena_floor_shape: CollisionShape2D
 var _lower_floor: StaticBody2D
 var _lower_chamber: Node2D
 var fire_geysers: Node2D
 var _phase2_started:=false
 var _phase2_landed:=false
+var _slam_preparing:=false
+var _floor_fracturing:=false
+var _fracture_elapsed:=0.0
 var _collapse_elapsed:=0.0
 var _fall_start_player:=Vector2.ZERO
 var _fall_start_boss:=Vector2.ZERO
@@ -159,7 +163,8 @@ func _ready() -> void:
     add_child(first_smith)
     first_smith.defeated.connect(_on_first_smith_defeated)
     first_smith.entrance_finished.connect(_on_first_smith_entrance_finished)
-    first_smith.second_phase_requested.connect(_start_floor_collapse)
+    first_smith.second_phase_requested.connect(_prepare_slam)
+    first_smith.slam_impact_triggered.connect(_begin_floor_fracture)
     camera = Camera2D.new()
     camera.position = Vector2(0,-94)
     camera.position_smoothing_enabled = true
@@ -254,10 +259,31 @@ func _start_boss_combat() -> void:
     if is_instance_valid(first_smith) and first_smith.entrance_complete:
         first_smith.active=true
 
+func _prepare_slam()->void:
+    if _slam_preparing or _phase2_started or _boss_dead:
+        return
+    _slam_preparing=true
+    _floor_fracturing=false
+    _fracture_elapsed=0.0
+    player.transport_locked=true
+    player.velocity=Vector2.ZERO
+    first_smith.warning=0.0
+    queue_redraw()
+
+func _begin_floor_fracture()->void:
+    if not _slam_preparing or _floor_fracturing or _phase2_started:
+        return
+    _floor_fracturing=true
+    _fracture_elapsed=0.0
+    _impact_flash=1.15
+    queue_redraw()
+
 func _start_floor_collapse() -> void:
     if _phase2_started or _boss_dead or not is_instance_valid(first_smith):
         return
     _phase2_started=true
+    _slam_preparing=false
+    _floor_fracturing=false
     _phase2_landed=false
     _collapse_elapsed=0.0
     _fall_start_player=player.global_position
@@ -337,6 +363,11 @@ func _process(delta: float) -> void:
     _victory_notice=maxf(0.0,_victory_notice-delta)
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _field_clock+=delta
+    if _floor_fracturing and not _phase2_started:
+        _fracture_elapsed=minf(FRACTURE_DURATION,_fracture_elapsed+delta)
+        camera.offset=Vector2(sin(_field_clock*90)*4,cos(_field_clock*68)*5)
+        if _fracture_elapsed>=FRACTURE_DURATION:
+            _start_floor_collapse()
     if _phase2_started and not _phase2_landed:
         _advance_floor_collapse(delta)
     if _boss_started and not _boss_dead and is_instance_valid(first_smith):
@@ -388,6 +419,10 @@ func _process(delta: float) -> void:
     status_label.text="FORGE OF GODS / T: WALKING GRAVEYARD / THE CRUCIBLES ARE AWAKE"
     if _phase2_started and not _phase2_landed:
         status_label.text="THE FLOOR IS COLLAPSING! / THE HEART OF THE FORGE AWAKENS!"
+    elif _floor_fracturing:
+        status_label.text="THE HAMMER STRIKES! / CRACKS SPREAD ACROSS THE FLOOR!"
+    elif _slam_preparing:
+        status_label.text="THE FIRST SMITH RAISES HIS HAMMER! / THE GROUND TREMBLES!"
     elif _phase2_landed and not _boss_dead:
         if fire_geysers.warning_remaining>0:
             status_label.text="FIRE GEYSER INCOMING! / MOVE OFF THE GLOWING FLOOR!"
@@ -446,6 +481,26 @@ func _unhandled_key_input(event: InputEvent) -> void:
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
+    if _slam_preparing and not _phase2_started:
+        var origin:=Vector2(first_smith.global_position.x+75,535)
+        var fraction:float=clampf(_fracture_elapsed/FRACTURE_DURATION,0,1) if _floor_fracturing else 0.0
+        # The fracture travels visibly outward from the hammer's contact.
+        if _floor_fracturing:
+            draw_circle(origin,32+150*fraction,Color(1,.59,.19,.17*(1-fraction)))
+            draw_arc(origin,55+485*fraction,PI,TAU,60,
+                Color(1,.81,.34,.76*(1-fraction)),7,true)
+            for branch in range(17):
+                var direction:float=-1.0 if branch%2 else 1.0
+                var max_reach:float=(40+float(branch%5)*48)*fraction
+                var y:float=540+float(branch%3)*18
+                var x:float=origin.x+direction*max_reach
+                draw_line(origin,Vector2(x,y),Color(1,.60,.25,.9),4,true)
+                draw_line(Vector2(x,y),Vector2(x+direction*16,y+14),
+                    Color(1,.83,.41,.72),3,true)
+            for spark in range(35):
+                var angle:float=TAU*float(spark)/35
+                var p:Vector2=origin+Vector2.from_angle(angle)*fraction*(50+spark%9*9)
+                draw_circle(p,2+float(spark%3),Color(1,.81,.37,.85*(1-fraction)))
     if _phase2_started:
         var t:float=clampf(_collapse_elapsed/COLLAPSE_DURATION,0,1)
         draw_rect(Rect2(3160,531,740,161),Color("171018"))

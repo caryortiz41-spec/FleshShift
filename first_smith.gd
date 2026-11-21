@@ -2,6 +2,7 @@ extends Node2D
 signal defeated(xp:int)
 signal entrance_finished
 signal second_phase_requested
+signal slam_impact_triggered
 const MAX_HEALTH:=900.0
 const ENTRANCE_DURATION:=3.8
 var health:float=MAX_HEALTH
@@ -12,6 +13,14 @@ var entrance_elapsed:=0.0
 var phase:=1
 var phase_transition_requested:=false
 var phase_transition_locked:=false
+const SLAM_WINDUP:=0.53
+const SLAM_HOLD:=0.22
+const SLAM_STRIKE:=0.14
+const SLAM_TOTAL:=SLAM_WINDUP+SLAM_HOLD+SLAM_STRIKE
+var slam_playing:=false
+var slam_elapsed:=0.0
+var slam_impact_done:=false
+var slam_glow:=0.0
 var clock:=0.0
 var cooldown:=0.0
 var warning:=0.0
@@ -51,6 +60,10 @@ func _process(delta:float)->void:
             entrance_finished.emit()
         queue_redraw()
         return
+    if slam_playing:
+        _advance_slam(delta)
+        queue_redraw()
+        return
     if not active or phase_transition_locked:
         queue_redraw()
         return
@@ -61,7 +74,7 @@ func _process(delta:float)->void:
         phase_transition_locked=true
         warning=0.0
         cooldown=0.0
-        second_phase_requested.emit()
+        _begin_slam()
         queue_redraw()
         return
     if warning>0:
@@ -104,7 +117,7 @@ func take_damage(amount:float)->void:
         phase_transition_locked=true
         warning=0.0
         cooldown=0.0
-        second_phase_requested.emit()
+        _begin_slam()
         return
     if health<=0:
         active=false
@@ -112,12 +125,31 @@ func take_damage(amount:float)->void:
         remove_from_group("forge_boss")
         defeated.emit(375)
         queue_free()
+func _begin_slam()->void:
+    # Half health locks attacks and starts the theatrical ground-strike.
+    slam_playing=true
+    slam_elapsed=0.0
+    slam_impact_done=false
+    slam_glow=0.0
+    second_phase_requested.emit()
+
+func _advance_slam(delta:float)->void:
+    slam_elapsed=minf(SLAM_TOTAL,slam_elapsed+delta)
+    slam_glow=clampf(slam_elapsed/(SLAM_WINDUP+SLAM_HOLD),0,1)
+    if slam_elapsed>=SLAM_TOTAL and not slam_impact_done:
+        slam_impact_done=true
+        slam_playing=false
+        flash=.45
+        slam_impact_triggered.emit()
+
 func resume_second_phase()->void:
     phase=2
     phase_transition_locked=false
     cooldown=0.0
     warning=0.0
     flash=.28
+    slam_playing=false
+    slam_glow=0.0
 
 func _draw()->void:
     var metal:Color=Color("fff9e1") if flash>0 else Color("ad8075")
@@ -133,10 +165,42 @@ func _draw()->void:
     for eye in [-24.0,24.0]:
         draw_circle(Vector2(eye,-257),15,Color("ffd9a1"))
         draw_circle(Vector2(eye,-257),6,Color("4b3133"))
-    # The smith's hammer doubles as a crucible when it splits in phase two.
-    draw_line(Vector2(93,-96),Vector2(153,-270),Color("78656b"),17,true)
-    draw_rect(Rect2(113,-296,104,57),Color("76575a"))
-    draw_rect(Rect2(121,-285,88,38),Color("dc7b48"))
+    # Animating the hammer separately means its strike visibly CAUSES the
+    # arena break instead of the floor arbitrarily vanishing at half health.
+    var hammer_head:=Vector2(153,-270)
+    var shaft_base:=Vector2(93,-96)
+    if slam_playing:
+        if slam_elapsed<SLAM_WINDUP:
+            var w:float=slam_elapsed/SLAM_WINDUP
+            w=w*w*(3-2*w)
+            hammer_head=Vector2(lerpf(153,-70,w),lerpf(-270,-410,w))
+            shaft_base=Vector2(lerpf(93,72,w),lerpf(-96,-178,w))
+        elif slam_elapsed<SLAM_WINDUP+SLAM_HOLD:
+            hammer_head=Vector2(-70,-410)
+            shaft_base=Vector2(72,-178)
+        else:
+            var strike:float=clampf((slam_elapsed-SLAM_WINDUP-SLAM_HOLD)/SLAM_STRIKE,0,1)
+            strike=strike*strike
+            hammer_head=Vector2(lerpf(-70,75,strike),lerpf(-410,28,strike))
+            shaft_base=Vector2(lerpf(72,75,strike),lerpf(-178,-97,strike))
+    draw_line(shaft_base,hammer_head,Color("78656b"),17,true)
+    draw_rect(Rect2(hammer_head+Vector2(-42,-26),Vector2(104,57)),Color("76575a"))
+    draw_rect(Rect2(hammer_head+Vector2(-34,-15),Vector2(88,38)),Color("dc7b48"))
+    if slam_playing:
+        var glow:float=slam_glow
+        draw_circle(hammer_head+Vector2(10,0),39+11*sin(clock*24),
+            Color(1,.55,.13,.1+.24*glow))
+        draw_arc(hammer_head+Vector2(10,0),51,0,TAU,40,
+            Color(1,.83,.42,.65*glow),4,true)
+        for spark in range(9):
+            var angle:float=TAU*float(spark)/9+clock*3
+            var origin:Vector2=hammer_head+Vector2(10,0)+Vector2.from_angle(angle)*(53+glow*24)
+            draw_circle(origin,2+glow*2,Color(1,.8,.36,.7*glow))
+        var label:String="THE FIRST SMITH RAISES HIS HAMMER!"
+        if slam_elapsed>=SLAM_WINDUP:
+            label="THE FURNACE HAMMER IS CHARGED!"
+        draw_string(ThemeDB.fallback_font,Vector2(-170,-443),
+            label,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("ffdfa0"))
     if phase==2:
         for i in range(4):
             draw_line(Vector2(136+i*19,-260),Vector2(132+i*19,-329),
