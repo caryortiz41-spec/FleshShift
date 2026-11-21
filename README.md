@@ -740,3 +740,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Shared chapter status hints now have a deliberately constrained 420px wrap area below the main HUD. The HUD's instruction text remains unchanged; only its presentation/layout is improved.
 - The art bible now captures the requested original visual blend: tactile dark fantasy pixel animation inspired by Blasphemous 2, and colorful painterly depth and flowing motion inspired by Afterimage. No copyrighted assets or exact character designs will be reused.
 - tests/library_clockwork_hud_readability.gd checks both chapter layouts and line wrapping for long encounter hints.
+
+## v14.5 — First authored character sprite-sheet pilot
+- The Human form now draws from an original ten-frame 800x100 RGBA pixel-art atlas at assets/hero/human_reliquary_atlas.png rather than the earlier shape-by-shape _draw_human_art. Frames: 2 idle, 4 walk, 1 airborne, 2 sword attack, 1 damage reaction.
+- The visual concept is an original reliquary wanderer with navy layered armor, segmented steel pauldrons, a crimson scarf, luminous teal visor, worn plated boots and a fractured sacred blade. Palette and hard-pixel silhouette follow the requested original gothic-dark-fantasy direction without copying existing games or characters.
+- tools/generate_human_pixel_sprites.py provides deterministic transparent source frames. Godot selects sprite indices from existing animation timers and velocity; mirroring is visual-only. The 28x48 hitbox, 16-form stats, boss logic, progression and movement are unchanged. The original _draw_human_art remains available for reference.
+- tests/human_sprite_pilot_audit.gd checks 10 nonempty frames, idle/walk/attack/injury pose selection, real GPU differences and original stats and hitbox. This is a first authored-art benchmark, not complete professional sprite animation for every playable form.

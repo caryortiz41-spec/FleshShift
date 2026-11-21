@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const HUMAN_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/human_reliquary_atlas.png")
+const HUMAN_FRAME_SIZE:=Vector2(80,100)
+const HUMAN_FRAME_COUNT:=10
 const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith", "Glutton Beast", "Bone Colossus", "Molten Juggernaut", "Chimera Prime"]
 const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0, 275.0, 225.0, 255.0, 365.0]
 const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0, 480.0, 450.0, 485.0, 620.0]
@@ -671,7 +674,7 @@ func _draw() -> void:
 	# Different silhouettes and strong colors make form changes clear without art assets.
 	match _form:
 		0:
-			_draw_human_art(tint)
+			_draw_human_sprite()
 		1:
 			_draw_wolf_art(tint)
 		2:
@@ -1403,6 +1406,28 @@ func _draw_spore_titan_art(_tint:Color)->void:
 
 # v12.0 hero silhouettes — layered procedural sprites drawn in local space.
 # These methods never affect collision geometry or gameplay state.
+# v14.5: original authored pixel-art sprite frames (not procedural circles).
+# The same stable 28x48 collision body remains untouched.
+func _human_sprite_frame()->int:
+	if _hurt_time>0:
+		return 9
+	if _attack_time>0:
+		return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:
+		return 6
+	if absf(velocity.x)>35:
+		return 2+int(floor(_visual_clock*10.0))%4
+	return int(floor(_visual_clock*2.6))%2
+
+func _draw_human_sprite()->void:
+	var frame:int=_human_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*HUMAN_FRAME_SIZE.x,0),HUMAN_FRAME_SIZE)
+	# Facing mirrors artwork only; hitboxes, movement, VFX are unchanged.
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(HUMAN_PIXEL_ATLAS,Rect2(-40,-59,80,100),
+		region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
 func _draw_human_art(tint:Color) -> void:
 	var stride:float=sin(_visual_clock*11.0)*6.0 if absf(velocity.x)>24 else sin(_visual_clock*2.3)*1.3
 	var sway:float=sin(_visual_clock*2.8)*1.5
