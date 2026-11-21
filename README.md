@@ -94,3 +94,9 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - The Wind-Up unlock is saved under a new backward-compatible config field without altering prior World I completion data. Returning to the Living World preserves access to Wind-Up Warrior via the morph cycle.
 - The Toybox is an early playable stage prototype; The Dollmaker boss, stage-specific checkpoints, and final graphics are planned for subsequent iterations.
 - Controls: A/D move; Space jump; J attack; K morph; L super; Escape keybindings; T returns to the Living World from the Toybox.
+
+### World II periodic haunted train
+- A giant ghost locomotive with a threatening face, red eyes, jagged teeth and trailing phantom carriages flies through the **background** of the Forgotten Toybox.
+- Its first appearance happens about five seconds into the world; subsequent passes repeat about every 12–17 seconds. The train approaches from the right and races left, close to the camera's current play region so it stays visible during exploration.
+- White-green phantom windows, eerie smoke and a fading violet trail distinguish the train from the existing small toy train in the background.
+- This event is scenic and non-colliding. Toybox controls also initialize when World II is opened directly in Godot.

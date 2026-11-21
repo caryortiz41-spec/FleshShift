@@ -9,9 +9,29 @@ const FLOOR_RECTS = [
     Rect2(2100,424,185,20),Rect2(2380,344,165,20)
 ]
 var clock: float = 0.0
+var ghost_train_active: bool = false
+var ghost_train_x: float = -900.0
+var ghost_train_target_x: float = 0.0
+var ghost_train_wait: float = 5.0
+var ghost_train_passes: int = 0
+const GHOST_TRAIN_SPEED: float = 610.0
 
 func _process(delta: float) -> void:
     clock += delta
+    if ghost_train_active:
+        ghost_train_x -= GHOST_TRAIN_SPEED * delta
+        if ghost_train_x <= ghost_train_target_x:
+            ghost_train_active = false
+            ghost_train_passes += 1
+            ghost_train_wait = 12.0 + float(ghost_train_passes % 3) * 2.5
+    else:
+        ghost_train_wait -= delta
+        if ghost_train_wait <= 0.0:
+            var player := get_tree().get_first_node_in_group("player") as Node2D
+            var focus_x := player.global_position.x if is_instance_valid(player) else 600.0
+            ghost_train_x = focus_x + 820.0
+            ghost_train_target_x = focus_x - 950.0
+            ghost_train_active = true
     queue_redraw()
 
 func _draw() -> void:
@@ -34,6 +54,11 @@ func _draw() -> void:
         draw_circle(Vector2(x+swing-16,170),10,Color("251e35"))
         draw_line(Vector2(x+swing+9,166),Vector2(x+swing+24,166),Color("3f2e36"),4)
         draw_arc(Vector2(x+swing,187),19,0.15,PI-0.15,16,Color("713b51"),3)
+    # A ghost locomotive flies through the back of the haunted nursery.
+    # Every pass follows the current camera region, making the encounter visible
+    # whether players are near the start, in the middle, or near the level's end.
+    if ghost_train_active:
+        _draw_haunted_train()
     for x in range(110,2700,355):
         var yy := 340.0 + sin(clock*0.8 + x)*4.0
         draw_rect(Rect2(x,yy,110,110),Color("7c5663"))
@@ -52,3 +77,57 @@ func _draw() -> void:
         for x in range(int(rect.position.x)+20,int(rect.end.x),55):
             draw_line(Vector2(x,rect.position.y+15),Vector2(x+20,rect.position.y+38),Color("81596c"),3)
     draw_string(ThemeDB.fallback_font,Vector2(67,250),"WORLD II  -  THE FORGOTTEN TOYBOX",HORIZONTAL_ALIGNMENT_LEFT,-1,31,Color("ffdbad"))
+
+
+func _draw_haunted_train() -> void:
+    var x := ghost_train_x
+    var y := 254.0 + sin(clock * 7.2) * 5.0
+    # Phantom trail and cold fog behind the racing engine.
+    for i in range(9):
+        var trail_x := x + 75.0 + float(i) * 46.0
+        draw_circle(Vector2(trail_x,y + sin(clock*2.0+i)*15.0), 32.0 + float(i)*3.0, Color(0.37,0.22,0.63,0.15*(1.0-float(i)/10.0)))
+    for car in range(3):
+        var cx := x + 148.0 + float(car) * 124.0
+        var cy := y + sin(clock*8.5 + float(car))*4.0
+        draw_rect(Rect2(cx,cy-30,111,68),Color("37253f"))
+        draw_rect(Rect2(cx+5,cy-25,101,57),Color("6e4770"))
+        draw_line(Vector2(cx,cy-31),Vector2(cx+111,cy-31),Color("b9b0dd"),4,true)
+        for w in range(3):
+            var wx := cx+24.0+float(w)*30.0
+            draw_rect(Rect2(wx-10,cy-14,19,24),Color("121724"))
+            draw_circle(Vector2(wx,cy-2),5.0,Color("aaffeb"))
+        for wheel in [cx+26.0,cx+86.0]:
+            draw_circle(Vector2(wheel,cy+41),12,Color("201b35"))
+            draw_circle(Vector2(wheel,cy+41),5,Color("c6b4dc"))
+        draw_line(Vector2(cx-15,cy+19),Vector2(cx,cy+19),Color("b6a5cb"),5,true)
+    # Engine body and exaggerated menacing front face.
+    draw_rect(Rect2(x-110,y-34,215,77),Color("251d37"))
+    draw_rect(Rect2(x-102,y-28,200,63),Color("694665"))
+    draw_rect(Rect2(x-62,y-82,78,56),Color("35223d"))
+    draw_rect(Rect2(x-55,y-76,64,48),Color("7d4f70"))
+    draw_rect(Rect2(x-42,y-112,21,31),Color("373042"))
+    draw_rect(Rect2(x-54,y-116,45,8),Color("b5a2cc"))
+    for i in range(6):
+        var drift := float(i)*25.0 + fposmod(clock*95.0+float(i)*37.0,180.0)
+        draw_circle(Vector2(x-34+drift*0.25,y-125-drift*0.6),9+float(i%3)*4,Color(0.7,0.54,0.91,0.33))
+    # Face is the leading left-hand boiler: furious eyes, brow, teeth.
+    draw_circle(Vector2(x-85,y-3),39.0,Color("21192d"))
+    draw_circle(Vector2(x-85,y-3),34.0,Color("a08296"))
+    draw_line(Vector2(x-109,y-17),Vector2(x-92,y-12),Color("2c182a"),6,true)
+    draw_line(Vector2(x-78,y-12),Vector2(x-59,y-21),Color("2c182a"),6,true)
+    draw_circle(Vector2(x-100,y-8),7.0,Color("ff426d"))
+    draw_circle(Vector2(x-70,y-8),7.0,Color("ff426d"))
+    draw_circle(Vector2(x-98,y-8),2.8,Color("fff3e6"))
+    draw_circle(Vector2(x-69,y-8),2.8,Color("fff3e6"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(x-109,y+9), Vector2(x-62,y+9),
+        Vector2(x-72,y+25), Vector2(x-100,y+25)]),Color("221321"))
+    for tooth in range(6):
+        var tx := x-106+float(tooth)*8.0
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(tx,y+9),Vector2(tx+7,y+9),Vector2(tx+3.5,y+18)]),Color("f6e8db"))
+    draw_arc(Vector2(x-85,y-3),39,0,TAU,48,Color("cdb6dc"),4,true)
+    for wheel in [x-12.0,x+64.0]:
+        draw_circle(Vector2(wheel,y+46),17.0,Color("1f1931"))
+        draw_circle(Vector2(wheel,y+46),8.0,Color("d2bdd9"))
+    # No collision: this periodic spectacle is always scenery, never a hazard.

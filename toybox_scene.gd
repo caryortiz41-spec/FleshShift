@@ -21,6 +21,8 @@ var _saved_windup := false
 var _checkpoint := Vector2(130,480)
 
 func _ready() -> void:
+    # World II must also work when launched directly from the editor.
+    _ensure_input_actions()
     progress = PROGRESS.load_progress()
     var scenery := Node2D.new()
     scenery.set_script(SCENERY_SCRIPT)
@@ -76,6 +78,21 @@ func _ready() -> void:
     _controls = Control.new()
     _controls.set_script(CONTROLS_MENU)
     ui.add_child(_controls)
+
+func _ensure_input_actions() -> void:
+    for action in [&"morph", &"attack", &"super", &"pause", &"restart"]:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+    for entry in [
+        [&"ui_left", KEY_A], [&"ui_right", KEY_D], [&"ui_up", KEY_SPACE],
+        [&"ui_up", KEY_W], [&"attack", KEY_J], [&"morph", KEY_K],
+        [&"super", KEY_L], [&"pause", KEY_ESCAPE], [&"restart", KEY_R]
+    ]:
+        var event := InputEventKey.new()
+        event.physical_keycode = entry[1]
+        if not InputMap.action_has_event(entry[0], event):
+            InputMap.action_add_event(entry[0], event)
+    CONTROLS_MENU.apply_saved_bindings()
 
 func _make_platform(rect: Rect2) -> void:
     var body := StaticBody2D.new()
