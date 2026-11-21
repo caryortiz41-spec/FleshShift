@@ -88,3 +88,15 @@ Concepts to prototype:
 - **Environmental reactions:** background vessels briefly pulse when the player morphs, uses a super, or approaches the boss arena.
 
 Implementation guidance for later: layer procedural Godot 2D drawing with gentle shader effects where useful; favor atmospheric depth and strong silhouettes over visual clutter. Keep foreground enemies/platform edges readable and effects performant on Genesis. Preserve World I's gameplay and save progression. Select and tune effects after a visual playtest.
+
+## 6. Ranged-enemy variety throughout all worlds
+**Status:** Approved design direction; implement as levels are built and during existing-world combat passes.
+
+Ranged enemies are a recurring combat feature. Keep the player moving, jumping, and positioning rather than relying on melee charges. Each world should express ranged combat differently:
+- **Living World:** pulsing vein-launchers spit organic projectiles or sweeping tendril volleys, with visible rhythmic tells.
+- **Forgotten Toybox:** haunted toys launch wind-up pellets, bouncing marbles, or a clearly telegraphed three-way spread.
+- **Ocean Above:** electric jellies and aquatic hunters release readable arcs of electricity or water bolts without overwhelming vertical movement.
+- **Spore Empire:** retain the successful targeted Spore Spitter projectiles as the baseline; later add an uncommon three-way spore spread.
+- **Future worlds:** use different recognizable patterns (burst volleys, arcing trajectories, slow homing shots, charged beams, sweeping lines), matched to each world's fiction.
+
+**Combat guardrails:** visible wind-up/telegraph, readable projectile speed and collision, space to dodge, fair cooldowns, and distinct enemy silhouettes; rare stronger enemies may combine patterns. Do not let offscreen enemies spam invisible damage, and keep boss/normal-enemy attack identities distinct. Build reusable projectile and telegraph logic when expanding combat systems. Keep the original eight-hero controls and game progress intact.

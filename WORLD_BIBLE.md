@@ -70,3 +70,6 @@ The 12 worlds are a creative commitment, not a claim that all content is impleme
 - Two intermediate checkpoints persist locally without discarding prior progress. The final exit becomes usable after defeating the Spore Queen; the world-complete overlay previews World V.
 - World III's completion overlay now offers ENTER to World IV and ESC to return to Toybox. Revisiting World III still respawns the Skywhale.
 - This is a first playable design slice, subject to visual polish, enemy balancing, and user playtesting.
+
+## Approved combat pillar: varied world-specific ranged enemies
+The World IV Spore Spitter establishes the desired style: visible telegraphs and moving projectiles that reward jumping, dodging and positioning. Every world should contain a distinct ranged archetype, with different patterns (including three-way spreads, timed volleys, arcing shots, rare tracking attacks or charged beams) and visually clear warnings. Avoid invisible instant hits and repetitive reskins. Detailed implementation ideas and fairness rules are recorded in `LATER_LIST.md`.
