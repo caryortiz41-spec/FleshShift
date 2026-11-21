@@ -84,6 +84,8 @@ func _ready() -> void:
 		player.call("restore_spore")
 	if bool(progress.get("gravity",false)):
 		player.call("restore_gravity")
+	if bool(progress.get("ink",false)):
+		player.call("restore_ink")
 	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
@@ -284,7 +286,7 @@ func _process(delta: float) -> void:
 			var xp: int = int(player.get("parasite_xp"))
 			var required: String = "MAX" if stage == 3 else str(75 if stage == 1 else 200)
 			ability_label.text = "PARASITE %s  %d/%s XP  /  HEARTQUAKE" % [player.call("parasite_stage_name"), xp, required]
-		_: ability_label.text = "HUMAN / SHIFT DODGE / 1-9 HERO / K CYCLE"
+		_: ability_label.text = "HUMAN / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
@@ -516,7 +518,7 @@ func _make_hud() -> void:
 	status_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	canvas.add_child(status_label)
 	var help := Label.new()
-	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   1-9 HERO   K CYCLE   L SUPER   R RESTART   ESC CONTROLS"
+	help.text = "A/D MOVE   SPACE JUMP   J ATTACK   1-9/0 HERO   K CYCLE   L SUPER   R RESTART   ESC CONTROLS"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color("e8dcc9"))
 	help.add_theme_color_override("font_shadow_color", Color.BLACK)

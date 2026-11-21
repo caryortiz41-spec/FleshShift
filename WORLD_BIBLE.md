@@ -97,3 +97,6 @@ The Queen is buried beneath her Empire until the player approaches. Roots erupt 
 
 ## v3.3 — Classic world boss arrivals
 **Heart Regent (World I):** the living ground pulses and bursts into veined tendrils as the Regent grows from the earth, ending with a crimson heartbeat wave. **Dollmaker (World II):** the puppeteer lowers from the nursery's upper darkness on shining strings, sways into the courtyard and sends out a porcelain-pink landing ring. Both environmental entrances happen before the corresponding chrome title sequence and regular boss fight; bosses are invulnerable until combat is active.
+
+## v4.0 — World VI opening: the ink beast disgorges the hero
+The player does not simply spawn on screen. A comically gross, fat ink blob waddles out of the left margin and gags, then spits the hero into the library. The hero lands coated in black-violet ink, shakes vigorously like a wet dog and sprays ink droplets in every direction while the embarrassed blob scuttles away. The scene then gives control to the player. The Library's first playable chapter also introduces the Ink Demon, Rewrite Reality, triple-shot Ink Scribes, and the Unwritten Author boss, whose body assembles from floating manuscript pages before its title reveal.

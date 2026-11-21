@@ -1,0 +1,436 @@
+extends Node2D
+## World VI: The Library of Lost Realities.
+const PLAYER_SCRIPT = preload("res://player.gd")
+const SCENERY = preload("res://library_world.gd")
+const FOE = preload("res://library_enemy.gd")
+const QUEEN = preload("res://unwritten_author.gd")
+const PICKUP = preload("res://ink_pickup.gd")
+const HEART = preload("res://health_heart.gd")
+const LIME = preload("res://lime_bomb.gd")
+const CONTROLS = preload("res://controls_menu.gd")
+const BOSS_UI = preload("res://boss_presentation.gd")
+const PROGRESS = preload("res://progress.gd")
+const SHELF = preload("res://spore_platform.gd")
+const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
+const ENTRY_BLOB = preload("res://library_ink_blob.gd")
+const INK_SHAKE = preload("res://library_ink_shake.gd")
+const WIDTH := 3560.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
+const PLATFORMS := [
+    Rect2(0,535,1060,155),Rect2(1140,535,1260,155),Rect2(2480,535,1020,155),
+    Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
+    Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
+    Rect2(2680,392,230,18)
+]
+const INK_PASSAGES := [
+    Rect2(580,225,205,300),Rect2(1600,225,170,300),
+    Rect2(2120,225,160,300),Rect2(2650,225,160,300)
+]
+var player: CharacterBody2D
+var progress: Dictionary
+var author: Node2D
+var boss_ui: Control
+var scenery: Node2D
+var lime_bomb: Control
+var controls: Control
+var camera: Camera2D
+var form_label: Label
+var ability_label: Label
+var status_label: Label
+var heart: Control
+var super_bar: ProgressBar
+var _checkpoint := 0
+var _checkpoint_lanterns: Array[Node2D] = []
+var _boss_started := false
+var _entrance_clock := 0.0
+var _impact_flash := 0.0
+var _entrance_impact_done := false
+var _boss_dead := false
+var _stage_complete := false
+var _victory_notice := 0.0
+var _unlock_saved := false
+var _unlock_notice := 0.0
+var _return_held := false
+var _finish_held := false
+var _ink_clock := 0.0
+var _entry_blob: Node2D
+var _intro_active := false
+var _spit_flight := 0.0
+var _shaking := false
+var _shake_complete := false
+var _blob_escaped := false
+
+
+func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    _setup_input()
+    progress = PROGRESS.load_progress()
+    _checkpoint = clampi(int(progress.get("library_checkpoint",0)),0,2)
+    scenery = Node2D.new()
+    scenery.set_script(SCENERY)
+    scenery.z_index = -8
+    scenery.name = "LostLibraryScenery"
+    add_child(scenery)
+    for r in PLATFORMS:
+        _make_platform(r)
+    for i in range(1,CHECKPOINTS.size()):
+        var marker := Node2D.new()
+        marker.set_script(CHECKPOINT_VISUAL)
+        marker.position=CHECKPOINTS[i]+Vector2(0,23)
+        marker.name="LibraryCheckpoint%d" % i
+        marker.activated=i<=_checkpoint
+        add_child(marker)
+        _checkpoint_lanterns.append(marker)
+    player = CharacterBody2D.new()
+    player.set_script(PLAYER_SCRIPT)
+    player.name = "Player"
+    player.position = CHECKPOINTS[_checkpoint]
+    var hit := CollisionShape2D.new()
+    var box := RectangleShape2D.new()
+    box.size = Vector2(28,48)
+    hit.shape = box
+    player.add_child(hit)
+    add_child(player)
+    player.set_checkpoint(CHECKPOINTS[_checkpoint])
+    if bool(progress.get("parasite",false)):
+        player.restore_parasite()
+    player.restore_parasite_evolution(int(progress.get("parasite_xp",0)))
+    if bool(progress.get("windup",false)):
+        player.restore_windup()
+    if bool(progress.get("leviathan",false)):
+        player.restore_leviathan()
+    if bool(progress.get("spore",false)):
+        player.restore_spore()
+    if bool(progress.get("gravity",false)):
+        player.restore_gravity()
+    if bool(progress.get("ink",false)):
+        player.restore_ink()
+        _unlock_saved = true
+    else:
+        var pickup := Node2D.new()
+        pickup.set_script(PICKUP)
+        pickup.position = Vector2(860,296)
+        pickup.name = "InkTome"
+        add_child(pickup)
+    if bool(progress.get("boss_defeated",false)):
+        player.apply_boss_reward()
+    if bool(progress.get("dollmaker_defeated",false)):
+        player.apply_toybox_reward()
+    _spawn_enemies()
+    if _checkpoint==0:
+        _start_entry_cinematic()
+    author = Node2D.new()
+    author.set_script(QUEEN)
+    author.name = "UnwrittenAuthor"
+    author.position = Vector2(3190,481)
+    add_child(author)
+    author.defeated.connect(_on_author_defeated)
+    author.entrance_finished.connect(_on_author_entrance_finished)
+    camera = Camera2D.new()
+    camera.position = Vector2(0,-94)
+    camera.position_smoothing_enabled = true
+    camera.position_smoothing_speed = 7.0
+    camera.limit_left=0
+    camera.limit_right=int(WIDTH)
+    camera.limit_top=-160
+    camera.limit_bottom=710
+    player.add_child(camera)
+    camera.make_current()
+    _build_hud()
+    var presentation_layer := CanvasLayer.new()
+    presentation_layer.layer=19
+    add_child(presentation_layer)
+    boss_ui=Control.new()
+    boss_ui.set_script(BOSS_UI)
+    boss_ui.name="UnwrittenAuthorPresentation"
+    boss_ui.boss_title="THE UNWRITTEN AUTHOR"
+    boss_ui.title_fill=Color("e5d7ff")
+    boss_ui.meter_fill=Color("a993dc")
+    presentation_layer.add_child(boss_ui)
+    boss_ui.intro_finished.connect(_start_boss_combat)
+    var menu_layer := CanvasLayer.new()
+    menu_layer.layer=25
+    add_child(menu_layer)
+    controls=Control.new()
+    controls.set_script(CONTROLS)
+    menu_layer.add_child(controls)
+    var lime_layer := CanvasLayer.new()
+    lime_layer.layer=14
+    add_child(lime_layer)
+    lime_bomb=Control.new()
+    lime_bomb.set_script(LIME)
+    lime_bomb.name="LimeBomb"
+    lime_layer.add_child(lime_bomb)
+
+
+func _start_entry_cinematic() -> void:
+    _intro_active=true
+    _blob_escaped=false
+    _shake_complete=false
+    _shaking=false
+    player.transport_locked=true
+    player.visible=false
+    player.global_position=Vector2(330,490)
+    _entry_blob=Node2D.new()
+    _entry_blob.set_script(ENTRY_BLOB)
+    _entry_blob.name="LibraryInkBlob"
+    add_child(_entry_blob)
+    _entry_blob.player_spat.connect(_on_blob_spit)
+    _entry_blob.escaped.connect(_on_blob_escape)
+
+func _on_blob_spit() -> void:
+    player.visible=true
+    player.global_position=Vector2(335,445)
+    # A short, messy arc lands near the spot where the hero shakes dry.
+    player.velocity=Vector2(170,-120)
+    _spit_flight=.55
+    # The creature retreats while the protagonist is coated with ink.
+
+func _on_blob_escape() -> void:
+    _blob_escaped=true
+    _finish_intro_if_ready()
+
+func _begin_shake() -> void:
+    if _shaking:
+        return
+    _shaking=true
+    player.global_position=Vector2(430,490)
+    player.velocity=Vector2.ZERO
+    var effect:=Node2D.new()
+    effect.name="InkShake"
+    effect.set_script(INK_SHAKE)
+    player.add_child(effect)
+    effect.finished.connect(_on_shake_finished)
+
+func _on_shake_finished() -> void:
+    _shake_complete=true
+    _finish_intro_if_ready()
+
+func _finish_intro_if_ready() -> void:
+    if not _blob_escaped or not _shake_complete:
+        return
+    player.transport_locked=false
+    player.visible=true
+    player.rotation=0.0
+    player.velocity=Vector2.ZERO
+    _intro_active=false
+
+func _setup_input() -> void:
+    for action in [&"morph",&"attack",&"super",&"pause",&"restart"]:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+    for entry in [[&"ui_left",KEY_A],[&"ui_right",KEY_D],
+        [&"ui_up",KEY_W],[&"ui_up",KEY_SPACE],
+        [&"attack",KEY_J],[&"morph",KEY_K],[&"super",KEY_L],
+        [&"pause",KEY_ESCAPE],[&"restart",KEY_R]]:
+        var event := InputEventKey.new()
+        event.physical_keycode=entry[1]
+        if not InputMap.action_has_event(entry[0],event):
+            InputMap.action_add_event(entry[0],event)
+    CONTROLS.install_hero_shortcuts()
+    CONTROLS.apply_saved_bindings()
+
+func _make_platform(rect: Rect2) -> void:
+    var floor := StaticBody2D.new()
+    floor.position=rect.get_center()
+    var hit := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size=rect.size
+    hit.shape=shape
+    floor.add_child(hit)
+    add_child(floor)
+    if rect.size.y<25:
+        var cap := Node2D.new()
+        cap.position=rect.position
+        cap.set_script(SHELF)
+        cap.width=rect.size.x
+        add_child(cap)
+
+func _spawn_enemies() -> void:
+    for x in [410.0,820.0,1250.0,1540.0,1860.0,2060.0,2310.0,2560.0,2850.0]:
+        var foe := Node2D.new()
+        foe.set_script(FOE)
+        foe.position=Vector2(x,370)
+        foe.name="InkScribe"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+func _on_foe_defeated(xp: int) -> void:
+    if player.parasite_unlocked:
+        player.add_mutation_xp(xp)
+        player.on_enemy_defeated()
+        progress["parasite_xp"]=player.parasite_xp
+        PROGRESS.save_progress(progress)
+
+func _on_author_entrance_finished() -> void:
+    # Hold the first attack until the chrome boss title docks.
+    if not _boss_dead:
+        boss_ui.start_intro()
+
+func _start_boss_combat() -> void:
+    if is_instance_valid(author) and author.entrance_complete:
+        author.active=true
+
+func _on_author_defeated(_xp: int) -> void:
+    _boss_dead=true
+    _victory_notice=5.0
+    boss_ui.explode()
+    progress["unwritten_author_defeated"]=true
+    PROGRESS.save_progress(progress)
+
+func _build_hud() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer=8
+    add_child(layer)
+    var panel := PanelContainer.new()
+    panel.position=Vector2(12,13)
+    panel.custom_minimum_size=Vector2(400,112)
+    layer.add_child(panel)
+    var row := HBoxContainer.new()
+    panel.add_child(row)
+    heart=Control.new()
+    heart.set_script(HEART)
+    row.add_child(heart)
+    var stack := VBoxContainer.new()
+    row.add_child(stack)
+    form_label=Label.new()
+    stack.add_child(form_label)
+    super_bar=ProgressBar.new()
+    super_bar.custom_minimum_size=Vector2(240,11)
+    stack.add_child(super_bar)
+    ability_label=Label.new()
+    stack.add_child(ability_label)
+    status_label=Label.new()
+    status_label.position=Vector2(20,150)
+    layer.add_child(status_label)
+
+func _process(delta: float) -> void:
+    lime_bomb.set_blocked((_boss_started and not _boss_dead) or _stage_complete)
+    if _stage_complete:
+        return
+    if _intro_active:
+        status_label.text="SPAT INTO THE LIBRARY / SHAKE THE INK OFF!"
+        if _spit_flight>0:
+            _spit_flight=maxf(0,_spit_flight-delta)
+            player.global_position+=player.velocity*delta
+            player.velocity.y+=750*delta
+            if _spit_flight<=0:
+                _begin_shake()
+        return
+    _victory_notice=maxf(0.0,_victory_notice-delta)
+    _unlock_notice=maxf(0.0,_unlock_notice-delta)
+    _ink_clock+=delta
+    if _boss_started and not _boss_dead and is_instance_valid(author):
+        if author.entrance_playing:
+            _entrance_clock=author.entrance_elapsed
+            if not _entrance_impact_done and _entrance_clock>=2.85:
+                _entrance_impact_done=true
+                _impact_flash=1.1
+        _impact_flash=maxf(0.0,_impact_flash-delta)
+    
+    if player.ink_unlocked and not _unlock_saved:
+        _unlock_saved=true
+        _unlock_notice=5.0
+        progress["ink"]=true
+        PROGRESS.save_progress(progress)
+    for i in range(1,CHECKPOINTS.size()):
+        if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
+            _checkpoint=i
+            player.set_checkpoint(CHECKPOINTS[i])
+            for marker_index in range(_checkpoint_lanterns.size()):
+                _checkpoint_lanterns[marker_index].activated=marker_index+1<=_checkpoint
+            progress["library_checkpoint"]=i
+            PROGRESS.save_progress(progress)
+    # Ink corridors ripple visually; they do not change physics.
+    player.gravity_lift=false
+    if not _boss_started and player.global_position.x>=2930.0:
+        _boss_started=true
+        _entrance_impact_done=false
+        author.begin_entrance()
+    if _boss_started and is_instance_valid(author):
+        boss_ui.set_boss_health(author.health,author.MAX_HEALTH)
+    if Input.is_action_just_pressed("pause"):
+        controls.open_menu()
+        return
+    if Input.is_action_just_pressed("restart"):
+        get_tree().reload_current_scene()
+        return
+    if player.global_position.y>815:
+        player._respawn_after_defeat()
+    form_label.text="WORLD VI / "+player.form_name.to_upper()
+    heart.set_health(player.health,player.max_health)
+    super_bar.value=player.charge
+    if player.morph_lock_remaining>0:
+        ability_label.text="HUMAN LAST STAND / SHIFT DODGE / MORPH LOCK %.0fs" % ceilf(player.morph_lock_remaining)
+    elif player.form_name=="Ink Demon":
+        ability_label.text="INK DEMON / L REWRITE REALITY / INK SHARD ATTACKS"
+    else:
+        ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / FOLLOW THE INK"
+    status_label.text="LIBRARY OF LOST REALITIES / T: KINGDOM / E: EXIT AFTER AUTHOR"
+    if _unlock_notice>0:
+        status_label.text="INK DEMON UNLOCKED! PRESS 0 / L REWRITE REALITY"
+    elif _boss_started and not _boss_dead and author.entrance_playing:
+        status_label.text="THE PAGES ARE WRITING THEIR OWN AUTHOR... THE UNWRITTEN AUTHOR DESCENDS!"
+    elif _boss_started and not _boss_dead:
+        status_label.text="THE UNWRITTEN AUTHOR / J ATTACK / L SUPER / EVADE INK WAVES"
+    elif _victory_notice>0:
+        status_label.text="THE UNWRITTEN AUTHOR HAS BEEN ERASED! EXIT FAR RIGHT (E)"
+    if Input.is_key_pressed(KEY_T) and not _return_held:
+        get_tree().call_deferred("change_scene_to_file","res://gravity.tscn")
+    _return_held=Input.is_key_pressed(KEY_T)
+    var finish_pressed := Input.is_key_pressed(KEY_E)
+    if _boss_dead and player.global_position.x>=3410 and finish_pressed and not _finish_held:
+        _show_end()
+    _finish_held=finish_pressed
+    queue_redraw()
+
+func _show_end() -> void:
+    _stage_complete=true
+    player.transport_locked=true
+    var layer := CanvasLayer.new()
+    layer.layer=29
+    layer.process_mode=Node.PROCESS_MODE_ALWAYS
+    add_child(layer)
+    var shade := ColorRect.new()
+    shade.color=Color(0.025,0.05,0.03,0.96)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(shade)
+    var txt := Label.new()
+    txt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    txt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    txt.add_theme_font_size_override("font_size",30)
+    txt.add_theme_color_override("font_color",Color("b4ff9a"))
+    txt.text="WORLD VI COMPLETE\nTHE LIBRARY OF LOST REALITIES\n\nTHE UNWRITTEN AUTHOR HAS FALLEN\n\nWORLD VII: CLOCKWORK WASTELAND (COMING LATER)\n\nENTER / ESC: RETURN TO THE UPSIDE-DOWN KINGDOM"
+    shade.add_child(txt)
+    get_tree().paused=true
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if not _stage_complete or not event is InputEventKey:
+        return
+    if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
+        get_viewport().set_input_as_handled()
+        get_tree().paused=false
+        get_tree().call_deferred("change_scene_to_file","res://gravity.tscn")
+
+func _draw() -> void:
+    for i in range(INK_PASSAGES.size()):
+        var r:Rect2=INK_PASSAGES[i]
+        var glow:float=.6+.3*sin(_ink_clock*2+i)
+        draw_rect(r,Color(.63,.52,.85,.08*glow))
+        for j in range(19):
+            var x:float=r.position.x+fposmod(float(j)*53.0+_ink_clock*11,r.size.x)
+            var y:float=r.position.y+fposmod(float(j)*35.0-_ink_clock*22,r.size.y)
+            draw_line(Vector2(x,y),Vector2(x+11,y+5),Color(.8,.75,1,.32*glow),2,true)
+    if _boss_started and is_instance_valid(author) and not _boss_dead:
+        if author.entrance_playing:
+            var t:float=author.entrance_elapsed/author.ENTRANCE_DURATION
+            for i in range(35):
+                var x:float=3090+fposmod(float(i)*41,250)
+                var y:float=100+fposmod(float(i)*37+t*390,350)
+                draw_rect(Rect2(x,y,14+float(i%3)*6,8),
+                    Color(.91,.85,1,.58*(1-t*.4)))
+        if _impact_flash>0:
+            var power:float=_impact_flash/1.1
+            draw_arc(Vector2(3190,500),100+(1-power)*270,PI,TAU,60,
+                Color(.9,.8,1,.7*power),5,true)

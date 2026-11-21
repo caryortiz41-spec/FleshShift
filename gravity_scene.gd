@@ -95,6 +95,8 @@ func _ready() -> void:
         player.restore_spore()
     if bool(progress.get("gravity",false)):
         player.restore_gravity()
+    if bool(progress.get("ink",false)):
+        player.restore_ink()
         _unlock_saved = true
     else:
         var pickup := Node2D.new()
@@ -294,7 +296,7 @@ func _process(delta: float) -> void:
     elif player.form_name=="Gravity Beast":
         ability_label.text="GRAVITY BEAST / L GRAVITY COLLAPSE / FLOAT THROUGH LIFT FIELDS"
     else:
-        ability_label.text="HUMAN SHIFT DODGE / 1-9 HERO / K CYCLE / LIFT FIELDS REVERSE GRAVITY"
+        ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / LIFT FIELDS REVERSE GRAVITY"
     status_label.text="THE UPSIDE-DOWN KINGDOM / T: SPORE EMPIRE / E: EXIT AFTER MONARCH"
     if _unlock_notice>0:
         status_label.text="GRAVITY BEAST UNLOCKED! PRESS 9 / L GRAVITY COLLAPSE"
@@ -330,7 +332,7 @@ func _show_end() -> void:
     txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
-    txt.text="WORLD V COMPLETE\nTHE UPSIDE-DOWN KINGDOM\n\nTHE INVERTED MONARCH HAS FALLEN\n\nWORLD VI: LIBRARY OF LOST REALITIES (COMING LATER)\n\nENTER / ESC: RETURN TO THE SPORE EMPIRE"
+    txt.text="WORLD V COMPLETE\nTHE UPSIDE-DOWN KINGDOM\n\nTHE INVERTED MONARCH HAS FALLEN\n\nWORLD VI: LIBRARY OF LOST REALITIES AWAITS\n\nENTER: WORLD VI / ESC: RETURN TO THE SPORE EMPIRE"
     shade.add_child(txt)
     get_tree().paused=true
 
@@ -340,7 +342,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused=false
-        get_tree().call_deferred("change_scene_to_file","res://spore.tscn")
+        var next_scene := "res://spore.tscn" if event.keycode==KEY_ESCAPE else "res://library.tscn"
+        get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
     if _boss_started and is_instance_valid(monarch) and not _boss_dead:
