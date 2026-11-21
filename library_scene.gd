@@ -14,6 +14,8 @@ const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
 const ENTRY_BLOB = preload("res://library_ink_blob.gd")
 const INK_SHAKE = preload("res://library_ink_shake.gd")
+const SCREEN_INK = preload("res://library_screen_ink.gd")
+const INK_BOMBER = preload("res://library_ink_bomber.gd")
 const WIDTH := 3560.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
 const PLATFORMS := [
@@ -59,6 +61,8 @@ var _spit_flight := 0.0
 var _shaking := false
 var _shake_complete := false
 var _blob_escaped := false
+var _ink_overlay: Control
+var _intro_splash_fired := false
 
 
 func _ready() -> void:
@@ -137,6 +141,13 @@ func _ready() -> void:
     player.add_child(camera)
     camera.make_current()
     _build_hud()
+    var ink_layer := CanvasLayer.new()
+    ink_layer.layer=22
+    add_child(ink_layer)
+    _ink_overlay=Control.new()
+    _ink_overlay.set_script(SCREEN_INK)
+    _ink_overlay.name="InkOnCamera"
+    ink_layer.add_child(_ink_overlay)
     var presentation_layer := CanvasLayer.new()
     presentation_layer.layer=19
     add_child(presentation_layer)
@@ -168,6 +179,7 @@ func _start_entry_cinematic() -> void:
     _blob_escaped=false
     _shake_complete=false
     _shaking=false
+    _intro_splash_fired=false
     player.transport_locked=true
     player.visible=false
     player.global_position=Vector2(330,490)
@@ -201,6 +213,10 @@ func _begin_shake() -> void:
     effect.set_script(INK_SHAKE)
     player.add_child(effect)
     effect.finished.connect(_on_shake_finished)
+    # The vigorous first shake throws ink directly at the viewer. It teaches
+    # the same non-lethal visibility effect as a proximity Ink Bomber.
+    _intro_splash_fired=true
+    _ink_overlay.splash(.85)
 
 func _on_shake_finished() -> void:
     _shake_complete=true
@@ -247,6 +263,15 @@ func _make_platform(rect: Rect2) -> void:
         add_child(cap)
 
 func _spawn_enemies() -> void:
+    # These are close-range detonators, distinct from ranged Ink Scribes.
+    for x in [955.0,1775.0,2530.0,2760.0]:
+        var bomber:=Node2D.new()
+        bomber.set_script(INK_BOMBER)
+        bomber.name="InkBomber"
+        bomber.position=Vector2(x,505)
+        add_child(bomber)
+        bomber.exploded.connect(_on_ink_bomber_exploded)
+        bomber.defeated.connect(_on_foe_defeated)
     for x in [410.0,820.0,1250.0,1540.0,1860.0,2060.0,2310.0,2560.0,2850.0]:
         var foe := Node2D.new()
         foe.set_script(FOE)
@@ -254,6 +279,9 @@ func _spawn_enemies() -> void:
         foe.name="InkScribe"
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
+
+func _on_ink_bomber_exploded(power:float) -> void:
+    _ink_overlay.splash(power)
 
 func _on_foe_defeated(xp: int) -> void:
     if player.parasite_unlocked:
