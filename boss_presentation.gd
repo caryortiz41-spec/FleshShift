@@ -98,16 +98,16 @@ func _draw() -> void:
     if state == "intro":
         location = Vector2(lerpf(-660.0, CENTER_X, _ease_out(elapsed / INTRO_DURATION)), CENTER_Y)
         scale_value = 1.7
-        title_font = 38
+        title_font = 26
     elif state == "hold":
         location = Vector2(CENTER_X, CENTER_Y)
         scale_value = 1.7
-        title_font = 38
+        title_font = 26
     elif state == "dock":
         var t := _ease_out(elapsed / DOCK_DURATION)
         location = Vector2(CENTER_X, CENTER_Y).lerp(Vector2(DOCK_X, DOCK_Y), t)
         scale_value = lerpf(1.7, 1.0, t)
-        title_font = 38
+        title_font = 26
     # Skew gives the lettering a distinct italicized, aggressive arcade slant.
     var matrix := Transform2D(Vector2(scale_value, 0.0), Vector2(-0.24 * scale_value, scale_value), location)
     draw_set_transform_matrix(matrix)
