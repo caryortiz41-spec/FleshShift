@@ -96,6 +96,8 @@ func _ready() -> void:
         player.restore_chrono()
     if bool(progress.get("mirror",false)):
         player.restore_mirror()
+    if bool(progress.get("glutton",false)):
+        player.restore_glutton()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):

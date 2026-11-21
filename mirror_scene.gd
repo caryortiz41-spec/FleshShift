@@ -103,6 +103,8 @@ func _ready() -> void:
         player.restore_chrono()
     if bool(progress.get("mirror",false)):
         player.restore_mirror()
+    if bool(progress.get("glutton",false)):
+        player.restore_glutton()
         _unlock_saved=true
     else:
         var pickup:=Node2D.new()
@@ -354,7 +356,7 @@ func _show_end() -> void:
     txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
-    txt.text="WORLD VIII COMPLETE\nTHE MIRROR DIMENSION\n\nTHE OTHER SELF HAS SHATTERED\n\nWORLD IX: SUGAR APOCALYPSE (COMING LATER)\n\nENTER / ESC: RETURN TO CLOCKWORK"
+    txt.text="WORLD VIII COMPLETE\nTHE MIRROR DIMENSION\n\nTHE OTHER SELF HAS SHATTERED\n\nWORLD IX: SUGAR APOCALYPSE AWAITS\n\nENTER: WORLD IX / ESC: RETURN TO CLOCKWORK"
     shade.add_child(txt)
     get_tree().paused=true
 
@@ -364,7 +366,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused=false
-        var next_scene := "res://clockwork.tscn"
+        var next_scene := "res://clockwork.tscn" if event.keycode==KEY_ESCAPE else "res://sugar.tscn"
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:

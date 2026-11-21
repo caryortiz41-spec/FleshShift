@@ -104,6 +104,8 @@ func _ready() -> void:
         player.restore_chrono()
     if bool(progress.get("mirror",false)):
         player.restore_mirror()
+    if bool(progress.get("glutton",false)):
+        player.restore_glutton()
         _unlock_saved = true
     else:
         var pickup := Node2D.new()

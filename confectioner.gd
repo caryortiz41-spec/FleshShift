@@ -1,0 +1,127 @@
+extends Node2D
+signal defeated(xp:int)
+signal entrance_finished
+const MAX_HEALTH:=790.0
+const ENTRANCE_DURATION:=3.5
+var health:float=MAX_HEALTH
+var active:=false
+var entrance_playing:=false
+var entrance_complete:=false
+var entrance_elapsed:=0.0
+var phase:=1
+var clock:=0.0
+var cooldown:=0.0
+var warning:=0.0
+var pattern:=0
+var flash:=0.0
+var _home:=Vector2.ZERO
+var target:CharacterBody2D
+var marked:=Vector2.ZERO
+func _ready()->void:
+    _home=position
+    visible=false
+    target=get_tree().get_first_node_in_group("player") as CharacterBody2D
+    add_to_group("enemy")
+    add_to_group("sugar_boss")
+func begin_entrance()->void:
+    if entrance_playing or entrance_complete:return
+    entrance_playing=true
+    entrance_elapsed=0
+    position=_home+Vector2(0,-330)
+    scale=Vector2(.34,.34)
+    visible=true
+func _process(delta:float)->void:
+    clock+=delta
+    flash=maxf(0,flash-delta)
+    if entrance_playing:
+        entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+        var t:float=entrance_elapsed/ENTRANCE_DURATION
+        var p:float=clampf((t-.1)/.75,0,1)
+        p=p*p*(3-2*p)
+        position=_home+Vector2(0,-330*(1-p))
+        scale=Vector2.ONE*lerpf(.34,1,p)
+        if t>=1:
+            position=_home
+            scale=Vector2.ONE
+            entrance_playing=false
+            entrance_complete=true
+            entrance_finished.emit()
+        queue_redraw()
+        return
+    if not active:
+        queue_redraw()
+        return
+    phase=2 if health<MAX_HEALTH*.5 else 1
+    if warning>0:
+        warning=maxf(0,warning-delta)
+        if warning<=0:_attack()
+    else:
+        cooldown+=delta
+        if cooldown>(2.5 if phase==1 else 1.6):
+            cooldown=0
+            warning=.95 if phase==1 else .7
+            pattern=(pattern+1)%3
+            if is_instance_valid(target):marked=target.global_position
+    queue_redraw()
+func _attack()->void:
+    if not is_instance_valid(target):return
+    var d:Vector2=target.global_position-global_position
+    if pattern==0 and absf(d.x)<305 and absf(d.y)<175:
+        target.take_damage(28 if phase==1 else 35)
+    elif pattern==1 and d.length()<255:
+        target.take_damage(25 if phase==1 else 34)
+    elif pattern==2 and target.global_position.distance_to(marked)<77:
+        target.take_damage(31 if phase==1 else 41)
+func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
+    if not active:return false
+    var rel:Vector2=attacker-global_position
+    var rect:=Rect2(-124,-255,248,285)
+    var near:=Vector2(clampf(rel.x,rect.position.x,rect.end.x),
+        clampf(rel.y,rect.position.y,rect.end.y))
+    var diff:=near-rel
+    return diff.length()<=reach and (omni or diff.x*facing>=-12)
+func take_damage(amount:float)->void:
+    if not active:return
+    health=maxf(0,health-amount)
+    flash=.15
+    if health<=0:
+        active=false
+        remove_from_group("enemy")
+        remove_from_group("sugar_boss")
+        defeated.emit(330)
+        queue_free()
+func _draw()->void:
+    var tint:Color=Color("fff6e2") if flash>0 else Color("ff93b7")
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-92,-12),Vector2(-123,-186),Vector2(-75,-260),
+        Vector2(0,-298),Vector2(75,-260),Vector2(123,-186),Vector2(92,-12)
+    ]),Color("8c416b"))
+    for i in range(6):
+        var x:float=-82+i*33
+        draw_line(Vector2(x,-40),Vector2(x+sin(clock*2+i)*9,-200),
+            Color(.99,.67,.77,.45),9,true)
+    draw_circle(Vector2(0,-199),69,tint)
+    draw_circle(Vector2(0,-199),56,Color("743e62"))
+    for eye in [-26.0,26.0]:
+        draw_circle(Vector2(eye,-209),17,Color("fff9ec"))
+        draw_circle(Vector2(eye+4,-210),7,Color("4f2949"))
+    draw_arc(Vector2(0,-169),37,0,PI,30,Color("321f38"),9,true)
+    for i in range(6):
+        draw_line(Vector2(-42+i*15,-156),Vector2(-40+i*15,-141),Color("f9e7cf"),5,true)
+    # Candy chef's tall white hat gradually cracks during phase two.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-53,-245),Vector2(-65,-318),Vector2(62,-318),Vector2(52,-245)
+    ]),Color("f7e9e8"))
+    draw_line(Vector2(-63,-278),Vector2(62,-278),Color("c96d95"),6,true)
+    if phase==2:
+        draw_line(Vector2(0,-316),Vector2(21,-280),Color("683355"),6,true)
+    if warning>0:
+        if pattern==0:draw_rect(Rect2(-305,-170,610,340),Color(.98,.54,.65,.16))
+        elif pattern==1:draw_arc(Vector2.ZERO,255,0,TAU,60,Color(1,.87,.58,.74),5,true)
+        else:
+            var aim:Vector2=marked-global_position
+            draw_arc(aim,77,0,TAU,55,Color(1,.82,.36,.83),5,true)
+            draw_string(ThemeDB.fallback_font,aim+Vector2(-72,-99),
+                "SUGAR CRASH",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffefd5"))
+    draw_rect(Rect2(-146,-353,292,13),Color("572b4a"))
+    draw_rect(Rect2(-143,-348,286*health/MAX_HEALTH,7),tint)

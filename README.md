@@ -360,3 +360,13 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World VII completion now leads to World VIII on ENTER; ESC still returns to the Library. World VIII's completed card teases World IX: The Sugar Apocalypse, returning to Clockwork for now.
 - New optional save keys `mirror`, `mirror_checkpoint`, and `other_self_defeated` are backward-compatible. The separate Thirteenth Floor clue and Lost Pages journal remain unchanged.
 - Headless integration tests verified new enemies and reflection zones, Mirror Heart unlock and G shortcut, mirrored attack mode, ordered boss intro/title, dodgeable Echo Strike, phase two and victory persistence. Existing save backed up and restored during tests.
+
+## v7.0 — World IX: The Sugar Apocalypse with Cupcake Chompers
+- World IX combines cheerful candy skies, smiling haunted lollipops, dripping pink flooring and subtly sinister candy decorations. The level's deliberately bright palette conceals a dangerous confectionery factory.
+- Eleven **Smiling Sugar Bombs** are close-range gumdrop enemies that swell with a bright warning and burst if the player lingers nearby.
+- Four rarer **Cupcake Chompers** appear with striped wrappers, fluffy icing, a cherry and a sweet face. When approached, their icing splits to reveal a mouth full of sugar teeth. A large directional arrow and a 0.95-second **CHOMP!** telegraph precede a short horizontal lunge. Unlike Sugar Bombs, cupcakes survive their bites and must be defeated in combat. Cupcakes are useful to teach spacing and reaction rather than surprise explosions.
+- The **Glutton Crown** unlocks **Glutton Beast** as the 13th selectable form, on **H**; its **Sugar Rush** super unleashes an area shockwave and short rapid dash. Prior hero selection keys and cycle continue to work.
+- The **Confectioner** boss descends from a collapsing candy sky, with a separate introductory title, a cracked-hat phase two, sweeping sugar attacks and **Sugar Crash** markers that indicate where a strike will land.
+- World VIII's victory card now sends ENTER to playable World IX; ESC goes back to World VII. World IX concludes with a preview of World X: The Walking Graveyard, returning to Mirror for now.
+- Backward-compatible save keys: glutton, sugar_checkpoint and confectioner_defeated. The secret Thirteenth Floor remains optional and unrelated to the new playable stage.
+- Automated tests verified 11 gumdrops, four cupcake enemy spawns, cupcake telegraph/lunge/damage/recovery and defeat, Glutton Beast unlock, boss entrance and title, dodgeable Sugar Crash, boss phase two and victory save. Gameplay tests backed up and restored the current save.
