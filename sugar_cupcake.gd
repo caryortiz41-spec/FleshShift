@@ -48,12 +48,11 @@ func _process(delta:float)->void:
         if not has_bitten and is_instance_valid(target):
             var offset:Vector2=target.global_position-global_position
             if absf(offset.x)<47 and absf(offset.y)<94:
-                # Only the final lethal bite triggers this comedic death.
-                # Non-lethal hits preserve the ordinary knockback/hurt rules.
-                if target.health<=23 and not target.transport_locked and target._hurt_time<=0:
+                # Any successful CHOMP is an instant defeat regardless of
+                # health, armor or remaining Last Stand. Dodge/invulnerability
+                # frames and transitions still protect the player.
+                if not target.transport_locked and target._hurt_time<=0.0:
                     _begin_devour()
-                else:
-                    target.take_damage(23)
                 has_bitten=true
         if lunge_time<=0:
             recovery=2.2

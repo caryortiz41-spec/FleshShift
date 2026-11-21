@@ -385,3 +385,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World IX completion now sends ENTER to World X, with ESC retaining the return to the Mirror Dimension. World X completion teases World XI: The Forge of Gods and returns to the Sugar Apocalypse for now.
 - Backward-compatible progress keys: `bone`, `graveyard_checkpoint` and `bone_cathedral_defeated`. Earlier unlocks, the optional secret Thirteenth Floor clue and original checkpoint data remain intact.
 - Automated gameplay tests verified 12 enemies, V shortcut registration, Bone Heart unlock and persistent save, avoidable Bone Rain, boss entrance then title, dodgeable Bone Spire, phase two and victory save. Existing save backed up/restored for test runs. Visual playtesting of skeleton silhouettes and reachability recommended.
+
+
+## v8.1 — Cupcake Chomper is now an instant-defeat enemy
+- **Any landed cupcake CHOMP instantly defeats the hero**, even from full health, while morphed or with Last Stand still available. The cupcake remains a deadly rare enemy rather than dealing ordinary damage.
+- The existing 0.95-second directional warning still provides a fair chance to jump, move away, or dodge. Current invulnerability frames and protected transitions remain effective, so the bite never defeats the player while already invulnerable.
+- A successful bite plays the full shrinking swallow, satisfied **GULP!**, **PTOOEY!**, and sparkling sugar-pile spit-out sequence; then the normal checkpoint respawn restores health and leaves previously unlocked forms/progress intact.
+- Tests cover full-health instant defeat, morph/Last Stand bypass, invulnerability protection, missed lunges and post-animation respawn. No new save fields or content dependencies.

@@ -142,3 +142,7 @@ A Cupcake Chomper that lands the **finishing bite** swallows the protagonist who
 
 ## v8.0 — World X: The Walking Graveyard
 The player crosses a dark graveyard supported by enormous walking skeletons whose ribcages dominate the distant skyline. For now their movement is atmospheric, not moving terrain. **Rattling Skulls** fire clearly telegraphed Bone Rain at a fixed point, making movement the counterplay. The **Bone Colossus** transformation is earned from the Bone Heart and attacks with massive ivory limbs and the area super **Grave Awakening**. Its boss, **The Bone Cathedral**, is an impossible gothic church of bones animated into one monster, with a dramatic descent, delayed chrome title, rib-wave attacks and Bone Spires that target the ground. Phase two produces a luminous green spectral halo. World XI, The Forge of Gods, is teased next, while the Thirteenth Floor secret remains optional.
+
+
+## v8.1 — Cupcake Chompers must be feared
+World IX's rarer Cupcake Chomper is now an **instant-defeat enemy**. Unlike its nearby exploding gumdrop cousins, the cupcake's successful directional lunge swallows a hero at any health level and in any morph, overriding the usual Last Stand rescue. Its readable CHOMP! tell remains nearly one second long; dodge frames and temporary invulnerability protect the player. The full gulp-and-spit sugar-pile defeat gag remains the reward for failing to react. There is no permanent progress loss after the normal checkpoint respawn.

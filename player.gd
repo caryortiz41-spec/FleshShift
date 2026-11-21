@@ -497,8 +497,10 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func begin_cupcake_death() -> void:
-	# Suppress normal respawning until the cupcake finishes its one-off gag.
+	# A cupcake's successful bite bypasses health, armor, and Last Stand.
+	# Suppress normal respawning until the swallow-and-spit gag finishes.
 	transport_locked=true
+	health=0.0
 	visible=false
 	velocity=Vector2.ZERO
 	_hurt_time=0.0
