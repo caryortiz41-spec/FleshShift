@@ -1,5 +1,13 @@
 extends CharacterBody2D
 signal defeated(xp: int)
+signal entrance_finished
+const ENTRANCE_DURATION := 3.2
+var entrance_playing := false
+var entrance_complete := false
+var entrance_elapsed := 0.0
+var _home_position := Vector2.ZERO
+var _base_collision_layer := 1
+var _base_collision_mask := 1
 ## Fleshshift v0.2 prototype boss: a telegraphed ground-slam encounter.
 @export var max_health: float = 420.0
 var health: float = 420.0
@@ -28,8 +36,48 @@ func _ready() -> void:
     collider.shape = capsule
     add_child(collider)
     _target = get_tree().get_first_node_in_group("player") as Node2D
+    _home_position = position
+    _base_collision_layer = collision_layer
+    _base_collision_mask = collision_mask
+    visible = false
+    collision_layer = 0
+    collision_mask = 0
+
+func begin_entrance() -> void:
+    if entrance_playing or entrance_complete:
+        return
+    entrance_playing = true
+    entrance_elapsed = 0.0
+    visible = true
+    position = _home_position + Vector2(0,165)
+    scale = Vector2(.3,.12)
+    rotation = .13
+    queue_redraw()
+
+func _advance_entrance(delta: float) -> void:
+    entrance_elapsed = minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+    var t: float=entrance_elapsed/ENTRANCE_DURATION
+    var emerging: float=clampf((t-.12)/.72,0,1)
+    emerging=emerging*emerging*(3-2*emerging)
+    var rise: float=1.0-pow(1.0-emerging,3)
+    position=_home_position+Vector2(0,165*(1-rise))
+    scale=Vector2(lerpf(.3,1.0,emerging),lerpf(.12,1.0,emerging))
+    rotation=.13*(1-emerging)+sin(t*19)*.045*(1-emerging)
+    if t>=1.0:
+        entrance_playing=false
+        entrance_complete=true
+        position=_home_position
+        rotation=0.0
+        scale=Vector2.ONE
+        collision_layer=_base_collision_layer
+        collision_mask=_base_collision_mask
+        entrance_finished.emit()
 
 func _physics_process(delta: float) -> void:
+    if entrance_playing:
+        _advance_entrance(delta)
+        queue_redraw()
+        return
     if not encounter_active:
         return
     _time += delta
@@ -76,7 +124,7 @@ func _physics_process(delta: float) -> void:
     queue_redraw()
 
 func take_damage(amount: float) -> void:
-    if health <= 0.0:
+    if health <= 0.0 or not encounter_active or not entrance_complete:
         return
     health = maxf(0.0, health - amount)
     _hurt_flash = 0.16

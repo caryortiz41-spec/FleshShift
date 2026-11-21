@@ -1,6 +1,14 @@
 extends CharacterBody2D
 ## World II boss: a porcelain doll puppeteer with readable attack telegraphs.
 signal defeated(xp: int)
+signal entrance_finished
+const ENTRANCE_DURATION := 3.5
+var entrance_playing := false
+var entrance_complete := false
+var entrance_elapsed := 0.0
+var _home_position := Vector2.ZERO
+var _base_collision_layer := 1
+var _base_collision_mask := 1
 var max_health: float = 490.0
 var health: float = 490.0
 var phase: int = 1
@@ -29,8 +37,49 @@ func _ready() -> void:
     shape.shape = body
     add_child(shape)
     _target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+    _home_position=position
+    _base_collision_layer=collision_layer
+    _base_collision_mask=collision_mask
+    visible=false
+    collision_layer=0
+    collision_mask=0
+
+func begin_entrance() -> void:
+    if entrance_playing or entrance_complete:
+        return
+    entrance_playing=true
+    entrance_elapsed=0.0
+    visible=true
+    position=_home_position+Vector2(0,-440)
+    rotation=.24
+    scale=Vector2(.55,.55)
+    queue_redraw()
+
+func _advance_entrance(delta: float) -> void:
+    entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+    var t: float=entrance_elapsed/ENTRANCE_DURATION
+    # Puppet strings lower her in uneven, theatrical pauses.
+    var drop: float=clampf((t-.14)/.67,0,1)
+    drop=drop*drop*(3-2*drop)
+    position=_home_position+Vector2(sin(t*19.0)*(1-drop)*28.0,
+        lerpf(-440,0,drop))
+    rotation=sin(t*14.0)*.20*(1-drop)
+    scale=Vector2.ONE*lerpf(.55,1.0,drop)
+    if t>=1.0:
+        entrance_playing=false
+        entrance_complete=true
+        position=_home_position
+        rotation=0.0
+        scale=Vector2.ONE
+        collision_layer=_base_collision_layer
+        collision_mask=_base_collision_mask
+        entrance_finished.emit()
 
 func _physics_process(delta: float) -> void:
+    if entrance_playing:
+        _advance_entrance(delta)
+        queue_redraw()
+        return
     if not encounter_active:
         return
     _clock += delta

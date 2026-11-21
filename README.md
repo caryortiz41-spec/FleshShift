@@ -269,3 +269,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - A final root shockwave signals the completed arrival. Only then does the existing chrome title **THE SPORE QUEEN** animate and dock; combat begins after the title, avoiding unavoidable damage during the spectacle.
 - No attacks can harm the Queen before the entrance and boss title complete. Her original two combat patterns, faster second phase, checkpoints, Lime Bomb rules, save data, and World V transition are preserved.
 - Headless Godot tests verified hidden state, triggering, arrival trajectory, visual-impact trigger, boss-title timing, pre-combat invulnerability, combat activation, phase two, and victory persistence. Saved progress was restored after testing.
+
+## v3.3 — Heart Regent and Dollmaker bespoke entrances
+- **World I / Heart Regent:** the boss begins concealed beneath the living stage and gradually emerges through pulsing tissue. Veins rise, crimson motes swirl upward, and a large heartbeat ring spreads across the arena before the classic chrome title appears.
+- **World II / Dollmaker:** the enormous porcelain puppeteer descends from the nursery ceiling on luminous strings, rocking and growing to full size before a violet-pink impact ring and her chrome title animation.
+- Both bosses remain hidden and non-colliding until their entrance begins. They cannot attack or be damaged during their entrance or the title presentation; combat starts only after the boss title docks. Heart Regent's replay (B) replays its arrival.
+- Headless tests verified hidden state, attack immunity, entrance trigger and duration, return to full orientation, title ordering, combat activation and victory in both worlds, including when World I's boss was already defeated in saved progress. All five world scenes start without reported errors. Actual visible playtest remains useful for final visual tuning.

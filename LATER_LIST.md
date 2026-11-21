@@ -68,9 +68,11 @@ Another possibility is a **Floorwalker morph** that briefly steps outside the wo
 - Prototype a single impossible corridor first, then test whether its spatial puzzles are understandable without instructions.
 
 ## 3. Revisit earlier boss introductions
-- Heart Regent: devise a grotesque environmental arrival from the Living World itself.
-- Dollmaker: devise a theatrical horror entrance from the haunted nursery's scenery.
-- Preserve their working combat and existing boss title system. Skywhale's inverted-ocean breach establishes the benchmark.
+**Status: Implemented in v3.3; awaiting visual playtesting.**
+- Heart Regent: emerges from pulsing flesh beneath the Living World arena, surrounded by rising veins, blood-red motes, and a final expanding heartbeat impact.
+- Dollmaker: descends from the nursery's dark ceiling on luminous puppet strings, swaying theatrically with floating particles and a final landing effect.
+- Both arrivals precede the familiar chrome boss titles; neither boss can attack or take damage until its entrance and title finish. The Heart Regent's replay also repeats the entrance. Gameplay-tested with previous victories present.
+- **Future polish:** inspect timing, scale and dramatic impact in visible play; keep existing attack patterns, save progression and title animation.
 
 ## 4. World III final art and atmosphere
 - Preserve and refine the **emerald aurora borealis**, with moving ribbons, changes in brightness, and reflections in suspended water. The aurora could intensify during the Skywhale breach.

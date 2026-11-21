@@ -94,3 +94,6 @@ The upside-down throne seems part of the castle ceiling until the player's arriv
 
 ## v3.2 — Spore Queen cinematic entrance
 The Queen is buried beneath her Empire until the player approaches. Roots erupt across the arena, spores fill the air, and a colossal mushroom crown blossoms from the ground. A luminous shockwave seals her emergence. Her chrome name appears only after she finishes growing; the fight begins once that title docks, not before. World IV now has an environmental boss arrival comparable to World III and World V.
+
+## v3.3 — Classic world boss arrivals
+**Heart Regent (World I):** the living ground pulses and bursts into veined tendrils as the Regent grows from the earth, ending with a crimson heartbeat wave. **Dollmaker (World II):** the puppeteer lowers from the nursery's upper darkness on shining strings, sways into the courtyard and sends out a porcelain-pink landing ring. Both environmental entrances happen before the corresponding chrome title sequence and regular boss fight; bosses are invulnerable until combat is active.

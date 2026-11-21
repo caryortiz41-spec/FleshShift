@@ -29,6 +29,9 @@ var clockwork_gate: Node2D
 var dollmaker: CharacterBody2D
 var boss_ui: Control
 var _boss_intro: bool = false
+var _doll_entrance_clock := 0.0
+var _doll_landing_glow := 0.0
+var _doll_landing_done := false
 var _boss_in_fight: bool = false
 var _boss_replay: bool = false
 var _boss_replay_pressed: bool = false
@@ -143,11 +146,19 @@ func _spawn_dollmaker() -> void:
     dollmaker.position = Vector2(2450, 464)
     add_child(dollmaker)
     dollmaker.defeated.connect(_on_dollmaker_defeated)
+    dollmaker.entrance_finished.connect(_on_doll_entrance_finished)
     _boss_intro = false
+    _doll_entrance_clock=0.0
+    _doll_landing_glow=0.0
+    _doll_landing_done=false
     _boss_in_fight = true
 
+func _on_doll_entrance_finished() -> void:
+    if _boss_in_fight:
+        boss_ui.start_intro()
+
 func _begin_dollmaker_fight() -> void:
-    if is_instance_valid(dollmaker):
+    if is_instance_valid(dollmaker) and dollmaker.entrance_complete:
         dollmaker.encounter_active = true
 
 func _on_dollmaker_defeated(xp: int) -> void:
@@ -229,7 +240,14 @@ func _process(_delta: float) -> void:
     _boss_replay_pressed = replay_key
     if is_instance_valid(dollmaker) and _boss_in_fight and not _boss_intro and player.global_position.x >= 2120.0:
         _boss_intro = true
-        boss_ui.start_intro()
+        dollmaker.begin_entrance()
+    if is_instance_valid(dollmaker) and dollmaker.entrance_playing:
+        _doll_entrance_clock=dollmaker.entrance_elapsed
+        if not _doll_landing_done and _doll_entrance_clock>=2.95:
+            _doll_landing_done=true
+            _doll_landing_glow=1.1
+    _doll_landing_glow=maxf(0.0,_doll_landing_glow-_delta)
+    queue_redraw()
     if is_instance_valid(dollmaker) and _boss_in_fight and _boss_intro:
         boss_ui.set_boss_health(dollmaker.health, dollmaker.max_health)
     if player.windup_unlocked and not _saved_windup:
@@ -363,3 +381,27 @@ func _make_hud() -> void:
     _return_label = Label.new()
     _return_label.position = Vector2(18,145)
     layer.add_child(_return_label)
+
+
+func _draw() -> void:
+    if is_instance_valid(dollmaker) and dollmaker.entrance_playing:
+        var t: float=dollmaker.entrance_elapsed/dollmaker.ENTRANCE_DURATION
+        # The giant puppet strings descend from a cracked theatre proscenium.
+        for i in range(9):
+            var x: float=2320+float(i)*33.0
+            var drift: float=sin(_doll_entrance_clock*8+i)*11.0
+            draw_line(Vector2(x,-140),Vector2(x+drift,390*t),
+                Color(.96,.71,1,.52*(1-t*.25)),2.0+float(i%3),true)
+            draw_circle(Vector2(x+drift,390*t),4,Color(.95,.68,1,.5))
+        for i in range(28):
+            var x: float=2290+float(i)*15.0
+            var y: float=350-fposmod(float(i)*37.0+t*270,375)
+            draw_circle(Vector2(x,y),2.0+float(i%3),
+                Color(.93,.66,1,.32*(1-t*.45)))
+        draw_arc(Vector2(2450,500),110+160*t,PI,TAU,50,
+            Color(.98,.64,1,.42*(1-t)),4,true)
+    if _doll_landing_glow>0:
+        var power: float=_doll_landing_glow/1.1
+        for ring in range(3):
+            draw_arc(Vector2(2450,515),95+float(ring)*65+(1-power)*200,
+                PI,TAU,48,Color(.99,.68,.94,.52*power),4,true)

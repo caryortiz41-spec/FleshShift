@@ -44,6 +44,9 @@ var _evolution_notice: float = 0.0
 var evolution_banner: Label
 var boss_presentation: Control
 var _boss_intro_started: bool = false
+var _heart_entrance_impact := 0.0
+var _heart_entrance_clock := 0.0
+var _heart_entrance_impacted := false
 var _previous_parasite_stage: int = 1
 var world_exit: Node2D
 var world_complete_screen: Control
@@ -216,9 +219,13 @@ func _close_world_complete() -> void:
 	if bool(progress.get("world_complete", false)):
 		get_tree().change_scene_to_file("res://toybox.tscn")
 
+func _on_heart_entrance_finished() -> void:
+	if _had_boss:
+		boss_presentation.start_intro()
+
 func _begin_boss_fight() -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
-	if is_instance_valid(boss):
+	if is_instance_valid(boss) and boss.entrance_complete:
 		boss.encounter_active = true
 
 func _process(delta: float) -> void:
@@ -250,9 +257,19 @@ func _process(delta: float) -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
 	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 2350.0:
 		_boss_intro_started = true
-		boss_presentation.start_intro()
+		_heart_entrance_impacted=false
+		boss.begin_entrance()
 	if is_instance_valid(boss) and _boss_intro_started:
+		if boss.entrance_playing:
+			_heart_entrance_clock=boss.entrance_elapsed
+			if not _heart_entrance_impacted and _heart_entrance_clock>=2.7:
+				_heart_entrance_impacted=true
+				_heart_entrance_impact=1.1
 		boss_presentation.set_boss_health(float(boss.health), float(boss.max_health))
+	_heart_entrance_impact=maxf(0.0,_heart_entrance_impact-delta)
+	if _boss_intro_started and is_instance_valid(boss) and boss.entrance_playing:
+		status_label.text="THE LIVING WORLD IS AWAKENING... ITS HEART IS RISING!"
+	queue_redraw()
 	var form: String = str(player.get("form_name"))
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
@@ -386,6 +403,7 @@ func _spawn_boss(pos: Vector2) -> void:
 	boss.position = pos
 	add_child(boss)
 	boss.defeated.connect(_on_enemy_defeated)
+	boss.entrance_finished.connect(_on_heart_entrance_finished)
 
 func _replay_boss() -> void:
 	# Replay is temporary: the original permanent victory reward stays saved.
@@ -394,6 +412,9 @@ func _replay_boss() -> void:
 	_spawn_boss(Vector2(2725, 467))
 	_had_boss = true
 	_boss_intro_started = false
+	_heart_entrance_clock=0.0
+	_heart_entrance_impact=0.0
+	_heart_entrance_impacted=false
 	boss_presentation.reset_presentation()
 
 func _on_enemy_defeated(xp: int) -> void:
@@ -526,3 +547,29 @@ func _bar(parent: Control, color: Color) -> ProgressBar:
 	parent.add_child(bar)
 	return bar
 
+
+
+func _draw() -> void:
+	var boss := get_tree().get_first_node_in_group("boss")
+	if _boss_intro_started and is_instance_valid(boss) and boss.entrance_playing:
+		var t: float=boss.entrance_elapsed/boss.ENTRANCE_DURATION
+		var growth: float=clampf((t-.07)/.72,0,1)
+		for i in range(17):
+			var x: float=2530+float(i)*27
+			var sway: float=sin(_heart_entrance_clock*12+i)*12
+			var rise: float=growth*(65+float(i%5)*28)
+			draw_line(Vector2(x,532),Vector2(x+sway,532-rise),
+				Color(.91,.32,.48,.52*(1-t*.25)),5+float(i%3),true)
+		for i in range(60):
+			var x: float=2510+fposmod(float(i)*47.0,400)
+			var y: float=500-fposmod(float(i)*37.0+t*430,265)
+			draw_circle(Vector2(x,y),2.0+float(i%4),
+				Color(.98,.37,.54,.43*(1-t*.5)))
+		for ring in range(3):
+			draw_arc(Vector2(2725,530),80+float(ring)*45+t*165,PI,TAU,48,
+				Color(.98,.37,.48,.55*(1-t)),4.0,true)
+	if _heart_entrance_impact>0:
+		var power: float=_heart_entrance_impact/1.1
+		for ring in range(4):
+			draw_arc(Vector2(2725,525),90+float(ring)*60+(1-power)*210,
+				PI,TAU,52,Color(1,.52,.66,.66*power),5,true)
