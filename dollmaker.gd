@@ -1,0 +1,154 @@
+extends CharacterBody2D
+## World II boss: a porcelain doll puppeteer with readable attack telegraphs.
+signal defeated(xp: int)
+var max_health: float = 490.0
+var health: float = 490.0
+var phase: int = 1
+var encounter_active: bool = false
+var _clock: float = 0.0
+var _attack_timer: float = 0.0
+var _warning_timer: float = 0.0
+var _strike_flash: float = 0.0
+var _hurt_flash: float = 0.0
+var _attack_kind: int = 0
+var _attack_index: int = 0
+var _target: CharacterBody2D
+var _facing: float = -1.0
+var _phase_warning: float = 0.0
+var _center_x: float = 0.0
+
+func _ready() -> void:
+    add_to_group("enemy")
+    add_to_group("boss")
+    add_to_group("toybox_boss")
+    _center_x = global_position.x
+    var shape := CollisionShape2D.new()
+    var body := CapsuleShape2D.new()
+    body.radius = 32.0
+    body.height = 124.0
+    shape.shape = body
+    add_child(shape)
+    _target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+
+func _physics_process(delta: float) -> void:
+    if not encounter_active:
+        return
+    _clock += delta
+    _strike_flash = maxf(0.0,_strike_flash-delta)
+    _hurt_flash = maxf(0.0,_hurt_flash-delta)
+    _phase_warning = maxf(0.0,_phase_warning-delta)
+    if health <= max_health*0.50 and phase==1:
+        phase = 2
+        _phase_warning = 2.0
+        _attack_timer = 0.0
+    if not is_instance_valid(_target):
+        _target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+    if not is_on_floor():
+        velocity.y += delta*1050.0
+    else:
+        velocity.y = 0.0
+    velocity.x = 0.0
+    if is_instance_valid(_target):
+        var dx := _target.global_position.x-global_position.x
+        if absf(dx)>0.1:
+            _facing = signf(dx)
+        if absf(dx)>110.0 and absf(dx)<410.0 and absf(global_position.x-_center_x)<135.0 and _warning_timer<=0.0:
+            velocity.x = _facing*(105.0 if phase==1 else 154.0)
+    if _phase_warning>0.0:
+        move_and_slide()
+        queue_redraw()
+        return
+    if _warning_timer>0.0:
+        _warning_timer -= delta
+        if _warning_timer<=0.0:
+            _strike_flash = 0.34
+            _resolve_attack()
+    else:
+        _attack_timer += delta
+        if _attack_timer >= (2.25 if phase==1 else 1.55):
+            _attack_timer = 0.0
+            _attack_kind = _attack_index%2
+            _attack_index += 1
+            _warning_timer = 0.95 if phase==1 else 0.72
+    move_and_slide()
+    queue_redraw()
+
+func _resolve_attack() -> void:
+    if not is_instance_valid(_target):
+        return
+    var offset := _target.global_position-global_position
+    if _attack_kind==0:
+        # Thread lashes stretch forward. Dodge behind or jump away.
+        if offset.x*_facing>=-22.0 and absf(offset.x)<=245.0 and absf(offset.y)<100.0:
+            _target.take_damage(19.0 if phase==1 else 26.0)
+    else:
+        # Falling puppet strings create an ominous zone around the doll.
+        if absf(offset.x)<=155.0 and absf(offset.y)<125.0:
+            _target.take_damage(22.0 if phase==1 else 30.0)
+
+func take_damage(amount: float) -> void:
+    if health<=0.0 or not encounter_active:
+        return
+    health = maxf(0.0,health-amount)
+    _hurt_flash = 0.16
+    if health<=0.0:
+        remove_from_group("toybox_boss")
+        remove_from_group("boss")
+        remove_from_group("enemy")
+        defeated.emit(180)
+        queue_free()
+    else:
+        queue_redraw()
+
+func _draw() -> void:
+    var bob := sin(_clock*3.7)*3.0
+    var face_color := Color("fff0df") if _hurt_flash>0.0 else Color("d8bdc2")
+    var hair := Color("302236") if phase==1 else Color("51213b")
+    var dress := Color("6a405f") if phase==1 else Color("9a3159")
+    # Silhouette: hanging porcelain head, skirt, and unsettling long arms.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-27,-15+bob),Vector2(25,-15+bob),Vector2(54,64+bob),Vector2(-54,64+bob)
+    ]),Color("302037"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-24,-18+bob),Vector2(24,-18+bob),Vector2(44,57+bob),Vector2(-43,57+bob)
+    ]),dress)
+    for side in [-1.0,1.0]:
+        var sway := sin(_clock*2.1+side)*9.0
+        draw_line(Vector2(side*21,-13+bob),Vector2(side*81,-8+sway+bob),face_color,9,true)
+        draw_line(Vector2(side*81,-8+sway+bob),Vector2(side*105,54+sway+bob),face_color,8,true)
+        draw_circle(Vector2(side*105,54+sway+bob),10,Color("e4c6c7"))
+        draw_line(Vector2(side*20,54+bob),Vector2(side*29,89+bob),hair,10,true)
+        for i in range(3):
+            var thread_x: float = float(side)*(33.0+float(i)*27.0)
+            draw_line(Vector2(thread_x,-196),Vector2(thread_x,-49+sway),Color(0.86,0.76,0.91,0.45),1.5,true)
+    draw_circle(Vector2(0,-77+bob),43,face_color)
+    draw_arc(Vector2(0,-89+bob),43,PI,TAU,28,hair,12,true)
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*16,-85+bob),9,Color("17111e"))
+        draw_circle(Vector2(side*15,-87+bob),5,Color("ff6b8f") if phase==1 else Color("ff245a"))
+        draw_line(Vector2(side*5,-111+bob),Vector2(side*29,-97+bob),hair,5,true)
+    # Cracked porcelain and jagged stitched smile.
+    draw_line(Vector2(8,-64+bob),Vector2(3,-55+bob),Color("866d7b"),2,true)
+    draw_line(Vector2(3,-55+bob),Vector2(14,-45+bob),Color("866d7b"),2,true)
+    draw_arc(Vector2(0,-68+bob),22,0.15,PI-0.15,24,Color("38192a"),4,true)
+    if phase==2:
+        for i in range(6):
+            var a := TAU*float(i)/6.0+_clock*0.9
+            draw_circle(Vector2.from_angle(a)*77.0+Vector2(0,-30),4,Color("ff9fbf"))
+        draw_string(ThemeDB.fallback_font,Vector2(-90,-150),"PHASE II: BROKEN STRINGS",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("ffd4ea"))
+    if _phase_warning>0.0:
+        draw_arc(Vector2(0,-44),100.0+sin(_clock*12.0)*12.0,0,TAU,44,Color(1,0.35,0.59,0.7),5,true)
+    if _warning_timer>0.0:
+        if _attack_kind==0:
+            draw_line(Vector2(0,-32),Vector2(_facing*245,-32),Color(0.95,0.4,0.7,0.75),9,true)
+            draw_line(Vector2(0,18),Vector2(_facing*245,18),Color(1,0.64,0.85,0.55),3,true)
+        else:
+            draw_arc(Vector2.ZERO,155.0,0,TAU,44,Color(0.96,0.5,0.9,0.8),6,true)
+            for j in range(7):
+                var xx := float(j-3)*40.0
+                draw_line(Vector2(xx,-200),Vector2(xx,58),Color(0.92,0.5,0.94,0.5),2,true)
+    if _strike_flash>0.0:
+        draw_arc(Vector2.ZERO,245.0 if _attack_kind==0 else 155.0,0,TAU,50,
+            Color(1,0.85,0.96,_strike_flash/0.34),10,true)
+    draw_rect(Rect2(-65,-154,130,10),Color("231b28"))
+    draw_rect(Rect2(-63,-152,126.0*health/max_health,6),Color("ff6c9e"))

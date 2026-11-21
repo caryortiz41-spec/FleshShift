@@ -2,6 +2,9 @@ extends Control
 ## Screen-space, asset-free cinematic boss title, docked meter and shatter outro.
 signal intro_finished
 var state: String = "hidden"
+var boss_title: String = "HEART REGENT"
+var title_fill: Color = Color("ff779b")
+var meter_fill: Color = Color("ff678a")
 var elapsed: float = 0.0
 var hp: float = 420.0
 var max_hp: float = 420.0
@@ -113,7 +116,7 @@ func _draw() -> void:
     draw_set_transform_matrix(matrix)
     var baseline := 18.0 if state == "fight" else 23.0
     var font := ThemeDB.fallback_font
-    var title := "HEART REGENT"
+    var title := boss_title
     var origin := Vector2(0.0, baseline)
     # Layered beveled chrome border inspired by the player's silver heart.
     # A deep steel cast shadow gives depth; thick silver beneath narrow bright
@@ -122,7 +125,7 @@ func _draw() -> void:
     draw_string_outline(font, origin + Vector2(0.3, 0.8), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 7, Color("617285"))
     draw_string_outline(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 4, Color("c4d0dc"))
     draw_string_outline(font, origin + Vector2(-0.7, -1.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 2, Color("f6fbff"))
-    draw_string(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, Color("ff779b"))
+    draw_string(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, title_fill)
     # Restrained chrome glints track the name as it flies in and docks.
     var glint_alpha := 0.48 + 0.24 * sin(elapsed * 3.8)
     draw_line(Vector2(5.0, -8.0), Vector2(21.0, -8.0), Color(1.0, 1.0, 1.0, glint_alpha), 1.4, true)
@@ -135,7 +138,7 @@ func _draw() -> void:
         draw_rect(bar.grow(3.0), Color("718397"))
         draw_rect(bar.grow(1.0), Color("d4dfe9"))
         draw_rect(bar, Color("452138"))
-        draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(hp / max_hp, 0.0, 1.0), bar.size.y)), Color("ff678a"))
+        draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(hp / max_hp, 0.0, 1.0), bar.size.y)), meter_fill)
         draw_line(bar.position + Vector2(1.0, -2.0), bar.position + Vector2(bar.size.x - 1.0, -2.0), Color("f7fbff"), 2.0, true)
         draw_line(bar.position + Vector2(-2.0, 1.0), bar.position + Vector2(-2.0, bar.size.y - 1.0), Color("e4edf5"), 1.6, true)
         draw_line(bar.end + Vector2(-1.0, 3.0), bar.end + Vector2(-bar.size.x, 3.0), Color("465567"), 2.0, true)

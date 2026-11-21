@@ -111,3 +111,12 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - The chest begins locked. Since The Dollmaker boss is not built yet, defeating the five Toybox foes temporarily unlocks the gate. This will become the boss-clear condition when The Dollmaker is added.
 - Stand near the far-right gate (x=2580) and press **E**. The player is pulled into rotating brass rings and luminous clockwork sparks; then a World II completion screen previews **The Ocean Above**. This is a preview, not an implemented third level.
 - Press Enter/Escape/Space to return to the Toybox; **T** still returns to The Living World. All effects are original procedural drawings and no new saved-game schema is needed.
+
+## v1.1 — The Dollmaker boss
+- World II now has an actual boss: **The Dollmaker**, a looming cracked porcelain doll with control strings, glowing eyes, unnaturally long puppet arms and a stitched grin.
+- It awakens when the player enters the far-right arena. A silver-chrome outlined **THE DOLLMAKER** title flies in, docks at the upper-right corner with a metallic health meter, and shatters when the boss falls, reusing the established shared boss presentation.
+- Telegraphs distinguish two combat attacks: a forward puppet-string lash that can be avoided by getting behind the doll, and an encircling string trap that demands moving away.
+- At 50% health, the Dollmaker enters **Phase II — Broken Strings**, becoming faster, attacking more often and dealing more damage, with its own phase transition flourish.
+- Defeating the Dollmaker unlocks the Toybox's **Clockwork Gate** permanently and grants **+15 permanent maximum health** (125 to 140 after Heart Regent). This victory is saved in the existing local progress configuration and restored in both worlds without resetting any prior game data.
+- Existing Toybox enemy cleanup is no longer required to open the gate; the gate is tied to the Dollmaker's defeat. Press **B** in the Toybox's far-right arena after victory to replay the boss without duplicating the reward; the gate reseals during the replay.
+- The Clockwork Gate still leads to a World III preview, as The Ocean Above has not been implemented yet.

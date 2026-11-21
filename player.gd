@@ -88,6 +88,12 @@ func apply_boss_reward() -> void:
 	max_health = 125.0
 	health = minf(max_health, health + 25.0)
 
+func apply_toybox_reward() -> void:
+	# Dollmaker's permanent prize: enchanted porcelain heart (+15 maximum HP).
+	var previous_max := max_health
+	max_health = 140.0
+	health = minf(max_health, health + (max_health - previous_max))
+
 func unlock_parasite() -> void:
 	if parasite_unlocked:
 		return

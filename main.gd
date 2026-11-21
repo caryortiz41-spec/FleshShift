@@ -75,6 +75,8 @@ func _ready() -> void:
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
 		player.call("apply_boss_reward")
+	if bool(progress.get("dollmaker_defeated",false)):
+		player.call("apply_toybox_reward")
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
 		_spawn_enemy(Vector2(x, 490), 0)
 	# Unique silhouettes and tactics: leap attacks and stationary spore bursts.

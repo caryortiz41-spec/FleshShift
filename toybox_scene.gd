@@ -5,6 +5,8 @@ const ENEMY_SCRIPT = preload("res://toybox_enemy.gd")
 const SCENERY_SCRIPT = preload("res://toybox_scenery.gd")
 const PICKUP_SCRIPT = preload("res://toybox_pickup.gd")
 const EXIT_SCRIPT = preload("res://toybox_exit.gd")
+const DOLLMAKER_SCRIPT = preload("res://dollmaker.gd")
+const BOSS_UI_SCRIPT = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEART = preload("res://health_heart.gd")
 const CONTROLS_MENU = preload("res://controls_menu.gd")
@@ -21,6 +23,13 @@ var _controls: Control
 var _saved_windup := false
 var _checkpoint := Vector2(130,480)
 var clockwork_gate: Node2D
+var dollmaker: CharacterBody2D
+var boss_ui: Control
+var _boss_intro: bool = false
+var _boss_in_fight: bool = false
+var _boss_replay: bool = false
+var _boss_replay_pressed: bool = false
+var _dollmaker_victory_notice: float = 0.0
 var _gate_key_held: bool = false
 var _gate_transporting: bool = false
 var _gate_clock: float = 0.0
@@ -56,6 +65,8 @@ func _ready() -> void:
     player.restore_parasite_evolution(int(progress["parasite_xp"]))
     if bool(progress["boss_defeated"]):
         player.apply_boss_reward()
+    if bool(progress.get("dollmaker_defeated",false)):
+        player.apply_toybox_reward()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:
@@ -70,6 +81,8 @@ func _ready() -> void:
         enemy.kind = int(spec[1])
         add_child(enemy)
         enemy.defeated.connect(_on_foe_defeated)
+    if not bool(progress.get("dollmaker_defeated", false)):
+        _spawn_dollmaker()
     clockwork_gate = Node2D.new()
     clockwork_gate.name = "ClockworkGate"
     clockwork_gate.set_script(EXIT_SCRIPT)
@@ -86,12 +99,58 @@ func _ready() -> void:
     player.add_child(camera)
     camera.make_current()
     _make_hud()
+    var boss_layer := CanvasLayer.new()
+    boss_layer.layer = 19
+    add_child(boss_layer)
+    boss_ui = Control.new()
+    boss_ui.set_script(BOSS_UI_SCRIPT)
+    boss_ui.name = "DollmakerPresentation"
+    boss_ui.boss_title = "THE DOLLMAKER"
+    boss_ui.title_fill = Color("f5a6d8")
+    boss_ui.meter_fill = Color("d96ab2")
+    boss_layer.add_child(boss_ui)
+    boss_ui.intro_finished.connect(_begin_dollmaker_fight)
     var ui := CanvasLayer.new()
     ui.layer = 25
     add_child(ui)
     _controls = Control.new()
     _controls.set_script(CONTROLS_MENU)
     ui.add_child(_controls)
+
+func _spawn_dollmaker() -> void:
+    dollmaker = CharacterBody2D.new()
+    dollmaker.name = "Dollmaker"
+    dollmaker.set_script(DOLLMAKER_SCRIPT)
+    dollmaker.position = Vector2(2450, 464)
+    add_child(dollmaker)
+    dollmaker.defeated.connect(_on_dollmaker_defeated)
+    _boss_intro = false
+    _boss_in_fight = true
+
+func _begin_dollmaker_fight() -> void:
+    if is_instance_valid(dollmaker):
+        dollmaker.encounter_active = true
+
+func _on_dollmaker_defeated(xp: int) -> void:
+    _boss_in_fight = false
+    boss_ui.explode()
+    _dollmaker_victory_notice = 4.0
+    if player.parasite_unlocked:
+        player.add_mutation_xp(xp)
+        player.on_enemy_defeated()
+        progress["parasite_xp"] = player.parasite_xp
+    if not bool(progress.get("dollmaker_defeated",false)):
+        progress["dollmaker_defeated"] = true
+        player.apply_toybox_reward()
+    PROGRESS.save_progress(progress)
+
+func _replay_dollmaker() -> void:
+    if _boss_in_fight or not bool(progress.get("dollmaker_defeated",false)):
+        return
+    _boss_replay = true
+    _spawn_dollmaker()
+    boss_ui.reset_presentation()
+    player.global_position = Vector2(2270,490)
 
 func _ensure_input_actions() -> void:
     for action in [&"morph", &"attack", &"super", &"pause", &"restart"]:
@@ -133,6 +192,16 @@ func _process(_delta: float) -> void:
         _update_clockwork_transport(_delta)
         if _preview_overlay != null:
             return
+    _dollmaker_victory_notice = maxf(0.0,_dollmaker_victory_notice-_delta)
+    var replay_key: bool = Input.is_key_pressed(KEY_B)
+    if not _boss_in_fight and replay_key and not _boss_replay_pressed and player.global_position.x >= 2110.0:
+        _replay_dollmaker()
+    _boss_replay_pressed = replay_key
+    if is_instance_valid(dollmaker) and _boss_in_fight and not _boss_intro and player.global_position.x >= 2120.0:
+        _boss_intro = true
+        boss_ui.start_intro()
+    if is_instance_valid(dollmaker) and _boss_in_fight and _boss_intro:
+        boss_ui.set_boss_health(dollmaker.health, dollmaker.max_health)
     if player.windup_unlocked and not _saved_windup:
         _saved_windup = true
         if not bool(progress.get("windup",false)):
@@ -154,7 +223,7 @@ func _process(_delta: float) -> void:
         _ability_label.text = "TOY TANTRUM - L SUPER / SPRING LEAP"
     else:
         _ability_label.text = "FIND THE GLOWING WIND-UP KEY"
-    clockwork_gate.enabled = get_tree().get_nodes_in_group("enemy").is_empty()
+    clockwork_gate.enabled = bool(progress.get("dollmaker_defeated",false)) and not _boss_in_fight
     var nearby := player.global_position.distance_to(Vector2(2580,479)) < 120.0
     var key_now := Input.is_key_pressed(KEY_E)
     if nearby and clockwork_gate.enabled and key_now and not _gate_key_held and not _gate_transporting and _preview_overlay == null:
@@ -162,10 +231,14 @@ func _process(_delta: float) -> void:
     _gate_key_held = key_now
     if _preview_overlay != null:
         _return_label.text = "WORLD II COMPLETE - WORLD III: THE OCEAN ABOVE (COMING LATER)"
+    elif _dollmaker_victory_notice > 0.0:
+        _return_label.text = "THE DOLLMAKER FALLS! +15 PERMANENT MAX HEALTH - GATE UNLOCKED!"
     elif clockwork_gate.enabled:
-        _return_label.text = "CLOCKWORK GATE OPEN - FAR RIGHT: E ENTER / T RETURN"
+        _return_label.text = "CLOCKWORK GATE OPEN / E ENTER / B REPLAY DOLLMAKER / T RETURN"
+    elif _boss_in_fight and player.global_position.x > 2040.0:
+        _return_label.text = "THE DOLLMAKER / J ATTACK, L SUPER - DODGE PUPPET STRINGS!"
     else:
-        _return_label.text = "CLOCKWORK GATE LOCKED - DEFEAT ALL TOYBOX ENEMIES / T RETURN"
+        _return_label.text = "CLOCKWORK GATE LOCKED - DEFEAT THE DOLLMAKER / T RETURN"
     if Input.is_key_pressed(KEY_T) and not _back_requested and not _gate_transporting and _preview_overlay == null:
         _back_requested = true
         get_tree().call_deferred("change_scene_to_file","res://main.tscn")
