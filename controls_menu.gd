@@ -8,6 +8,7 @@ const DEFAULT_KEYS := [KEY_A, KEY_D, KEY_SPACE, KEY_J, KEY_K, KEY_L, KEY_R]
 var _key_buttons: Dictionary = {}
 var _waiting_action: String = ""
 var _message: Label
+var _summary: Label
 var _menu_panel: PanelContainer
 
 func _ready() -> void:
@@ -35,6 +36,13 @@ static func _replace_keyboard_binding(action: StringName, key: int) -> void:
     var binding := InputEventKey.new()
     binding.physical_keycode = key
     InputMap.action_add_event(action, binding)
+    # The original jump layout includes both Space and W. Restore both
+    # when the primary jump binding is Space; remapping to another key
+    # intentionally removes the old Space/W keys.
+    if action == &"ui_up" and key == KEY_SPACE:
+        var secondary := InputEventKey.new()
+        secondary.physical_keycode = KEY_W
+        InputMap.action_add_event(action, secondary)
 
 func open_menu() -> void:
     _waiting_action = ""
@@ -72,11 +80,16 @@ func _input(event: InputEvent) -> void:
         if action != _waiting_action and _key_for_action(action) == key:
             _message.text = "That key is already assigned to %s. Choose another." % NAMES[ACTIONS.find(action)]
             return
-    _replace_keyboard_binding(StringName(_waiting_action), key)
-    _save_bindings()
+    var changed_action := _waiting_action
+    _replace_keyboard_binding(StringName(changed_action), key)
+    var save_result := _save_bindings()
     _waiting_action = ""
     _refresh()
-    _message.text = "Saved! Your new key works immediately."
+    if save_result == OK:
+        _message.text = "Saved: %s is now %s. Yellow keys are customized." % [
+            NAMES[ACTIONS.find(changed_action)],OS.get_keycode_string(key)]
+    else:
+        _message.text = "Key changed for this session, but saving failed: " + error_string(save_result)
 
 func _begin_rebind(action: String) -> void:
     _waiting_action = action
@@ -89,26 +102,50 @@ func _key_for_action(action: String) -> int:
             return (event as InputEventKey).physical_keycode
     return 0
 
-func _save_bindings() -> void:
+func _save_bindings() -> Error:
     var config := ConfigFile.new()
     for action in ACTIONS:
         config.set_value("keyboard", action, _key_for_action(action))
     var result := config.save(SETTINGS_PATH)
     if result != OK:
         push_warning("Unable to save controls: " + error_string(result))
+    return result
 
 func _reset_defaults() -> void:
+    var change_list: Array[String] = []
     for i in range(ACTIONS.size()):
+        var existing := _key_for_action(ACTIONS[i])
+        if existing != DEFAULT_KEYS[i]:
+            change_list.append("%s: %s -> %s" % [
+                NAMES[i],OS.get_keycode_string(existing),OS.get_keycode_string(DEFAULT_KEYS[i])])
         _replace_keyboard_binding(StringName(ACTIONS[i]), DEFAULT_KEYS[i])
-    _save_bindings()
+    var save_result := _save_bindings()
     _waiting_action = ""
     _refresh()
-    _message.text = "Original keyboard controls restored and saved."
+    if save_result != OK:
+        _message.text = "Defaults active for this session, but saving failed: " + error_string(save_result)
+    elif change_list.is_empty():
+        _message.text = "Already at defaults. No changes needed. W and Space both jump."
+    else:
+        _message.text = "Restored and saved %d default key(s): %s" % [
+            change_list.size(),", ".join(change_list)]
 
 func _refresh() -> void:
-    for action in ACTIONS:
+    var custom_count := 0
+    for i in range(ACTIONS.size()):
+        var action: String = ACTIONS[i]
         var button: Button = _key_buttons[action]
-        button.text = "PRESS KEY..." if action == _waiting_action else OS.get_keycode_string(_key_for_action(action))
+        var key := _key_for_action(action)
+        var is_default: bool = key == DEFAULT_KEYS[i]
+        if not is_default:
+            custom_count += 1
+        button.text = "PRESS KEY..." if action == _waiting_action else (
+            "%s  [default]" % OS.get_keycode_string(key) if is_default else
+            "%s  [changed]" % OS.get_keycode_string(key))
+        button.add_theme_color_override("font_color", Color("c5ffd4") if is_default else Color("ffe29a"))
+    if _summary != null:
+        _summary.text = "All 7 keys use defaults (W + Space jump)" if custom_count == 0 else (
+            "%d customized key(s) highlighted in yellow" % custom_count)
 
 func _build_menu() -> void:
     var shade := ColorRect.new()
@@ -117,8 +154,8 @@ func _build_menu() -> void:
     shade.mouse_filter = Control.MOUSE_FILTER_STOP
     add_child(shade)
     _menu_panel = PanelContainer.new()
-    _menu_panel.position = Vector2(315, 44)
-    _menu_panel.custom_minimum_size = Vector2(520, 545)
+    _menu_panel.position = Vector2(315, 29)
+    _menu_panel.custom_minimum_size = Vector2(520, 583)
     var style := StyleBoxFlat.new()
     style.bg_color = Color("1c1d30")
     style.border_color = Color("b9c6d9")
@@ -135,10 +172,11 @@ func _build_menu() -> void:
     title.add_theme_font_size_override("font_size", 23)
     title.add_theme_color_override("font_color", Color("e8ebff"))
     stack.add_child(title)
-    var intro := Label.new()
-    intro.text = "Click a key to change it. Gamepads keep their original controls."
-    intro.add_theme_font_size_override("font_size", 13)
-    stack.add_child(intro)
+    _summary = Label.new()
+    _summary.text = "Click a key to change it. Gamepads are unchanged."
+    _summary.add_theme_font_size_override("font_size", 13)
+    _summary.add_theme_color_override("font_color", Color("c5ffd4"))
+    stack.add_child(_summary)
     for i in range(ACTIONS.size()):
         var row := HBoxContainer.new()
         row.add_theme_constant_override("separation", 12)
@@ -149,12 +187,12 @@ func _build_menu() -> void:
         name.add_theme_font_size_override("font_size", 16)
         row.add_child(name)
         var button := Button.new()
-        button.custom_minimum_size = Vector2(155, 35)
+        button.custom_minimum_size = Vector2(170, 35)
         button.pressed.connect(_begin_rebind.bind(ACTIONS[i]))
         row.add_child(button)
         _key_buttons[ACTIONS[i]] = button
     _message = Label.new()
-    _message.custom_minimum_size = Vector2(455, 46)
+    _message.custom_minimum_size = Vector2(455, 78)
     _message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     _message.add_theme_color_override("font_color", Color("f6d39d"))
     stack.add_child(_message)

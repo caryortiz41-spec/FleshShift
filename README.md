@@ -180,3 +180,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Green light flickers gently across the tops of the floating water pockets.
 - The aurora glows brighter when the **Skywhale breaches** and during its cinematic introduction; brightness returns to normal after boss defeat. The original background sea monsters remain visible.
 - Rendering and existing 16 aquatic foes were verified headlessly. This is the first art pass; additional scene-specific polish remains in the Later List.
+
+## v1.8 — Keybinding reset clarity
+- The pause-menu controls list now labels each key as **[default]** (green) or **[changed]** (yellow), with a live count of customized bindings.
+- **Restore defaults** really restores the standard keyboard mapping (A/D movement, W **and** Space jump/swim upward, J attack, K morph, L super, R restart), updates the display immediately and saves it to the local controls file.
+- The confirmation reports which key assignments changed, e.g. "Attack: H -> J." Pressing Restore defaults again clearly says the controls are **already at defaults**, instead of implying another change.
+- Failed disk saves report an error instead of falsely claiming success. Gamepad bindings remain untouched.
+- The feedback text area was enlarged so the actual changes are readable.
+- A headless menu test changed Attack to H, confirmed visible custom highlighting, restored J plus both jump keys, verified the saved config, and verified the already-default message. Existing user controls config was backed up and restored during testing.
