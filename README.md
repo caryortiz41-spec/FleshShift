@@ -299,3 +299,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The heartbeat gradually strengthens on approach to the Heart Regent, and surrounding veins flare briefly when the player changes morphs. Platform edges and enemy attacks remain legible against the darker, low-opacity layers.
 - Everything is original procedural 2D drawing behind gameplay: no new collision, hazards, save data, assets or paid dependencies.
 - Verified the near-boss heartbeat response, the morph reaction and its fade, pulse clock, unchanged platform coordinates and successful startup of all six scenes. Visible playtesting is recommended for final contrast and pacing.
+
+## v4.4 — Heart Regent heartbeat climax
+- The Living World's low-frequency double-heartbeat now grows brighter and noticeably faster during the Heart Regent's scripted entrance.
+- The triggering organ swells with a crimson backlight and expanding vascular shockwave behind combat, then the effect gradually fades back to ordinary stage ambience. The appearance is still readable and non-colliding.
+- The boss arrival replays the same environmental surge on the existing B replay route; no mechanics, save data, platforms or attack timings have changed.
+- Automated tests verified triggering, gradual decay, exit from entrance intensity, title sequencing and existing collision terrain; all six scenes still launch without reported errors. Visual playtest recommended to fine-tune impact and contrast.

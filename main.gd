@@ -261,6 +261,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 2350.0:
 		_boss_intro_started = true
 		_heart_entrance_impacted=false
+		scenery.begin_heart_regent_entrance()
 		boss.begin_entrance()
 	if is_instance_valid(boss) and _boss_intro_started:
 		if boss.entrance_playing:
@@ -280,6 +281,8 @@ func _process(delta: float) -> void:
 	# Nearby heart tissue throbs harder as the Regent's arena approaches.
 	var presence: float=clampf((player.global_position.x-2050.0)/660.0,0.0,1.0)
 	scenery.set_boss_presence(presence)
+	scenery.set_boss_intro_intensity(
+		1.0 if is_instance_valid(boss) and boss.entrance_playing else 0.0)
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
 	form_label.text = "FLESHSHIFT      /      " + form.to_upper()

@@ -18,6 +18,17 @@ var _boss_presence: float = 0.0
 var _morph_response: float = 0.0
 var _beat_clock: float = 0.0
 var _heartbeat: float = 0.0
+var _encounter_surge: float = 0.0
+var _boss_intro_intensity: float = 0.0
+var _encounter_shockwave: float = 0.0
+
+func begin_heart_regent_entrance() -> void:
+    # Visual-only response to the Regent tearing free of the host.
+    _encounter_surge=1.0
+    _encounter_shockwave=1.0
+
+func set_boss_intro_intensity(value: float) -> void:
+    _boss_intro_intensity=clampf(value,0.0,1.0)
 
 func set_boss_presence(value: float) -> void:
     _boss_presence = clampf(value,0.0,1.0)
@@ -36,7 +47,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     _t += delta
-    _beat_clock += delta * (1.5 + _boss_presence*.95)
+    _beat_clock += delta * (1.5 + _boss_presence*.95 + _boss_intro_intensity*1.5)
+    _encounter_surge=maxf(0.0,_encounter_surge-delta*.34)
+    _encounter_shockwave=maxf(0.0,_encounter_shockwave-delta*.44)
     # Double heartbeat: quick contraction, second lighter beat, then rest.
     var phase: float=fposmod(_beat_clock,TAU)
     var first: float=exp(-pow((phase-1.05)/.22,2))
@@ -84,7 +97,10 @@ func _draw() -> void:
             draw_arc(Vector2(x,y),diameter*.6+rib*14.0,
                 PI*.16,PI*.9,34,Color(.62,.32,.44,.13),3,true)
     # Heartbeat lighting propagates in staggered rings down deep vessel paths.
-    var power:float=clampf(_heartbeat*.56+_morph_response*.38+_boss_presence*.12,0,1)
+    var power:float=clampf(
+        _heartbeat*(.46+_boss_presence*.24+_boss_intro_intensity*.30)
+        +_morph_response*.38+_boss_presence*.12
+        +_encounter_surge*.19,0,1)
     if power>.02:
         for vessel in range(8):
             var center:=Vector2(140.0+vessel*370.0,115.0+sin(float(vessel)*1.7)*52)
@@ -97,6 +113,26 @@ func _draw() -> void:
             if vessel<7:
                 var next:=center+Vector2(320,sin(float(vessel+1)*1.7)*48)
                 draw_line(center,next,Color(.77,.27,.45,.075+.10*alpha),9,true)
+    # The host organism flashes through its *background only* while the
+    # Regent rises. No screen-covering flash or foreground hitbox changes.
+    if _encounter_surge>.01:
+        var focus:=Vector2(2725,160)
+        var strength:float=_encounter_surge*(.55+.45*_heartbeat)
+        draw_circle(focus,245.0+25.0*sin(_t*6.0),
+            Color(.85,.17,.36,.095*strength))
+        draw_circle(focus,136.0,Color(1,.39,.55,.065*strength))
+        for i in range(7):
+            var angle:float=PI*.17+float(i)*PI*.10
+            var r:float=60+float(i%3)*36
+            var origin:=focus+Vector2.from_angle(angle)*r
+            var tip:=focus+Vector2.from_angle(angle)*(r+120)
+            draw_line(origin,tip,Color(.97,.33,.48,.21*strength),7,true)
+    if _encounter_shockwave>.01:
+        var progress:float=1.0-_encounter_shockwave
+        for ring in range(3):
+            draw_arc(Vector2(2725,170),75.0+progress*250+ring*48.0,
+                PI*.14,PI*1.86,58,
+                Color(1,.54,.67,.29*_encounter_shockwave),4,true)
     for i in range(125):
         var px := float((i * 1739 + 117) % int(WORLD_WIDTH))
         var py := float((i * 619 + 83) % 610) - 100.0

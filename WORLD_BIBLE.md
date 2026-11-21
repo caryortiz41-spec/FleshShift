@@ -106,3 +106,6 @@ When the hero shakes off the ink beast's vomit, several large droplets fly onto 
 
 ## v4.3 — Living World breathing-organ ambience
 The first world is the interior of an immense living organism. Distant translucent membranes flex at different rates, huge organ shadows slowly drift behind rib arcs, bio-cells pass through the air, and a double-heartbeat lights deep vascular rings. Veins brighten briefly when forms change and beat more intensely near the Heart Regent. This pass is background-only; the combat plane remains visually readable and unchanged.
+
+## v4.4 — The Heart Regent intensifies the Living World
+The double heartbeat is an environmental cue, not just scenery. Approaching the boss heightens vascular activity, and the Regent's entrance produces a strong crimson internal glow and a broad, fading shockwave behind the arena. The accelerated pulse settles as the chrome title docks, leaving enemy telegraphs and movement readable.
