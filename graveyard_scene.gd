@@ -103,6 +103,8 @@ func _ready() -> void:
         player.restore_glutton()
     if bool(progress.get("bone",false)):
         player.restore_bone()
+    if bool(progress.get("molten",false)):
+        player.restore_molten()
         _unlock_saved=true
     else:
         var pickup:=Node2D.new()
@@ -339,7 +341,7 @@ func _show_end() -> void:
     txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
-    txt.text="WORLD X COMPLETE\nTHE WALKING GRAVEYARD\n\nTHE BONE CATHEDRAL HAS FALLEN\n\nWORLD XI: FORGE OF GODS (COMING LATER)\n\nENTER / ESC: RETURN TO THE SUGAR APOCALYPSE"
+    txt.text="WORLD X COMPLETE\nTHE WALKING GRAVEYARD\n\nTHE BONE CATHEDRAL HAS FALLEN\n\nWORLD XI: FORGE OF GODS AWAITS\n\nENTER: WORLD XI / ESC: RETURN TO THE SUGAR APOCALYPSE"
     shade.add_child(txt)
     get_tree().paused=true
 
@@ -349,7 +351,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused=false
-        var next_scene := "res://sugar.tscn"
+        var next_scene := "res://sugar.tscn" if event.keycode==KEY_ESCAPE else "res://forge.tscn"
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:

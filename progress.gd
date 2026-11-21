@@ -4,7 +4,7 @@ const SAVE_PATH := "user://metamorph_progress.cfg"
 const SAVE_VERSION := 1
 
 static func load_progress() -> Dictionary:
-	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0, "skywhale_defeated": false, "leviathan": false, "spore": false, "spore_checkpoint": 0, "spore_queen_defeated": false, "gravity": false, "gravity_checkpoint": 0, "inverted_monarch_defeated": false, "ink": false, "library_checkpoint": 0, "unwritten_author_defeated": false, "library_secret_found": false, "chrono": false, "clockwork_checkpoint": 0, "last_clockkeeper_defeated": false, "mirror": false, "mirror_checkpoint": 0, "other_self_defeated": false, "glutton": false, "sugar_checkpoint": 0, "confectioner_defeated": false, "bone": false, "graveyard_checkpoint": 0, "bone_cathedral_defeated": false}
+	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0, "skywhale_defeated": false, "leviathan": false, "spore": false, "spore_checkpoint": 0, "spore_queen_defeated": false, "gravity": false, "gravity_checkpoint": 0, "inverted_monarch_defeated": false, "ink": false, "library_checkpoint": 0, "unwritten_author_defeated": false, "library_secret_found": false, "chrono": false, "clockwork_checkpoint": 0, "last_clockkeeper_defeated": false, "mirror": false, "mirror_checkpoint": 0, "other_self_defeated": false, "glutton": false, "sugar_checkpoint": 0, "confectioner_defeated": false, "bone": false, "graveyard_checkpoint": 0, "bone_cathedral_defeated": false, "molten": false, "forge_checkpoint": 0, "first_smith_defeated": false}
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return data
@@ -42,6 +42,9 @@ static func load_progress() -> Dictionary:
 	data["bone"] = bool(config.get_value("save", "bone", false))
 	data["graveyard_checkpoint"] = clampi(int(config.get_value("save", "graveyard_checkpoint", 0)),0,2)
 	data["bone_cathedral_defeated"] = bool(config.get_value("save", "bone_cathedral_defeated", false))
+	data["molten"] = bool(config.get_value("save", "molten", false))
+	data["forge_checkpoint"] = clampi(int(config.get_value("save", "forge_checkpoint", 0)),0,2)
+	data["first_smith_defeated"] = bool(config.get_value("save", "first_smith_defeated", false))
 	return data
 
 static func save_progress(data: Dictionary) -> Error:
@@ -79,4 +82,7 @@ static func save_progress(data: Dictionary) -> Error:
 	config.set_value("save", "bone", bool(data.get("bone", false)))
 	config.set_value("save", "graveyard_checkpoint", clampi(int(data.get("graveyard_checkpoint", 0)),0,2))
 	config.set_value("save", "bone_cathedral_defeated", bool(data.get("bone_cathedral_defeated", false)))
+	config.set_value("save", "molten", bool(data.get("molten", false)))
+	config.set_value("save", "forge_checkpoint", clampi(int(data.get("forge_checkpoint", 0)),0,2))
+	config.set_value("save", "first_smith_defeated", bool(data.get("first_smith_defeated", false)))
 	return config.save(SAVE_PATH)

@@ -53,12 +53,12 @@ static func install_hero_shortcuts() -> void:
     dodge_key.physical_keycode=KEY_SHIFT
     if not InputMap.action_has_event(&"dodge",dodge_key):
         InputMap.action_add_event(&"dodge",dodge_key)
-    for i in range(14):
+    for i in range(15):
         var action := StringName("hero_%d" % (i+1))
         if not InputMap.has_action(action):
             InputMap.add_action(action)
-        for key in [KEY_V if i==13 else (KEY_H if i==12 else (KEY_G if i==11 else (KEY_F if i==10 else (KEY_0 if i==9 else KEY_1+i)))),
-                    KEY_V if i==13 else (KEY_H if i==12 else (KEY_G if i==11 else (KEY_F if i==10 else (KEY_KP_0 if i==9 else KEY_KP_1+i))))]:
+        for key in [KEY_N if i==14 else (KEY_V if i==13 else (KEY_H if i==12 else (KEY_G if i==11 else (KEY_F if i==10 else (KEY_0 if i==9 else KEY_1+i))))),
+                    KEY_N if i==14 else (KEY_V if i==13 else (KEY_H if i==12 else (KEY_G if i==11 else (KEY_F if i==10 else (KEY_KP_0 if i==9 else KEY_KP_1+i)))))]:
             var event := InputEventKey.new()
             event.physical_keycode=key
             if not InputMap.action_has_event(action,event):
@@ -69,7 +69,7 @@ func open_menu() -> void:
     _refresh()
     visible = true
     get_tree().paused = true
-    _message.text = "1-9/0/F/G/H/V switch heroes; K cycles; Human uses Shift to dodge. ESC closes."
+    _message.text = "1-9/0/F/G/H/V/N switch heroes; K cycles; Human uses Shift to dodge. ESC closes."
 
 func close_menu() -> void:
     _waiting_action = ""
@@ -205,7 +205,7 @@ func _build_menu() -> void:
     _summary.add_theme_color_override("font_color", Color("c5ffd4"))
     stack.add_child(_summary)
     var hero_legend := Label.new()
-    hero_legend.text = "1 Human (Shift dodge)    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan    9 Gravity Beast    0 Ink Demon    F Chrono Phantom    G Mirror Wraith    H Glutton Beast    V Bone Colossus"
+    hero_legend.text = "1 Human (Shift dodge)    2 Wolf    3 Golem    4 Phoenix\n5 Parasite    6 Wind-Up    7 Leviathan    8 Spore Titan    9 Gravity Beast    0 Ink Demon    F Chrono Phantom    G Mirror Wraith    H Glutton Beast    V Bone Colossus    N Molten Juggernaut"
     hero_legend.add_theme_font_size_override("font_size",13)
     hero_legend.add_theme_color_override("font_color",Color("bcebd0"))
     stack.add_child(hero_legend)

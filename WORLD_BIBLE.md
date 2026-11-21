@@ -146,3 +146,6 @@ The player crosses a dark graveyard supported by enormous walking skeletons whos
 
 ## v8.1 — Cupcake Chompers must be feared
 World IX's rarer Cupcake Chomper is now an **instant-defeat enemy**. Unlike its nearby exploding gumdrop cousins, the cupcake's successful directional lunge swallows a hero at any health level and in any morph, overriding the usual Last Stand rescue. Its readable CHOMP! tell remains nearly one second long; dodge frames and temporary invulnerability protect the player. The full gulp-and-spit sugar-pile defeat gag remains the reward for failing to react. There is no permanent progress loss after the normal checkpoint respawn.
+
+## v9.0 — World XI: The Forge of Gods
+World XI's celestial forge glows with furnaces, gigantic chained crucibles and rising embers. Molten Sentries mark where the hero was standing before raining heated metal on that spot. The Molten Core awards the hulking obsidian-and-lava Molten Juggernaut and radial **Starfall** super. Its boss, the **First Smith**, descends from the divine foundry and enters a two-phase fight after the familiar chrome boss reveal; its giant hammer marks its landing for an avoidable Star Hammer smash. World XII, The End of Everything, is teased on completion.

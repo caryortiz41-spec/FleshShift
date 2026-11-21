@@ -392,3 +392,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The existing 0.95-second directional warning still provides a fair chance to jump, move away, or dodge. Current invulnerability frames and protected transitions remain effective, so the bite never defeats the player while already invulnerable.
 - A successful bite plays the full shrinking swallow, satisfied **GULP!**, **PTOOEY!**, and sparkling sugar-pile spit-out sequence; then the normal checkpoint respawn restores health and leaves previously unlocked forms/progress intact.
 - Tests cover full-health instant defeat, morph/Last Stand bypass, invulnerability protection, missed lunges and post-animation respawn. No new save fields or content dependencies.
+
+## v9.0 — World XI: The Forge of Gods (first playable build)
+- The eleventh playable world features an enormous cosmic foundry with chained crucibles, incandescent furnace windows, obsidian platforms and drifting sparks.
+- Twelve Molten Sentries telegraph fiery strikes at a fixed position, allowing the player to escape the warning circle before it fires.
+- The Molten Core unlocks **Molten Juggernaut**, selectable on **N**. Its **Starfall** super blasts a wide radius with incandescent meteors.
+- The boss, **The First Smith**, descends from the forge's upper machinery before its chrome title. A giant smithing hammer and molten armor form its silhouette; phase two splits the hammer with visible hot fissures. **Star Hammer** locks onto a marked place and can be dodged.
+- World X now leads to World XI on ENTER and retains ESC to Sugar Apocalypse. World XI previews the planned World XII: The End of Everything; ESC or ENTER returns to the Walking Graveyard.
+- Save keys `molten`, `forge_checkpoint`, and `first_smith_defeated` are optional and compatible with previous saves. Existing cupcake instant-defeat and secret Thirteenth Floor content are unchanged.
+- Headless gameplay tests verified twelve enemies, the N shortcut, the Molten Core unlock, enemy strike escape, Smith entrance/title sequence, Star Hammer dodge, second phase and victory save. The user's current save was backed up and restored after testing. Visual playtest is still recommended.

@@ -108,6 +108,8 @@ func _ready() -> void:
         player.restore_glutton()
     if bool(progress.get("bone",false)):
         player.restore_bone()
+    if bool(progress.get("molten",false)):
+        player.restore_molten()
         _unlock_saved = true
     else:
         var pickup := Node2D.new()
