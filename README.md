@@ -202,3 +202,6 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 ## v1.11 — User-referenced Lime Bomb art
 - Adjusted the Lime Bomb's hand-drawn procedural fruit to match the supplied reference: an upright slightly asymmetrical pear/egg-shaped bright lime with green mottling, dark green curved lower-right shading, short brown stem and a prominent broad green leaf angled right.
 - Maintains readable "LIME BOMB!" label, random flight, catch detection, once-per-stage limit, and unchanged lime-juice detonation.
+
+## v1.12 — Smaller Lime Bomb visual
+- Reduced the illustrated lime, stem and leaf to 82% of their previous dimensions. Flying behavior, catch radius and lime-juice explosion are unchanged.
