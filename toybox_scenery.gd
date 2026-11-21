@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/toybox_backdrop.png")
 ## Prototype procedural art: a colossal haunted nursery.
 const FLOOR_RECTS = [
     Rect2(0,530,690,160), Rect2(780,530,740,160),
@@ -45,10 +46,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    draw_rect(Rect2(0,-210,2700,980),Color("131525"))
-    for i in range(22):
-        var t := float(i)/22.0
-        draw_rect(Rect2(0,-210 + i*46,2700,47),Color("24213a").lerp(Color("64435a"),t))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-210))
     # Giant dusty nursery wallpaper with glowing stitched seams.
     for x in range(0,2700,190):
         draw_line(Vector2(x,-160),Vector2(x,530),Color("815a6a"),4)

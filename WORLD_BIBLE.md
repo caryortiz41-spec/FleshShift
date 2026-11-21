@@ -235,3 +235,6 @@ The first cohesive title illustration features a multi-formed Chimera emerging f
 
 ## v12.7 — Living World environment painting
 The first world now has its own original illustrated landscape beneath the animated scene. It should feel like crossing a ruined organism under blood eclipses: skeletal towers, stretched membrane silhouettes, receding fungal ridges and thin layers of magenta mist. Maintain strict distinction between richly painted non-colliding background and the brighter edges of dangerous solid platforms; avoid hiding checkpoint activations, telegraphs or the player. Subsequent background art can follow this model while respecting each world's unique palette and traversal.
+
+## v12.8 — Toybox and Ocean painted backgrounds
+Toybox's abandoned playroom is now a grand ruined nursery of crooked shelving, giant eyes, doll strings and dusty theatrical drapery. The foreground remains deceptively playful while background scale implies a child's world built for enormous, sinister caretakers. Ocean takes the opposite spatial approach: a tall inverted sea with dim ancient towers, deep teal light shafts, receding ruins and distant, near-silent leviathan silhouettes. Painted backgrounds stay below the moving train, sea creatures, platforms, attacks and UI; no decorative feature can interrupt navigation or collision readability.

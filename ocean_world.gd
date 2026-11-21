@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/ocean_backdrop.png")
 ## World III: a surreal vertical ocean at the ceiling of the sky.
 const WIDTH := 1280.0
 const TOP := -3200.0
@@ -109,12 +110,7 @@ func _spawn_monster() -> void:
     monster_active = true
 
 func _draw() -> void:
-    draw_rect(Rect2(0,TOP,WIDTH,BOTTOM-TOP+300),Color("051525"))
-    # Deepening sky as the climb approaches the inverted ocean.
-    for i in range(28):
-        var yy := TOP+float(i)*140.0
-        var depth := float(i)/27.0
-        draw_rect(Rect2(0,yy,WIDTH,142),Color("092e46").lerp(Color("163c50"),depth))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,TOP))
     # Moving aurora layers sit behind the ruins and passing sea giants.
     _draw_aurora()
     for i in range(64):

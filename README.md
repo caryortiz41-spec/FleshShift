@@ -624,3 +624,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Existing animated scenery, ribs, heartbeat effects, platforms, enemies, hazards, checkpoints, boss telegraphs and on-screen controls continue drawing above the illustrated backdrop. This is an environmental-art improvement, not a collision, progress or balance rewrite.
 - Source image reproducibly generated on Genesis with Pillow via tools/generate_living_world_art.py; no purchased or downloaded art assets.
 - Added tests/living_art_audit.gd verifying painting dimensions, draw order and preserved platform bounds; visual smoke tests still capture all twelve worlds.
+
+## v12.8 — Original illustrated Toybox and Ocean backgrounds
+- World II Toybox now imports a 2700x980 original haunted-nursery illustration behind its animated clocks, toys, ghost train, platforms and warnings. It adds skewed painted shelves, patterned wallpaper, puppet strings, looming nursery arches, dusty curtains and abandoned toy silhouettes. Existing gameplay drawings remain on top.
+- World III Ocean now imports a full-height 1280x4080 illustrated abyss under its moving auroras, inverted ocean pockets, waterfalls, atmospheric sea monsters and navigation ledges. It adds shafts of deep teal light, layered distant ruins, underwater cliffs, silhouettes of distant marine life and bioluminescent particles.
+- Both images were generated locally with Pillow from tools/generate_toybox_ocean_art.py, with no downloaded artwork or paid services. No existing level geometry, collision, progress, enemy attacks or timers were changed.
+- Added tests/painted_worlds_audit.gd to validate imported texture sizes, scene composition behind gameplay and unchanged level/platform bounds. The original visual smoke test continues to render all twelve stages.
