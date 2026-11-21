@@ -34,6 +34,7 @@ var _had_boss: bool = false
 var _save_notice: float = 0.0
 var _checkpoint_notice: float = 0.0
 var _evolution_notice: float = 0.0
+var evolution_banner: Label
 var _previous_parasite_stage: int = 1
 
 func _ready() -> void:
@@ -72,11 +73,33 @@ func _ready() -> void:
 	controls_menu = Control.new()
 	controls_menu.set_script(CONTROLS_MENU_SCRIPT)
 	ui.add_child(controls_menu)
+	# The evolution reveal sits above play but below the pause menu.
+	var reveal_layer := CanvasLayer.new()
+	reveal_layer.layer = 15
+	add_child(reveal_layer)
+	evolution_banner = Label.new()
+	evolution_banner.position = Vector2(260, 210)
+	evolution_banner.size = Vector2(650, 175)
+	evolution_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	evolution_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	evolution_banner.add_theme_font_size_override("font_size", 43)
+	evolution_banner.add_theme_color_override("font_color", Color("e5ff8d"))
+	evolution_banner.add_theme_color_override("font_shadow_color", Color("0c1710"))
+	evolution_banner.add_theme_constant_override("shadow_offset_x", 4)
+	evolution_banner.add_theme_constant_override("shadow_offset_y", 5)
+	evolution_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reveal_layer.add_child(evolution_banner)
+	evolution_banner.visible = false
 
 func _process(delta: float) -> void:
 	_save_notice = maxf(0.0, _save_notice - delta)
 	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)
 	_evolution_notice = maxf(0.0, _evolution_notice - delta)
+	evolution_banner.visible = _evolution_notice > 0.0
+	if evolution_banner.visible:
+		evolution_banner.text = "PARASITE EVOLUTION
+%s UNLEASHED" % player.call("parasite_stage_name")
+		evolution_banner.modulate.a = minf(1.0, _evolution_notice * 1.6)
 	if Input.is_action_just_pressed("pause"):
 		controls_menu.call("open_menu")
 		return
@@ -208,6 +231,7 @@ func _on_enemy_defeated(xp: int) -> void:
 	if not bool(player.get("parasite_unlocked")):
 		return
 	player.call("add_mutation_xp", xp)
+	player.call("on_enemy_defeated")
 	var new_stage: int = int(player.get("parasite_stage"))
 	if new_stage > _previous_parasite_stage:
 		_evolution_notice = 3.0

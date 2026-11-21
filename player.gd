@@ -25,6 +25,19 @@ var parasite_unlocked: bool = false
 var parasite_xp: int = 0
 var parasite_stage: int = 1
 var evolution_flash: float = 0.0
+var _impact_time: float = 0.0
+var _shake_time: float = 0.0
+var _visual_clock: float = 0.0
+var _aftershock_time: float = 0.0
+var _aftershock_fired: bool = false
+var _mutation_slam_ready: bool = true
+
+func on_enemy_defeated() -> void:
+	# Ascension's new passive: Devour grants health on every kill.
+	if _form == 4 and parasite_stage == 3:
+		health = minf(max_health, health + 8.0)
+		_impact_time = 0.28
+
 
 func restore_parasite_evolution(xp: int) -> void:
 	parasite_xp = clampi(xp, 0, 9999)
@@ -73,6 +86,16 @@ func _physics_process(delta: float) -> void:
 	_super_time = maxf(0.0, _super_time - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
 	_hurt_time = maxf(0.0, _hurt_time - delta)
+	_impact_time = maxf(0.0, _impact_time - delta)
+	_shake_time = maxf(0.0, _shake_time - delta)
+	_visual_clock += delta
+	_aftershock_time = maxf(0.0, _aftershock_time - delta)
+	if _aftershock_time > 0.0 and _aftershock_time <= 0.33 and not _aftershock_fired:
+		_aftershock_fired = true
+		_strike(46.0, 335.0, true)
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera != null:
+		camera.offset = Vector2(sin(_visual_clock * 78.0), cos(_visual_clock * 105.0)) * (_shake_time * 8.0)
 	evolution_flash = maxf(0.0, evolution_flash - delta)
 	if Input.is_action_just_pressed("morph"):
 		_form = (_form + 1) % FORMS.size()
@@ -89,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]), delta * 2300.0)
 	if is_on_floor():
 		_extra_jump = true
+		_mutation_slam_ready = true
 	else:
 		velocity.y += 1050.0 * delta
 		if _form == 3 and Input.is_action_pressed("ui_up") and velocity.y > 70.0:
@@ -96,6 +120,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_up"):
 		if is_on_floor():
 			velocity.y = -float(JUMPS[_form])
+		elif (_form == 4 and parasite_stage >= 2 and not _extra_jump and _mutation_slam_ready):
+			# Mutation and Ascension get a third vertical jump that slams nearby enemies.
+			velocity.y = -355.0
+			_mutation_slam_ready = false
+			_strike(38.0, 100.0, true)
+			_impact_time = 0.22
 		elif (_form == 1 or _form == 4) and _extra_jump:
 			velocity.y = -float(JUMPS[_form]) * 0.82
 			_extra_jump = false
@@ -118,6 +148,10 @@ func _physics_process(delta: float) -> void:
 			4:
 				# Heartquake: an expanding omni-directional bio-shockwave.
 				_strike(115.0 + float(parasite_stage - 1) * 40.0, 245.0 + float(parasite_stage - 1) * 45.0, true)
+				if parasite_stage == 3:
+					# Ascension adds a second delayed shockwave, rewarding timing.
+					_aftershock_time = 0.6
+					_aftershock_fired = false
 	move_and_slide()
 	if health <= 0.0 or global_position.y > 850.0:
 		global_position = _spawn
@@ -131,15 +165,21 @@ func take_damage(amount: float) -> void:
 		return
 	health = maxf(0.0, health - amount * (0.55 if _form == 2 else 1.0))
 	_hurt_time = 0.8
+	_shake_time = 0.18
 	velocity.y = -185.0
 
 func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
+	var hits := 0
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if not enemy is Node2D or not enemy.has_method("take_damage"):
 			continue
 		var offset: Vector2 = enemy.global_position - global_position
 		if offset.length() <= reach and (omnidirectional or offset.x * _facing >= -12.0):
 			enemy.take_damage(amount)
+			hits += 1
+	if hits > 0:
+		_impact_time = 0.22
+		_shake_time = minf(0.28, _shake_time + 0.1 + float(hits) * 0.045)
 
 func _draw() -> void:
 	var tint: Color = TINTS[_form]
@@ -166,19 +206,40 @@ func _draw() -> void:
 			draw_rect(Rect2(2,15,10,9), tint)
 			draw_circle(Vector2(0,-3), 6, Color("e9f8b0"))
 		4:
-			# Each stage grows a larger core and additional living tendrils.
-			var core_radius := 17.0 + float(parasite_stage - 1) * 6.0
-			draw_circle(Vector2(0, -8), core_radius, tint.darkened(0.45))
-			for i in range(4 + parasite_stage * 2):
-				var a := float(i) * TAU / float(4 + parasite_stage * 2)
-				var v := Vector2.from_angle(a)
-				var tip := v * (28.0 + float(parasite_stage) * 8.0) + Vector2(0, -7)
-				draw_line(v * core_radius * 0.7 + Vector2(0, -7), tip, tint, 4.0 + parasite_stage, true)
-				draw_circle(tip, 4.0 + float(parasite_stage), tint.lightened(0.25))
-			for i in range(2 + parasite_stage):
-				draw_circle(Vector2(-14 + i * 8, -16), 3.0 + float(parasite_stage) * 0.4, Color("f5ffb0"))
+			# Three unmistakable silhouettes: larva, horned predator, crowned horror.
+			var pulse := 1.0 + sin(_visual_clock * (3.5 + parasite_stage)) * 0.05
+			var core_radius := (15.0 if parasite_stage == 1 else (24.0 if parasite_stage == 2 else 33.0)) * pulse
+			var body_color := Color("4a8c57") if parasite_stage == 1 else (Color("315d38") if parasite_stage == 2 else Color("281b46"))
+			var glow := tint if parasite_stage < 3 else Color("c3ff35")
 			if parasite_stage == 3:
-				draw_arc(Vector2(0,-8), 45.0, 0, TAU, 40, Color("dfff91"), 3.0, true)
+				# Ascension's crown of interlocking flesh-spines.
+				for i in range(7):
+					var x := float(i - 3) * 9.0
+					var crest_height := 35.0 + (3.0 - absf(float(i - 3))) * 9.0
+					draw_colored_polygon(PackedVector2Array([Vector2(x-5,-18),Vector2(x,-crest_height),Vector2(x+6,-18)]), Color("baff57"))
+			elif parasite_stage == 2:
+				for side in [-1.0,1.0]:
+					draw_colored_polygon(PackedVector2Array([Vector2(side*13,-20),Vector2(side*24,-56),Vector2(side*32,-13)]), Color("93e66f"))
+			# Long whipping organic limbs; end-stage owns the largest silhouette.
+			var limb_count := 5 if parasite_stage == 1 else (8 if parasite_stage == 2 else 12)
+			for i in range(limb_count):
+				var a := float(i) * TAU / float(limb_count) + sin(_visual_clock * 2.3 + float(i)) * 0.11
+				var v := Vector2.from_angle(a)
+				var length := (32.0 if parasite_stage == 1 else (53.0 if parasite_stage == 2 else 75.0))
+				var joint := v * length * 0.58 + Vector2(0,-8)
+				var tip := v * length + Vector2(sin(_visual_clock * 4.0 + i) * 6.0,-8)
+				draw_line(v * core_radius * 0.7 + Vector2(0,-8), joint, body_color.lightened(0.35), 8.0 if parasite_stage == 3 else 5.0, true)
+				draw_line(joint, tip, glow, 4.5 if parasite_stage == 3 else 3.5, true)
+				draw_circle(tip, 5.0 if parasite_stage == 3 else 3.5, glow)
+			draw_circle(Vector2(0,-8), core_radius + 3.0, glow.darkened(0.3))
+			draw_circle(Vector2(0,-8), core_radius, body_color)
+			for i in range(2 + parasite_stage * 2):
+				var column := float(i) - float(1 + parasite_stage)
+				var eye_pos := Vector2(column * 7.0, -12 + sin(column * 2.0) * 7.0)
+				draw_circle(eye_pos, 3.3 + float(parasite_stage) * 0.4, Color("eeff96"))
+				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
+			if parasite_stage == 3:
+				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -192,6 +253,15 @@ func _draw() -> void:
 	if _morph_time > 0.0:
 		draw_arc(Vector2.ZERO, 35.0 + (0.4 - _morph_time) * 75.0, 0.0, TAU, 36, Color(tint, _morph_time / 0.4), 5.0, true)
 	_draw_combat_fx(tint)
+	if _impact_time > 0.0:
+		var strength := _impact_time / 0.28
+		for i in range(6):
+			var angle := TAU * float(i)/6.0
+			var direction := Vector2.from_angle(angle)
+			draw_line(direction * 20.0, direction * (32.0 + 20.0 * (1.0 - strength)), Color(1.0,0.97,0.68,strength), 3.0, true)
+	if _form == 4 and _aftershock_time > 0.0:
+		var wave := 1.0 - _aftershock_time/0.6
+		draw_arc(Vector2.ZERO, 90.0 + wave * 260.0, 0.0, TAU, 60, Color(0.61,1.0,0.28,0.7*(1.0-wave)), 9.0, true)
 	if _form == 4 and evolution_flash > 0.0:
 		for ring in range(3):
 			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)

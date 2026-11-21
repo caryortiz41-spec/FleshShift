@@ -44,3 +44,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Later stages change the Parasite's shape, color accents, tendril count, eye count, melee damage and reach, and Heartquake radius and damage. A green evolution flash and temporary message appear when a new stage is earned.
 - Current stage and XP are visible in the HUD while Parasite is selected. Progress is saved alongside existing checkpoint/unlock data using the same save file.
 - This is the first evolution vertical-slice prototype; it does not yet add new levels or final art.
+
+## v0.6 spectacular evolution prototype
+- Parasite has visibly distinct silhouettes: Awakening larva, horned Mutation predator, and Ascension with a crown of spines, enlarged body, and twelve animated tendrils.
+- Unlocking stage 2 or 3 triggers a large three-second evolution announcement with green pulse effects.
+- Mutation and Ascension gain a third aerial jump: press Jump again after the ordinary double jump for a close-range upward strike (once per landing).
+- Ascension's Heartquake has a delayed second area wave, and its Devour passive restores 8 health on every enemy kill while Parasite is selected.
+- Attacks that connect display impact sparks and camera shake. Player damage also triggers a brief camera shake.
+- Existing saves, controls, and world progression are preserved. Evolution announcements only trigger on newly reached stages, not when loading a saved stage.
