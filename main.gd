@@ -2,6 +2,7 @@ extends Node2D
 
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
+const BOSS_SCRIPT = preload("res://boss.gd")
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
 	Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_spawn_player()
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
 		_spawn_enemy(Vector2(x, 490))
+	_spawn_boss(Vector2(2725, 467))
 	_make_hud()
 
 func _process(_delta: float) -> void:
@@ -48,7 +50,9 @@ func _process(_delta: float) -> void:
 	if hp <= 0.0:
 		status_label.text = "FALLEN  /  Press R to restart"
 	elif remaining == 0:
-		status_label.text = "ARENA CLEARED  /  All hostile spirits defeated"
+		status_label.text = "ARENA CLEARED  /  THE HEART REGENT DEFEATED"
+	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
+		status_label.text = "BOSS: THE HEART REGENT  /  Watch for the red slam warning"
 	else:
 		var progress: String = "SUPER READY" if energy >= 100.0 else "Super recharging..."
 		if form == "Human":
@@ -94,6 +98,13 @@ func _spawn_enemy(pos: Vector2) -> void:
 	enemy.position = pos
 	enemy.add_to_group("enemy")
 	add_child(enemy)
+
+func _spawn_boss(pos: Vector2) -> void:
+	var boss := CharacterBody2D.new()
+	boss.name = "HeartRegent"
+	boss.set_script(BOSS_SCRIPT)
+	boss.position = pos
+	add_child(boss)
 
 func _register_controls() -> void:
 	for action in [&"attack", &"morph", &"super", &"restart"]:
