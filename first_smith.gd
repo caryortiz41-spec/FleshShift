@@ -29,6 +29,11 @@ var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var marked:=Vector2.ZERO
+# In the underforge, the Smith stalks and withdraws while lining up strikes.
+const UNDERFORGE_MIN_X:=3220.0
+const UNDERFORGE_MAX_X:=3790.0
+var stride_clock:=0.0
+var stride_direction:float=1.0
 func _ready()->void:
     _home=position
     visible=false
@@ -77,6 +82,8 @@ func _process(delta:float)->void:
         _begin_slam()
         queue_redraw()
         return
+    if phase==2 and warning<=0:
+        _stride_underforge(delta)
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:_attack()
@@ -88,6 +95,20 @@ func _process(delta:float)->void:
             pattern=(pattern+1)%3
             if is_instance_valid(target):marked=target.global_position
     queue_redraw()
+func _stride_underforge(delta:float)->void:
+    if phase!=2 or not active or phase_transition_locked or not is_instance_valid(target):
+        return
+    stride_clock+=delta
+    var dx:float=target.global_position.x-position.x
+    # Advance until striking range, then retreat to create space for the hammer.
+    if absf(dx)>215:
+        stride_direction=signf(dx)
+    elif absf(dx)<145:
+        stride_direction=-signf(dx) if absf(dx)>8 else stride_direction
+    if absf(dx)<145 or absf(dx)>215:
+        position.x=clampf(position.x+stride_direction*85*delta,
+            UNDERFORGE_MIN_X,UNDERFORGE_MAX_X)
+
 func _attack()->void:
     if not is_instance_valid(target):return
     var d:Vector2=target.global_position-global_position

@@ -27,6 +27,13 @@ var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var marked:=Vector2.ZERO
+const WARP_WINDUP:=.83
+const WARP_RECOVERY:=.35
+var warp_clock:=0.0
+var warp_warning:=0.0
+var warp_recovery:=0.0
+var warp_destination:=Vector2.ZERO
+var warp_count:=0
 func _ready()->void:
     _home=position
     visible=false
@@ -68,17 +75,46 @@ func _process(delta:float)->void:
     # Phase two is permanent after the one-time regeneration, even if the
     # spell restores health above the original 50% threshold.
     phase=2 if regeneration_used else 1
+    if warp_warning>0:
+        warp_warning=maxf(0,warp_warning-delta)
+        if warp_warning<=0:
+            position=warp_destination
+            warp_recovery=WARP_RECOVERY
+            cooldown=0
+        queue_redraw()
+        return
+    if warp_recovery>0:
+        warp_recovery=maxf(0,warp_recovery-delta)
+        queue_redraw()
+        return
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:_attack()
     else:
         cooldown+=delta
+        warp_clock+=delta
+        if warp_clock>(5.25 if phase==1 else 2.8) and is_instance_valid(target):
+            _begin_warp()
+            queue_redraw()
+            return
         if cooldown>(2.45 if phase==1 else 1.38):
             cooldown=0
             warning=1.05 if phase==1 else .7
             pattern=(pattern+1)%3
             if is_instance_valid(target):marked=target.global_position
     queue_redraw()
+func _begin_warp()->void:
+    if regeneration_casting or warning>0 or not active:
+        return
+    warp_clock=0
+    warp_count+=1
+    var displacement:float=190.0 if warp_count%2 else -200.0
+    warp_destination=Vector2(clampf(target.global_position.x+displacement,3155.0,3695.0),_home.y)
+    if absf(warp_destination.x-position.x)<100:
+        warp_destination.x=clampf(position.x-displacement*1.3,3155.0,3695.0)
+    warp_warning=WARP_WINDUP
+    cooldown=0
+
 func _attack()->void:
     if not is_instance_valid(target):return
     var d:Vector2=target.global_position-global_position
@@ -89,14 +125,14 @@ func _attack()->void:
     elif pattern==2 and target.global_position.distance_to(marked)<91:
         target.take_damage(38 if phase==1 else 48)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
-    if not active or regeneration_casting:return false
+    if not active or regeneration_casting or warp_warning>0:return false
     var rel:Vector2=attacker-global_position
     var rect:=Rect2(-143,-295,286,318)
     var near:=Vector2(clampf(rel.x,rect.position.x,rect.end.x),clampf(rel.y,rect.position.y,rect.end.y))
     var diff:=near-rel
     return diff.length()<=reach and (omni or diff.x*facing>=-12)
 func take_damage(amount:float)->void:
-    if not active or regeneration_casting:return
+    if not active or regeneration_casting or warp_warning>0:return
     if not regeneration_used:
         # Prevent even a massive single hit from skipping the spell.
         health=maxf(REGEN_THRESHOLD,health-amount)
@@ -123,6 +159,9 @@ func _begin_regeneration()->void:
     warning=0.0
     cooldown=0.0
     phase=2
+    warp_warning=0
+    warp_recovery=0
+    warp_clock=0
     regeneration_flash=.7
 
 func _advance_regeneration(delta:float)->void:
@@ -141,6 +180,14 @@ func _advance_regeneration(delta:float)->void:
         phase=2
 func _draw()->void:
     var aura:Color=Color("fff5ff") if flash>0 else Color("bda0eb")
+    if warp_warning>0:
+        var destination:Vector2=warp_destination-global_position
+        draw_arc(destination+Vector2(0,-175),86,0,TAU,65,Color(.92,.57,1,.82),6,true)
+        draw_line(Vector2(0,-170),destination+Vector2(0,-170),Color(.88,.61,1,.4),4,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-105,-433),"REALITY WARP!",
+            HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("f7dcff"))
+    if warp_recovery>0:
+        draw_arc(Vector2(0,-176),100,0,TAU,60,Color(.95,.74,1,.69),5,true)
     for ring in range(4):
         var r:float=82+ring*29
         draw_arc(Vector2(0,-177),r,0,TAU,60,Color(.6,.37,.84,.32),7,true)

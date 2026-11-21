@@ -170,3 +170,6 @@ Completion of the last world must never erase or misrepresent earlier transforma
 
 ## v10.4 — Powers need breathing room
 The player's morphs continue to have unique special moves and independent rechargeable meters, but a 2.4-second shared super recovery prevents swapping through an inventory of fully charged morphs to trivialize a major encounter. During recovery, normal attacks, movement and morph switching remain active. The recovery is visible in the HUD and clears at a checkpoint respawn. The change emphasizes pacing and positioning rather than restricting transformation creativity.
+
+## v10.5 — Bosses should move like distinct creatures
+The world bosses are no longer all static arena fixtures. The Spore Queen becomes an overhead predator that crawls and dive-bombs the marked location, and is vulnerable after landing. The Unwritten Author edits itself out of the page and appears through an ink portal, while The Other Self shatters its position via a cold Mirror Step. The First Smith stalks and retreats in the dangerous lower forge, and The Unmaking uses purple reality portals to reposition faster in phase two. These movement styles emphasize readable telegraphs and distinctive personality rather than unpredictable unavoidable strikes.

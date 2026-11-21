@@ -18,6 +18,13 @@ var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var frozen_target:=Vector2.ZERO
 var fake_positions: Array[Vector2]=[]
+const STEP_WINDUP:=0.68
+const STEP_RECOVERY:=0.28
+var step_clock:=0.0
+var step_warning:=0.0
+var step_recovery:=0.0
+var step_destination:=Vector2.ZERO
+var step_count:=0
 func _ready()->void:
     _home=position
     visible=false
@@ -54,12 +61,29 @@ func _process(delta:float)->void:
         queue_redraw()
         return
     phase=2 if health<MAX_HEALTH*.5 else 1
+    if step_warning>0:
+        step_warning=maxf(0,step_warning-delta)
+        if step_warning<=0:
+            position=step_destination
+            step_recovery=STEP_RECOVERY
+            cooldown=0
+        queue_redraw()
+        return
+    if step_recovery>0:
+        step_recovery=maxf(0,step_recovery-delta)
+        queue_redraw()
+        return
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:
             _attack()
     else:
         cooldown+=delta
+        step_clock+=delta
+        if step_clock>(4.4 if phase==1 else 2.65) and is_instance_valid(target):
+            _begin_mirror_step()
+            queue_redraw()
+            return
         if cooldown>(2.4 if phase==1 else 1.55):
             cooldown=0
             warning=.95 if phase==1 else .7
@@ -67,6 +91,18 @@ func _process(delta:float)->void:
             if is_instance_valid(target):
                 frozen_target=target.global_position
     queue_redraw()
+func _begin_mirror_step()->void:
+    if not active or warning>0:
+        return
+    step_clock=0.0
+    step_count+=1
+    var offset:float=160.0 if step_count%2 else -175.0
+    step_destination=Vector2(clampf(target.global_position.x+offset,3070.0,3660.0),_home.y)
+    if absf(step_destination.x-position.x)<95:
+        step_destination.x=clampf(position.x-offset*1.35,3070.0,3660.0)
+    step_warning=STEP_WINDUP
+    cooldown=0.0
+
 func _attack()->void:
     if not is_instance_valid(target):
         return
@@ -78,7 +114,7 @@ func _attack()->void:
     elif pattern==2 and target.global_position.distance_to(frozen_target)<70:
         target.take_damage(32 if phase==1 else 39)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
-    if not active:
+    if not active or step_warning>0:
         return false
     var rel:Vector2=attacker-global_position
     var bounds:=Rect2(-117,-258,234,285)
@@ -87,7 +123,7 @@ func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)-
     var diff:=near-rel
     return diff.length()<=reach and (omni or diff.x*facing>=-12)
 func take_damage(amount:float)->void:
-    if not active:
+    if not active or step_warning>0:
         return
     health=maxf(0,health-amount)
     flash=.16
@@ -99,6 +135,14 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("ffffff") if flash>0 else Color("a7def2")
+    if step_warning>0:
+        var destination:Vector2=step_destination-global_position
+        draw_arc(destination+Vector2(0,-130),65,0,TAU,48,Color(.64,.94,1,.8),5,true)
+        draw_line(Vector2(0,-130),destination+Vector2(0,-130),Color(.68,.91,1,.35),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-78,-354),"MIRROR STEP!",
+            HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("d6f7ff"))
+    if step_recovery>0:
+        draw_arc(Vector2(0,-132),80,0,TAU,45,Color(.73,.97,1,.68),5,true)
     var wobble:float=sin(clock*3)*6
     # Dozens of glass panels fold into a many-faceted version of the player.
     draw_colored_polygon(PackedVector2Array([

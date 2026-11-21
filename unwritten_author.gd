@@ -16,6 +16,14 @@ var pattern:=0
 var flash:=0.0
 var target:CharacterBody2D
 var _home:=Vector2.ZERO
+# The Author edits its own position out of reality, then writes a new one.
+const INK_SHIFT_WINDUP:=.9
+const INK_SHIFT_RECOVERY:=.35
+var ink_shift_clock:=0.0
+var ink_shift_warning:=0.0
+var ink_shift_recovery:=0.0
+var ink_shift_destination:=Vector2.ZERO
+var ink_shift_count:=0
 func _ready()->void:
     add_to_group("enemy")
     add_to_group("library_boss")
@@ -52,17 +60,47 @@ func _process(delta:float)->void:
         queue_redraw()
         return
     phase=2 if health<MAX_HEALTH*.5 else 1
+    if ink_shift_warning>0:
+        ink_shift_warning=maxf(0.0,ink_shift_warning-delta)
+        if ink_shift_warning<=0:
+            position=ink_shift_destination
+            ink_shift_recovery=INK_SHIFT_RECOVERY
+            cooldown=0.0
+        queue_redraw()
+        return
+    if ink_shift_recovery>0:
+        ink_shift_recovery=maxf(0.0,ink_shift_recovery-delta)
+        queue_redraw()
+        return
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0:
             _attack()
     else:
         cooldown+=delta
+        ink_shift_clock+=delta
+        if ink_shift_clock>(5.1 if phase==1 else 3.0) and is_instance_valid(target):
+            _begin_ink_shift()
+            queue_redraw()
+            return
         if cooldown>(2.55 if phase==1 else 1.65):
             cooldown=0
             warning=.9 if phase==1 else .65
             pattern=(pattern+1)%2
     queue_redraw()
+func _begin_ink_shift()->void:
+    if not active or warning>0 or ink_shift_warning>0:
+        return
+    ink_shift_clock=0.0
+    ink_shift_count+=1
+    var side:float=1.0 if ink_shift_count%2 else -1.0
+    ink_shift_destination=Vector2(
+        clampf(target.global_position.x+side*175.0,2910.0,3250.0),_home.y)
+    if absf(ink_shift_destination.x-position.x)<85.0:
+        ink_shift_destination.x=clampf(position.x-side*180,2910.0,3250.0)
+    ink_shift_warning=INK_SHIFT_WINDUP
+    cooldown=0.0
+
 func _attack()->void:
     if not is_instance_valid(target):
         return
@@ -72,7 +110,7 @@ func _attack()->void:
     elif pattern==1 and offset.length()<270:
         target.take_damage(22 if phase==1 else 31)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
-    if not active:
+    if not active or ink_shift_warning>0:
         return false
     var rel:Vector2=attacker-global_position
     var bounds:=Rect2(-140,-265,280,290)
@@ -81,7 +119,7 @@ func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)-
     var delta:=closest-rel
     return delta.length()<=reach and (omni or delta.x*facing>=-12)
 func take_damage(amount:float)->void:
-    if not active or health<=0:
+    if not active or health<=0 or ink_shift_warning>0:
         return
     health=maxf(0,health-amount)
     flash=.2
@@ -93,6 +131,19 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:=Color("fff2ff") if flash>0 else Color("7a739f")
+    if ink_shift_warning>0:
+        var dest:Vector2=ink_shift_destination-global_position
+        var fraction:float=1.0-ink_shift_warning/INK_SHIFT_WINDUP
+        draw_circle(dest+Vector2(0,-180),67,Color(.53,.29,.79,.13+.18*fraction))
+        draw_arc(dest+Vector2(0,-180),70,0,TAU,55,
+            Color(.78,.55,1,.8),5,true)
+        draw_line(Vector2(0,-177),dest+Vector2(0,-177),
+            Color(.65,.47,.85,.44),4,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-88,-355),
+            "INK REWRITE!",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("e5cdff"))
+    if ink_shift_recovery>0:
+        draw_arc(Vector2(0,-178),94,0,TAU,50,
+            Color(.85,.65,1,.65),5,true)
     var rise:=sin(clock*3)*6
     for i in range(7):
         var x:float=-100+float(i)*32

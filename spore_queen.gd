@@ -17,6 +17,21 @@ var warning := 0.0
 var pattern := 0
 var flash := 0.0
 var target: CharacterBody2D
+# In phase two, the Queen climbs the cavern ceiling and hunts from above.
+const CEILING_Y:=100.0
+const FLOOR_Y:=481.0
+const CRAWL_MIN_X:=2750.0
+const CRAWL_MAX_X:=3200.0
+const DROP_WARNING_TIME:=1.05
+const DROP_DURATION:=.42
+const FLOOR_RECOVERY:=1.1
+var ceiling_mode:=false
+var ceiling_crawl_clock:=0.0
+var drop_warning:=0.0
+var drop_time:=0.0
+var floor_recovery:=0.0
+var drop_mark_x:=0.0
+var dive_count:=0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -66,6 +81,17 @@ func _process(delta: float) -> void:
         return
     if health<MAX_HEALTH*.5:
         phase=2
+    if phase==2:
+        if not ceiling_mode:
+            ceiling_mode=true
+            warning=0.0
+            cooldown=0.0
+            position.y=CEILING_Y
+            rotation=PI
+            ceiling_crawl_clock=0.0
+        _ceiling_behavior(delta)
+        queue_redraw()
+        return
     if warning>0:
         warning-=delta
         if warning<=0:
@@ -78,6 +104,46 @@ func _process(delta: float) -> void:
             pattern=(pattern+1)%2
     queue_redraw()
 
+func _ceiling_behavior(delta:float)->void:
+    if not is_instance_valid(target):
+        return
+    if drop_warning>0:
+        drop_warning=maxf(0,drop_warning-delta)
+        if drop_warning<=0:
+            drop_time=DROP_DURATION
+        return
+    if drop_time>0:
+        drop_time=maxf(0,drop_time-delta)
+        var progress:float=1.0-drop_time/DROP_DURATION
+        position.y=lerpf(CEILING_Y,FLOOR_Y,progress*progress)
+        rotation=lerpf(PI,0.0,progress)
+        if drop_time<=0:
+            position.y=FLOOR_Y
+            rotation=0.0
+            floor_recovery=FLOOR_RECOVERY
+            if absf(target.global_position.x-position.x)<82 and absf(target.global_position.y-position.y)<125:
+                target.take_damage(35.0)
+        return
+    if floor_recovery>0:
+        floor_recovery=maxf(0,floor_recovery-delta)
+        if floor_recovery<=0:
+            position.y=CEILING_Y
+            rotation=PI
+            ceiling_crawl_clock=0.0
+        return
+    var distance:float=target.global_position.x-position.x
+    position.x=clampf(position.x+clampf(distance,-1,1)*(110 if phase==2 else 75)*delta,
+        CRAWL_MIN_X,CRAWL_MAX_X)
+    ceiling_crawl_clock+=delta
+    if ceiling_crawl_clock>(2.15 if dive_count==0 else 2.0):
+        dive_count+=1
+        ceiling_crawl_clock=0.0
+        drop_mark_x=clampf(target.global_position.x,CRAWL_MIN_X,CRAWL_MAX_X)
+        # The Queen aligns above the target; the bright warning marks the
+        # exact landing point, with time for the player to move sideways.
+        position.x=drop_mark_x
+        drop_warning=DROP_WARNING_TIME
+
 func _attack() -> void:
     if not is_instance_valid(target):
         return
@@ -88,7 +154,7 @@ func _attack() -> void:
         target.take_damage(20.0 if phase==1 else 28.0)
 
 func can_receive_attack_at(attacker: Vector2, reach: float, facing: float, omnidirectional: bool) -> bool:
-    if not active:
+    if not active or (ceiling_mode and floor_recovery<=0):
         return false
     var relative := attacker-global_position
     var box := Rect2(-150,-250,300,280)
@@ -98,7 +164,7 @@ func can_receive_attack_at(attacker: Vector2, reach: float, facing: float, omnid
     return to_hit.length()<=reach and (omnidirectional or to_hit.x*facing>=-12)
 
 func take_damage(amount: float) -> void:
-    if not active or health<=0:
+    if not active or health<=0 or (ceiling_mode and floor_recovery<=0):
         return
     health=maxf(0.0,health-amount)
     flash=.18
@@ -111,6 +177,16 @@ func take_damage(amount: float) -> void:
 
 func _draw() -> void:
     var glow := Color("fdffc4") if flash>0 else Color("abf570")
+    if drop_warning>0:
+        var marker:Vector2=to_local(Vector2(drop_mark_x,FLOOR_Y))
+        draw_arc(marker,84,0,TAU,54,Color(1,.6,.83,.9),5,true)
+        draw_line(Vector2.ZERO,marker,Color(1,.7,.8,.55),4,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-86,-355),"QUEEN DROP!",
+            HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("ffdded"))
+    elif drop_time>0:
+        draw_arc(Vector2.ZERO,110,0,TAU,52,Color(1,.75,.55,.65),6,true)
+    elif floor_recovery>0:
+        draw_arc(Vector2(0,-90),105,0,TAU,54,Color(.7,1,.57,.56),4,true)
     var rise := sin(clock*2.2)*7.0
     # Huge central stalk and mushroom crown.
     for i in range(11):

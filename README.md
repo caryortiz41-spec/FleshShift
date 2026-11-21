@@ -451,3 +451,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The super recovery timer appears next to the action hints in Worlds IV–XII. Transformation, normal attacks, jumping and dodging remain available while the shared super cooldown is active.
 - The shared recovery resets on checkpoint respawn. No new persistent save fields were added and the Cupcake Chomper's instant-defeat animation remains unchanged.
 - Added a headless gameplay regression `tests/combat_super_recovery.gd` checking first cast, form swapping, cooldown expiry, second form cast and respawn behavior. The existing campaign flow, backtracking, checkpoint and morph persistence tests remain intact.
+
+## v10.5 — Five boss mobility styles
+- **World IV, Spore Queen:** At half health, the Queen flips onto the ceiling and crawls across the upper arena to track the player, then marks a destination for 1.05 seconds before diving down. The impact inflicts 35 damage only within the marked landing region. After a 1.1-second vulnerable recovery on the floor, she returns to the ceiling. The overhead crawl is invulnerable; the player gets a brief punish window after dodging the dive.
+- **World VI, Unwritten Author:** Periodically casts **Ink Rewrite**, leaving an obvious 0.9-second portal marker before blinking sideways to another position. The Author cannot be struck while writing its teleport, then is vulnerable after reappearing.
+- **World VIII, Other Self:** Performs **Mirror Step**, announcing its landing with a glass circle and a 0.68-second windup. Its teleport frequency increases in phase two and remains bounded inside the boss arena.
+- **World XI, First Smith:** After the scripted hammer slam, floor collapse and underforge landing, the Smith begins advancing on distant players and retreating when too close. It does not stride during a hammer warning, its collisionless cinematic fall or the pre-phase-two sequences.
+- **World XII, The Unmaking:** Periodically uses **Reality Warp** with a glowing 0.83-second destination portal; it warps more often after its one-time healing spell. Movement is suspended while it regenerates.
+- Each new behavior has a clear warning or readable motion, respects arena bounds and preserves the existing boss title, phase transitions and death/victory signals.
+- Added integration coverage in `tests/boss_movement.gd` for five mobility styles, their timing and protected cinematics. Save file backed up and restored.
