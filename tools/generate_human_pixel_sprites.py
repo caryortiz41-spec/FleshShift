@@ -85,16 +85,10 @@ def build(index):
         joint(d,59,Y(42),4,GOLD)
         polygon(d,[(handx-4,Y(handy-4)),(handx+4,Y(handy-5)),
                    (handx+7,Y(handy+2)),(handx-3,Y(handy+5))],BOOT)
-        # Broken reliquary blade, not a copied fantasy weapon.
-        bx,by=handx+4,handy-5
-        if index==7:
-            polygon(d,[(bx,Y(by)),(bx+11,Y(by-29)),(bx+7,Y(by-34)),
-                       (bx-4,Y(by-21))],ICE,INK,1)
-            d.line([(bx+2,Y(by-14)),(bx+7,Y(by-27))],fill=CYAN,width=2)
-        else:
-            polygon(d,[(bx,Y(by)),(bx+12,Y(by+11)),(bx+17,Y(by+5)),
-                       (bx+4,Y(by-6))],ICE,INK,1)
-            d.line([(bx+4,Y(by+1)),(bx+13,Y(by+5))],fill=CYAN,width=2)
+        # The glove holds a weighted chain instead of the old straight sword.
+        bx,by=handx+3,Y(handy)
+        d.line([(bx,by),(bx+8,by+7)],fill=ICE,width=3)
+        d.ellipse((bx+5,by+5,bx+9,by+9),outline=GOLD,width=2)
     else:
         limb(d,[(50,Y(41)),(57,Y(52)-elbow//2),
                 (56,Y(62)-elbow)],LIGHT,ICE)

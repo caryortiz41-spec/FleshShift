@@ -293,7 +293,7 @@ func _process(_delta: float) -> void:
     if player.morph_lock_remaining>0:
         _ability_label.text = "HUMAN LAST STAND / SHIFT DODGE / %.0fs MORPH LOCK" % ceilf(player.morph_lock_remaining)
     elif player.form_name == "Human":
-        _ability_label.text = "HUMAN / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
+        _ability_label.text = "HUMAN / J CHAIN MORNING STAR / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
     elif player.form_name == "Abyssal Leviathan":
         _ability_label.text = "ABYSSAL LEVIATHAN: FAST SWIM / L TSUNAMI DROP"
     elif submerged:

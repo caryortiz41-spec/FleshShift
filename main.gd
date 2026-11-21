@@ -324,7 +324,7 @@ func _process(delta: float) -> void:
 			var xp: int = int(player.get("parasite_xp"))
 			var required: String = "MAX" if stage == 3 else str(75 if stage == 1 else 200)
 			ability_label.text = "PARASITE %s  %d/%s XP  /  HEARTQUAKE" % [player.call("parasite_stage_name"), xp, required]
-		_: ability_label.text = "HUMAN / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
+		_: ability_label.text = "HUMAN / J CHAIN MORNING STAR / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()

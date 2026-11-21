@@ -31,7 +31,7 @@ alone do not count as distinct playstyles. Preserve the existing 16-form progres
 
 | Form | Basic attack direction | Player skill expression |
 | --- | --- | --- |
-| Human | Three-step blade chain, timing-based parry | Deliberate spacing and precise dodge counters |
+| Human | **Implemented:** three-swing chain morning star with increasing reach and heavy finisher | Deliberate spacing and precise dodge counters |
 | Wolf Revenant | Claw-lunge bites | Momentum, wall movement, and chaining close-range takedowns |
 | Golem | **Implemented:** remove/roll stone head, piercing several enemies | Align bowling lanes and set up knockdowns; head returns |
 | Phoenix | Short feather fire volleys | Air positioning, glide and lingering burn |
@@ -61,3 +61,6 @@ The original 2.7k–3.9k horizontal chapters were too short. World I and Toybox 
 - World III Ocean: an additional 1,200 vertical units; five new ledges, connected swimming pockets, six additional foes, two saved ascent checkpoints, higher Skywhale arena and camera limits.
 - World XI Forge: an additional 1,700 horizontal units with added sentries, platform paths, and two checkpoints; the First Smith's second-phase collapse floor, underground chamber, fire geysers, and boss bounds all move together.
 - All twelve campaign worlds have expanded layouts. The existing save format remains backward compatible.
+
+### Human signature chain morning star (2026-11-21)
+The Human uses a three-step spiked-ball-on-chain attack. Each press within a 0.95-second combo window advances its attack reach and damage, concluding with a heavy finisher. The original sword element is removed from the authored atlas; the live chain and spiked ball are drawn above the Human sprite during combat and hang at rest. No changes to movement or other forms. The Human still retains its dodge as a defensive signature.

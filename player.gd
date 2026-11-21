@@ -2,6 +2,9 @@ extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
 const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
+const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
+const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
+const HUMAN_CHAIN_COMBO_WINDOW:=.95
 const GRAVITY_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/gravity_beast_atlas.png")
 const GRAVITY_FRAME_SIZE:=Vector2(128,132)
 const GRAVITY_FRAME_COUNT:=10
@@ -95,6 +98,9 @@ var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
 var _golem_head_flight_time:float=0.0
+var _human_combo_step:int=0
+var _human_last_swing:int=0
+var _human_combo_window:float=0.0
 
 func restore_chimera() -> void:
 	chimera_unlocked=true
@@ -353,6 +359,8 @@ func _begin_morph_break() -> void:
 	morph_break_flash=1.4
 	_hurt_time=1.8
 	_dodge_remaining=0.0
+	_human_combo_step=0
+	_human_combo_window=0.0
 	velocity=Vector2(0,-190)
 	_shake_time=.36
 	queue_redraw()
@@ -371,6 +379,8 @@ func _respawn_after_defeat() -> void:
 	temporal_slow_remaining=0.0
 	temporal_slow_total=0.0
 	temporal_release_flash=0.0
+	_human_combo_step=0
+	_human_combo_window=0.0
 	# Restart safely in Human form, keeping all unlocked morphs available.
 	_form=0
 	form_name=FORMS[0]
@@ -405,6 +415,9 @@ func _physics_process(delta: float) -> void:
 	_aftershock_time = maxf(0.0, _aftershock_time - delta)
 	_spring_time = maxf(0.0, _spring_time - delta)
 	_golem_head_flight_time=maxf(0.0,_golem_head_flight_time-delta)
+	_human_combo_window=maxf(0.0,_human_combo_window-delta)
+	if _human_combo_window<=0.0:
+		_human_combo_step=0
 	_tsunami_time = maxf(0.0, _tsunami_time - delta)
 	if _tsunami_second_wave and _tsunami_time <= 0.38:
 		_tsunami_second_wave = false
@@ -509,7 +522,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
 		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
-		if _form==2 or _form==5:
+		if _form==0:
+			_human_morning_star_attack()
+		elif _form==2 or _form==5:
 			_launch_signature_basic()
 		else:
 			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
@@ -621,6 +636,21 @@ func take_damage(amount: float) -> void:
 	_shake_time = 0.18
 	velocity.y = -185.0
 
+# Morning-star Human is a controlled, three-stroke melee weapon rather than
+# the generic short-reach slash. Each next swing within the combo window
+# extends further and ends in a heavy spiked-ball blow.
+func _human_morning_star_attack()->void:
+	if _human_combo_window<=0.0:
+		_human_combo_step=0
+	var swing:int=_human_combo_step
+	_human_last_swing=swing
+	_human_combo_step=(swing+1)%3
+	_human_combo_window=HUMAN_CHAIN_COMBO_WINDOW
+	_strike(HUMAN_CHAIN_DAMAGE[swing],HUMAN_CHAIN_REACH[swing],false)
+	if swing==2:
+		_impact_time=maxf(_impact_time,.25)
+		_shake_time=maxf(_shake_time,.13)
+
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.
 	# Neither attack uses the old short-range hit sweep.
@@ -721,6 +751,7 @@ func _draw() -> void:
 	match _form:
 		0:
 			_draw_human_sprite()
+			_draw_human_morning_star()
 		1:
 			_draw_wolf_sprite()
 		2:
@@ -1541,6 +1572,38 @@ func _human_sprite_frame()->int:
 	if absf(velocity.x)>35:
 		return 2+int(floor(_visual_clock*10.0))%4
 	return int(floor(_visual_clock*2.6))%2
+
+# Visible spiked iron ball and individual chain links. The chain hangs from
+# the off-hand when idle; three distinct arcs communicate combo timing.
+func _draw_human_morning_star()->void:
+	var hand:=Vector2(_facing*13.0,-23.0)
+	var head:=hand+Vector2(_facing*12.0,31.0)
+	if _attack_time>0.0:
+		var progress:float=clampf(1.0-_attack_time/.38,0.0,1.0)
+		var swing_start:Array[float]=[-1.8,-1.35,-2.7]
+		var swing_end:Array[float]=[.55,.05,.9]
+		var angle:float=lerpf(swing_start[_human_last_swing],swing_end[_human_last_swing],progress)
+		var distance:float=[66.0,83.0,99.0][_human_last_swing]
+		head=hand+Vector2(cos(angle)*distance*_facing,sin(angle)*distance)
+	for link in range(10):
+		var a:Vector2=hand.lerp(head,float(link)/10.0)
+		var b:Vector2=hand.lerp(head,float(link+1)/10.0)
+		draw_line(a,b,Color("3b4354"),4,true)
+		draw_line(a,b,Color("d4d7cd"),1.6,true)
+		draw_circle(a,1.9,Color("f1d4a0"))
+	draw_circle(head,12,Color("1d2738"))
+	draw_circle(head,9.5,Color("8596a2"))
+	draw_circle(head+Vector2(-3,-3),3,Color("e0e7dc"))
+	for spike in range(10):
+		var angle:float=TAU*float(spike)/10.0+_visual_clock*.1
+		var direction:Vector2=Vector2.from_angle(angle)
+		var cross:Vector2=Vector2(-direction.y,direction.x)
+		var a:Vector2=head+direction*8.0
+		draw_colored_polygon(PackedVector2Array([
+			a+cross*3.4,head+direction*18.0,a-cross*3.4
+		]),Color("b9c5c9"))
+	if _attack_time>0.0 and _human_last_swing==2:
+		draw_arc(head,22,-.35,PI+.35,22,Color("f5d49c",.55),3,true)
 
 func _draw_human_sprite()->void:
 	var frame:int=_human_sprite_frame()

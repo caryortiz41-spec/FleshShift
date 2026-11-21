@@ -790,3 +790,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Wind-Up Warrior: primary attack throws spinning brass gears that rebound from walls and enemies for trick-shot combat. Bounce count and lifetime limit the projectile.
 - The original form-specific super attacks remain independent of the signature basic attacks.
 - `tests/signature_basic_attacks.gd` checks piercing, hit deduplication, enemy rebound, and physics-wall reflection. Existing combat cooldown and hero sprite audits also pass.
+
+### Human chain morning star combat milestone
+- Human basic strike replaced by three-step chained morning-star swings, increasing reach and damage with a resettable combo window.
+- Live chain links and a spiked ball are rendered in idle and attack frames; the sword was removed from the authored sprite atlas.
+- Combat tests assert rising damage, reach difference, combo timeout and forward-only hits.
