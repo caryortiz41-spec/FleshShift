@@ -206,6 +206,7 @@ func _draw() -> void:
             var a := TAU*float(i)/6.0+_clock*0.9
             draw_circle(Vector2.from_angle(a)*77.0+Vector2(0,-30),4,Color("ff9fbf"))
         draw_string(ThemeDB.fallback_font,Vector2(-90,-150),"PHASE II: BROKEN STRINGS",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("ffd4ea"))
+    _draw_dollmaker_details()
     if _phase_warning>0.0:
         draw_arc(Vector2(0,-44),100.0+sin(_clock*12.0)*12.0,0,TAU,44,Color(1,0.35,0.59,0.7),5,true)
     if _warning_timer>0.0:
@@ -224,3 +225,68 @@ func _draw() -> void:
             Color(1,0.85,0.96,_strike_flash/0.34),10,true)
     draw_rect(Rect2(-65,-154,130,10),Color("231b28"))
     draw_rect(Rect2(-63,-152,126.0*health/max_health,6),Color("ff6c9e"))
+
+# v13.7 porcelain-and-thread visual refinement. Existing aim-lock, warning
+# lanes, entrance and the second-phase logic are intentionally unchanged.
+func _draw_dollmaker_details()->void:
+    var sway:float=sin(_thread_clock)*6
+    var nod:float=sin(_neck_clock)*4
+    var broken:bool=phase==2
+    var porcelain:Color=Color("f2dfd5")
+    var thread:Color=Color("ffe3ee")
+    # Tall, torn hair loops and a jagged crown of needle fragments.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*26,-99+nod),Vector2(side*39,-149+sway),
+            Vector2(side*37,-93+nod)]),
+            Color("43273f"))
+        for needle in range(3):
+            var xx:float=side*(11+needle*13)
+            draw_line(Vector2(xx,-108+nod),Vector2(xx+side*4,-126-needle*9+sway),
+                porcelain,2.5,true)
+    # Frayed doll-dress panels, suspended under visible stitched straps.
+    for panel in range(7):
+        var x:float=-39+panel*13
+        var hem:float=sin(_puppet_twitch*.5+panel)*4
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x,-3),Vector2(x+14,-3),
+            Vector2(x+19,48+hem),Vector2(x+3,64+hem)]),
+            Color("b87791") if panel%2==0 else Color("6c425e"))
+        draw_line(Vector2(x+5,10),Vector2(x+8,43+hem),
+            Color(.93,.75,.84,.48),1.7,true)
+    # Elbow buttons and rattling porcelain finger joints.
+    for side in [-1.0,1.0]:
+        var curl:float=sin(_thread_clock+side)*12
+        var elbow:Vector2=Vector2(side*81,-8+curl+roundf(sin(_puppet_twitch)*2)*3)
+        var wrist:Vector2=Vector2(side*105,54+curl-55*(1-_warning_timer/.95) if _warning_timer>0 and phase==1 else 54+curl)
+        draw_circle(elbow,7,Color("5f3c58"))
+        draw_circle(elbow,3,porcelain)
+        for finger in range(4):
+            draw_line(wrist,wrist+Vector2(side*(8+finger*4),12+finger*5),
+                porcelain,3,true)
+            draw_circle(wrist+Vector2(side*(8+finger*4),12+finger*5),
+                2.5,Color("d99fae"))
+    # A cracked faceplate splits wider and exposes a stitched nightmare grin.
+    var gape:float=5+absf(sin(_neck_clock*1.7))*4
+    var off:float=sin(_neck_clock)*6
+    draw_line(Vector2(-12+off,-114),Vector2(-6+off,-97),
+        Color("75536d"),2,true)
+    draw_line(Vector2(-6+off,-97),Vector2(-14+off,-73),
+        Color("75536d"),2,true)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-23+off,-62),Vector2(23+off,-62),
+        Vector2(19+off,-57+gape),Vector2(-19+off,-57+gape)]),
+        Color("2d1629"))
+    for tooth in range(8):
+        var xx:float=-19+tooth*5.2+off
+        draw_line(Vector2(xx,-61),Vector2(xx+2,-54+gape*.4),
+            porcelain,2,true)
+    if broken:
+        # A crown of free-floating porcelain splinters announces phase II.
+        for splinter in range(10):
+            var angle:float=TAU*splinter/10+_clock*.39
+            var point:Vector2=Vector2(0,-70)+Vector2.from_angle(angle)*65
+            draw_colored_polygon(PackedVector2Array([
+                point+Vector2(-5,-9),point+Vector2(6,-3),
+                point+Vector2(0,10)]),
+                Color(.97,.79,.91,.53))

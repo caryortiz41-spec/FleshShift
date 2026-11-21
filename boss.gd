@@ -187,6 +187,7 @@ func _draw() -> void:
             var angle := float(i) * TAU / 6.0 + _time * 0.65
             draw_circle(Vector2.from_angle(angle) * 64.0 + Vector2(0,-8), 6.0, Color("ff95cf"))
         draw_string(ThemeDB.fallback_font, Vector2(-62,-118), "PHASE II: ENRAGED", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffb3d7"))
+    _draw_heart_beast_details()
     if _pulse_warning > 0.0:
         draw_arc(Vector2.ZERO, 250.0, 0.0, TAU, 60, Color(1.0,0.42,0.77, 0.75), 5.0, true)
     if _pulse_flash > 0.0:
@@ -201,3 +202,76 @@ func _draw() -> void:
         draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.58,0.32,_slam_flash/0.35),12.0,true)
     draw_rect(Rect2(-65,-92,130,10),Color("191923"))
     draw_rect(Rect2(-63,-90,126.0*health/max_health,6),heart)
+
+# v13.7 illustrated boss silhouette pass. Collision, windups, pulses and phase
+# transitions are owned by the unchanged gameplay code above.
+func _draw_heart_beast_details()->void:
+    var breath:float=sin(_rib_breath)*6
+    var flutter:float=sin(_heart_pulse)*3
+    var rage:float=1.0 if phase==2 else 0.0
+    var blood:Color=Color("e96a86") if phase==1 else Color("ff5c99")
+    var ivory:Color=Color("d2b6b2")
+    # Broad arched spine and a cage of irregular independently expanding ribs.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-27,-59),Vector2(-10,-78),Vector2(12,-81),
+        Vector2(28,-56),Vector2(23,-31),Vector2(-25,-31)]),
+        Color("6a354a"))
+    for rib in range(5):
+        var yy:float=-36+rib*13+breath*.23
+        var width:float=23+rib%2*7+breath*.4
+        for side in [-1.0,1.0]:
+            draw_arc(Vector2(0,yy),width,
+                PI*.12 if side>0 else PI*1.11,
+                PI*.89 if side>0 else PI*1.88,20,ivory,3.4,true)
+            draw_circle(Vector2(side*width*.87,yy+2),2.7,
+                Color("9f5669"))
+    # Twin bone-spurs curl outward, with muscle fibers pulsing between them.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*17,-57),Vector2(side*38,-96-rage*8),
+            Vector2(side*52,-101-rage*11),
+            Vector2(side*41,-75),Vector2(side*31,-53)]),
+            ivory)
+        for muscle in range(4):
+            draw_line(Vector2(side*22,-28+muscle*12),
+                Vector2(side*(41+breath*.35),-38+muscle*12),
+                Color(.91,.36,.49,.67),2.4,true)
+    # The exposed heart now has four beating chambers and arterial tendrils.
+    var core:Vector2=Vector2(0,-8+sin(_time*2.7)*3)
+    var size:float=13+flutter*.65+rage*3
+    draw_circle(core,size+5,Color("441e36"))
+    for chamber in range(4):
+        var a:float=TAU*chamber/4+PI*.25
+        var n:Vector2=Vector2.from_angle(a)
+        draw_circle(core+n*7,size*.58,blood)
+    draw_circle(core,7+flutter*.25,Color("ffc0b4"))
+    for vein in range(7):
+        var a:float=TAU*vein/7+_time*.13
+        var n:Vector2=Vector2.from_angle(a)
+        draw_line(core+n*16,core+n*(30+rage*5),
+            Color(.96,.33,.53,.66),3,true)
+    # A split skull and sniffing nostrils sit over the organ.
+    var jaw:float=2+absf(sin(_claw_clock*.65))*5
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-16,-48),Vector2(-14,-66),Vector2(-1,-72),
+        Vector2(15,-67),Vector2(20,-49),Vector2(11,-34),
+        Vector2(-11,-35)]),Color("7a3c55"))
+    for eye in [-8.0,8.0]:
+        draw_circle(Vector2(eye,-53),4.5,
+            Color("ffe1a5") if phase==1 else Color("ffb5d9"))
+        draw_circle(Vector2(eye+_facing,-53),1.7,Color("321e30"))
+    draw_line(Vector2(-12,-37),Vector2(12,-37+jaw),
+        Color("351b2c"),4,true)
+    for tooth in range(5):
+        var x:float=-10+tooth*5
+        draw_line(Vector2(x,-39),Vector2(x+1,-34+jaw),
+            ivory,2,true)
+    # Phase two unfolds extra barbed ribs during the existing warning.
+    if phase==2:
+        for barb in range(8):
+            var a:float=TAU*barb/8+_time*.33
+            var n:Vector2=Vector2.from_angle(a)
+            var point:Vector2=core+n*(50+sin(_heart_pulse+barb)*4)
+            draw_colored_polygon(PackedVector2Array([
+                point+Vector2(-4,-9),point+Vector2(5,-2),
+                point+Vector2(0,10)]),Color(.98,.41,.63,.5))

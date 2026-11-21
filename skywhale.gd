@@ -194,6 +194,7 @@ func _draw() -> void:
         for i in range(8):
             var a := TAU*float(i)/8.0+_pulse*0.5
             draw_circle(Vector2.from_angle(a)*220,5,Color("9ffff6"))
+    _draw_skywhale_details()
     draw_set_transform_matrix(Transform2D.IDENTITY)
     if state == "fight":
         if _windup > 0.0:
@@ -230,3 +231,59 @@ func _draw_breach_fx() -> void:
             draw_line(pos,pos+direction*(22.0+float(i%5)*13.0),Color(0.80,0.98,1.0,_splash*0.68),3,true)
     draw_arc(Vector2.ZERO,110.0+t*285.0,0,TAU,65,Color(0.66,0.98,1.0,_splash*0.85),14,true)
     draw_arc(Vector2.ZERO,160.0+t*330.0,0,TAU,65,Color(0.24,0.72,0.94,_splash*0.5),8,true)
+
+# v13.7 original illustrated anatomy inside the existing breach transform.
+# This method is called BEFORE restoring Transform2D.IDENTITY.
+func _draw_skywhale_details()->void:
+    var bob:float=sin(_pulse*1.8)*7
+    var fin:float=sin(_fin_clock)*24
+    var gill:float=sin(_gill_clock)*7
+    var pale:Color=Color(.55,.94,.97,_breach_alpha)
+    var dark:Color=Color(.02,.18,.26,_breach_alpha)
+    # Deep-sea ridges, independently bending gill shelves and plate armor.
+    for plate in range(10):
+        var xx:float=-125+plate*35
+        var yy:float=-70+sin(_fin_clock*.14+plate)*6+bob
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(xx-18,yy+6),Vector2(xx,yy-18),
+            Vector2(xx+23,yy+6),Vector2(xx+6,yy+19)]),
+            Color(.15,.48,.59,.55*_breach_alpha))
+        draw_line(Vector2(xx-7,yy+7),Vector2(xx+15,yy+8),
+            Color(.51,.91,.94,.5*_breach_alpha),2,true)
+    for gill_index in range(7):
+        var xx:float=-68+gill_index*31
+        draw_arc(Vector2(xx,24+bob),27+gill*.22,
+            PI*.13,PI*.87,18,pale,3,true)
+    # Large fleshy flippers have pale joints and serrated trailing edges.
+    for side in [-1.0,1.0]:
+        var root:Vector2=Vector2(side*62,35+bob)
+        var tip:Vector2=Vector2(side*(105+fin*.6),130+fin*.7+bob)
+        draw_colored_polygon(PackedVector2Array([
+            root,Vector2(side*38,64+bob),tip,
+            Vector2(side*126,106+fin*.4+bob)]),dark)
+        draw_line(root,tip,Color(.29,.76,.8,.72*_breach_alpha),7,true)
+        for finger in range(4):
+            draw_line(tip,tip+Vector2(side*(9+finger*6),10+finger*6),
+                pale,3.3,true)
+    # Glow from submerged organ sacs builds as the second phase arrives.
+    var rage:float=1.0 if phase==2 else .25
+    for organ in range(7):
+        var xx:float=-107+organ*42
+        var pulse:float=sin(_gill_clock+organ)*3
+        draw_circle(Vector2(xx,62+bob+pulse),10+rage*3,
+            Color(.31,.99,.91,.33*_breach_alpha))
+        draw_circle(Vector2(xx,62+bob+pulse),3.5,
+            Color(.71,1,.94,.75*_breach_alpha))
+    # Throat plates line the gaping jaw as a frozen-blue chasm.
+    draw_line(Vector2(-232,30+bob),Vector2(-115,58+bob+gill),
+        Color(.46,.85,.91,.48*_breach_alpha),3,true)
+    for tooth in range(15):
+        var xx:float=-231+tooth*9.1
+        draw_line(Vector2(xx,31+bob),Vector2(xx+3,43+bob+gill*.25),
+            pale,2.5,true)
+    if phase==2:
+        for vent in range(9):
+            var xx:float=-145+vent*42
+            var rise:float=fposmod(_pulse*.47+vent*.19,1)
+            draw_circle(Vector2(xx,-85+bob-rise*60),3.5,
+                Color(.53,1,.94,(1-rise)*.5*_breach_alpha))
