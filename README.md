@@ -305,3 +305,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The triggering organ swells with a crimson backlight and expanding vascular shockwave behind combat, then the effect gradually fades back to ordinary stage ambience. The appearance is still readable and non-colliding.
 - The boss arrival replays the same environmental surge on the existing B replay route; no mechanics, save data, platforms or attack timings have changed.
 - Automated tests verified triggering, gradual decay, exit from entrance intensity, title sequencing and existing collision terrain; all six scenes still launch without reported errors. Visual playtest recommended to fine-tune impact and contrast.
+
+## v4.5 — Library books rewrite real, traversable bridges
+- World VI has two glowing **Unwritten Page** tomes near missing floor spans. Approach within 95 pixels and press **E**: ink draws itself across the gap, creating a solid, walkable bridge of bound manuscript pages.
+- Books visibly hint at the missing page with dashed outlines, glow while idle, and mark themselves **PAGE WRITTEN** after activation. A short on-screen message confirms that reality changed.
+- Each book can be used once per visit. Newly written bridges remain solid until leaving or restarting the stage, with no save-format changes. The original jump routes and checkpoints remain available.
+- Integration tests confirmed both independently positioned bridge collision bodies, initial inactive state, proximity detection, single activation, animation completion and intact checkpoint state. All six worlds passed Godot startup checks. Recommended visual playtest for prompt readability and platform spacing.

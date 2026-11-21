@@ -109,3 +109,6 @@ The first world is the interior of an immense living organism. Distant transluce
 
 ## v4.4 — The Heart Regent intensifies the Living World
 The double heartbeat is an environmental cue, not just scenery. Approaching the boss heightens vascular activity, and the Regent's entrance produces a strong crimson internal glow and a broad, fading shockwave behind the arena. The accelerated pulse settles as the chrome title docks, leaving enemy telegraphs and movement readable.
+
+## v4.5 — Library reality rewriting: books become bridges
+Early World VI gameplay now demonstrates its rule mechanically. The player encounters glowing manuscripts labelled **UNWRITTEN PAGE** by floor gaps. Pressing E nearby causes illuminated lines to spread from a book, writing a physical paper-and-ink bridge into previously empty air. The collision exists only after the writing action. The result is optional, avoids softlocks, and teaches the larger promise that a book can rewrite the physical world. Later levels can build on this with more elaborate alternate realities.

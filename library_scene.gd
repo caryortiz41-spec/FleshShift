@@ -16,6 +16,7 @@ const ENTRY_BLOB = preload("res://library_ink_blob.gd")
 const INK_SHAKE = preload("res://library_ink_shake.gd")
 const SCREEN_INK = preload("res://library_screen_ink.gd")
 const INK_BOMBER = preload("res://library_ink_bomber.gd")
+const REWRITE_TOME = preload("res://library_rewrite_tome.gd")
 const WIDTH := 3560.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
 const PLATFORMS := [
@@ -63,6 +64,9 @@ var _shake_complete := false
 var _blob_escaped := false
 var _ink_overlay: Control
 var _intro_splash_fired := false
+var _rewrite_tomes: Array[Node2D] = []
+var _rewrite_press_held := false
+var _rewrite_notice := 0.0
 
 
 func _ready() -> void:
@@ -77,6 +81,7 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    _spawn_rewrite_tomes()
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -246,6 +251,37 @@ func _setup_input() -> void:
     CONTROLS.install_hero_shortcuts()
     CONTROLS.apply_saved_bindings()
 
+func _spawn_rewrite_tomes() -> void:
+    # Each tome replaces missing paper with a permanent collidable page.
+    # All are optional routes, so failing to interact never blocks progress.
+    for spec in [
+        [Vector2(1008,506),Rect2(1049,525,100,18)],
+        [Vector2(2345,506),Rect2(2395,525,100,18)]
+    ]:
+        var tome:=Node2D.new()
+        tome.set_script(REWRITE_TOME)
+        tome.position=spec[0]
+        tome.bridge_rect=spec[1]
+        tome.name="RewriteTome%d" % _rewrite_tomes.size()
+        add_child(tome)
+        tome.rewritten.connect(_on_page_rewritten)
+        _rewrite_tomes.append(tome)
+
+func _nearest_rewrite_tome() -> Node2D:
+    var nearest: Node2D=null
+    var best:float=95.0
+    for tome in _rewrite_tomes:
+        if tome.activated:
+            continue
+        var distance:float=player.global_position.distance_to(tome.global_position)
+        if distance<best:
+            best=distance
+            nearest=tome
+    return nearest
+
+func _on_page_rewritten() -> void:
+    _rewrite_notice=3.0
+
 func _make_platform(rect: Rect2) -> void:
     var floor := StaticBody2D.new()
     floor.position=rect.get_center()
@@ -348,6 +384,12 @@ func _process(delta: float) -> void:
     _victory_notice=maxf(0.0,_victory_notice-delta)
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _ink_clock+=delta
+    _rewrite_notice=maxf(0.0,_rewrite_notice-delta)
+    var nearby_tome:Node2D=_nearest_rewrite_tome()
+    var use_pressed:bool=Input.is_key_pressed(KEY_E)
+    if nearby_tome!=null and use_pressed and not _rewrite_press_held:
+        nearby_tome.activate()
+    _rewrite_press_held=use_pressed
     if _boss_started and not _boss_dead and is_instance_valid(author):
         if author.entrance_playing:
             _entrance_clock=author.entrance_elapsed
@@ -395,6 +437,10 @@ func _process(delta: float) -> void:
     else:
         ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / FOLLOW THE INK"
     status_label.text="LIBRARY OF LOST REALITIES / T: KINGDOM / E: EXIT AFTER AUTHOR"
+    if nearby_tome!=null:
+        status_label.text="UNWRITTEN PAGE NEARBY / PRESS E TO REWRITE THE BRIDGE"
+    elif _rewrite_notice>0:
+        status_label.text="REALITY REWRITTEN! THE MISSING PATH IS NOW SOLID."
     if _unlock_notice>0:
         status_label.text="INK DEMON UNLOCKED! PRESS 0 / L REWRITE REALITY"
     elif _boss_started and not _boss_dead and author.entrance_playing:
