@@ -187,15 +187,31 @@ func _draw() -> void:
         draw_arc(Vector2.ZERO,110,0,TAU,52,Color(1,.75,.55,.65),6,true)
     elif floor_recovery>0:
         draw_arc(Vector2(0,-90),105,0,TAU,54,Color(.7,1,.57,.56),4,true)
+    var inhale:float=sin(clock*2.5)*6.5
+    var cough:bool=not ceiling_mode and fposmod(clock,6.4)>5.65 and warning<=0
     var rise := sin(clock*2.2)*7.0
+    # Heavy fungal breathing, twitching roots and phase-two crawler legs.
+    for leg in range(4):
+        var x:float=-106+leg*71
+        var drag:float=sin(clock*5+leg)*19
+        draw_line(Vector2(x,-45),Vector2(x+drag,29+drag*.4),
+            Color("92af79"),10,true)
+        draw_circle(Vector2(x+drag,29+drag*.4),9,Color("b5d28b"))
+    if cough:
+        var cough_t:float=(fposmod(clock,6.4)-5.65)/.75
+        for puff in range(8):
+            var angle:float=TAU*float(puff)/8+clock
+            var radius:float=25+cough_t*float(20+puff*7)
+            draw_circle(Vector2.from_angle(angle)*radius+Vector2(0,-83),
+                5-cough_t*2,Color(.75,1,.59,.54*(1-cough_t)))
     # Huge central stalk and mushroom crown.
     for i in range(11):
         var x := -138.0+float(i)*27.0
         draw_line(Vector2(x*.6,0),Vector2(x,-190+rise),Color("5c7560"),11,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-159,-155+rise),Vector2(-124,-231+rise),
-        Vector2(-42,-282+rise),Vector2(49,-282+rise),
-        Vector2(128,-234+rise),Vector2(164,-155+rise)
+        Vector2(-159-inhale*.5,-155+rise),Vector2(-124-inhale,-231+rise),
+        Vector2(-42,-282+rise-inhale*.4),Vector2(49,-282+rise-inhale*.4),
+        Vector2(128+inhale,-234+rise),Vector2(164+inhale*.5,-155+rise)
     ]),Color("673e67") if flash<=0 else Color("e4ffdb"))
     draw_arc(Vector2(0,-151+rise),153.0,PI*.08,PI*.93,45,Color("dca5d7"),9,true)
     for i in range(8):
@@ -207,7 +223,8 @@ func _draw() -> void:
         draw_line(Vector2(side*24,-22),Vector2(side*72,-18),Color("334734"),7,true)
     for i in range(9):
         var x := -140.0+float(i)*35.0
-        draw_line(Vector2(x,0),Vector2(x+sin(clock+i)*23,45),Color("7bab73"),6,true)
+        draw_line(Vector2(x,0),Vector2(x+sin(clock*(7 if ceiling_mode else 2)+i)*23,45),
+            Color("7bab73"),6,true)
     if warning>0:
         var intensity := .35+.3*sin(clock*17)
         if pattern==0:

@@ -16,6 +16,8 @@ var spore_flying := false
 var spore_position := Vector2.ZERO
 var spore_velocity := Vector2.ZERO
 var spore_lifetime := 0.0
+var cough_clock:float=0.0
+var breathing_phase:float=0.0
 const SPORE_SPEED := 365.0
 const SPORE_DAMAGE := 14.0
 
@@ -34,6 +36,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     clock += delta
+    cough_clock += delta
+    breathing_phase += delta*(7.5 if warning>0 else 3.5)
     cooldown = maxf(0.0,cooldown-delta)
     flash = maxf(0.0,flash-delta)
     if not is_instance_valid(target):
@@ -112,13 +116,19 @@ func take_damage(amount: float) -> void:
 func _draw() -> void:
     var cap := Color("e4ffdb") if flash>0 else (Color("9865a0") if kind==0 else Color("b85d69"))
     var bob := sin(clock*6.0)*2.0
+    var inhale:float=sin(breathing_phase)*3.0
+    var stance:float=sin(clock*(8.0 if kind==0 else 4.0))*5.0
+    var coughing:bool=kind==1 and fposmod(cough_clock,5.8)>5.15
     for side in [-1.0,1.0]:
-        draw_line(Vector2(side*10,10),Vector2(side*16,25),Color("92ae82"),5,true)
-    draw_rect(Rect2(-13,-14+bob,26,29),Color("b2ba85"))
+        # Crawlers drag cap-legs; spitters brace with a staggered step.
+        var drag:float=sin(clock*(9 if kind==0 else 4)+side*PI*.5)*5
+        draw_line(Vector2(side*10,10),Vector2(side*16+drag,25+stance*side),
+            Color("92ae82"),5,true)
+    draw_rect(Rect2(-13-inhale*.2,-14+bob,26+inhale*.4,29),Color("b2ba85"))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-29,-13+bob),Vector2(-20,-37+bob),
-        Vector2(0,-46+bob),Vector2(20,-37+bob),
-        Vector2(29,-13+bob)
+        Vector2(-29-inhale,-13+bob),Vector2(-20-inhale*.5,-37+bob),
+        Vector2(0,-46+bob-inhale*.3),Vector2(20+inhale*.5,-37+bob),
+        Vector2(29+inhale,-13+bob)
     ]),cap)
     for side in [-1.0,1.0]:
         draw_circle(Vector2(side*8,-5+bob),4,Color("1c2830"))
@@ -127,6 +137,16 @@ func _draw() -> void:
         for spot in [-12.0,0.0,12.0]:
             draw_circle(Vector2(spot,-30+bob+sin(spot)*3),4,Color("edc7e4"))
     else:
+        # A swelling throat coughs visible spores before regular attacks.
+        if coughing:
+            var cough_t:float=(fposmod(cough_clock,5.8)-5.15)/.65
+            draw_arc(Vector2(0,-10),11+cough_t*8,0,PI,22,
+                Color("c9ef97"),4,true)
+            for puff in range(6):
+                var a:float=PI*(.18+.64*float(puff)/5)
+                var drift:float=17+cough_t*(22+puff*7)
+                draw_circle(Vector2.from_angle(a)*drift+Vector2(0,-24),
+                    (5-puff*.45)*(1-cough_t*.35),Color(.78,1,.53,.45))
         for i in range(5):
             var a := float(i)*TAU/5.0+clock
             draw_circle(Vector2.from_angle(a)*24+Vector2(0,-23),4,Color("d0f9aa"))

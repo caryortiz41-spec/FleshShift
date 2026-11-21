@@ -39,16 +39,33 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var wobble:float=1+.15*sin(clock*23) if triggered else 1+.06*sin(clock*3)
+    var hop:float=absf(sin(clock*(19 if triggered else 4.4)))*(4 if triggered else 2)
+    # Candy feet alternate between planted and airborne; warning speeds up
+    # the jiggle and pulls the smile into a nervous grimace.
+    for foot in [-1.0,1.0]:
+        var lift:float=absf(sin(clock*6+foot*PI*.5))*3
+        draw_line(Vector2(foot*19,-2),Vector2(foot*24,12+lift),
+            Color("a7568b"),7,true)
+        draw_circle(Vector2(foot*24,12+lift),6,Color("ffe4f2"))
     draw_circle(Vector2(0,-24),34*wobble,Color(.98,.78,.84,.21))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-38,-12),Vector2(-28,-51),Vector2(0,-70),
-        Vector2(29,-51),Vector2(39,-12),Vector2(20,5),Vector2(-20,5)
+        Vector2(-38*wobble,-12-hop),Vector2(-28*wobble,-51-hop),
+        Vector2(0,-70-hop),Vector2(29*wobble,-51-hop),
+        Vector2(39*wobble,-12-hop),Vector2(20,5-hop),Vector2(-20,5-hop)
     ]),tint)
     draw_circle(Vector2(-13,-28),10,Color("fff8e6"))
     draw_circle(Vector2(13,-28),10,Color("fff8e6"))
     draw_circle(Vector2(-11,-27),4,Color("633755"))
     draw_circle(Vector2(15,-27),4,Color("633755"))
-    draw_arc(Vector2(0,-13),12,0,PI,20,Color("633755"),4,true)
+    if triggered:
+        draw_arc(Vector2(0,-13-hop),12,PI,TAU,20,Color("633755"),4,true)
+        for i in range(7):
+            var a:float=TAU*i/7+clock*8
+            draw_line(Vector2.from_angle(a)*35+Vector2(0,-24),
+                Vector2.from_angle(a)*(42+8*sin(clock*22))+Vector2(0,-24),
+                Color("fff0a3"),3,true)
+    else:
+        draw_arc(Vector2(0,-13-hop),12,0,PI,20,Color("633755"),4,true)
     for i in range(5):
         draw_circle(Vector2(-27+i*13,0),4,Color("ffeee6"))
     if triggered:

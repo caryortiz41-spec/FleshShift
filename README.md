@@ -460,3 +460,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **World XII, The Unmaking:** Periodically uses **Reality Warp** with a glowing 0.83-second destination portal; it warps more often after its one-time healing spell. Movement is suspended while it regenerates.
 - Each new behavior has a clear warning or readable motion, respects arena bounds and preserves the existing boss title, phase transitions and death/victory signals.
 - Added integration coverage in `tests/boss_movement.gd` for five mobility styles, their timing and protected cinematics. Save file backed up and restored.
+
+## v10.6 — Creature animation foundation and innocent Cupcake greeting
+- World IX's **Cupcake Chomper** now shuffles its wrapper feet, gently breathes through its frosting, wobbles its cherry, drools while idle, and animates its chewing wrapper during the existing sugar-pile instant-defeat sequence.
+- At a safe distance of 151–275 pixels, the cupcake presents an innocent **“Hi!” speech bubble**, waves a frosting hand, and plays an original, high-pitched **procedurally synthesized greeting chirp**. It cannot trigger the hidden chomp from the greeting alone; its existing .95-second bite telegraph, instant defeat and checkpoint respawn remain intact. The chirp is a synthetic voice-like sound rather than an intelligible spoken-word recording, and can later be replaced with an actual voice performance.
+- Sugar gumdrops shuffle and bounce softly, then tremble much faster with excited candy spikes during the burst warning.
+- World IV's capcrawlers animate limping legs and breathing fungal caps, while spore-spitters pant, cough and release visual spore puffs.
+- The **Spore Queen** visibly breathes through her cap, drags segmented roots, coughs a cloud of spores, and moves her dangling legs more urgently during her ceiling-crawl phase.
+- Added `audio/cupcake_hi.wav`, a small original, offline-generated mono WAV; the Godot editor asset import must be run when first adding this file to a new local clone.
+- Added `tests/creature_animation.gd` to verify greeting range/audio, warned chomp, sugar-pile respawn, fungal breathing and Queen's overhead dive. The player save was backed up and restored during tests.
