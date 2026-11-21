@@ -290,3 +290,6 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Ink Bombers can be killed before they explode; retreating beyond splash distance avoids the screen-blind. Unlike an ordinary hit, the short visual disruption remains possible during a temporary damage-invulnerability window. It wears off automatically and does not trap the player.
 - The opening scene functions as environmental tutorialization: players first see ink strike and melt away harmlessly during the shake, then recognize the same splatter when meeting a proximity bomber.
 - Automated tests verified the shake-triggered camera splatter, normal controls returning while it drips, auto-clear after about 2 seconds, four bomber spawns, visible proximity warnings, explosion-to-camera coupling, safe-distance behavior and killing a bomber before detonation. Existing progress was restored after the test.
+
+## v4.2 — Smaller Lime Bomb
+- Reduced the flying Lime Bomb fruit and leaf from 72% to 62% of its original drawn size, about 14% smaller than v4.1. The lime-shaped silhouette, visual label, catch radius, flight, explosion effects and enemy-clearing behavior remain unchanged.

@@ -97,8 +97,8 @@ func _catch_lime() -> void:
 func _draw() -> void:
     if started and not caught and not finished and not blocked:
         var tilt := sin(_flight_elapsed*13.0)*0.19
-        # Smaller (72% original) fruit and leaf; unchanged catch behavior.
-        draw_set_transform(flight_position,tilt,Vector2(0.72,0.72))
+        # Compact citrus (62% original) with unchanged catch behavior.
+        draw_set_transform(flight_position,tilt,Vector2(0.62,0.62))
         # Bright hand-drawn citrus silhouette based on the supplied reference:
         # upright pear/egg-shaped lime, dark lower-right peel, large top leaf.
         # An extra subtle wobble makes the stem flutter, not the whole lime spin.
