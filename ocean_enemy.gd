@@ -1,0 +1,223 @@
+extends Node2D
+## World III foreground foes: hunters, electric jellies, bonefish, barracudas.
+## Distinct from the enormous non-colliding atmospheric sea giants.
+signal defeated(xp: int)
+
+enum Type { RAZORFIN, VOLT_JELLY, BONEFISH, BARRACUDA }
+var kind: int = Type.RAZORFIN
+var max_health: float = 68.0
+var health: float = 68.0
+var center: Vector2 = Vector2.ZERO
+var target: CharacterBody2D
+var elapsed: float = 0.0
+var _strike_timer: float = 0.0
+var _contact_cooldown: float = 0.0
+var _spark_warning: float = 0.0
+var _flash: float = 0.0
+var _facing: float = -1.0
+var _motion: Vector2 = Vector2.ZERO
+var _active: bool = false
+var _dart_state: int = 0  # 0 patrol, 1 telegraph, 2 lunging, 3 recover
+var _dart_timer: float = 1.0
+var _dart_heading: Vector2 = Vector2.LEFT
+var _dart_origin: Vector2 = Vector2.ZERO
+var _dart_travel: float = 0.0
+var _dart_cooldown: float = 0.0
+
+func _ready() -> void:
+    add_to_group("enemy")
+    add_to_group("ocean_enemy")
+    center = global_position
+    max_health = [62.0,85.0,74.0,105.0][kind]
+    health = max_health
+    target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+    _strike_timer = float(kind)*0.62
+
+func _process(delta: float) -> void:
+    elapsed += delta
+    _contact_cooldown = maxf(0.0,_contact_cooldown-delta)
+    _flash = maxf(0.0,_flash-delta)
+    _dart_cooldown = maxf(0.0,_dart_cooldown-delta)
+    if not is_instance_valid(target):
+        target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+    if not is_instance_valid(target):
+        queue_redraw()
+        return
+    var offset := target.global_position-global_position
+    _active = offset.length()<680.0
+    if not _active:
+        queue_redraw()
+        return
+    if absf(offset.x)>1.0:
+        _facing = signf(offset.x)
+    match kind:
+        Type.RAZORFIN:
+            # A swift predatory fish patrols and chases inside its own water pocket.
+            var desired := Vector2(cos(elapsed*1.2)*135.0,sin(elapsed*1.8)*75.0)
+            if offset.length()<370.0:
+                desired += offset.normalized()*155.0
+            _motion = _motion.lerp(desired,clampf(delta*2.5,0.0,1.0))
+            position += _motion*delta
+            if _contact_cooldown<=0.0 and offset.length()<54.0:
+                target.take_damage(12.0)
+                _contact_cooldown = 1.25
+        Type.VOLT_JELLY:
+            # The glowing jelly hangs and sends a telegraphed electric pulse.
+            position = center+Vector2(sin(elapsed*1.1)*55.0,sin(elapsed*1.7)*48.0)
+            _strike_timer += delta
+            if _spark_warning>0.0:
+                _spark_warning -= delta
+                if _spark_warning<=0.0:
+                    if target.global_position.distance_to(global_position)<157.0:
+                        target.take_damage(15.0)
+                    _contact_cooldown = 0.6
+            elif _strike_timer>3.6:
+                _strike_timer = 0.0
+                _spark_warning = 0.95
+        Type.BARRACUDA:
+            # A visible red/green eye glint and straight-line aim precede
+            # an exceptionally fast, committed charge. It cannot instantly
+            # turn toward the player once the dart has begun.
+            match _dart_state:
+                0:
+                    position = center+Vector2(sin(elapsed*1.1)*70.0,cos(elapsed*1.6)*65.0)
+                    _dart_timer -= delta
+                    if offset.length()<480.0 and _dart_timer<=0.0:
+                        _dart_state=1
+                        _dart_timer=0.72
+                        _dart_heading = offset.normalized()
+                        if _dart_heading.length()<0.1:
+                            _dart_heading=Vector2.LEFT
+                1:
+                    _dart_timer -= delta
+                    if _dart_timer<=0.0:
+                        _dart_state=2
+                        _dart_timer=0.85
+                        _dart_travel=0.0
+                        _dart_origin=position
+                        # Snapshot position only when diving begins.
+                        var intercept: Vector2 = target.global_position-global_position
+                        _dart_heading=intercept.normalized() if intercept.length()>1.0 else _dart_heading
+                2:
+                    var move_step := _dart_heading*760.0*delta
+                    position+=move_step
+                    _dart_travel+=move_step.length()
+                    _dart_timer-=delta
+                    if _contact_cooldown<=0.0 and target.global_position.distance_to(global_position)<53.0:
+                        target.take_damage(24.0)
+                        _contact_cooldown=1.6
+                    if _dart_timer<=0.0 or _dart_travel>570.0:
+                        _dart_state=3
+                        _dart_timer=1.1
+                3:
+                    _dart_timer-=delta
+                    position=position.lerp(center,clampf(delta*1.8,0.0,1.0))
+                    if _dart_timer<=0.0:
+                        _dart_state=0
+                        _dart_timer=1.0
+        Type.BONEFISH:
+            # Skeletal fish darts in a straight line, then returns to its patrol.
+            var desired := Vector2(sin(elapsed*1.45)*165.0,cos(elapsed*1.18)*83.0)
+            if offset.length()<280.0 and _contact_cooldown<=0.0:
+                desired = offset.normalized()*365.0
+            _motion = _motion.lerp(desired,clampf(delta*3.4,0.0,1.0))
+            position += _motion*delta
+            if _contact_cooldown<=0.0 and offset.length()<50.0:
+                target.take_damage(16.0)
+                _contact_cooldown = 1.7
+    # Preserve local patrol and keep monsters within the climb corridor.
+    position.x = clampf(position.x,180.0,1100.0)
+    position.y = clampf(position.y,center.y-(430.0 if kind==Type.BARRACUDA and _dart_state==2 else 215.0),
+        center.y+(430.0 if kind==Type.BARRACUDA and _dart_state==2 else 215.0))
+    queue_redraw()
+
+func take_damage(amount: float) -> void:
+    if health<=0.0:
+        return
+    health = maxf(0.0,health-amount)
+    _flash = 0.18
+    if health<=0.0:
+        defeated.emit([35,48,42,65][kind])
+        remove_from_group("enemy")
+        remove_from_group("ocean_enemy")
+        queue_free()
+    else:
+        queue_redraw()
+
+func _draw() -> void:
+    var tint: Color = Color("edfffc") if _flash>0.0 else [Color("259aa9"),Color("a991d2"),Color("a9d7dd"),Color("428fa0")][kind]
+    var glow := Color("92faff") if kind!=Type.VOLT_JELLY else Color("e8aeff")
+    var sway := sin(elapsed*8.0)*6.0
+    match kind:
+        Type.RAZORFIN:
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-38,-7),Vector2(-16,-23),Vector2(21,-19),Vector2(39,-3),
+                Vector2(14,17),Vector2(-19,17)]),tint)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-35,0),Vector2(-66,-25+sway),Vector2(-61,28+sway)]),Color("216d7d"))
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-12,-20),Vector2(2,-45),Vector2(17,-20)]),Color("55d6d8"))
+            draw_circle(Vector2(_facing*25,-7),6,glow)
+            draw_circle(Vector2(_facing*26,-7),2,Color("0b2632"))
+            for i in range(5):
+                var xx := _facing*(27.0+float(i)*3.2)
+                draw_line(Vector2(xx,3),Vector2(xx-_facing*4,11),Color("e5fffd"),2,true)
+        Type.VOLT_JELLY:
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-34,-6),Vector2(-31,-33),Vector2(-12,-53),
+                Vector2(12,-53),Vector2(31,-33),Vector2(34,-6)]),Color(0.65,0.41,0.85,0.62))
+            draw_arc(Vector2(0,-8),39,PI,TAU,30,tint,9,true)
+            for i in range(7):
+                var x := float(i-3)*11.0
+                draw_line(Vector2(x,-5),Vector2(x+sin(elapsed*2.2+i)*14,61+float(i%3)*20),Color(0.74,0.61,1.0,0.68),3,true)
+            for x in [-13.0,13.0]:
+                draw_circle(Vector2(x,-22),6,glow)
+                draw_circle(Vector2(x,-22),2,Color("231739"))
+            if _spark_warning>0.0:
+                draw_arc(Vector2.ZERO,157.0,0,TAU,52,Color(0.89,0.54,1.0,0.78),5,true)
+                for j in range(9):
+                    var a := TAU*float(j)/9.0+elapsed*1.9
+                    var start := Vector2.from_angle(a)*47
+                    draw_line(start,start+Vector2.from_angle(a+0.18)*19,glow,3,true)
+        Type.BARRACUDA:
+            # Long needle-like predator, sawtooth jaw and menacing eye.
+            # The charge leaves a turquoise streak and orange warning ray.
+            var sign: float = _facing
+            if _dart_state==2:
+                sign = 1.0 if _dart_heading.x>=0.0 else -1.0
+                for j in range(5):
+                    var trail := -_dart_heading*(35.0+float(j)*39.0)
+                    draw_line(trail,trail-_dart_heading*45.0,
+                        Color(0.2,1.0,0.84,0.42-float(j)*0.07),7.0-float(j),true)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(sign*85,0),Vector2(sign*31,-18),Vector2(sign*-45,-22),
+                Vector2(sign*-96,-6),Vector2(sign*-45,16),Vector2(sign*39,12)
+            ]),tint)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(sign*-48,-18),Vector2(sign*-15,-42),Vector2(sign*9,-16)
+            ]),Color("6dc8b7"))
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(sign*-85,0),Vector2(sign*-112,-35+sway),
+                Vector2(sign*-107,31+sway)
+            ]),Color("1d6276"))
+            draw_line(Vector2(sign*25,9),Vector2(sign*83,13),Color("173e49"),5,true)
+            for j in range(10):
+                var xx := sign*(36.0+float(j)*4.5)
+                draw_line(Vector2(xx,7),Vector2(xx+sign*3,15),Color("eafff3"),2,true)
+            draw_circle(Vector2(sign*37,-8),6,Color("ff654c") if _dart_state==1 else glow)
+            draw_circle(Vector2(sign*39,-8),2.5,Color("0a1e2b"))
+            if _dart_state==1:
+                draw_line(Vector2.ZERO,_dart_heading*470.0,Color(1.0,0.36,0.17,0.65),4,true)
+                draw_arc(Vector2.ZERO,50,0,TAU,30,Color("ff8255"),3,true)
+        Type.BONEFISH:
+            draw_line(Vector2(-42,0),Vector2(39,0),tint,11,true)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(-39,0),Vector2(-72,-31+sway),Vector2(-67,30+sway)]),Color("5e8298"))
+            for i in range(7):
+                var xx := -30.0+float(i)*10.0
+                draw_arc(Vector2(xx,0),18.0,PI*0.25,PI*1.75,22,Color("b2e5e9"),3.5,true)
+            draw_circle(Vector2(40,-3),21,Color("759aa8"))
+            draw_circle(Vector2(45,-7),5,Color("a3f8fa"))
+            draw_line(Vector2(41,10),Vector2(60,18),Color("d7ffff"),3,true)
+    draw_rect(Rect2(-34,-71,68,6),Color("102f3d"))
+    draw_rect(Rect2(-33,-70,66.0*(health/max_health),4),glow)

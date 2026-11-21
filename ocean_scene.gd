@@ -3,6 +3,7 @@ extends Node2D
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const LEVIATHAN_PICKUP = preload("res://leviathan_pickup.gd")
+const OCEAN_ENEMY_SCRIPT = preload("res://ocean_enemy.gd")
 const WORLD_SCRIPT = preload("res://ocean_world.gd")
 const SKYWHALE_SCRIPT = preload("res://skywhale.gd")
 const BOSS_UI_SCRIPT = preload("res://boss_presentation.gd")
@@ -59,6 +60,7 @@ func _ready() -> void:
     add_child(ocean_world)
     for platform in LEDGES:
         _make_platform(platform)
+    _spawn_ocean_enemies()
     player = CharacterBody2D.new()
     player.set_script(PLAYER_SCRIPT)
     player.name = "Player"
@@ -121,6 +123,34 @@ func _ready() -> void:
     _controls.set_script(CONTROLS_MENU)
     menu_layer.add_child(_controls)
     _install_lime_bomb()
+
+func _spawn_ocean_enemies() -> void:
+    # Spaced vertically so the ascent contains real fights from start to
+    # finish without trapping the player inside an unavoidable cluster.
+    for spec in [
+        [820.0,265.0,0],[380.0,0.0,1],
+        [850.0,-380.0,2],[435.0,-600.0,0],
+        [770.0,-920.0,1],[350.0,-1100.0,2],
+        [830.0,-1340.0,0],[425.0,-1550.0,1],
+        [850.0,-1780.0,2],[380.0,-2010.0,0],
+        [770.0,-2220.0,1],[480.0,-2470.0,2],
+        [925.0,105.0,3],[340.0,-780.0,3],
+        [905.0,-1635.0,3],[385.0,-2310.0,3]
+    ]:
+        var foe := Node2D.new()
+        foe.set_script(OCEAN_ENEMY_SCRIPT)
+        foe.name = ["Razorfin","VoltJelly","Bonefish","Barracuda"][int(spec[2])]
+        foe.kind = int(spec[2])
+        foe.position = Vector2(float(spec[0]),float(spec[1]))
+        add_child(foe)
+        foe.defeated.connect(_on_ocean_enemy_defeated)
+
+func _on_ocean_enemy_defeated(xp: int) -> void:
+    if player.parasite_unlocked:
+        player.add_mutation_xp(xp)
+        player.on_enemy_defeated()
+        progress["parasite_xp"] = player.parasite_xp
+        PROGRESS.save_progress(progress)
 
 func _spawn_skywhale() -> void:
     skywhale = Node2D.new()

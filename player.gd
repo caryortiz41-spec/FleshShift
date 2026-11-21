@@ -249,7 +249,12 @@ func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 		if not enemy is Node2D or not enemy.has_method("take_damage"):
 			continue
 		var offset: Vector2 = enemy.global_position - global_position
-		if offset.length() <= reach and (omnidirectional or offset.x * _facing >= -12.0):
+		var in_range := offset.length() <= reach and (omnidirectional or offset.x * _facing >= -12.0)
+		# Large bosses can define their actual visual hit silhouette, rather
+		# than being hittable only near their origin point.
+		if enemy.has_method("can_receive_attack_at"):
+			in_range = bool(enemy.can_receive_attack_at(global_position, reach, _facing, omnidirectional))
+		if in_range:
 			enemy.take_damage(amount)
 			hits += 1
 	if hits > 0:

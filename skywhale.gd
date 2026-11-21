@@ -81,6 +81,25 @@ func _process(delta: float) -> void:
                 _windup = 1.1 if phase==1 else 0.72
     queue_redraw()
 
+func can_receive_attack_at(attacker_pos: Vector2, reach: float, facing: float, omnidirectional: bool) -> bool:
+    if state != "fight":
+        return false
+    # Wide body + extended flippers and tail in *world coordinates*.
+    # A nearest-point collision test lets any visible part be attacked,
+    # while still requiring the attack to reach the silhouette.
+    var body_box := Rect2(Vector2(-260,-170),Vector2(550,288))
+    var fin_box := Rect2(Vector2(-93,-259),Vector2(210,155))
+    var tail_box := Rect2(Vector2(190,-145),Vector2(195,275))
+    for shape in [body_box,fin_box,tail_box]:
+        var box: Rect2 = shape
+        var point := attacker_pos-global_position
+        var nearest := Vector2(clampf(point.x,box.position.x,box.end.x),
+            clampf(point.y,box.position.y,box.end.y))
+        var toward := nearest-point
+        if toward.length() <= reach and (omnidirectional or toward.x*facing >= -12.0):
+            return true
+    return false
+
 func take_damage(amount: float) -> void:
     if state != "fight":
         return

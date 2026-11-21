@@ -155,3 +155,15 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - **Boss safety:** The Lime Bomb is not spawned during any boss encounter in the Living World, Forgotten Toybox, or Ocean Above. Any flyby already in progress is immediately canceled when a boss encounter begins, and it cannot respawn. The effect is cosmetic when no normal enemies are visible (as in the current World III prototype).
 - **Exactly one flyby per stage visit**, whether caught or missed. Restarting/re-entering a stage begins a new visit and re-arms the event. This is run-local, so no save-file fields or existing progress are modified.
 - Automated checks verified spawning in all three worlds, boss suppression, no respawn, on-screen-only elimination, boss immunity, and the lime-juice animation.
+
+## v1.6 — Ocean Above foreground enemies and expanded Skywhale hit detection
+- World III gains **16 ordinary enemies**, spread through the vertical ascent in four distinct aquatic types:
+  - **Razorfin** — pursuing predatory fish with biting contact attacks.
+  - **Volt Jelly** — glowing jellyfish that signal a dangerous electric pulse with an expanding warning ring.
+  - **Bonefish** — skeletal fish that accelerate toward the player.
+  - **Barracuda** — a needle-toothed, high-speed predator. It lines up with a visible orange attack ray and eye flash for 0.72 seconds, then commits to an approximately 760-pixel-per-second straight dart. It pauses to recover before attacking again, giving the player time to dodge.
+- All four are real combat enemies with health, damage and defeat signals. Defeating them grants existing parasite evolution XP when the Parasite is unlocked.
+- All four types are eligible for the **Lime Bomb**, which now has useful regular targets in World III. The bomb still only eliminates enemies visible within the current camera view; bosses and offscreen enemies are immune.
+- **Skywhale melee fix:** the player's attack targeting now supports large bosses with multiple hit regions. The Skywhale's head, torso, towering fins, and tail register attacks within actual melee/super range rather than only at its center. Outside-range attacks still miss.
+- The five giant passing background creatures remain environmental scenery, separate from these new combat enemies.
+- Automated tests verified four enemy families (16 total), damage and death, Barracuda telegraph and high-speed charge, Skywhale head/fin/tail hit regions, actual player melee, and the Lime Bomb's onscreen-only kills with boss immunity. Original save data preserved.
