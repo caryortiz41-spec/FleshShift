@@ -52,9 +52,18 @@ Possible final reveal: the player is not exploring the thirteenth floor—the fl
 
 Recommended initial direction: **combine B and A**—optional mysteries scattered throughout the 12 worlds reveal clues to a missing elevator, but require only a few well-signposted discoveries so Level 13 remains a surprising reward rather than a tedious checklist. Keep alternatives open until playtesting.
 
+### Defeating Floor 13 — powerful New Game+ reward
+**Status:** Later; precise mechanics and name undecided. Defeating the secret Level 13 boss should unlock a **substantial permanent replay advantage** throughout the twelve ordinary worlds, not just a decorative prize.
+
+**Working idea: The Thirteenth Key / Reality Unbound.** Start New Game+ retaining the reward and earned morphs. Gain meaningfully faster super recharging and some extra survivability, plus a spectacular rechargeable **Reality Break** super: distort the surrounding room, slow or stagger ordinary enemies, and unleash a broad spectral attack. Keep bosses challenging rather than making them instant kills.
+
+Another possibility is a **Floorwalker morph** that briefly steps outside the world's normal rules, unveiling shortcuts and newly discoverable secrets on replay. We can combine that with Reality Break or choose one after playtesting.
+
+**Save safety:** New Game+ must be a deliberate menu choice using a separate run/slot, preserving the player's original completed campaign. Leave enemy scaling, final visual design and exact numbers for later; do not implement these mechanics now.
+
 ### Design guardrails
 - The thirteenth floor is optional and does not replace the intended ending of World XII.
-- It should have a distinct transformation/ability or twist, but the reward and boss are **TBD**; don't force an early design.
+- Its boss is TBD. An especially powerful New Game+ reward is approved as a direction, while the final mechanics are open.
 - Preserve normal pause, restart, accessibility options and real saved progress. Psychological tension comes from fictional space and rules, not from deceiving the user about their actual computer.
 - Prototype a single impossible corridor first, then test whether its spatial puzzles are understandable without instructions.
 

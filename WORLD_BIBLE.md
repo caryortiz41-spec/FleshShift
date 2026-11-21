@@ -12,6 +12,7 @@ Creative direction approved 2026-11-21
 ## Future discovery / hidden content
 - **At least one secret in each of the 12 canonical worlds.** Design proposals and fair-clue guidelines live in `LATER_LIST.md`.
 - **Secret, unlisted Level 13: THE THIRTEENTH FLOOR.** A hidden psychological thriller drawing on the superstition of skipped thirteenth floors. Its exact portal discovery, gameplay reward and possible boss are intentionally undecided. Treat it as optional extra content, not a publicly listed thirteenth canonical world. Details and four possible entry mechanisms are in `LATER_LIST.md`.
+- **Secret Level 13 victory grants a major New Game+ power-up** for a second playthrough (working idea: The Thirteenth Key, boosted super recharge and a rechargeable Reality Break); keep the original completed save intact. See `LATER_LIST.md`.
 - These are future ideas only; don't change live scene transitions, saves or menus until we explicitly implement them.
 
 ## Canonical 12 worlds
