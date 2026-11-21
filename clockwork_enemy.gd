@@ -91,6 +91,7 @@ func _draw()->void:
         draw_arc(Vector2.ZERO,41,0,TAU,38,Color(.98,.72,.35,.62),4,true)
         if warning>0:
             draw_line(Vector2.ZERO,aim*350,Color(.99,.7,.3,.55),3,true)
+        _draw_numeral_details()
         draw_rect(Rect2(-31,-64,62,5),Color("2e2624"))
         draw_rect(Rect2(-30,-63,60*health/max_health,3),tint)
         return
@@ -125,5 +126,47 @@ func _draw()->void:
     if warning>0:
         draw_line(Vector2.ZERO,aim*360,Color(.99,.7,.33,.55),3,true)
         draw_arc(Vector2.ZERO,47,0,TAU,35,Color(.98,.7,.3,.8),3,true)
+    _draw_gear_details()
     draw_rect(Rect2(-31,-58,62,5),Color("2e2624"))
     draw_rect(Rect2(-30,-57,60*health/max_health,3),tint)
+
+# v13.6: living mechanical anatomy, separate clockwork and numeral identities.
+func _draw_numeral_details()->void:
+    var jitter:float=sin(jitter_clock)*4
+    var pull:float=clampf(warning/.85,0,1)
+    # Enormous brass calliper hands gesture beside a buckling numeral body.
+    for side in [-1.0,1.0]:
+        var joint:=Vector2(side*(34+jitter),-15-pull*7)
+        draw_circle(joint,6,Color("f3c57b"))
+        draw_line(joint,joint+Vector2(side*(8+pull*7),15-pull*9),
+            Color("b88c68"),5,true)
+        for tip in range(3):
+            draw_line(joint+Vector2(side*(8+pull*7),15-pull*9),
+                joint+Vector2(side*(14+tip*5),23-pull*12+tip*2),
+                Color("f7dcaa"),2,true)
+    # Broken outer dial and floating numerals visually distinguish this foe.
+    for index in range(9):
+        var angle:float=TAU*float(index)/9+clock*.35
+        var axis:Vector2=Vector2.from_angle(angle)
+        draw_line(axis*41,axis*(46+pull*4),Color(.95,.77,.49,.65),2,true)
+
+func _draw_gear_details()->void:
+    var pressure:float=clampf(spring_compression,0,1)
+    # Front of torso is a working clock, with counter-rotating inner hand.
+    draw_circle(Vector2(0,1),10,Color("40313a"))
+    draw_circle(Vector2(0,1),4,Color("e8c389"))
+    for hand in range(3):
+        var angle:float=clock*(.45+hand*.4)+hand*TAU/3
+        draw_line(Vector2(0,1),Vector2(0,1)+Vector2.from_angle(angle)*15,
+            Color("fbe4b3"),2.2,true)
+    # Tooth plates open around the clock as the springs compress.
+    for spoke in range(8):
+        var angle:float=TAU*spoke/8+clock*.35
+        var n:Vector2=Vector2.from_angle(angle)
+        draw_line(n*25,n*(30+pressure*4),Color("e8bc77"),3,true)
+    # Exposed coils along each reaching arm.
+    for side in [-1.0,1.0]:
+        for coil in range(5):
+            var xx:float=side*(28+coil*3.5)
+            draw_arc(Vector2(xx,-14+sin(clock*7+side)*3),3,
+                0,TAU,12,Color(.98,.76,.44,.7),1.4,true)

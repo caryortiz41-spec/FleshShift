@@ -87,6 +87,7 @@ func _draw()->void:
             var a:float=TAU*shard/8+clock
             draw_circle(Vector2.from_angle(a)*(26+(1-rip_afterglow/.35)*32),
                 3,Color(.86,.57,1,rip_afterglow/.35*.7))
+    _draw_void_details()
     if warning>0:
         var marker:Vector2=marked-global_position
         draw_arc(marker,70,0,TAU,50,Color(.85,.64,1,.77),4,true)
@@ -95,3 +96,38 @@ func _draw()->void:
             "REALITY RIP",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f0d4ff"))
     draw_rect(Rect2(-32,-73,64,5),Color("2c263e"))
     draw_rect(Rect2(-31,-72,62*health/max_health,3),tint)
+
+# v13.6: a fractured humanoid-shaped absence formed from past realities.
+func _draw_void_details()->void:
+    var phase:float=fracture_clock
+    var charged:float=clampf(1-warning/.95,0,1) if warning>0 else 0
+    # Elongated crown and unaligned skeletal arms add readable anatomy.
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*11,-32),Vector2(side*28,-61+sin(phase)*5),
+            Vector2(side*19,-24)]),
+            Color(.62,.48,.84,.73))
+        var elbow:Vector2=Vector2(side*33,-5+sin(phase+side)*6)
+        var hand:Vector2=Vector2(side*(47+charged*5),23+sin(shiver_clock+side)*7)
+        draw_line(Vector2(side*18,-17),elbow,
+            Color(.58,.38,.74,.6),7,true)
+        draw_line(elbow,hand,Color(.74,.53,.91,.65),4,true)
+        for finger in range(3):
+            draw_line(hand,hand+Vector2(side*(7+finger*4),8+finger*3),
+                Color(.89,.76,1,.7),2,true)
+    # Fragmented jaw opens and closes in a different temporal phase.
+    var gape:float=5+absf(sin(shiver_clock*.7))*7
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-13,2),Vector2(14,2),Vector2(7,5+gape),
+        Vector2(-7,5+gape)]),Color("120c22"))
+    for tooth in range(5):
+        var x:float=-9+tooth*5
+        draw_line(Vector2(x,4),Vector2(x+2,10+gape*.3),
+            Color(.84,.71,1,.75),2,true)
+    for fragment in range(6):
+        var a:float=TAU*fragment/6+clock*.38
+        var center:Vector2=Vector2.from_angle(a)*(49+sin(phase+fragment)*8)
+        draw_colored_polygon(PackedVector2Array([
+            center+Vector2(-5,-7),center+Vector2(6,-2),
+            center+Vector2(0,11)]),
+            Color(.84,.56,.98,.21+charged*.25))

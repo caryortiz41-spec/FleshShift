@@ -68,7 +68,40 @@ func _draw()->void:
         draw_arc(Vector2(0,-13-hop),12,0,PI,20,Color("633755"),4,true)
     for i in range(5):
         draw_circle(Vector2(-27+i*13,0),4,Color("ffeee6"))
+    _draw_sugar_details()
     if triggered:
         draw_arc(Vector2(0,-24),48,0,TAU,40,Color("fff6af"),5,true)
         draw_string(ThemeDB.fallback_font,Vector2(-31,-88),"POP!",
             HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("fff5de"))
+
+# v13.6: frosting drips, colorful sprinkles and visible sinister dentures.
+func _draw_sugar_details()->void:
+    var excitement:float=1.0-clampf(warning/1.0,0,1) if triggered else 0.0
+    var wobble:float=sin(clock*(13.0 if triggered else 4.0))*3
+    for drip in range(8):
+        var x:float=-29+drip*8
+        var y:float=-7+sin(clock*2+drip)*2
+        draw_line(Vector2(x,y),Vector2(x+2,y+8+drip%3*4+wobble*.3),
+            Color("fff3df"),3,true)
+    # Sprinkles, tiny candy horns, and translucent jam-filled blush.
+    for sugar in range(13):
+        var x:float=-29+(sugar%7)*9
+        var y:float=-44+(sugar/7)*15
+        draw_line(Vector2(x,y),Vector2(x+4,y+3),
+            Color("f7e38b") if sugar%2 else Color("7be7d0"),2.5,true)
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*22,-48),Vector2(side*29,-59+wobble),
+            Vector2(side*33,-40)]),Color("f2e1a2"))
+        draw_circle(Vector2(side*24,-18),5,Color(.94,.3,.53,.31))
+    if triggered:
+        # The cheerful icing separates to expose tiny jagged mandibles.
+        var gape:float=5+absf(sin(clock*15))*7+excitement*2
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(-15,-14),Vector2(15,-14),
+            Vector2(13,-9+gape),Vector2(-13,-9+gape)]),
+            Color("54304d"))
+        for tooth in range(6):
+            var x:float=-12+tooth*5
+            draw_line(Vector2(x,-12),Vector2(x+2,-3+gape*.3),
+                Color("fff9e8"),2.3,true)

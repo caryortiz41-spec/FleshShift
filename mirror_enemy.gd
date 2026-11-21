@@ -103,6 +103,7 @@ func _draw()->void:
     for i in range(5):
         draw_line(Vector2(-22+i*11,24),Vector2(-34+i*13,46+sin(clock*3+i)*8),
             Color(.55,.84,.96,.7),3,true)
+    _draw_mirror_details()
     if warning>0:
         var marker:=mirror_aim-global_position
         draw_arc(marker,64,0,TAU,42,Color(.7,.96,1,.66),3,true)
@@ -112,3 +113,35 @@ func _draw()->void:
             draw_arc(echoed,64,0,TAU,42,Color(.4,.78,1,.48),3,true)
     draw_rect(Rect2(-30,-70,60,5),Color("223246"))
     draw_rect(Rect2(-29,-69,58*health/max_health,3),tint)
+
+# v13.6: double-faced glass anatomy, independent reflection fractures.
+func _draw_mirror_details()->void:
+    var phase:float=fracture_clock
+    var snap:float=roundf(sin(stutter_clock)*2)*2
+    # A glass-face aperture, divided by a moving fracture.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-15,-34),Vector2(0,-49),
+        Vector2(16,-34),Vector2(14,0),Vector2(0,16),
+        Vector2(-14,0)]),Color(.48,.75,.87,.3))
+    draw_line(Vector2(-4,-43),Vector2(5,-20+snap),
+        Color("ccefff"),2,true)
+    draw_line(Vector2(5,-20+snap),Vector2(-3,5),
+        Color("ccefff"),2,true)
+    for side in [-1.0,1.0]:
+        # Two incomplete jaw plates never align in the same phase.
+        var yy:float=14+sin(phase+side)*4
+        draw_line(Vector2(side*4,yy),Vector2(side*18,25+snap),
+            Color(.68,.92,1,.7),3,true)
+        for shard in range(3):
+            var x:float=side*(25+shard*8)
+            var y:float=-40+shard*23+sin(phase+shard)*6
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(x-4,y-8),Vector2(x+6,y-3),
+                Vector2(x+1,y+11)]),Color(.68,.92,1,.28))
+    # Reflected light scatters in distinct shard patterns on attack windup.
+    if warning>0:
+        for beam in range(6):
+            var angle:float=TAU*beam/6+clock*.22
+            var dir:Vector2=Vector2.from_angle(angle)
+            draw_line(dir*31,dir*(39+warning*13),
+                Color(.75,1,.98,.54),2,true)

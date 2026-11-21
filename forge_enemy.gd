@@ -97,6 +97,7 @@ func _draw()->void:
     draw_circle(Vector2(11,-25),7,Color("fff1d9"))
     draw_circle(Vector2(-11,-25),3,Color("4f2c37"))
     draw_circle(Vector2(11,-25),3,Color("4f2c37"))
+    _draw_forge_details()
     if warning>0:
         var marker:Vector2=marked-global_position
         draw_arc(marker,72,0,TAU,50,Color(1,.6,.29,.85),4,true)
@@ -105,3 +106,38 @@ func _draw()->void:
             "MOLTEN STRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("ffe0b5"))
     draw_rect(Rect2(-33,-78,66,6),Color("3b2633"))
     draw_rect(Rect2(-32,-77,64*health/max_health,4),metal)
+
+# v13.6: industrial pistons, vent lattice and articulated hammer claws.
+func _draw_forge_details()->void:
+    var heat:float=sin(furnace_pulse)*3
+    var charge:float=clampf(1-warning/.95,0,1) if warning>0 else 0
+    for side in [-1.0,1.0]:
+        # Silhouette reads as a forged machine, not a round fire elemental.
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*23,-32),Vector2(side*35,-55),
+            Vector2(side*48,-42),Vector2(side*36,-14)]),
+            Color("47323a"))
+        draw_line(Vector2(side*36,-18),Vector2(side*53,-2-14*charge),
+            Color("e2a37b"),6,true)
+        draw_line(Vector2(side*53,-2-14*charge),
+            Vector2(side*59,23-14*charge),Color("67454a"),8,true)
+        for finger in range(3):
+            draw_line(Vector2(side*59,23-14*charge),
+                Vector2(side*(64+finger*4),29+finger*6-14*charge),
+                Color("ffb377"),2.7,true)
+        for piston in range(3):
+            draw_line(Vector2(side*(25+piston*4),-16),
+                Vector2(side*(30+piston*4),1+heat),
+                Color("e47e55"),2,true)
+    # Porthole and sharp seam lines on a blackened smelter hull.
+    draw_arc(Vector2(0,-19),24,0,TAU,32,Color("302632"),4,true)
+    for crack in range(7):
+        var angle:float=TAU*crack/7+clock*.08
+        var v:Vector2=Vector2.from_angle(angle)
+        draw_line(Vector2(0,-19)+v*21,
+            Vector2(0,-19)+v*(34+heat*.25),
+            Color("ff9b51"),2.6,true)
+    for vent in range(4):
+        draw_line(Vector2(-15+vent*10,-49),
+            Vector2(-12+vent*10,-54-absf(sin(ember_clock+vent))*8),
+            Color(.98,.66,.36,.65),3,true)

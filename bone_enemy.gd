@@ -89,6 +89,7 @@ func _draw()->void:
         draw_line(Vector2(x+rattle,15+jaw_open*.3),
             Vector2(x+rattle+sin(jaw_clock+i)*2,27+jaw_open),
             Color("40534a"),3,true)
+    _draw_bone_details()
     if warning>0:
         var marker:Vector2=aiming-global_position
         draw_arc(marker,69,0,TAU,50,Color(.6,.98,.76,.78),4,true)
@@ -97,3 +98,30 @@ func _draw()->void:
             "BONE RAIN",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("d7ffe6"))
     draw_rect(Rect2(-34,-70,68,6),Color("243c38"))
     draw_rect(Rect2(-32,-69,64*health/max_health,4),bone)
+
+# v13.6: separate skull plates, free-moving ribs and ossified claws.
+func _draw_bone_details()->void:
+    var rattle:float=sin(bone_rattle_clock)*3
+    var jaw:float=sin(jaw_clock)*3
+    for side in [-1.0,1.0]:
+        # Two bony horn prongs make the gravedigger readable at distance.
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*18,-44+rattle),Vector2(side*32,-67+rattle),
+            Vector2(side*29,-36+rattle)]),Color("f0e9cf"))
+        for finger in range(4):
+            var x:float=side*(44+sin(jaw_clock+side)*9)
+            draw_line(Vector2(x,40),Vector2(x+side*(8+finger*4),
+                50+finger*4+sin(lurch_clock)*3),Color("e4dcc8"),2.8,true)
+    draw_line(Vector2(-26,-11),Vector2(26,-11),
+        Color("93ac9d"),2,true)
+    for rib in range(4):
+        var yy:float=-8+rib*11+rattle*.2
+        draw_arc(Vector2(0,yy),24+rib%2*3,
+            PI*.12,PI*.89,18,Color(.76,.84,.73,.7),2.4,true)
+        draw_arc(Vector2(0,yy),24+rib%2*3,
+            PI*1.11,PI*1.88,18,Color(.76,.84,.73,.7),2.4,true)
+    # Cracked bone plates and a hanging jaw react to the impact animation.
+    draw_line(Vector2(-6,-47+rattle),Vector2(3,-29+jaw),
+        Color("8c9f8d"),2,true)
+    draw_line(Vector2(3,-29+jaw),Vector2(12,-12),
+        Color("8c9f8d"),2,true)
