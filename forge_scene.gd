@@ -89,6 +89,7 @@ func _ready() -> void:
     extension_art.set_script(preload("res://extended_corridor_art.gd"))
     extension_art.position=Vector2(3900,0)
     extension_art.region_color=Color("f7a75d")
+    extension_art.biome="forge"
     extension_art.gap_lefts=[410.0,820.0]
     extension_art.gap_widths=[110.0,110.0]
     extension_art.z_index=-6

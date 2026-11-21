@@ -100,6 +100,7 @@ func _ready() -> void:
     extension_art.set_script(preload("res://extended_corridor_art.gd"))
     extension_art.position=Vector2(3560,0)
     extension_art.region_color=Color("a8b3df")
+    extension_art.biome="library"
     extension_art.z_index=-6
     add_child(extension_art)
     _spawn_rewrite_tomes()

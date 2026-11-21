@@ -73,6 +73,7 @@ func _ready() -> void:
     extension_art.set_script(preload("res://extended_corridor_art.gd"))
     extension_art.position=Vector2(3900,0)
     extension_art.region_color=Color("d9a4fa")
+    extension_art.biome="void"
     extension_art.z_index=-6
     add_child(extension_art)
     for i in range(1,CHECKPOINTS.size()):

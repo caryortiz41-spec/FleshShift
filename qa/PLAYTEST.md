@@ -55,3 +55,18 @@ Actual Godot rendering is captured for all twelve worlds and saved as
 PNG images inside qa/screenshots/. Both save progress and custom controls
 are backed up/restored, even on a test error. Screenshots are QA artifacts
 and are not tracked by Git.
+
+## Expanded world QA — biome-specific level extensions
+
+Each longer horizontal stage now contains visually distinct, biome-themed
+landmarks. A dedicated renderer test moves the camera into the newly added
+traversal section and captures actual rendered frames for eleven chapters:
+
+    cd ~/Metamorph
+    ./qa/run_extended_visual_smoke.sh
+
+Results are under qa/screenshots/expanded/ (local QA images, not Git).
+The test temporarily opens Godot on the desktop and restores the existing
+game save and custom controls when it exits. On playthrough, verify that
+all pit edges match floor collision, new checkpoint heals fire only once,
+and the boss-intro trigger occurs after the final checkpoint.
