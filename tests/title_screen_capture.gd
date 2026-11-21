@@ -5,6 +5,8 @@ func _run()->void:
     var title:Control=(load("res://title.tscn") as PackedScene).instantiate()
     root.add_child(title)
     current_scene=title
+    assert(title.get_script()!=null and title.has_method("_continue_game"))
+    assert(title.TITLE_PAINTING!=null and title.TITLE_LOGO!=null)
     for i in range(6):await process_frame
     var shot:Image=root.get_viewport().get_texture().get_image()
     assert(shot.get_width()==1152 and shot.get_height()==648)

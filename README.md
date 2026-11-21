@@ -611,3 +611,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Continue resolves the most recently evidenced chapter using saved checkpoints, acquired forms and boss victories. It never clears or overwrites progress; Play World I deliberately replays the first chapter using the existing profile.
 - How To Play shows a compact keyboard reference. Enter can continue, and Quit exits normally. No destructive New Game option is offered.
 - The title's background, animated shards and Chimera-inspired silhouette are original procedural Godot artwork, with no paid assets. Added automated title navigation and 1152x648 rendered screenshot tests in tests/title_screen_audit.gd and tests/title_screen_capture.gd.
+
+## v12.6 — First original illustrated art direction (title screen)
+- Replaced the previous polygon-only title monster, orbit rings and default-font heading with an original layered raster illustration and separate textured FLESHSHIFT wordmark. The art uses a dark biomechanical Chimera silhouette, contrasting teal/crimson wings, skeletal horns, claws, glowing chest core and atmospheric dust in a violet-black environment.
+- Godot now imports assets/title/title_painting.png at 1152x648 and assets/title/fleshshift_logo.png at 575x85, and displays them directly in title_screen.gd. Only light glimmers remain drawn procedurally to give the still artwork a sense of life.
+- The image sources are original and reproducible with python3 tools/generate_title_art.py using Pillow on Genesis, without downloaded assets, subscriptions or paid APIs.
+- All original title functionality remains: Continue using saved progression, non-destructive World I replay, How To Play, and Quit. This is the first illustrated replacement, not a complete final-art overhaul.
+- Strengthened the title capture smoke test to check the correct menu script and both textures. Added tests/title_art_audit.gd to validate imported dimensions, displayed logo and backdrop contrast.

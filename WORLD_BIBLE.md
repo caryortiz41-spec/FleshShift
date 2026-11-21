@@ -229,3 +229,6 @@ The experience of becoming a new creature matters just as much when a player ear
 
 ## v12.5 — A proper threshold into the campaign
 The FLESHSHIFT title screen is the player's first glimpse of the final metamorphosis: a restrained Chimera-derived silhouette surrounded by slowly orbiting fragments and a soft luminous heart. Its four deliberate options are Continue, Play World I, How to Play and Quit. Continue respects the world's checkpoint and victory history, while World I replay never overwrites that history. This is an entryway, not an invitation to reset the progress the player has earned.
+
+## v12.6 — Initial title art language
+The first cohesive title illustration features a multi-formed Chimera emerging from an industrial-organic darkness: armored chitin, skeletal horns, hooked talons, teal bioluminescence and crimson membrane wings. Keep controls and saved progress readable against a left-hand shadow field, and let floating motes subtly animate the image. This is an in-engine art-direction replacement, not yet release-ready character and world artwork.

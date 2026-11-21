@@ -1,6 +1,9 @@
 extends Control
 ## Zero-cost title presentation. No progress mutations occur on this screen.
 const PROGRESS = preload("res://progress.gd")
+# Original layered raster artwork, generated locally via tools/generate_title_art.py.
+const TITLE_PAINTING:Texture2D=preload("res://assets/title/title_painting.png")
+const TITLE_LOGO:Texture2D=preload("res://assets/title/fleshshift_logo.png")
 const CHAPTERS:PackedStringArray = [
     "main","toybox","ocean","spore","gravity","library",
     "clockwork","mirror","sugar","graveyard","forge","void"
@@ -64,77 +67,32 @@ func _process(delta:float)->void:
     queue_redraw()
 
 func _draw()->void:
-    var w:float=size.x
-    var h:float=size.y
-    draw_rect(Rect2(Vector2.ZERO,size),BG)
-    # An original multi-layered transformation motif; purely procedural.
-    var center:Vector2=Vector2(w*.76,h*.46)
-    for ring in range(5):
-        var radius:float=91+ring*37
-        draw_arc(center,radius,0,TAU,70,
-            Color(.29+.07*ring,.19,.4+.05*ring,.23-ring*.025),2.5,true)
-    for shard in range(22):
-        var angle:float=TAU*float(shard)/22.0+elapsed*(.06 if shard%2 else -.04)
-        var distance:float=103+float(shard%5)*34
-        var pt:Vector2=center+Vector2.from_angle(angle)*distance
-        var size_f:float=8+float(shard%4)*5
-        draw_colored_polygon(PackedVector2Array([
-            pt+Vector2(-size_f*.6,-size_f),pt+Vector2(size_f*.7,-size_f*.2),
-            pt+Vector2(-size_f*.3,size_f)]),
-            Color(.4,.48,.72,.13+float(shard%3)*.045))
-    var breathe:float=sin(elapsed*2.2)*5
-    draw_colored_polygon(PackedVector2Array([
-        center+Vector2(-76,-55+breathe),
-        center+Vector2(-18,-132+breathe),
-        center+Vector2(47,-121+breathe),
-        center+Vector2(88,-28+breathe),
-        center+Vector2(74,84+breathe),
-        center+Vector2(0,130+breathe),
-        center+Vector2(-84,69+breathe)]),Color("343250"))
-    draw_colored_polygon(PackedVector2Array([
-        center+Vector2(-55,-41+breathe),
-        center+Vector2(-11,-107+breathe),
-        center+Vector2(12,96+breathe),
-        center+Vector2(-52,53+breathe)]),Color("68658d"))
-    draw_colored_polygon(PackedVector2Array([
-        center+Vector2(18,-99+breathe),
-        center+Vector2(68,-24+breathe),
-        center+Vector2(57,60+breathe),
-        center+Vector2(20,98+breathe)]),Color("494c71"))
-    for horn in [-1.0,1.0]:
-        draw_colored_polygon(PackedVector2Array([
-            center+Vector2(horn*40,-98+breathe),
-            center+Vector2(horn*83,-176+breathe),
-            center+Vector2(horn*61,-92+breathe)]),Color("9e9ab6"))
-    for eye_x in [-29.0,-9.0,11.0,31.0]:
-        draw_circle(center+Vector2(eye_x,-47+breathe),5.2,
-            Color("a4f5de") if eye_x<0 else Color("f8c68c"))
-    draw_circle(center+Vector2(0,5+breathe),30,Color("9184c5"))
-    draw_circle(center+Vector2(0,5+breathe),19,Color("201c38"))
-    draw_circle(center+Vector2(0,5+breathe),10+sin(elapsed*3)*2,BLUE)
-    for spark in range(12):
-        var angle:float=TAU*float(spark)/12.0+elapsed*.3
-        var v:Vector2=Vector2.from_angle(angle)
-        draw_line(center+Vector2(0,5)+v*30,center+Vector2(0,5)+v*53,
-            Color(.53,.95,.79,.42),3,true)
-    draw_line(Vector2(0,h-64),Vector2(w,h-64),Color("676179"),1,true)
+    # Full-bleed illustrated game art instead of the old geometric placeholder.
+    draw_texture_rect(TITLE_PAINTING,Rect2(Vector2.ZERO,size),false)
+    var center:Vector2=Vector2(size.x*.78,size.y*.56)
+    for mote in range(18):
+        var a:float=TAU*float(mote)/18.0+elapsed*(.1 if mote%2==0 else -.07)
+        var r:float=109+float(mote%4)*34+sin(elapsed*1.3+mote)*4
+        var pt:Vector2=center+Vector2.from_angle(a)*r
+        draw_circle(pt,1.2+float(mote%3)*.5,
+            Color(.53,.91,.83,.16+.17*absf(sin(elapsed*1.1+mote))))
+    draw_line(Vector2(0,size.y-63),Vector2(size.x,size.y-63),
+        Color(.56,.54,.6,.45),1.0,true)
 
 func _create_ui()->void:
-    var header:=Label.new()
-    header.text="F L E S H S H I F T"
-    header.position=Vector2(72,68)
-    header.size=Vector2(720,79)
-    header.add_theme_font_size_override("font_size",51)
-    header.add_theme_color_override("font_color",GOLD)
-    header.add_theme_color_override("font_shadow_color",Color("100b1b"))
-    header.add_theme_constant_override("shadow_offset_x",4)
-    header.add_theme_constant_override("shadow_offset_y",5)
+    var header:=TextureRect.new()
+    header.texture=TITLE_LOGO
+    header.position=Vector2(62,62)
+    header.size=Vector2(575,85)
+    header.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    header.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    header.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(header)
     var sub:=Label.new()
     sub.text="BECOME SOMETHING MORE"
-    sub.position=Vector2(77,149)
+    sub.position=Vector2(77,158)
     sub.size=Vector2(520,38)
-    sub.add_theme_font_size_override("font_size",18)
+    sub.add_theme_font_size_override("font_size",16)
     sub.add_theme_color_override("font_color",BLUE)
     add_child(sub)
     var panel:=PanelContainer.new()
@@ -142,8 +100,8 @@ func _create_ui()->void:
     panel.custom_minimum_size=Vector2(399,302)
     panel.size=panel.custom_minimum_size
     var backdrop:=StyleBoxFlat.new()
-    backdrop.bg_color=Color(.07,.075,.12,.92)
-    backdrop.border_color=Color("84748d")
+    backdrop.bg_color=Color(.045,.05,.085,.95)
+    backdrop.border_color=Color("8d8692")
     backdrop.set_border_width_all(1)
     backdrop.set_corner_radius_all(12)
     backdrop.set_content_margin_all(17)
