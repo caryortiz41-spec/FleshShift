@@ -1,4 +1,5 @@
 extends Node2D
+const HUD_STYLE = preload("res://hud_style.gd")
 ## World III first vertical slice: swim through suspended water to climb the sky.
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
@@ -355,6 +356,7 @@ func _make_hud() -> void:
     panel.position = Vector2(14,14)
     panel.custom_minimum_size = Vector2(400,114)
     layer.add_child(panel)
+    HUD_STYLE.apply_panel(panel)
     var row := HBoxContainer.new()
     panel.add_child(row)
     _health = Control.new()
@@ -364,11 +366,14 @@ func _make_hud() -> void:
     row.add_child(text)
     _form_label = Label.new()
     text.add_child(_form_label)
+    HUD_STYLE.apply_form_label(_form_label)
     _super = ProgressBar.new()
     _super.custom_minimum_size = Vector2(250,11)
     text.add_child(_super)
     _ability_label = Label.new()
     text.add_child(_ability_label)
+    HUD_STYLE.apply_ability_label(_ability_label)
     _notice = Label.new()
     _notice.position = Vector2(20,147)
     layer.add_child(_notice)
+    HUD_STYLE.apply_status_label(_notice)

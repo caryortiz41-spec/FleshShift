@@ -1,4 +1,5 @@
 extends Node2D
+const HUD_STYLE = preload("res://hud_style.gd")
 ## Self-contained World II prototype with familiar controls and a new earned morph.
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
@@ -378,6 +379,7 @@ func _make_hud() -> void:
     panel.position = Vector2(14,14)
     panel.custom_minimum_size = Vector2(370,118)
     layer.add_child(panel)
+    HUD_STYLE.apply_panel(panel)
     var hbox := HBoxContainer.new()
     panel.add_child(hbox)
     _heart = Control.new()
@@ -387,14 +389,17 @@ func _make_hud() -> void:
     hbox.add_child(text)
     _form_label = Label.new()
     text.add_child(_form_label)
+    HUD_STYLE.apply_form_label(_form_label)
     _super_bar = ProgressBar.new()
     _super_bar.custom_minimum_size = Vector2(240,11)
     text.add_child(_super_bar)
     _ability_label = Label.new()
     text.add_child(_ability_label)
+    HUD_STYLE.apply_ability_label(_ability_label)
     _return_label = Label.new()
     _return_label.position = Vector2(18,145)
     layer.add_child(_return_label)
+    HUD_STYLE.apply_status_label(_return_label)
 
 
 func _draw() -> void:

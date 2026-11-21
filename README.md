@@ -557,3 +557,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Created qa/PLAYTEST.md with practical Genesis launch instructions and manual testing checks for all twelve worlds, morphs, combat, checkpoints and boss transitions.
 - Updated the README introduction to describe the current playable campaign rather than only the old v0.2 prototype. The existing Genesis FLESHSHIFT desktop launcher is still the normal way to play.
 - This is a visual startup QA baseline, not a claim that all twelve worlds have passed human playtesting, difficulty balancing, or final visual acceptance.
+
+## v11.9 — Shared HUD readability polish
+- Toybox, Ocean, Spore and Gravity now share compact dark bordered HUD panels, with consistent caption sizes, typography colors and wrapping.
+- The shared presentation rules live in hud_style.gd.
+- Verified fresh 1152×648 rendered screenshots of all twelve worlds on Genesis, without gameplay changes.
+- Added tests/hud_style_audit.gd to validate four early-world HUD layouts.
+- Art, balance and remaining unique world overlays still require interactive review.
