@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const GOLEM_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/golem_reliquary_atlas.png")
+const GOLEM_FRAME_SIZE:=Vector2(100,112)
+const GOLEM_FRAME_COUNT:=10
 const WOLF_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/wolf_revenant_atlas.png")
 const WOLF_FRAME_SIZE:=Vector2(112,108)
 const WOLF_FRAME_COUNT:=10
@@ -681,7 +684,7 @@ func _draw() -> void:
 		1:
 			_draw_wolf_sprite()
 		2:
-			_draw_golem_art(tint)
+			_draw_golem_sprite()
 		3:
 			_draw_phoenix_art(tint)
 		4:
@@ -1543,6 +1546,21 @@ func _draw_wolf_art(tint:Color) -> void:
 	for fang in range(3):
 		draw_line(Vector2(_facing*(15+fang*6),-20-pant),
 			Vector2(_facing*(18+fang*6),-16-pant),bone,2,true)
+
+# Original frame-driven stone anatomy; unchanged resistance and hitbox.
+func _golem_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*7.5))%4
+	return int(floor(_visual_clock*1.7))%2
+
+func _draw_golem_sprite()->void:
+	var frame:int=_golem_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*GOLEM_FRAME_SIZE.x,0),GOLEM_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(GOLEM_PIXEL_ATLAS,Rect2(-46,-65,92,103),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_golem_art(tint:Color) -> void:
 	var thud:float=sin(_visual_clock*3.1)*1.4

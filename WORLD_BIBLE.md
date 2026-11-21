@@ -297,3 +297,6 @@ The first true authored playable sprite is the Human's hooded reliquary wanderer
 
 ## v14.6 — Wolf Revenant authored animation
 Wolf must look unmistakably transformed: quadrupedal, jagged fur, loping limbs, pallid armored muzzle, two threatening ears, enormous feathered tail, and a snarling bite pose. The palette connects to the reliquary wanderer via cool steel-blue and a faint blood-red neck ruff, but the anatomy is entirely different. The first atlas supports idle, sprint, jump, bite and pain states at the same authored-pixel treatment as Human. Further interpolation, real playtest timing, and artist refinements remain.
+
+## v14.7 — Authored Golem form
+Golem looks like an ancient stone guardian brought back as a living relic. It must have enormous segmented fists, heavy hooved boots, dark inlaid joints, fissures of warm light and a clear active rune at the heart. Its 10-frame pixel art preserves bodily weight through slow walking cycles and strong extending punches. Wolf, Human and Golem are now the first three hand-authored-frame metamorph prototypes.

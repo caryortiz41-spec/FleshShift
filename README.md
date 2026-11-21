@@ -752,3 +752,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Art direction: a dark-blue quadrupedal revenant with a hunched shoulder silhouette, large ragged tail, plated pale muzzle, crimson neck-fur, raised ears, distinct running paws, luminous eyes, claw lunge and open-jaw bite frames. No external art or copyrighted characters.
 - Frame layout follows Human: 2 idle, 4 moving, 1 airborne, 2 strikes and 1 hurt. The original acceleration, 28x48 collision, damage, reach, super energy and saves remain unchanged.
 - tools/generate_wolf_pixel_sprites.py reproduces the transparent atlas locally. tests/wolf_sprite_pilot_audit.gd checks all 10 frames, real rendered attack pose differences, and unchanged game mechanics.
+
+## v14.7 — Original Golem pixel-art animation pilot
+- Golem now uses a distinct original ten-frame 1000x112 transparent sprite sheet instead of only procedural drawing. Its enormous carved stone body, rune-lit chest, jagged horn crown, layered shoulders, fist plates and separate heavy leg steps distinguish its movement from the Human and Wolf.
+- Frames follow idle x2, walking x4, airborne x1, massive punch x2 and hurt x1. The original damage resistance, movement stats, strike reach, super meter, and all hitboxes are unchanged.
+- tools/generate_golem_pixel_sprites.py creates its original asset locally. tests/golem_sprite_pilot_audit.gd validates all poses and active rendered punch frames.
