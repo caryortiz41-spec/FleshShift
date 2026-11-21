@@ -294,3 +294,6 @@ The player specifically likes the visual approach of Blasphemous 2 and Afterimag
 
 ## v14.5 — Reliquary Wanderer sprite pilot
 The first true authored playable sprite is the Human's hooded reliquary wanderer. Rather than the simple procedural humanoid, it uses distinct sprite frames with aged navy armor, narrow cyan illuminated eye bar, a pale worn jaw, swaying crimson scarf, steel joint plates, and an angular devotional weapon. We want the material weight and hand-composed pixel silhouette associated with gothic action games, while keeping original design details and readable action frames. Benchmark: idle x2, walking x4, airborne x1, sword strike x2, hurt x1. Character sprite and physical hitbox remain independent. Rollout to the sixteen forms requires visual acceptance and a consistent pixel density.
+
+## v14.6 — Wolf Revenant authored animation
+Wolf must look unmistakably transformed: quadrupedal, jagged fur, loping limbs, pallid armored muzzle, two threatening ears, enormous feathered tail, and a snarling bite pose. The palette connects to the reliquary wanderer via cool steel-blue and a faint blood-red neck ruff, but the anatomy is entirely different. The first atlas supports idle, sprint, jump, bite and pain states at the same authored-pixel treatment as Human. Further interpolation, real playtest timing, and artist refinements remain.

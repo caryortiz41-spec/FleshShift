@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const WOLF_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/wolf_revenant_atlas.png")
+const WOLF_FRAME_SIZE:=Vector2(112,108)
+const WOLF_FRAME_COUNT:=10
 const HUMAN_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/human_reliquary_atlas.png")
 const HUMAN_FRAME_SIZE:=Vector2(80,100)
 const HUMAN_FRAME_COUNT:=10
@@ -676,7 +679,7 @@ func _draw() -> void:
 		0:
 			_draw_human_sprite()
 		1:
-			_draw_wolf_art(tint)
+			_draw_wolf_sprite()
 		2:
 			_draw_golem_art(tint)
 		3:
@@ -1470,6 +1473,21 @@ func _draw_human_art(tint:Color) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-12,-13+sway),Vector2(-21,-12+sway),
 		Vector2(-21,-5+sway),Vector2(-13,-5+sway)]),Color("c13b56"))
+
+# Original wolf pixel frames map to the existing movement/attack states.
+func _wolf_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*13.0))%4
+	return int(floor(_visual_clock*2.4))%2
+
+func _draw_wolf_sprite()->void:
+	var frame:int=_wolf_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*WOLF_FRAME_SIZE.x,0),WOLF_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(WOLF_PIXEL_ATLAS,Rect2(-44,-62,88,85),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_wolf_art(tint:Color) -> void:
 	var run:float=sin(_visual_clock*15.0)*8 if absf(velocity.x)>25 else sin(_visual_clock*2)*2

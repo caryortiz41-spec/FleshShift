@@ -746,3 +746,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The visual concept is an original reliquary wanderer with navy layered armor, segmented steel pauldrons, a crimson scarf, luminous teal visor, worn plated boots and a fractured sacred blade. Palette and hard-pixel silhouette follow the requested original gothic-dark-fantasy direction without copying existing games or characters.
 - tools/generate_human_pixel_sprites.py provides deterministic transparent source frames. Godot selects sprite indices from existing animation timers and velocity; mirroring is visual-only. The 28x48 hitbox, 16-form stats, boss logic, progression and movement are unchanged. The original _draw_human_art remains available for reference.
 - tests/human_sprite_pilot_audit.gd checks 10 nonempty frames, idle/walk/attack/injury pose selection, real GPU differences and original stats and hitbox. This is a first authored-art benchmark, not complete professional sprite animation for every playable form.
+
+## v14.6 — Original authored Wolf sprite animation pilot
+- The Wolf metamorph now draws an original ten-frame 1120x108 transparent pixel-art atlas from assets/hero/wolf_revenant_atlas.png rather than the earlier procedural _draw_wolf_art, which remains for reference.
+- Art direction: a dark-blue quadrupedal revenant with a hunched shoulder silhouette, large ragged tail, plated pale muzzle, crimson neck-fur, raised ears, distinct running paws, luminous eyes, claw lunge and open-jaw bite frames. No external art or copyrighted characters.
+- Frame layout follows Human: 2 idle, 4 moving, 1 airborne, 2 strikes and 1 hurt. The original acceleration, 28x48 collision, damage, reach, super energy and saves remain unchanged.
+- tools/generate_wolf_pixel_sprites.py reproduces the transparent atlas locally. tests/wolf_sprite_pilot_audit.gd checks all 10 frames, real rendered attack pose differences, and unchanged game mechanics.
