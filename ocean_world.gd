@@ -26,6 +26,59 @@ var monster_scale: float = 1.0
 var monster_speed: float = 0.0
 var monster_passes: int = 0
 var _player: Node2D
+# Aurora illuminates the entire ascent, surging during the Skywhale breach.
+var aurora_surge: float = 0.0
+var aurora_brightness: float = 0.72
+
+func _draw_aurora() -> void:
+    # Flowing emerald light curtains (screen-independent world coordinates).
+    # Each curtain uses irregular translucent strips and illuminated crests.
+    # A slow phase drift keeps the phenomenon alive without visual flashing.
+    var shine := aurora_brightness + aurora_surge*0.50
+    var shades := [
+        Color(0.20,0.95,0.48,0.21*shine),
+        Color(0.39,1.0,0.64,0.14*shine),
+        Color(0.10,0.78,0.45,0.21*shine),
+        Color(0.58,1.0,0.76,0.13*shine)
+    ]
+    for curtain in range(4):
+        var layer_offset := float(curtain)*318.0
+        for segment in range(52):
+            var x0 := float(segment)*26.0-25.0
+            var x1 := x0+28.0
+            var phase := elapsed*(0.18+float(curtain)*0.038)
+            var wavex0 := sin(x0*0.0055+phase+float(curtain)*1.2)
+            var wavex1 := sin(x1*0.0055+phase+float(curtain)*1.2)
+            var detail0 := sin(x0*0.018-phase*0.8+float(curtain))
+            var detail1 := sin(x1*0.018-phase*0.8+float(curtain))
+            var upper := -3050.0+layer_offset
+            var y0 := upper+wavex0*86.0+detail0*22.0
+            var y1 := upper+wavex1*86.0+detail1*22.0
+            var tip0 := y0+540.0+sin(x0*0.011+phase*1.9)*110.0
+            var tip1 := y1+540.0+sin(x1*0.011+phase*1.9)*110.0
+            var translucent: Color = shades[curtain]
+            var alpha_wave := 0.62+0.35*sin(x0*0.015+phase*2.0+curtain)
+            translucent.a *= alpha_wave
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(x0,y0),Vector2(x1,y1),Vector2(x1,tip1),Vector2(x0,tip0)
+            ]), translucent)
+            draw_line(Vector2(x0,y0),Vector2(x1,y1),
+                Color(0.58,1.0,0.75,0.34*shine*alpha_wave),2.5,true)
+    # Smaller green curtains repeat lower down the ascent in the sky haze.
+    for bank in range(3):
+        var ybase := -1750.0+float(bank)*660.0
+        for segment in range(32):
+            var x0 := float(segment)*42.0-10.0
+            var x1 := x0+44.0
+            var phase := elapsed*0.28+float(bank)*2.1
+            var wave0 := sin(x0*0.007+phase)*65.0
+            var wave1 := sin(x1*0.007+phase)*65.0
+            var green := Color(0.28,0.92,0.5,0.052*shine)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(x0,ybase+wave0),Vector2(x1,ybase+wave1),
+                Vector2(x1,ybase+wave1+310.0),Vector2(x0,ybase+wave0+310.0)
+            ]),green)
+
 
 func _ready() -> void:
     _rng.randomize()
@@ -62,6 +115,8 @@ func _draw() -> void:
         var yy := TOP+float(i)*140.0
         var depth := float(i)/27.0
         draw_rect(Rect2(0,yy,WIDTH,142),Color("092e46").lerp(Color("163c50"),depth))
+    # Moving aurora layers sit behind the ruins and passing sea giants.
+    _draw_aurora()
     for i in range(64):
         var x := fposmod(float(i)*143.0+17.0,WIDTH)
         var y := TOP + fposmod(float(i)*263.0,3600.0)
@@ -98,6 +153,12 @@ func _draw() -> void:
         draw_rect(r.grow(pulse),Color(0.18,0.60,0.83,0.17))
         draw_rect(r.grow(1.0),Color(0.30,0.75,0.95,0.13))
         draw_arc(r.get_center(),minf(r.size.x,r.size.y)*0.43,0,TAU,60,Color(0.48,0.93,1.0,0.18),3,true)
+        # The floating water catches flickers of the emerald aurora.
+        for stripe in range(7):
+            var xx := r.position.x+(float(stripe)+0.5)*r.size.x/7.0
+            var flicker := 0.6+0.4*sin(elapsed*1.5+float(stripe)*1.7+float(i))
+            draw_line(Vector2(xx,r.position.y+7),Vector2(xx+27.0,r.position.y+27),
+                Color(0.38,1.0,0.56,0.11*flicker*(1.0+aurora_surge)),4.0,true)
         for j in range(17):
             var bx := r.position.x+fposmod(float(j)*83.0+elapsed*8.0,r.size.x)
             var by := r.end.y-fposmod(float(j)*49.0+elapsed*(23.0+float(j%4)*8.0),r.size.y)

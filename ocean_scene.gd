@@ -163,6 +163,7 @@ func _spawn_skywhale() -> void:
 func _on_skywhale_emerged() -> void:
     _boss_emerged = true
     skywhale_ui.start_intro()
+    ocean_world.aurora_surge = 1.0
 
 func _begin_skywhale_fight() -> void:
     player.transport_locked = false
@@ -174,6 +175,7 @@ func _on_skywhale_defeated(_xp: int) -> void:
     _boss_dead = true
     _boss_victory_notice = 5.0
     skywhale_ui.explode()
+    ocean_world.aurora_surge = 0.0
     progress["skywhale_defeated"] = true
     PROGRESS.save_progress(progress)
 
@@ -240,6 +242,7 @@ func _process(_delta: float) -> void:
         # Pull the camera toward the upper sea so the entire breaching
         # whale is framed in the viewport rather than above its edge.
         camera.position = Vector2(0,-355)
+        ocean_world.aurora_surge = 1.0
         skywhale.start_breach()
     if _boss_emerged and is_instance_valid(skywhale):
         skywhale_ui.set_boss_health(skywhale.health,skywhale.MAX_HEALTH)

@@ -174,3 +174,9 @@ See **`LATER_LIST.md`** for planned but unimplemented additions: at least one se
 
 ### Later: Level 13 New Game+ reward
 Beating the hidden Thirteenth Floor is planned to award a major, permanent replay power-up (working concept: **The Thirteenth Key**). Its possible boosts, Reality Break ability, and protected New Game+ save slot are described in `LATER_LIST.md`. This is a deferred concept, not yet playable.
+
+## v1.7 — Emerald aurora over The Ocean Above
+- World III's background now renders **animated green aurora borealis curtains**: four large distant flowing ribbons, plus three smaller banks spanning the ascent, each with layered transparency, moving wave fronts and subtle illuminated edges. All effects are original Godot procedural drawing; no external textures or paid assets.
+- Green light flickers gently across the tops of the floating water pockets.
+- The aurora glows brighter when the **Skywhale breaches** and during its cinematic introduction; brightness returns to normal after boss defeat. The original background sea monsters remain visible.
+- Rendering and existing 16 aquatic foes were verified headlessly. This is the first art pass; additional scene-specific polish remains in the Later List.
