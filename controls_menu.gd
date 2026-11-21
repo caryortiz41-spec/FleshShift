@@ -5,6 +5,9 @@ const SETTINGS_PATH := "user://metamorph_controls.cfg"
 const ACTIONS := ["ui_left", "ui_right", "ui_up", "attack", "morph", "super", "restart"]
 const NAMES := ["Move left", "Move right", "Jump / glide", "Attack", "Transform", "Super move", "Restart stage"]
 const DEFAULT_KEYS := [KEY_A, KEY_D, KEY_SPACE, KEY_J, KEY_K, KEY_L, KEY_R]
+# These keys choose late-game forms even when the normal action keys are remapped.
+const RESERVED_HERO_KEYS := [KEY_F,KEY_G,KEY_H,KEY_V,KEY_N,KEY_M]
+const RESERVED_HERO_NAMES := "F / G / H / V / N / M"
 var _key_buttons: Dictionary = {}
 var _waiting_action: String = ""
 var _message: Label
@@ -25,9 +28,25 @@ static func apply_saved_bindings() -> void:
     for i in range(ACTIONS.size()):
         var action: StringName = StringName(ACTIONS[i])
         var key: int = int(config.get_value("keyboard", ACTIONS[i], DEFAULT_KEYS[i]))
-        if key <= 0 or key == KEY_ESCAPE:
+        if key <= 0 or key == KEY_ESCAPE or key == KEY_SHIFT or key in RESERVED_HERO_KEYS:
             continue
-        _replace_keyboard_binding(action, key)
+        if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0,
+                  KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9,KEY_KP_0]:
+            continue
+        var conflict:bool=false
+        for other in ACTIONS:
+            if other!=ACTIONS[i] and _key_bound_to_action(StringName(other),key):
+                conflict=true
+                break
+        if not conflict:
+            _replace_keyboard_binding(action, key)
+
+static func _key_bound_to_action(action:StringName,key:int)->bool:
+    # One action may own multiple physical keys: jump defaults to Space + W.
+    for event in InputMap.action_get_events(action):
+        if event is InputEventKey and (event as InputEventKey).physical_keycode==key:
+            return true
+    return false
 
 static func _replace_keyboard_binding(action: StringName, key: int) -> void:
     for event in InputMap.action_get_events(action):
@@ -100,12 +119,15 @@ func _input(event: InputEvent) -> void:
     if key == KEY_SHIFT:
         _message.text = "Shift is reserved for Human's dodge."
         return
+    if key in RESERVED_HERO_KEYS:
+        _message.text = "Reserved hero selection keys: %s." % RESERVED_HERO_NAMES
+        return
     if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0,
                KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9,KEY_KP_0]:
         _message.text = "Number keys 1-9 and 0 are reserved for direct hero selection."
         return
     for action in ACTIONS:
-        if action != _waiting_action and _key_for_action(action) == key:
+        if action != _waiting_action and _key_bound_to_action(StringName(action),key):
             _message.text = "That key is already assigned to %s. Choose another." % NAMES[ACTIONS.find(action)]
             return
     var changed_action := _waiting_action

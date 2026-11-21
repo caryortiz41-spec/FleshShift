@@ -522,3 +522,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World V **Gravity**: floating royal sentries orbit flickering reflections and stretch angular bodies through unstable gravitational fields before firing their existing discs. The Inverted Monarch has independent floating arms, breathing armor, swirling gravity particles and shifting crown pieces as it charges attacks.
 - No attack damage, attack timing, player collision boxes, checkpoint progression or boss health mechanics changed.
 - Added tests/three_world_animation.gd to verify all three worlds' animation clocks, their existing telegraphed attacks, entrance sequences and boss second phases. User progress was backed up/restored for each test.
+
+## v11.5 — Full-campaign playability audit: first controls fix
+- Reviewed the 12-world build and identified a concrete control-remapping conflict: the key-binding UI previously allowed custom action keys to steal the fixed F/G/H/V/N/M direct-transformation shortcuts, and checked only the first assigned event for a conflicting action (missing the default secondary W jump binding).
+- The remapping UI now reserves all named direct-hero keys, rejects duplicate assignments against **every** physical-key event bound to another action, and also rejects invalid mappings loaded from the saved controls configuration. Human Shift dodge, numbered hero shortcuts, Space/W default jump, remapping, and ESC closing remain usable.
+- Added `tests/controls_audit.gd` to exercise reserved hero keys, the secondary W jump alias, Shift dodge, number shortcuts, normal custom saves, and ESC menu closure. The regression harness backs up/restores both the saved progress and the player's own control preferences.
+- This begins the full-campaign polish stage. Visual quality and difficulty still require real-time interactive playtesting; headless scene checks and assertions alone do not certify them.
