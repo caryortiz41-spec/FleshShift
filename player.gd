@@ -677,23 +677,13 @@ func _draw() -> void:
 	# Different silhouettes and strong colors make form changes clear without art assets.
 	match _form:
 		0:
-			draw_circle(Vector2(0, -16), 8, tint)
-			draw_rect(Rect2(-9, -8, 18, 20), tint)
-			draw_line(Vector2(-4, 10), Vector2(-6, 22), tint, 5)
-			draw_line(Vector2(4, 10), Vector2(7, 22), tint, 5)
+			_draw_human_art(tint)
 		1:
-			draw_colored_polygon(PackedVector2Array([Vector2(-13,-13), Vector2(-7,-27), Vector2(0,-19), Vector2(9,-27), Vector2(14,-9), Vector2(8,15), Vector2(-12,18)]), tint)
-			draw_circle(Vector2(_facing * 12,-9), 7, tint)
-			draw_line(Vector2(-10,10), Vector2(-_facing*25,0), tint, 5)
-			draw_line(Vector2(-8,12), Vector2(-11,23), tint, 6)
-			draw_line(Vector2(8,12), Vector2(9,23), tint, 6)
+			_draw_wolf_art(tint)
 		2:
-			draw_rect(Rect2(-13,-20,26,37), tint)
-			draw_rect(Rect2(-22,-11,8,23), tint.darkened(0.18))
-			draw_rect(Rect2(14,-11,8,23), tint.darkened(0.18))
-			draw_rect(Rect2(-12,15,10,9), tint)
-			draw_rect(Rect2(2,15,10,9), tint)
-			draw_circle(Vector2(0,-3), 6, Color("e9f8b0"))
+			_draw_golem_art(tint)
+		3:
+			_draw_phoenix_art(tint)
 		4:
 			# Three unmistakable silhouettes: larva, horned predator, crowned horror.
 			var pulse := 1.0 + sin(_visual_clock * (3.5 + parasite_stage)) * 0.05
@@ -972,6 +962,205 @@ func _draw() -> void:
 	if _form == 4 and evolution_flash > 0.0:
 		for ring in range(3):
 			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)
+
+# v12.0 hero silhouettes — layered procedural sprites drawn in local space.
+# These methods never affect collision geometry or gameplay state.
+func _draw_human_art(tint:Color) -> void:
+	var stride:float=sin(_visual_clock*11.0)*6.0 if absf(velocity.x)>24 else sin(_visual_clock*2.3)*1.3
+	var sway:float=sin(_visual_clock*2.8)*1.5
+	var plating:Color=Color("41586e")
+	var steel:Color=Color("8ca8ba")
+	# Distinct boots and jointed legs.
+	for side in [-1.0,1.0]:
+		var leg_step:float=stride*side
+		draw_line(Vector2(side*6,6),Vector2(side*(8+leg_step*.25),21-absf(leg_step)*.25),plating,7,true)
+		draw_line(Vector2(side*(8+leg_step*.25),21-absf(leg_step)*.25),
+			Vector2(side*(10+leg_step*.5),28-absf(leg_step)*.35),steel,6,true)
+		draw_line(Vector2(side*(10+leg_step*.5),28-absf(leg_step)*.35),
+			Vector2(side*(18+leg_step*.4),28-absf(leg_step)*.35),Color("253b51"),4,true)
+	# Segmented shoulder guards and determined, armored hands.
+	for side in [-1.0,1.0]:
+		var swing:float=-stride*side
+		draw_line(Vector2(side*14,-9+sway),Vector2(side*20,2+swing*.4),plating,8,true)
+		draw_circle(Vector2(side*14,-9+sway),6,steel)
+		draw_line(Vector2(side*20,2+swing*.4),Vector2(side*23,13+swing),tint,6,true)
+		draw_circle(Vector2(side*23,13+swing),3.8,Color("e6ded2"))
+	# Asymmetric chest plate, chest light, scarf and visor.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-14,-13+sway),Vector2(0,-17+sway),Vector2(14,-13+sway),
+		Vector2(11,10),Vector2(-11,10)]),Color("263c50"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12,-12+sway),Vector2(0,-14+sway),
+		Vector2(0,7),Vector2(-10,8)]),steel)
+	draw_circle(Vector2(0,-4),4.5,Color("66d8ff"))
+	draw_arc(Vector2(0,-4),8,-PI*.35,PI*.65,13,Color("9feaff"),2,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10,-23+sway),Vector2(8,-24+sway),
+		Vector2(11,-13+sway),Vector2(-9,-13+sway)]),Color("dabfac"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12,-26+sway),Vector2(7,-30+sway),
+		Vector2(13,-23+sway),Vector2(10,-19+sway),
+		Vector2(-10,-20+sway)]),Color("27374c"))
+	draw_line(Vector2(-9,-20+sway),Vector2(10,-21+sway),
+		Color("9deaff"),3,true)
+	draw_line(Vector2(-14,-13+sway),Vector2(5,-9+sway),tint,3,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-12,-13+sway),Vector2(-21,-12+sway),
+		Vector2(-21,-5+sway),Vector2(-13,-5+sway)]),Color("c13b56"))
+
+func _draw_wolf_art(tint:Color) -> void:
+	var run:float=sin(_visual_clock*15.0)*8 if absf(velocity.x)>25 else sin(_visual_clock*2)*2
+	var pant:float=sin(_visual_clock*5.1)*2.4
+	var fur:Color=Color("24334f")
+	var bone:Color=Color("e8ecfb")
+	var ear:Color=Color("9cc9ff")
+	# Digitigrade stance and sharp paws.
+	for side in [-1.0,1.0]:
+		var lift:float=run*side
+		draw_line(Vector2(side*10,4),Vector2(side*17,16-lift*.4),fur,10,true)
+		draw_line(Vector2(side*17,16-lift*.4),Vector2(side*12,27-lift*.5),tint,7,true)
+		for claw in range(3):
+			draw_line(Vector2(side*12,27-lift*.5),
+				Vector2(side*(17+claw*4),30-lift*.5),bone,2.5,true)
+	# Lashing tail, arched shoulders and long moving forearms.
+	var wag:float=sin(_visual_clock*8)*13
+	draw_line(Vector2(-_facing*9,8),Vector2(-_facing*31,-2+wag),fur,10,true)
+	draw_line(Vector2(-_facing*31,-2+wag),Vector2(-_facing*45,-18+wag*.6),tint,7,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-18,-8),Vector2(-14,-26-pant),
+		Vector2(0,-31-pant),Vector2(17,-19),
+		Vector2(20,11),Vector2(-17,15)]),fur)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-11,-21),Vector2(0,-28),Vector2(14,-17),
+		Vector2(8,8),Vector2(-8,8)]),Color("536e9b"))
+	for side in [-1.0,1.0]:
+		var reach:float=sin(_visual_clock*10+side)*5
+		draw_line(Vector2(side*16,-15),Vector2(side*26,2+reach),tint,9,true)
+		draw_line(Vector2(side*26,2+reach),Vector2(side*33,19+reach),fur,8,true)
+		for claw in range(3):
+			draw_line(Vector2(side*33,19+reach),
+				Vector2(side*(36+claw*4),29+reach),bone,2.5,true)
+	# Aggressive wolf head, pointed ears, prominent fanged muzzle.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-19,-27-pant),Vector2(-21,-54-pant),
+		Vector2(-8,-45-pant),Vector2(5,-52-pant),
+		Vector2(19,-48-pant),Vector2(23,-30-pant),
+		Vector2(12,-21-pant),Vector2(-12,-20-pant)]),tint)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-18,-49-pant),Vector2(-17,-58-pant),
+		Vector2(-7,-46-pant)]),Color("e1a9c8"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(7,-47-pant),Vector2(20,-62-pant),
+		Vector2(18,-44-pant)]),ear)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(_facing*4,-32-pant),Vector2(_facing*35,-29-pant),
+		Vector2(_facing*28,-18-pant),
+		Vector2(_facing*6,-22-pant)]),Color("aecff7"))
+	draw_circle(Vector2(_facing*33,-29-pant),3.5,Color("192039"))
+	draw_circle(Vector2(_facing*10,-36-pant),4.5,Color("ffdc81"))
+	draw_circle(Vector2(_facing*11,-36-pant),2,Color("17243a"))
+	for fang in range(3):
+		draw_line(Vector2(_facing*(15+fang*6),-20-pant),
+			Vector2(_facing*(18+fang*6),-16-pant),bone,2,true)
+
+func _draw_golem_art(tint:Color) -> void:
+	var thud:float=sin(_visual_clock*3.1)*1.4
+	var coal:Color=Color("433b44")
+	var seam:Color=Color("674d52")
+	var gold:Color=Color("ffd888")
+	# Huge anchored feet and slab legs make the creature read as massive.
+	for side in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*9,10),Vector2(side*25,10),
+			Vector2(side*26,29),Vector2(side*6,29)]),coal)
+		draw_rect(Rect2(side*18-12,19,18,9),tint.darkened(.24))
+		draw_line(Vector2(side*7,28),Vector2(side*26,28),gold,2,true)
+	# Boulder shoulders and separate articulated oversized fists.
+	for side in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*14,-25+thud),Vector2(side*31,-37+thud),
+			Vector2(side*43,-22+thud),Vector2(side*33,-4+thud),
+			Vector2(side*15,-8+thud)]),coal)
+		draw_line(Vector2(side*33,-8+thud),Vector2(side*42,9+thud),seam,13,true)
+		draw_rect(Rect2(side*42-11,4+thud,23,21),tint.darkened(.35))
+		for finger in range(3):
+			draw_line(Vector2(side*36+finger*side*7,19+thud),
+				Vector2(side*36+finger*side*7,24+thud),gold,2,true)
+	# Jagged armor plates with glowing rune fractures.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-20,-22+thud),Vector2(0,-31+thud),
+		Vector2(21,-22+thud),Vector2(19,15),
+		Vector2(-19,15)]),coal)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-17,-22+thud),Vector2(-2,-28+thud),
+		Vector2(-7,7),Vector2(-19,12)]),tint)
+	draw_line(Vector2(-8,-24+thud),Vector2(7,-13+thud),gold,3,true)
+	draw_line(Vector2(7,-13+thud),Vector2(-2,3),gold,3,true)
+	draw_line(Vector2(-2,3),Vector2(12,10),gold,2,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-18,-33+thud),Vector2(-14,-47+thud),
+		Vector2(0,-52+thud),Vector2(17,-43+thud),
+		Vector2(18,-30+thud),Vector2(0,-25+thud)]),Color("6f6565"))
+	draw_line(Vector2(-12,-38+thud),Vector2(12,-38+thud),gold,5,true)
+	draw_circle(Vector2(0,-10),6,Color("fff2aa"))
+
+func _draw_phoenix_art(tint:Color) -> void:
+	var flap:float=sin(_visual_clock*10.0)*12.0
+	var rise:float=sin(_visual_clock*4)*2.5
+	var ember:Color=Color("ffdc7c")
+	var fire:Color=Color("d64545")
+	var core:Color=Color("fff2ba")
+	# Flame feathers and trailing plumage respond to flight.
+	for tail in range(5):
+		var x:float=-16+tail*8
+		var flicker:float=sin(_visual_clock*13+tail)*9
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x,4),Vector2(x+5,30+flicker),
+			Vector2(x+11,3)]),fire if tail%2==0 else Color("ff993e"))
+	for side in [-1.0,1.0]:
+		var wing_tip:float=-37-flap
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*9,-15+rise),
+			Vector2(side*43,-33+rise+flap*.2),
+			Vector2(side*72,wing_tip+rise),
+			Vector2(side*29,1+rise)]),fire)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*12,-12+rise),
+			Vector2(side*34,-23+rise),
+			Vector2(side*59,wing_tip+9+rise),
+			Vector2(side*25,0+rise)]),Color("ffab54"))
+		for feather in range(4):
+			var t:float=float(feather)/4.0
+			var a:Vector2=Vector2(side*(34+feather*9),-23+rise+t*(flap*.35))
+			draw_line(a,a+Vector2(side*7,11),ember,2.5,true)
+	# Bird-like golden chest, hooked beak and flame-crown crest.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-17,-20+rise),Vector2(0,-34+rise),
+		Vector2(17,-19+rise),Vector2(13,12+rise),
+		Vector2(0,19+rise),Vector2(-13,12+rise)]),Color("b94142"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-11,-17+rise),Vector2(0,-27+rise),
+		Vector2(11,-15+rise),Vector2(0,13+rise)]),ember)
+	draw_circle(Vector2(0,-19+rise),7,core)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-16,-31+rise),Vector2(0,-43+rise),
+		Vector2(16,-30+rise),Vector2(9,-20+rise),
+		Vector2(-9,-20+rise)]),fire)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-8,-39+rise),Vector2(-2,-57+rise),
+		Vector2(6,-41+rise),Vector2(10,-54+rise),
+		Vector2(11,-36+rise)]),Color("ffbd4f"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(_facing*7,-30+rise),Vector2(_facing*26,-26+rise),
+		Vector2(_facing*8,-21+rise)]),ember)
+	draw_circle(Vector2(_facing*7,-33+rise),3.5,core)
+	for claw in [-1.0,1.0]:
+		draw_line(Vector2(claw*7,13+rise),Vector2(claw*10,24+rise),Color("80504e"),3,true)
+		draw_line(Vector2(claw*10,24+rise),Vector2(claw*19,25+rise),core,2,true)
+	for spark in range(5):
+		var t:float=fposmod(_visual_clock*.7+spark*.21,1.0)
+		draw_circle(Vector2(-30+spark*15+sin(_visual_clock*3+spark)*8,
+			22-t*80),2.2+1.5*(1-t),Color(1,.74,.31,(1-t)*.72))
 
 func _draw_combat_fx(tint: Color) -> void:
 	# Every morph has its own readable visual signature during attacks and supers.

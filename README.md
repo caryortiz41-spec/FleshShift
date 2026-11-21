@@ -564,3 +564,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Verified fresh 1152×648 rendered screenshots of all twelve worlds on Genesis, without gameplay changes.
 - Added tests/hud_style_audit.gd to validate four early-world HUD layouts.
 - Art, balance and remaining unique world overlays still require interactive review.
+
+## v12.0 — Hero silhouette redesign: core four forms
+- Replaced starter Human, Wolf, Golem and Phoenix silhouettes with original layered Godot procedural artwork in player.gd using dedicated draw methods.
+- Human now has articulated legs, armored gloves, shoulder plates, a scarf, luminous chest and an electric-blue visor.
+- Wolf now has digitigrade legs, clawed arms, fangs, a swept muzzle, moving tail and pointed ears.
+- Golem has giant fists, huge rocky shoulders, reinforced torso and glowing gold rune fractures.
+- Phoenix has sweeping flame wings, feather etchings, a crest, tail, talons and drifting embers.
+- Tests/hero_art_gallery.gd captures each form at 3.2x camera zoom on the real Living World backdrop. Screenshots are excluded from Git.
+- Art changes do not affect speed, jumps, damage, hitboxes, reach, supers, checkpoints or saves. The other twelve forms retain their existing procedural design for future art passes.
