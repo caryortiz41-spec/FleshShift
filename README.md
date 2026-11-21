@@ -227,3 +227,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Glass marbles visibly **ricochet off shelves and the floor** with decreasing energy, expire after a short flight, and use swept collision to prevent skipped hits. Moving after the warning is a reliable way to dodge.
 - Launchers are destructible regular enemies, award Parasite mutation XP, and can be cleared by the Lime Bomb if visible. Boss combat, the haunted train, saved progress and all hero controls are unchanged.
 - Godot gameplay tests verified three active launchers, targeting warnings, projectile release, dodging, player hit detection, defeating launchers and bouncing off solid terrain. Original progress file was backed up and restored while testing.
+
+## v2.3 — Living World vein launchers
+- World I now includes three rooted **Vein Launchers**, biological sentries with pulsing organic sacs, glowing red telegraphs, and three-shot heartbeat volleys. Their energy pulses move across the stage with a distinctive wobble and cannot track the player after the target warning locks.
+- Projectiles are visible and avoidable, have bounded lifetimes and use swept hit detection. Vein Launchers can be defeated with normal attacks or the Lime Bomb and award mutation XP when appropriate.
+- The original world hazards, enemies, Heart Regent, saved progress and unlocks remain intact.
+- Verified three launchers, targeting warnings, all three shots spawning, successful dodging, projectile collision damage, launcher defeat, and clean startup of all four worlds. Existing save file was restored after testing.

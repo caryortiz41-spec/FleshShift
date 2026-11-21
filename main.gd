@@ -3,6 +3,7 @@ extends Node2D
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
+const VEIN_LAUNCHER_SCRIPT = preload("res://living_vein_launcher.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
 const BOSS_PRESENTATION_SCRIPT = preload("res://boss_presentation.gd")
 const WORLD_EXIT_SCRIPT = preload("res://world_exit.gd")
@@ -91,6 +92,15 @@ func _ready() -> void:
 		_spawn_enemy(Vector2(x, 490), 1)
 	for x in [1230.0, 2020.0]:
 		_spawn_enemy(Vector2(x, 490), 2)
+	# Stationary organic artillery fires three separated heartbeat pulses.
+	# Their aim locks during a visible red warning, so jumping/dodging works.
+	for x in [270.0, 1495.0, 2130.0]:
+		var launcher := Node2D.new()
+		launcher.name = "VeinLauncher"
+		launcher.set_script(VEIN_LAUNCHER_SCRIPT)
+		launcher.position = Vector2(x, 527)
+		add_child(launcher)
+		launcher.defeated.connect(_on_enemy_defeated)
 	# The pools pulse red before they become corrosive.
 	for x in [770.0, 1640.0, 2280.0]:
 		_spawn_bio_hazard(Vector2(x, 526))

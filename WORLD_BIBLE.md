@@ -76,3 +76,6 @@ The World IV Spore Spitter establishes the desired style: visible telegraphs and
 
 ## World II ranged enemy — haunted marble launcher (v2.2)
 Three jack-in-the-box sentries fire bouncing cursed marbles after a clear pink targeting warning. Unlike the World IV Spore Spitters' fast direct shots, Toybox marbles follow gravity, ricochet off platforms and decay over time. Their aim commits before launch, allowing intentional evasive movement.
+
+## World I ranged enemy — rooted Vein Launcher (v2.3)
+Three stationary vascular turrets give a red aiming warning, then pump a three-beat volley of wobbling crimson projectiles. Their attacks are patterned and avoidable, contrasting with Toybox's bouncing marbles and Spore Empire's single aimed shots.
