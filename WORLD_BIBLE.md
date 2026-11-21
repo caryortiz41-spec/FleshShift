@@ -49,3 +49,7 @@ Names, boss concepts and mechanics above are design seeds, not finished or imple
 
 ## Scope guard
 The 12 worlds are a creative commitment, not a claim that all content is implemented. Ship and playtest one small vertical slice before scaling production. Zero paid dependencies.
+
+## Boss entrance presentation pass (future polish)
+- Skywhale (World III): first implemented environmental entrance is a colossal breach from the background inverted ocean, with depth-scaling shadow, breaking water and foreground surfacing before battle.
+- Heart Regent (World I) and Dollmaker (World II): revisit later. Give each an original entrance that emerges from its level environment, while keeping existing chrome name/title sequences and current boss mechanics. Do not rework these entrances during the World III gameplay build.

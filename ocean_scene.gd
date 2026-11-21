@@ -2,6 +2,8 @@ extends Node2D
 ## World III first vertical slice: swim through suspended water to climb the sky.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const WORLD_SCRIPT = preload("res://ocean_world.gd")
+const SKYWHALE_SCRIPT = preload("res://skywhale.gd")
+const BOSS_UI_SCRIPT = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEART_SCRIPT = preload("res://health_heart.gd")
 const CONTROLS_MENU = preload("res://controls_menu.gd")
@@ -33,6 +35,12 @@ var _return_held: bool = false
 var _stage_complete: bool = false
 var _end_overlay: ColorRect
 var _top_held: bool = false
+var skywhale: Node2D
+var skywhale_ui: Control
+var _boss_intro_started: bool = false
+var _boss_emerged: bool = false
+var _boss_dead: bool = false
+var _boss_victory_notice: float = 0.0
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -77,12 +85,52 @@ func _ready() -> void:
     player.add_child(camera)
     camera.make_current()
     _make_hud()
+    if not bool(progress.get("skywhale_defeated",false)):
+        _spawn_skywhale()
+    else:
+        _boss_dead = true
+    var boss_layer := CanvasLayer.new()
+    boss_layer.layer = 19
+    add_child(boss_layer)
+    skywhale_ui = Control.new()
+    skywhale_ui.name = "SkywhalePresentation"
+    skywhale_ui.set_script(BOSS_UI_SCRIPT)
+    skywhale_ui.boss_title = "THE SKYWHALE"
+    skywhale_ui.title_fill = Color("a3ebff")
+    skywhale_ui.meter_fill = Color("6fd9f3")
+    boss_layer.add_child(skywhale_ui)
+    skywhale_ui.intro_finished.connect(_begin_skywhale_fight)
     var menu_layer := CanvasLayer.new()
     menu_layer.layer = 25
     add_child(menu_layer)
     _controls = Control.new()
     _controls.set_script(CONTROLS_MENU)
     menu_layer.add_child(_controls)
+
+func _spawn_skywhale() -> void:
+    skywhale = Node2D.new()
+    skywhale.name = "Skywhale"
+    skywhale.set_script(SKYWHALE_SCRIPT)
+    add_child(skywhale)
+    skywhale.emerged.connect(_on_skywhale_emerged)
+    skywhale.defeated.connect(_on_skywhale_defeated)
+
+func _on_skywhale_emerged() -> void:
+    _boss_emerged = true
+    skywhale_ui.start_intro()
+
+func _begin_skywhale_fight() -> void:
+    player.transport_locked = false
+    camera.position = Vector2(0,-80)
+    if is_instance_valid(skywhale):
+        skywhale.combat_enabled = true
+
+func _on_skywhale_defeated(_xp: int) -> void:
+    _boss_dead = true
+    _boss_victory_notice = 5.0
+    skywhale_ui.explode()
+    progress["skywhale_defeated"] = true
+    PROGRESS.save_progress(progress)
 
 func _setup_input() -> void:
     for action in [&"morph",&"attack",&"super",&"pause",&"restart"]:
@@ -112,6 +160,7 @@ func _make_platform(rect: Rect2) -> void:
 func _process(_delta: float) -> void:
     if _stage_complete:
         return
+    _boss_victory_notice = maxf(0.0,_boss_victory_notice-_delta)
     # Swimming is detected in world coordinates, without a collision area that
     # might alter combat. Ocean pockets are large enough for vertical travel.
     var submerged := false
@@ -120,6 +169,19 @@ func _process(_delta: float) -> void:
             submerged = true
             break
     player.water_swimming = submerged
+    # Just beneath the inverted ocean, the shadow grows and breaches from
+    # the water into the foreground. A short locked cinematic guarantees
+    # the emergence is visible rather than an offscreen surprise.
+    if not _boss_dead and not _boss_intro_started and player.global_position.y < -2650.0:
+        _boss_intro_started = true
+        player.transport_locked = true
+        player.velocity = Vector2.ZERO
+        # Pull the camera toward the upper sea so the entire breaching
+        # whale is framed in the viewport rather than above its edge.
+        camera.position = Vector2(0,-355)
+        skywhale.start_breach()
+    if _boss_emerged and is_instance_valid(skywhale):
+        skywhale_ui.set_boss_health(skywhale.health,skywhale.MAX_HEALTH)
     # The maximum rise is an accomplishment, not an automatic scrolling wall.
     for i in range(1,CHECKPOINTS.size()):
         if _checkpoint_index<i and player.global_position.y <= CHECKPOINTS[i].y+65.0:
@@ -149,11 +211,15 @@ func _process(_delta: float) -> void:
     if key_return and not _return_held:
         get_tree().call_deferred("change_scene_to_file","res://toybox.tscn")
     _return_held = key_return
-    var reach_top: bool = player.global_position.y < STAGE_TOP+155.0
+    var reach_top: bool = player.global_position.y < STAGE_TOP+255.0
     var top_pressed := Input.is_key_pressed(KEY_E)
-    if reach_top:
-        _notice.text = "YOU HAVE REACHED THE INVERTED OCEAN / E TO FINISH THE VERTICAL PROTOTYPE"
-    if reach_top and top_pressed and not _top_held:
+    if reach_top and _boss_dead:
+        _notice.text = "YOU DEFEATED THE SKYWHALE / E TO FINISH WORLD III"
+    elif not _boss_dead and _boss_intro_started:
+        _notice.text = "THE SKYWHALE HAS BREACHED! / J ATTACK / L SUPER / DODGE WAVES"
+    elif _boss_victory_notice>0.0:
+        _notice.text = "THE SKYWHALE FALLS! / SWIM UPWARD TO FINISH WORLD III"
+    if reach_top and _boss_dead and top_pressed and not _top_held:
         _show_end()
     _top_held = top_pressed
 
@@ -179,7 +245,7 @@ func _show_end() -> void:
     txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("bdeeff"))
-    txt.text = "THE OCEAN ABOVE\n\nYOU REACHED THE INVERTED SEA\n\nTHE SKYWHALE AWAITS...\n\nVERTICAL PROTOTYPE COMPLETE\n\nENTER / ESC: RETURN TO THE TOYBOX"
+    txt.text = "THE OCEAN ABOVE\n\nYOU REACHED THE INVERTED SEA\n\nTHE SKYWHALE HAS FALLEN\n\nVERTICAL PROTOTYPE COMPLETE\n\nENTER / ESC: RETURN TO THE TOYBOX"
     _end_overlay.add_child(txt)
     get_tree().paused = true
 

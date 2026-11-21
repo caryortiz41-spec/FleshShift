@@ -4,7 +4,7 @@ const SAVE_PATH := "user://metamorph_progress.cfg"
 const SAVE_VERSION := 1
 
 static func load_progress() -> Dictionary:
-	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0}
+	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0, "skywhale_defeated": false}
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return data
@@ -18,6 +18,7 @@ static func load_progress() -> Dictionary:
 	data["windup"] = bool(config.get_value("save", "windup", false))
 	data["dollmaker_defeated"] = bool(config.get_value("save", "dollmaker_defeated", false))
 	data["ocean_checkpoint"] = clampi(int(config.get_value("save", "ocean_checkpoint", 0)), 0, 2)
+	data["skywhale_defeated"] = bool(config.get_value("save", "skywhale_defeated", false))
 	return data
 
 static func save_progress(data: Dictionary) -> Error:
@@ -31,4 +32,5 @@ static func save_progress(data: Dictionary) -> Error:
 	config.set_value("save", "windup", bool(data.get("windup", false)))
 	config.set_value("save", "dollmaker_defeated", bool(data.get("dollmaker_defeated", false)))
 	config.set_value("save", "ocean_checkpoint", clampi(int(data.get("ocean_checkpoint", 0)), 0, 2))
+	config.set_value("save", "skywhale_defeated", bool(data.get("skywhale_defeated", false)))
 	return config.save(SAVE_PATH)

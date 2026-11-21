@@ -1,0 +1,188 @@
+extends Node2D
+## The Skywhale: a boss that breaches from behind the inverted ocean into
+## the player's foreground. All drawing is original placeholder art.
+signal emerged
+signal defeated(xp: int)
+
+const MAX_HEALTH := 600.0
+const BREACH_DURATION := 3.1
+const CENTER := Vector2(715,-3025)
+var health: float = MAX_HEALTH
+var phase: int = 1
+var state: String = "hidden"
+var combat_enabled: bool = false
+var elapsed: float = 0.0
+var _pulse: float = 0.0
+var _attack_clock: float = 0.0
+var _windup: float = 0.0
+var _attack_type: int = 0
+var _attack_count: int = 0
+var _hurt_flash: float = 0.0
+var _attack_flash: float = 0.0
+var _target: Node2D
+var _breach_scale: float = 0.1
+var _breach_alpha: float = 0.0
+var _splash: float = 0.0
+
+func _ready() -> void:
+    position = CENTER
+    z_index = 9
+    add_to_group("enemy")
+    add_to_group("ocean_boss")
+    _target = get_tree().get_first_node_in_group("player") as Node2D
+
+func start_breach() -> void:
+    if state != "hidden":
+        return
+    state = "breaching"
+    elapsed = 0.0
+    _breach_scale = 0.1
+    _breach_alpha = 0.3
+    _splash = 0.0
+    queue_redraw()
+
+func _process(delta: float) -> void:
+    if state == "hidden" or state == "dead":
+        return
+    elapsed += delta
+    _pulse += delta
+    _hurt_flash = maxf(0.0,_hurt_flash-delta)
+    _attack_flash = maxf(0.0,_attack_flash-delta)
+    if state == "breaching":
+        var t := clampf(elapsed/BREACH_DURATION,0.0,1.0)
+        # Phase I: tiny underwater shadow; Phase II: accelerates out of
+        # the ocean toward the foreground with a violently expanding splash.
+        var ease := t*t*(3.0-2.0*t)
+        _breach_scale = lerpf(0.11,1.0,ease)
+        _breach_alpha = lerpf(0.27,1.0,ease)
+        _splash = maxf(0.0,sin(PI*clampf((t-0.23)/0.70,0.0,1.0)))
+        if t >= 1.0:
+            state = "fight"
+            elapsed = 0.0
+            emerged.emit()
+    elif state == "fight":
+        if not combat_enabled:
+            queue_redraw()
+            return
+        if health < MAX_HEALTH*0.5 and phase == 1:
+            phase = 2
+            _attack_clock = 0.0
+            _attack_flash = 0.6
+        if _windup > 0.0:
+            _windup -= delta
+            if _windup <= 0.0:
+                _strike()
+        else:
+            _attack_clock += delta
+            if _attack_clock > (2.6 if phase==1 else 1.75):
+                _attack_clock = 0.0
+                _attack_type = _attack_count%2
+                _attack_count += 1
+                _windup = 1.1 if phase==1 else 0.72
+    queue_redraw()
+
+func take_damage(amount: float) -> void:
+    if state != "fight":
+        return
+    health = maxf(0.0,health-amount)
+    _hurt_flash = 0.14
+    if health <= 0.0:
+        state = "dead"
+        remove_from_group("enemy")
+        remove_from_group("ocean_boss")
+        defeated.emit(230)
+        queue_free()
+
+func _strike() -> void:
+    _attack_flash = 0.32
+    if not is_instance_valid(_target):
+        return
+    var distance := _target.global_position-CENTER
+    if _attack_type == 0:
+        # Horizontal blast of high-pressure seawater. Telegraph: horizontal band.
+        if absf(distance.y) < 88.0 and absf(distance.x) < 490.0:
+            _target.call("take_damage",24.0 if phase==1 else 31.0)
+    else:
+        # Whirlpool shock ring. Swim away from the core while charging.
+        if distance.length() < (230.0 if phase==1 else 295.0):
+            _target.call("take_damage",20.0 if phase==1 else 27.0)
+
+func _draw() -> void:
+    if state == "hidden" or state == "dead":
+        return
+    # Sea erupts in front of the player as the leviathan breaches.
+    if state == "breaching":
+        _draw_breach_fx()
+    draw_set_transform_matrix(Transform2D(0.0, Vector2.ZERO).scaled(Vector2(_breach_scale,_breach_scale)))
+    var hide_blue := Color(0.025,0.18,0.29,_breach_alpha) if _hurt_flash<=0.0 else Color(0.52,0.93,0.99,_breach_alpha)
+    var rim := Color(0.17,0.68,0.82,_breach_alpha)
+    var pale := Color(0.35,0.87,0.95,_breach_alpha)
+    var bob := sin(_pulse*1.8)*7.0
+    # Enormous whale torso, fins, eldritch crown and glowing ribbed belly.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-240,-50+bob),Vector2(-155,-132+bob),Vector2(75,-147+bob),
+        Vector2(230,-82+bob),Vector2(274,-15+bob),Vector2(201,64+bob),
+        Vector2(-128,92+bob),Vector2(-241,40+bob)
+    ]),hide_blue)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-118,40+bob),Vector2(60,69+bob),Vector2(216,10+bob),
+        Vector2(171,78+bob),Vector2(-120,100+bob)
+    ]),Color(0.25,0.52,0.62,_breach_alpha))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-100,-98+bob),Vector2(-74,-201+bob),Vector2(-15,-120+bob)
+    ]),rim)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-23,-87+bob),Vector2(57,-245+bob),Vector2(91,-110+bob)
+    ]),hide_blue)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(195,-38+bob),Vector2(335,-119+bob),Vector2(302,14+bob),
+        Vector2(368,111+bob),Vector2(240,55+bob)
+    ]),hide_blue)
+    for i in range(9):
+        var xx := float(i)*36.0-137.0
+        draw_arc(Vector2(xx,45+bob),31,0.1,PI-0.1,18,Color(0.54,0.90,0.94,0.33*_breach_alpha),4,true)
+    # Distinct face: luminous cold eye, split jaws and deep-sea teeth.
+    draw_circle(Vector2(-167,-23+bob),23,pale)
+    draw_circle(Vector2(-170,-24+bob),10,Color(0.02,0.12,0.2,_breach_alpha))
+    draw_line(Vector2(-231,31+bob),Vector2(-110,56+bob),Color(0.01,0.08,0.16,_breach_alpha),11,true)
+    for i in range(11):
+        var xx := -225.0+float(i)*10.0
+        draw_line(Vector2(xx,30+bob),Vector2(xx+3.0,47+bob),pale,3,true)
+    # Bioluminescent dorsal seams make it stand out from ambient whales.
+    draw_arc(Vector2(-5,-22+bob),205,PI*1.16,PI*1.76,32,Color(0.25,0.85,1.0,0.50*_breach_alpha),5,true)
+    if phase==2:
+        for i in range(8):
+            var a := TAU*float(i)/8.0+_pulse*0.5
+            draw_circle(Vector2.from_angle(a)*220,5,Color("9ffff6"))
+    draw_set_transform_matrix(Transform2D.IDENTITY)
+    if state == "fight":
+        if _windup > 0.0:
+            if _attack_type == 0:
+                draw_rect(Rect2(-485,-75,970,150),Color(0.35,0.84,1.0,0.18))
+                draw_line(Vector2(-490,-75),Vector2(490,-75),Color(0.72,0.95,1.0,0.74),5,true)
+                draw_line(Vector2(-490,75),Vector2(490,75),Color(0.72,0.95,1.0,0.74),5,true)
+            else:
+                draw_arc(Vector2.ZERO,230 if phase==1 else 295,0,TAU,58,Color(0.42,0.88,1,0.77),6,true)
+        if _attack_flash > 0.0:
+            draw_arc(Vector2.ZERO,340,0,TAU,52,Color(0.65,0.93,1,_attack_flash/0.32),11,true)
+
+func _draw_breach_fx() -> void:
+    var t := clampf(elapsed/BREACH_DURATION,0.0,1.0)
+    var shadow_radius := lerpf(45,360,t)
+    # Massive silhouette swelling behind translucent water before surfacing.
+    if t<0.53:
+        for k in range(5):
+            draw_circle(Vector2(0,-45),shadow_radius+float(k)*18,Color(0.01,0.09,0.17,0.10*(1.0-t)))
+    if _splash<=0.0:
+        return
+    for i in range(72):
+        var a := float(i)*2.39996
+        var direction := Vector2.from_angle(a)
+        var radius := 95.0+t*(220.0+float(i%6)*31.0)
+        var pos := direction*radius
+        var size := 3.5+float(i%5)*3.0
+        draw_circle(pos,size,Color(0.65,0.95,1.0,_splash*0.72))
+        if i%4==0:
+            draw_line(pos,pos+direction*(22.0+float(i%5)*13.0),Color(0.80,0.98,1.0,_splash*0.68),3,true)
+    draw_arc(Vector2.ZERO,110.0+t*285.0,0,TAU,65,Color(0.66,0.98,1.0,_splash*0.85),14,true)
+    draw_arc(Vector2.ZERO,160.0+t*330.0,0,TAU,65,Color(0.24,0.72,0.94,_splash*0.5),8,true)

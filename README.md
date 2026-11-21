@@ -130,3 +130,12 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - On reaching the inverted sea at the top, press **E** to finish the vertical prototype and preview the future Skywhale encounter. Enter/Escape returns to the Toybox. **T** returns to the Toybox while exploring.
 - This is the first *playable slice* of World III. The Abyssal Leviathan morph, new enemies, the Skywhale boss and final art/sound are later milestones.
 - Automated tests validated upward movement, intersecting swim volumes, all five ambient creatures, checkpoint persistence, chapter completion, and Toybox-to-Ocean scene transition.
+
+## v1.3 — Skywhale foreground breach and first boss encounter
+- Reaching the upper ocean in World III triggers the **Skywhale's staged breach**. Its tiny underwater shadow swells through the translucent ocean background, then its colossal body pushes into the foreground with expanding spray rings, mist and glowing droplets. The camera reframes the emergence and briefly locks player movement so the moment is visible.
+- After the 3.1-second breach, the familiar cinematic chrome boss title appears with a matching cyan/silver meter. Attacks begin only after the boss-title introduction finishes.
+- The Skywhale has two telegraphed attack patterns: a long horizontal pressure wave and a surrounding whirlpool shockwave. At 50% HP, it accelerates into a more dangerous second phase.
+- Defeating the Skywhale permanently records its victory in the existing backward-compatible save config. The final **E** completion prompt only becomes available after victory, then the Ocean Above chapter completion screen returns to the Toybox.
+- Five previously implemented ambient sea giants remain unrelated, background-only and non-colliding.
+- **Later polish milestone:** Revisit the Heart Regent and Dollmaker entrance animations so each boss has a distinctive environmental reveal comparable to the Skywhale's dramatic breach, without altering their working fight mechanics.
+- Headless gameplay tests verified shadow scaling, foreground emergence, lock and unlock timing, boss intro, phase changes, victory persistence and returning from the World III chapter ending.
