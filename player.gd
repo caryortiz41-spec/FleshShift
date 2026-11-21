@@ -194,6 +194,13 @@ var parasite_stage: int = 1
 var evolution_flash: float = 0.0
 var _impact_time: float = 0.0
 var _shake_time: float = 0.0
+# Non-gameplay readability feedback: a ready super glows, completed hits
+# briefly confirm contact, and each change of form gets a clear burst.
+var _ready_super_pulse:float = 0.0
+var _ready_super_was_available:bool = false
+var _hit_confirm_remaining:float = 0.0
+var _hit_confirm_count:int = 0
+var _morph_burst_remaining:float = 0.0
 var _visual_clock: float = 0.0
 var _aftershock_time: float = 0.0
 var _aftershock_fired: bool = false
@@ -296,6 +303,7 @@ func select_hero(index: int) -> bool:
 	_form=index
 	form_name=FORMS[_form]
 	_morph_time=0.4
+	_morph_burst_remaining=.55
 	charge=_meters[_form]
 	queue_redraw()
 	return true
@@ -365,6 +373,9 @@ func _physics_process(delta: float) -> void:
 	_super_time = maxf(0.0, _super_time - delta)
 	shared_super_remaining = maxf(0.0, shared_super_remaining - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
+	_morph_burst_remaining=maxf(0.0,_morph_burst_remaining-delta)
+	_hit_confirm_remaining=maxf(0.0,_hit_confirm_remaining-delta)
+	_ready_super_pulse=maxf(0.0,_ready_super_pulse-delta)
 	_hurt_time = maxf(0.0, _hurt_time - delta)
 	_impact_time = maxf(0.0, _impact_time - delta)
 	_shake_time = maxf(0.0, _shake_time - delta)
@@ -423,6 +434,12 @@ func _physics_process(delta: float) -> void:
 	if _form != 0:
 		_meters[_form] = minf(100.0, _meters[_form] + delta * 9.0)
 	charge = _meters[_form]
+	# The full-meter cue should flash only when a super first becomes usable,
+	# not constantly restart while the charge stays at 100 percent.
+	var super_ready:bool=can_cast_super()
+	if super_ready and not _ready_super_was_available:
+		_ready_super_pulse=.8
+	_ready_super_was_available=super_ready
 	var direction := Input.get_axis("ui_left", "ui_right")
 	if absf(direction) > 0.01:
 		_facing = signf(direction)
@@ -593,6 +610,8 @@ func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 			enemy.take_damage(amount)
 			hits += 1
 	if hits > 0:
+		_hit_confirm_remaining=.24
+		_hit_confirm_count=mini(hits,6)
 		_impact_time = 0.22
 		_shake_time = minf(0.28, _shake_time + 0.1 + float(hits) * 0.045)
 
@@ -630,6 +649,27 @@ func _draw() -> void:
 		for ring in range(3):
 			draw_arc(Vector2(0,-6),40+burst*165+ring*25,0,TAU,48,
 				Color(.63,.88,1.0,.62*(morph_break_flash/1.4)),5,true)
+	if _form!=0 and can_cast_super():
+		# A small moving perimeter reads READY without hiding the character.
+		var glow:float=.43+.17*sin(_visual_clock*7.0)
+		draw_arc(Vector2(0,-9),48.0,0,TAU,44,Color(tint,glow),3.0,true)
+		for spark in range(4):
+			var a:float=_visual_clock*.8+TAU*float(spark)/4.0
+			draw_circle(Vector2(0,-9)+Vector2.from_angle(a)*48.0,
+				3.0,Color(tint,.62))
+	if _ready_super_pulse>0.0 and _form!=0:
+		var ready_progress:float=1.0-_ready_super_pulse/.8
+		draw_arc(Vector2(0,-9),40+ready_progress*45,0,TAU,40,
+			Color(tint,(1-ready_progress)*.72),5,true)
+	if _morph_burst_remaining>0.0:
+		var fraction:float=1.0-_morph_burst_remaining/.55
+		for burst in range(10):
+			var angle:float=TAU*float(burst)/10.0
+			var dir:Vector2=Vector2.from_angle(angle)
+			var inner:float=19.0+fraction*41
+			draw_line(dir*inner+Vector2(0,-10),
+				dir*(inner+16)+Vector2(0,-10),
+				Color(tint,(1-fraction)*.78),4,true)
 	if morph_lock_remaining>0.0:
 		draw_string(ThemeDB.fallback_font,Vector2(-55,-74),
 			"LAST STAND %.0fs" % ceilf(morph_lock_remaining),
@@ -908,8 +948,18 @@ func _draw() -> void:
 		var progress := 1.0 - _super_time / 0.65
 		draw_arc(Vector2.ZERO, 30.0 + progress * 180.0, 0.0, TAU, 48, Color(tint, _super_time / 0.65), 8.0, true)
 	if _morph_time > 0.0:
-		draw_arc(Vector2.ZERO, 35.0 + (0.4 - _morph_time) * 75.0, 0.0, TAU, 36, Color(tint, _morph_time / 0.4), 5.0, true)
+		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
+			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)
 	_draw_combat_fx(tint)
+	if _hit_confirm_remaining>0.0:
+		# Brief impact sparks confirm hits without obscuring the foe or HUD.
+		var contact:float=_hit_confirm_remaining/.24
+		for spark in range(_hit_confirm_count*3):
+			var a:float=TAU*float(spark)/maxf(1.0,float(_hit_confirm_count*3))
+			var dir:Vector2=Vector2.from_angle(a)
+			var radius:float=23+36*(1-contact)
+			draw_circle(Vector2(0,-8)+dir*radius,
+				2.0+2.0*contact,Color(1,.95,.55,contact*.8))
 	if _impact_time > 0.0:
 		var strength := _impact_time / 0.28
 		for i in range(6):
@@ -926,12 +976,12 @@ func _draw() -> void:
 func _draw_combat_fx(tint: Color) -> void:
 	# Every morph has its own readable visual signature during attacks and supers.
 	if _morph_time > 0.0:
-		var wave := (0.4 - _morph_time) * 2.5
+		var wave := clampf(1.0-_morph_time/.5,0.0,1.0)*1.35
 		for i in range(12):
 			var angle := TAU * float(i) / 12.0 + wave * 2.0
 			var start := Vector2.from_angle(angle) * (23.0 + wave * 36.0)
 			var finish := start + Vector2.from_angle(angle) * (12.0 + wave * 23.0)
-			draw_line(start, finish, Color(tint, _morph_time / 0.4), 3.0, true)
+			draw_line(start, finish, Color(tint,clampf(_morph_time/.4,0,1)),3.0,true)
 	if _attack_time > 0.0:
 		match _form:
 			1: # Wolf claws

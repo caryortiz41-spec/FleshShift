@@ -208,3 +208,6 @@ Direct transformation shortcuts must remain unique, even when a player remaps th
 
 ## v11.6 — Honest danger signals
 A boss's warning must describe the attack that actually occurs, not only approximate it. When the Dollmaker begins a directional thread lash, its direction is committed and does not flip if the player dodges behind her. The Skywhale's horizontal surge indicator fills the same region its water can damage. The Heart Regent's enraged slam marker grows to the full increased reach. Maintain this contract for future boss designs: visual telegraphs, collision ranges, attack locks and strike timing must agree.
+
+## v11.7 — Every transformation should feel powerful
+Changing bodies is the heartbeat of FLESHSHIFT, not merely switching weapon statistics. A brief outward bloom of the chosen form's color marks a transformation, and a restrained orbiting aura tells the player when that form's signature super is available again. The exact moment the meter becomes usable deserves a stronger single pulse. Successful strikes should produce short impact flecks and the existing camera jolt to affirm contact, without masking enemies, hiding warning circles, or altering the underlying attack rules. Effects must be responsive and fade quickly enough to keep movement readable.

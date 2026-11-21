@@ -535,3 +535,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The Heart Regent now draws its phase-two floor-slam line all the way to its actual 190-pixel hit radius instead of the phase-one 160-pixel span.
 - All attack damage values, health thresholds, windup durations, movement speeds, unlocks and existing save files are unchanged.
 - Added tests/boss_telegraph_fairness.gd verifying the doll's locked lash, the whale's inside/outside damage boundary, and the Heart Regent's phase-two slam radius.
+
+## v11.7 — Transformation and combat feel: visual feedback
+- All unlocked forms now show a subtle animated ring when their own super meter is full **and** the global super recovery has ended. The transition to ready produces a one-time expanding pulse; it does not restart every frame.
+- Successful attacks produce short, discrete contact sparks around the hero, scaled modestly to the number of targets hit (capped at six). Existing hit reactions and camera impact shake remain intact.
+- Form selection triggers a distinctive radial burst. Existing transformation rings now clamp their visual progress and opacity correctly for both 0.4- and 0.5-second morph intervals, avoiding backward/negative growth and overbright blending.
+- No change to damage, reach, attack recovery, separate form meters, 2.4-second shared super recovery, locked forms, progression, or saved profiles.
+- Added tests/transform_feedback.gd checking the readiness threshold, one-shot pulse, form burst, successful hit confirmation, original combat stats, and respawn rules.
