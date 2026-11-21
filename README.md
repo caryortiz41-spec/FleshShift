@@ -771,3 +771,7 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 ### Wind-Up Warrior authored sprite milestone (2026-11-21)
 - Added ten original Wind-Up Warrior sprite poses with clockwork movement, spring jump, punch, and injury states.
 - Sprite regression verifies pose coverage and unchanged gameplay parameters.
+
+### Abyssal Leviathan authored sprite milestone (2026-11-21)
+- Added ten original wide sea-dragon/manta sprite poses, including swimming strokes, attack and injury.
+- The Leviathan sprite audit checks swimming and combat action state selection while preserving existing mechanics.

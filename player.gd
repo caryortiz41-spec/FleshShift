@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const LEVIATHAN_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/abyssal_leviathan_atlas.png")
+const LEVIATHAN_FRAME_SIZE:=Vector2(160,120)
+const LEVIATHAN_FRAME_COUNT:=10
 const WINDUP_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/windup_mechanist_atlas.png")
 const WINDUP_FRAME_SIZE:=Vector2(112,112)
 const WINDUP_FRAME_COUNT:=10
@@ -718,7 +721,7 @@ func _draw() -> void:
 		7:
 			_draw_spore_titan_art(tint)
 		6:
-			_draw_leviathan_art(tint)
+			_draw_leviathan_sprite()
 		5:
 			_draw_windup_sprite()
 		3:
@@ -1342,6 +1345,22 @@ func _draw_windup_art(_tint:Color)->void:
 		var v:Vector2=Vector2.from_angle(key_angle+PI*.5*side)*13
 		draw_circle(Vector2(0,-72+bounce)+v,6,steel)
 		draw_circle(Vector2(0,-72+bounce)+v,3,shadow)
+
+# Wide original abyssal manta-dragon poses; keeps swimming rules untouched.
+func _leviathan_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35 or (water_swimming and velocity.length()>35):
+		return 2+int(floor(_visual_clock*7.0))%4
+	return int(floor(_visual_clock*1.8))%2
+
+func _draw_leviathan_sprite()->void:
+	var frame:int=_leviathan_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*LEVIATHAN_FRAME_SIZE.x,0),LEVIATHAN_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(LEVIATHAN_PIXEL_ATLAS,Rect2(-66,-64,132,96),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_leviathan_art(_tint:Color)->void:
 	var t:float=_visual_clock
