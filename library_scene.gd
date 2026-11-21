@@ -20,13 +20,18 @@ const INK_BOMBER = preload("res://library_ink_bomber.gd")
 const REWRITE_TOME = preload("res://library_rewrite_tome.gd")
 const GRAVITY_TOME = preload("res://library_gravity_tome.gd")
 const SECRET_CHAPTER = preload("res://library_secret_chapter.gd")
-const WIDTH := 3560.0
-const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
+const WIDTH := 5260.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490),Vector2(4185,490),Vector2(4705,490)]
 const PLATFORMS := [
     Rect2(0,535,1060,155),Rect2(1140,535,1260,155),Rect2(2480,535,1020,155),
     Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
     Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
-    Rect2(2680,392,230,18)
+    Rect2(2680,392,230,18),
+    # Extended traversal: two gaps, overhead routes, and a final boss approach.
+    Rect2(3440,535,560,155),Rect2(4110,535,400,155),
+    Rect2(4620,535,650,155),Rect2(3925,423,215,18),
+    Rect2(4310,355,205,18),Rect2(4580,412,225,18),
+    Rect2(4820,337,200,18),
 ]
 const INK_PASSAGES := [
     Rect2(580,225,205,300),Rect2(1600,225,170,300),
@@ -82,7 +87,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint = clampi(int(progress.get("library_checkpoint",0)),0,2)
+    _checkpoint = clampi(int(progress.get("library_checkpoint",0)),0,4)
     scenery = Node2D.new()
     scenery.set_script(SCENERY)
     scenery.z_index = -8
@@ -90,6 +95,13 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(3560,0)
+    extension_art.region_color=Color("a8b3df")
+    extension_art.z_index=-6
+    add_child(extension_art)
     _spawn_rewrite_tomes()
     _spawn_gravity_tome()
     _spawn_secret_chapter()
@@ -157,7 +169,7 @@ func _ready() -> void:
     author = Node2D.new()
     author.set_script(QUEEN)
     author.name = "UnwrittenAuthor"
-    author.position = Vector2(3190,481)
+    author.position = Vector2(4890,481)
     add_child(author)
     author.defeated.connect(_on_author_defeated)
     author.entrance_finished.connect(_on_author_entrance_finished)
@@ -394,6 +406,15 @@ func _spawn_enemies() -> void:
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
 
+    # New meaningful encounters across both extra traversal sections.
+    for x in [3780.0,3940.0,4290.0,4410.0,4670.0]:
+        var foe := Node2D.new()
+        foe.set_script(FOE)
+        foe.position=Vector2(x,487 if "library"=="spore" else 370)
+        foe.name="ExtendedLibraryFoe"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
 func _on_ink_bomber_exploded(power:float) -> void:
     _ink_overlay.splash(power)
 
@@ -523,7 +544,7 @@ func _process(delta: float) -> void:
         _gravity_launch_pending=false
         if player.gravity_lift:
             player.velocity.y=minf(player.velocity.y,-240.0)
-    if not _inside_secret and not _boss_started and player.global_position.x>=2930.0:
+    if not _inside_secret and not _boss_started and player.global_position.x>=4630.0:
         _boss_started=true
         _entrance_impact_done=false
         author.begin_entrance()
@@ -577,7 +598,7 @@ func _process(delta: float) -> void:
         get_tree().call_deferred("change_scene_to_file","res://gravity.tscn")
     _return_held=Input.is_key_pressed(KEY_T)
     var finish_pressed := Input.is_key_pressed(KEY_E)
-    if _boss_dead and player.global_position.x>=3410 and finish_pressed and not _finish_held:
+    if _boss_dead and player.global_position.x>=5110 and finish_pressed and not _finish_held:
         _show_end()
     _finish_held=finish_pressed
     queue_redraw()
@@ -631,5 +652,5 @@ func _draw() -> void:
                     Color(.91,.85,1,.58*(1-t*.4)))
         if _impact_flash>0:
             var power:float=_impact_flash/1.1
-            draw_arc(Vector2(3190,500),100+(1-power)*270,PI,TAU,60,
+            draw_arc(Vector2(4890,500),100+(1-power)*270,PI,TAU,60,
                 Color(.9,.8,1,.7*power),5,true)

@@ -1,6 +1,6 @@
 extends Node2D
 ## Living World visual prototype. Original procedural drawing; no external assets.
-const WORLD_WIDTH := 2880.0
+const WORLD_WIDTH := 4380.0
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/living_backdrop.png")
 const PLATFORMS := [
     Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
@@ -172,9 +172,9 @@ func _draw() -> void:
             draw_line(Vector2(xx_f, y0), Vector2(xx_f + 17, y1), Color("a74e65"), 3, true)
             draw_circle(Vector2(xx_f + 17, y1), 3.0, Color("dd7888"))
     # Checkpoints are shown as distinct amber arches, separate from scenery.
-    for i in range(1, 3):
-        var x := 1000.0 if i == 1 else 2110.0
-        var ground_y := 530.0 if i == 1 else 365.0
+    for i in range(1, 5):
+        var x:float = [0.0,1000.0,2110.0,3520.0,4090.0][i]
+        var ground_y := 365.0 if i == 2 else 530.0
         var top := Vector2(x, ground_y - 70.0)
         var activated := i <= active_checkpoint
         var color := Color("7bffab") if activated else Color("ffbb68")

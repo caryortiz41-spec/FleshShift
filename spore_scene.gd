@@ -13,13 +13,18 @@ const BOSS_UI = preload("res://boss_presentation.gd")
 const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://spore_checkpoint.gd")
-const WIDTH := 3400.0
-const CHECKPOINTS := [Vector2(130,490),Vector2(1390,490),Vector2(2490,490)]
+const WIDTH := 5100.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1390,490),Vector2(2490,490),Vector2(4025,490),Vector2(4545,490)]
 const PLATFORMS := [
     Rect2(0,535,1020,155),Rect2(1100,535,1240,155),Rect2(2440,535,960,155),
     Rect2(410,426,190,18),Rect2(720,348,225,18),Rect2(1110,404,200,18),
     Rect2(1540,361,205,18),Rect2(1900,419,225,18),Rect2(2290,340,195,18),
-    Rect2(2680,410,210,18)
+    Rect2(2680,410,210,18),
+    # Extended traversal: two gaps, overhead routes, and a final boss approach.
+    Rect2(3280,535,560,155),Rect2(3950,535,400,155),
+    Rect2(4460,535,650,155),Rect2(3765,423,215,18),
+    Rect2(4150,355,205,18),Rect2(4420,412,225,18),
+    Rect2(4660,337,200,18),
 ]
 const SPORE_CLOUDS := [
     Rect2(620,437,160,97),Rect2(1650,445,180,90),
@@ -57,7 +62,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint = clampi(int(progress.get("spore_checkpoint",0)),0,2)
+    _checkpoint = clampi(int(progress.get("spore_checkpoint",0)),0,4)
     scenery = Node2D.new()
     scenery.set_script(SCENERY)
     scenery.z_index = -8
@@ -65,6 +70,13 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(3400,0)
+    extension_art.region_color=Color("9cd78b")
+    extension_art.z_index=-6
+    add_child(extension_art)
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -124,7 +136,7 @@ func _ready() -> void:
     queen = Node2D.new()
     queen.set_script(QUEEN)
     queen.name = "SporeQueen"
-    queen.position = Vector2(3080,481)
+    queen.position = Vector2(4780,481)
     add_child(queen)
     queen.defeated.connect(_on_queen_defeated)
     queen.entrance_finished.connect(_on_queen_entrance_finished)
@@ -203,6 +215,16 @@ func _spawn_enemies() -> void:
         foe.kind=int(spec[1])
         foe.position=Vector2(float(spec[0]),487)
         foe.name="Capcrawler" if foe.kind==0 else "SporeSpitter"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+    # New meaningful encounters across both extra traversal sections.
+    for x in [3620.0,3780.0,4130.0,4250.0,4510.0]:
+        var foe := CharacterBody2D.new()
+        foe.set_script(FOE)
+        foe.kind=int(x/100)%2
+        foe.position=Vector2(x,487 if "spore"=="spore" else 370)
+        foe.name="ExtendedSporeFoe"
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
 
@@ -290,7 +312,7 @@ func _process(delta: float) -> void:
                 player.take_damage(7.0)
                 _cloud_damage_clock=1.25
                 break
-    if not _boss_started and player.global_position.x>=2810.0:
+    if not _boss_started and player.global_position.x>=4510.0:
         _boss_started=true
         _entrance_impact_done=false
         queen.begin_entrance()
@@ -330,7 +352,7 @@ func _process(delta: float) -> void:
         get_tree().call_deferred("change_scene_to_file","res://ocean.tscn")
     _return_held=Input.is_key_pressed(KEY_T)
     var finish_pressed := Input.is_key_pressed(KEY_E)
-    if _boss_dead and player.global_position.x>=3250 and finish_pressed and not _finish_held:
+    if _boss_dead and player.global_position.x>=4950 and finish_pressed and not _finish_held:
         _show_end()
     _finish_held=finish_pressed
     queue_redraw()
@@ -383,12 +405,12 @@ func _draw() -> void:
                 var y: float=515-fposmod(float(i)*41.0+t*420,280)
                 draw_circle(Vector2(x,y),2.5+float(i%4),
                     Color(.71,1,.48,(1-t*.45)*.5))
-            draw_arc(Vector2(3080,520),70.0+expansion*220,PI,TAU,60,
+            draw_arc(Vector2(4780,520),70.0+expansion*220,PI,TAU,60,
                 Color(.78,1,.54,(1-t)*.7),5,true)
         if _root_impact>0:
             var brightness: float=_root_impact/1.2
             for ring in range(3):
-                draw_arc(Vector2(3080,530),100+float(ring)*80+(1-brightness)*200,
+                draw_arc(Vector2(4780,530),100+float(ring)*80+(1-brightness)*200,
                     PI,TAU,56,Color(.71,1,.45,.67*brightness),5,true)
     # Mushroom spores telegraph damaging environmental zones.
     for i in range(SPORE_CLOUDS.size()):

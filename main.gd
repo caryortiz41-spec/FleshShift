@@ -14,11 +14,13 @@ const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
 const PROGRESS = preload("res://progress.gd")
 const HEALTH_HEART_SCRIPT = preload("res://health_heart.gd")
 const CONTROLS_MENU_SCRIPT = preload("res://controls_menu.gd")
-const CHECKPOINT_POSITIONS = [Vector2(100, 490), Vector2(1000, 490), Vector2(2110, 325)]
-const WORLD_WIDTH = 2880
+const CHECKPOINT_POSITIONS = [Vector2(100, 490), Vector2(1000, 490), Vector2(2110, 325), Vector2(3520,490), Vector2(4090,490)]
+const WORLD_WIDTH = 4380
 const PLATFORMS = [
 	Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
 	Rect2(1435, 530, 1445, 140),
+	Rect2(2860,530,490,140),Rect2(3455,530,470,140),Rect2(4030,530,350,140),
+	Rect2(3260,411,200,18),Rect2(3690,367,210,18),Rect2(3990,417,200,18),
 	Rect2(330, 425, 145, 18), Rect2(550, 365, 170, 18),
 	Rect2(800, 415, 190, 18), Rect2(1080, 320, 185, 18),
 	Rect2(1285, 425, 195, 18), Rect2(1550, 340, 190, 18),
@@ -72,6 +74,16 @@ func _ready() -> void:
 	CONTROLS_MENU_SCRIPT.apply_saved_bindings()
 	for platform in PLATFORMS:
 		_make_platform(platform)
+	var extension_art:=Node2D.new()
+	extension_art.name="ExpandedTraversalScenery"
+	extension_art.set_script(preload("res://extended_corridor_art.gd"))
+	extension_art.position=Vector2(2880,0)
+	extension_art.region_color=Color("e5a1a5")
+	extension_art.span=1500.0
+	extension_art.gap_lefts=[470.0,1045.0]
+	extension_art.gap_widths=[105.0,105.0]
+	extension_art.z_index=-4
+	add_child(extension_art)
 	_spawn_player()
 	player.position = CHECKPOINT_POSITIONS[_last_checkpoint]
 	player.call("set_checkpoint", CHECKPOINT_POSITIONS[_last_checkpoint])
@@ -124,15 +136,19 @@ func _ready() -> void:
 	# The pools pulse red before they become corrosive.
 	for x in [770.0, 1640.0, 2280.0]:
 		_spawn_bio_hazard(Vector2(x, 526))
+	for x in [3050.0,3275.0,3560.0,3830.0,4090.0]:
+		_spawn_enemy(Vector2(x,490),int(x/100)%3)
+	for x in [3320.0,3890.0]:
+		_spawn_bio_hazard(Vector2(x,526))
 	if not bool(progress["boss_defeated"]):
-		_spawn_boss(Vector2(2725, 467))
+		_spawn_boss(Vector2(4225, 467))
 		_had_boss = true
 	if not bool(progress["parasite"]):
 		_spawn_parasite_pickup(Vector2(1170, 275))
 	world_exit = Node2D.new()
 	world_exit.name = "LivingWorldExit"
 	world_exit.set_script(WORLD_EXIT_SCRIPT)
-	world_exit.position = Vector2(2810, 526)
+	world_exit.position = Vector2(4310, 526)
 	world_exit.enabled = bool(progress["boss_defeated"]) and not _had_boss
 	add_child(world_exit)
 	_make_hud()
@@ -262,15 +278,15 @@ func _process(delta: float) -> void:
 		return
 	_update_progress()
 	world_exit.enabled = bool(progress["boss_defeated"]) and not _had_boss
-	var near_exit: bool = player.global_position.distance_to(Vector2(2810, 485)) < 115.0
+	var near_exit: bool = player.global_position.distance_to(Vector2(4310, 485)) < 115.0
 	var exit_pressed: bool = Input.is_key_pressed(KEY_E)
 	if world_exit.enabled and near_exit and exit_pressed and not _exit_key_held:
 		_begin_portal_transport()
 	_exit_key_held = exit_pressed
-	if not _transporting and bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 2350.0 and Input.is_key_pressed(KEY_B):
+	if not _transporting and bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 3850.0 and Input.is_key_pressed(KEY_B):
 		_replay_boss()
 	var boss := get_tree().get_first_node_in_group("boss")
-	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 2350.0:
+	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 3850.0:
 		_boss_intro_started = true
 		_heart_entrance_impacted=false
 		scenery.begin_heart_regent_entrance()
@@ -316,9 +332,9 @@ func _process(delta: float) -> void:
 		status_label.text = "WORLD EXIT OPEN! Far right: E to enter  /  B to replay boss"
 	elif remaining == 0:
 		status_label.text = "ARENA CLEARED"
-	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
+	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 3850.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
-	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
+	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 3850.0:
 		var enraged: bool = int(boss.get("phase")) == 2
 		status_label.text = "HEART REGENT PHASE II: Dodge red slam and wide PINK pulse!" if enraged else "HEART REGENT: J attack / L super; dodge RED ring. Enrages at half health."
 	else:
@@ -433,7 +449,7 @@ func _replay_boss() -> void:
 	# Replay is temporary: the original permanent victory reward stays saved.
 	if _had_boss or not bool(progress["boss_defeated"]):
 		return
-	_spawn_boss(Vector2(2725, 467))
+	_spawn_boss(Vector2(4225, 467))
 	_had_boss = true
 	_boss_intro_started = false
 	_heart_entrance_clock=0.0
@@ -590,10 +606,10 @@ func _draw() -> void:
 			draw_circle(Vector2(x,y),2.0+float(i%4),
 				Color(.98,.37,.54,.43*(1-t*.5)))
 		for ring in range(3):
-			draw_arc(Vector2(2725,530),80+float(ring)*45+t*165,PI,TAU,48,
+			draw_arc(Vector2(4225,530),80+float(ring)*45+t*165,PI,TAU,48,
 				Color(.98,.37,.48,.55*(1-t)),4.0,true)
 	if _heart_entrance_impact>0:
 		var power: float=_heart_entrance_impact/1.1
 		for ring in range(4):
-			draw_arc(Vector2(2725,525),90+float(ring)*60+(1-power)*210,
+			draw_arc(Vector2(4225,525),90+float(ring)*60+(1-power)*210,
 				PI,TAU,52,Color(1,.52,.66,.66*power),5,true)

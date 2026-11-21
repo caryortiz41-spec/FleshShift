@@ -13,13 +13,18 @@ const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
 const MIRROR_ZONE = preload("res://mirror_shift.gd")
-const WIDTH := 3750.0
-const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490)]
+const WIDTH := 5450.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490),Vector2(4375,490),Vector2(4895,490)]
 const PLATFORMS := [
     Rect2(0,535,1060,155),Rect2(1140,535,1260,155),Rect2(2480,535,1270,155),
     Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
     Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
-    Rect2(2680,392,230,18)
+    Rect2(2680,392,230,18),
+    # Extended traversal: two gaps, overhead routes, and a final boss approach.
+    Rect2(3630,535,560,155),Rect2(4300,535,400,155),
+    Rect2(4810,535,650,155),Rect2(4115,423,215,18),
+    Rect2(4500,355,205,18),Rect2(4770,412,225,18),
+    Rect2(5010,337,200,18),
 ]
 const MIRROR_FIELDS := [
     Rect2(1110,220,270,315),Rect2(2240,200,280,335)
@@ -59,7 +64,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint = clampi(int(progress.get("mirror_checkpoint",0)),0,2)
+    _checkpoint = clampi(int(progress.get("mirror_checkpoint",0)),0,4)
     scenery = Node2D.new()
     scenery.set_script(SCENERY)
     scenery.z_index = -8
@@ -67,6 +72,13 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(3750,0)
+    extension_art.region_color=Color("a6e3ed")
+    extension_art.z_index=-6
+    add_child(extension_art)
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -135,7 +147,7 @@ func _ready() -> void:
     other_self = Node2D.new()
     other_self.set_script(QUEEN)
     other_self.name = "TheOtherSelf"
-    other_self.position = Vector2(3350,481)
+    other_self.position = Vector2(5050,481)
     add_child(other_self)
     other_self.defeated.connect(_on_other_self_defeated)
     other_self.entrance_finished.connect(_on_other_self_entrance_finished)
@@ -212,6 +224,15 @@ func _spawn_enemies() -> void:
         foe.set_script(FOE)
         foe.position=Vector2(x,370)
         foe.name="ReflectionStalker"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+    # New meaningful encounters across both extra traversal sections.
+    for x in [3970.0,4130.0,4480.0,4600.0,4860.0]:
+        var foe := Node2D.new()
+        foe.set_script(FOE)
+        foe.position=Vector2(x,487 if "mirror"=="spore" else 370)
+        foe.name="ExtendedMirrorFoe"
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
 
@@ -302,7 +323,7 @@ func _process(delta: float) -> void:
                 foe.reflected=true
                 foe.mirror_axis_x=field.get_center().x
                 break
-    if not _boss_started and player.global_position.x>=3050.0:
+    if not _boss_started and player.global_position.x>=4750.0:
         _boss_started=true
         _entrance_impact_done=false
         other_self.begin_entrance()
@@ -343,7 +364,7 @@ func _process(delta: float) -> void:
         get_tree().call_deferred("change_scene_to_file","res://clockwork.tscn")
     _return_held=Input.is_key_pressed(KEY_T)
     var finish_pressed := Input.is_key_pressed(KEY_E)
-    if _boss_dead and player.global_position.x>=3590 and finish_pressed and not _finish_held:
+    if _boss_dead and player.global_position.x>=5290 and finish_pressed and not _finish_held:
         _show_end()
     _finish_held=finish_pressed
     queue_redraw()
@@ -384,7 +405,7 @@ func _draw() -> void:
             var t:float=other_self.entrance_elapsed/other_self.ENTRANCE_DURATION
             for i in range(28):
                 var angle:float=TAU*float(i)/28+_field_clock*.4
-                var center:=Vector2(3350,250)
+                var center:=Vector2(5050,250)
                 var radius:float=310*(1-t)+65
                 var pos:=center+Vector2.from_angle(angle)*radius
                 draw_line(pos,pos+Vector2.from_angle(angle)*22,
@@ -392,5 +413,5 @@ func _draw() -> void:
         if _impact_flash>0:
             var power:float=_impact_flash/1.1
             for ring in range(4):
-                draw_arc(Vector2(3350,500),95+float(ring)*55+(1-power)*240,
+                draw_arc(Vector2(5050,500),95+float(ring)*55+(1-power)*240,
                     PI,TAU,60,Color(.61,.91,1,.66*power),5,true)

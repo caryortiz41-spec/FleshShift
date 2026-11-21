@@ -4,6 +4,8 @@ const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/toybox_backdro
 const FLOOR_RECTS = [
     Rect2(0,530,690,160), Rect2(780,530,740,160),
     Rect2(1600,530,1100,160),
+    Rect2(2685,530,550,160),Rect2(3345,530,420,160),Rect2(3875,530,325,160),
+    Rect2(3080,411,210,18),Rect2(3520,348,220,18),Rect2(3850,407,190,18),
     Rect2(360,405,185,20),Rect2(610,333,170,20),
     Rect2(915,412,190,20),Rect2(1210,341,190,20),
     Rect2(1470,440,160,20),Rect2(1840,363,190,20),

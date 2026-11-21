@@ -42,6 +42,10 @@ var _gate_transporting: bool = false
 var _gate_clock: float = 0.0
 var _gate_origin: Vector2
 var _preview_overlay: ColorRect
+const TOYBOX_CHECKPOINTS=[Vector2(130,480),Vector2(3460,490),Vector2(3920,490)]
+const TOYBOX_CHECKPOINT_VISUAL=preload("res://gravity_checkpoint.gd")
+var _checkpoint_index:int=0
+var _new_checkpoint_markers:Array[Node2D]=[]
 const GATE_DURATION := 1.85
 
 func _ready() -> void:
@@ -49,12 +53,32 @@ func _ready() -> void:
     _ensure_input_actions()
     process_mode = Node.PROCESS_MODE_ALWAYS
     progress = PROGRESS.load_progress()
+    _checkpoint_index=clampi(int(progress.get("toybox_checkpoint",0)),0,2)
+    _checkpoint=TOYBOX_CHECKPOINTS[_checkpoint_index]
     var scenery := Node2D.new()
     scenery.set_script(SCENERY_SCRIPT)
     scenery.z_index = -5
     add_child(scenery)
     for rect in FLOOR_RECTS:
         _make_platform(rect)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(2700,0)
+    extension_art.region_color=Color("dfb0c8")
+    extension_art.span=1500.0
+    extension_art.gap_lefts=[535.0,1065.0]
+    extension_art.gap_widths=[110.0,110.0]
+    extension_art.z_index=-6
+    add_child(extension_art)
+    for i in range(1,TOYBOX_CHECKPOINTS.size()):
+        var marker:=Node2D.new()
+        marker.set_script(TOYBOX_CHECKPOINT_VISUAL)
+        marker.position=TOYBOX_CHECKPOINTS[i]+Vector2(0,23)
+        marker.activated=i<=_checkpoint_index
+        marker.name="ToyboxCheckpoint%d" % i
+        add_child(marker)
+        _new_checkpoint_markers.append(marker)
     player = CharacterBody2D.new()
     player.name = "Player"
     player.set_script(PLAYER_SCRIPT)
@@ -117,19 +141,32 @@ func _ready() -> void:
         shooter.name="HauntedMarbleLauncher"
         add_child(shooter)
         shooter.defeated.connect(_on_foe_defeated)
+    for x in [2870.0,3070.0,3490.0,3710.0,3920.0]:
+        var foe:=CharacterBody2D.new()
+        foe.set_script(ENEMY_SCRIPT)
+        foe.position=Vector2(x,490)
+        foe.kind=int(x/100)%2
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+    for x in [3190.0,3620.0]:
+        var shooter:=Node2D.new()
+        shooter.set_script(MARBLE_SHOOTER_SCRIPT)
+        shooter.position=Vector2(x,528)
+        add_child(shooter)
+        shooter.defeated.connect(_on_foe_defeated)
     if not bool(progress.get("dollmaker_defeated", false)):
         _spawn_dollmaker()
     clockwork_gate = Node2D.new()
     clockwork_gate.name = "ClockworkGate"
     clockwork_gate.set_script(EXIT_SCRIPT)
-    clockwork_gate.position = Vector2(2580,527)
+    clockwork_gate.position = Vector2(4080,527)
     add_child(clockwork_gate)
     var camera := Camera2D.new()
     camera.position = Vector2(0,-105)
     camera.position_smoothing_enabled = true
     camera.position_smoothing_speed = 7.0
     camera.limit_left = 0
-    camera.limit_right = 2700
+    camera.limit_right = 4200
     camera.limit_top = -150
     camera.limit_bottom = 710
     player.add_child(camera)
@@ -158,7 +195,7 @@ func _spawn_dollmaker() -> void:
     dollmaker = CharacterBody2D.new()
     dollmaker.name = "Dollmaker"
     dollmaker.set_script(DOLLMAKER_SCRIPT)
-    dollmaker.position = Vector2(2450, 464)
+    dollmaker.position = Vector2(3950, 464)
     add_child(dollmaker)
     dollmaker.defeated.connect(_on_dollmaker_defeated)
     dollmaker.entrance_finished.connect(_on_doll_entrance_finished)
@@ -195,7 +232,7 @@ func _replay_dollmaker() -> void:
     _boss_replay = true
     _spawn_dollmaker()
     boss_ui.reset_presentation()
-    player.global_position = Vector2(2270,490)
+    player.global_position = Vector2(3770,490)
 
 func _install_lime_bomb() -> void:
     var lime_layer := CanvasLayer.new()
@@ -253,7 +290,7 @@ func _process(_delta: float) -> void:
     if not _boss_in_fight and replay_key and not _boss_replay_pressed and player.global_position.x >= 2110.0:
         _replay_dollmaker()
     _boss_replay_pressed = replay_key
-    if is_instance_valid(dollmaker) and _boss_in_fight and not _boss_intro and player.global_position.x >= 2120.0:
+    if is_instance_valid(dollmaker) and _boss_in_fight and not _boss_intro and player.global_position.x >= 3620.0:
         _boss_intro = true
         dollmaker.begin_entrance()
     if is_instance_valid(dollmaker) and dollmaker.entrance_playing:
@@ -276,6 +313,15 @@ func _process(_delta: float) -> void:
     if Input.is_action_just_pressed("restart"):
         get_tree().reload_current_scene()
         return
+    for i in range(_checkpoint_index+1,TOYBOX_CHECKPOINTS.size()):
+        if player.global_position.x>=TOYBOX_CHECKPOINTS[i].x:
+            _checkpoint_index=i
+            _checkpoint=TOYBOX_CHECKPOINTS[i]
+            player.set_checkpoint(_checkpoint)
+            progress["toybox_checkpoint"]=i
+            PROGRESS.save_progress(progress)
+            for marker_index in range(_new_checkpoint_markers.size()):
+                _new_checkpoint_markers[marker_index].activated=marker_index+1<=i
     if player.global_position.y > 760:
         player._respawn_after_defeat()
     _form_label.text = "WORLD II / " + player.form_name.to_upper()
@@ -290,7 +336,7 @@ func _process(_delta: float) -> void:
     else:
         _ability_label.text = "FIND THE GLOWING WIND-UP KEY"
     clockwork_gate.enabled = bool(progress.get("dollmaker_defeated",false)) and not _boss_in_fight
-    var nearby := player.global_position.distance_to(Vector2(2580,479)) < 120.0
+    var nearby := player.global_position.distance_to(Vector2(4080,479)) < 120.0
     var key_now := Input.is_key_pressed(KEY_E)
     if nearby and clockwork_gate.enabled and key_now and not _gate_key_held and not _gate_transporting and _preview_overlay == null:
         _begin_clockwork_transport()
@@ -301,7 +347,7 @@ func _process(_delta: float) -> void:
         _return_label.text = "THE DOLLMAKER FALLS! +15 PERMANENT MAX HEALTH - GATE UNLOCKED!"
     elif clockwork_gate.enabled:
         _return_label.text = "CLOCKWORK GATE OPEN / E ENTER / B REPLAY DOLLMAKER / T RETURN"
-    elif _boss_in_fight and player.global_position.x > 2040.0:
+    elif _boss_in_fight and player.global_position.x > 3540.0:
         _return_label.text = "THE DOLLMAKER / J ATTACK, L SUPER - DODGE PUPPET STRINGS!"
     else:
         _return_label.text = "CLOCKWORK GATE LOCKED - DEFEAT THE DOLLMAKER / T RETURN"
@@ -321,7 +367,7 @@ func _update_clockwork_transport(delta: float) -> void:
     _gate_clock += delta
     var t := clampf(_gate_clock/GATE_DURATION,0.0,1.0)
     var ease := t*t*(3.0-2.0*t)
-    player.global_position = _gate_origin.lerp(Vector2(2580,465),minf(1.0,ease*2.3))
+    player.global_position = _gate_origin.lerp(Vector2(4080,465),minf(1.0,ease*2.3))
     player.modulate.a = 1.0-clampf((t-0.55)/0.45,0.0,1.0)
     clockwork_gate.set_transport(true,t)
     if t >= 1.0:
@@ -370,7 +416,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _preview_overlay.get_parent().queue_free()
             _preview_overlay = null
             player.transport_locked = false
-            player.global_position = Vector2(2490,490)
+            player.global_position = Vector2(3990,490)
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()
@@ -417,10 +463,10 @@ func _draw() -> void:
             var y: float=350-fposmod(float(i)*37.0+t*270,375)
             draw_circle(Vector2(x,y),2.0+float(i%3),
                 Color(.93,.66,1,.32*(1-t*.45)))
-        draw_arc(Vector2(2450,500),110+160*t,PI,TAU,50,
+        draw_arc(Vector2(3950,500),110+160*t,PI,TAU,50,
             Color(.98,.64,1,.42*(1-t)),4,true)
     if _doll_landing_glow>0:
         var power: float=_doll_landing_glow/1.1
         for ring in range(3):
-            draw_arc(Vector2(2450,515),95+float(ring)*65+(1-power)*200,
+            draw_arc(Vector2(3950,515),95+float(ring)*65+(1-power)*200,
                 PI,TAU,48,Color(.99,.68,.94,.52*power),4,true)

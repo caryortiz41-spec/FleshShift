@@ -14,13 +14,18 @@ const PROGRESS = preload("res://progress.gd")
 const SHELF = preload("res://spore_platform.gd")
 const CHECKPOINT_VISUAL = preload("res://gravity_checkpoint.gd")
 const TIME_ZONE = preload("res://clockwork_time_zone.gd")
-const WIDTH := 3700.0
-const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490)]
+const WIDTH := 5400.0
+const CHECKPOINTS := [Vector2(130,490),Vector2(1420,490),Vector2(2550,490),Vector2(4325,490),Vector2(4845,490)]
 const PLATFORMS := [
     Rect2(0,535,1060,155),Rect2(1140,535,1260,155),Rect2(2480,535,1220,155),
     Rect2(360,423,210,18),Rect2(750,338,220,18),Rect2(1160,407,210,18),
     Rect2(1550,365,230,18),Rect2(1950,415,230,18),Rect2(2310,340,210,18),
-    Rect2(2680,392,230,18)
+    Rect2(2680,392,230,18),
+    # Extended traversal: two gaps, overhead routes, and a final boss approach.
+    Rect2(3580,535,560,155),Rect2(4250,535,400,155),
+    Rect2(4760,535,650,155),Rect2(4065,423,215,18),
+    Rect2(4450,355,205,18),Rect2(4720,412,225,18),
+    Rect2(4960,337,200,18),
 ]
 const TIME_FIELDS := [
     Rect2(1160,230,265,300),Rect2(2250,180,290,350)
@@ -60,7 +65,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _setup_input()
     progress = PROGRESS.load_progress()
-    _checkpoint = clampi(int(progress.get("clockwork_checkpoint",0)),0,2)
+    _checkpoint = clampi(int(progress.get("clockwork_checkpoint",0)),0,4)
     scenery = Node2D.new()
     scenery.set_script(SCENERY)
     scenery.z_index = -8
@@ -68,6 +73,13 @@ func _ready() -> void:
     add_child(scenery)
     for r in PLATFORMS:
         _make_platform(r)
+    var extension_art:=Node2D.new()
+    extension_art.name="ExpandedTraversalScenery"
+    extension_art.set_script(preload("res://extended_corridor_art.gd"))
+    extension_art.position=Vector2(3700,0)
+    extension_art.region_color=Color("dec18f")
+    extension_art.z_index=-6
+    add_child(extension_art)
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -136,7 +148,7 @@ func _ready() -> void:
     clockkeeper = Node2D.new()
     clockkeeper.set_script(QUEEN)
     clockkeeper.name = "LastClockkeeper"
-    clockkeeper.position = Vector2(3320,481)
+    clockkeeper.position = Vector2(5020,481)
     add_child(clockkeeper)
     clockkeeper.defeated.connect(_on_clockkeeper_defeated)
     clockkeeper.entrance_finished.connect(_on_clockkeeper_entrance_finished)
@@ -216,6 +228,16 @@ func _spawn_enemies() -> void:
         foe.numeral_enemy=int(x) in numbers
         foe.glyph=["3","7","9","12"][numbers.find(int(x))] if foe.numeral_enemy else ""
         foe.name="LivingNumber" if foe.numeral_enemy else "ClockworkGear"
+        add_child(foe)
+        foe.defeated.connect(_on_foe_defeated)
+
+    # New meaningful encounters across both extra traversal sections.
+    for x in [3920.0,4080.0,4430.0,4550.0,4810.0]:
+        var foe := Node2D.new()
+        foe.set_script(FOE)
+        foe.numeral_enemy=false
+        foe.position=Vector2(x,487 if "clockwork"=="spore" else 370)
+        foe.name="ExtendedClockworkFoe"
         add_child(foe)
         foe.defeated.connect(_on_foe_defeated)
 
@@ -308,7 +330,7 @@ func _process(delta: float) -> void:
                 slowed=true
                 break
         timed.time_slow_factor=.35 if slowed else 1.0
-    if not _boss_started and player.global_position.x>=3020.0:
+    if not _boss_started and player.global_position.x>=4720.0:
         _boss_started=true
         _entrance_impact_done=false
         clockkeeper.begin_entrance()
@@ -353,7 +375,7 @@ func _process(delta: float) -> void:
         get_tree().call_deferred("change_scene_to_file","res://library.tscn")
     _return_held=Input.is_key_pressed(KEY_T)
     var finish_pressed := Input.is_key_pressed(KEY_E)
-    if _boss_dead and player.global_position.x>=3550 and finish_pressed and not _finish_held:
+    if _boss_dead and player.global_position.x>=5250 and finish_pressed and not _finish_held:
         _show_end()
     _finish_held=finish_pressed
     queue_redraw()
@@ -394,12 +416,12 @@ func _draw() -> void:
             var t:float=clockkeeper.entrance_elapsed/clockkeeper.ENTRANCE_DURATION
             for i in range(22):
                 var angle:float=TAU*float(i)/22+_field_clock*.6
-                var center:=Vector2(3320,260)
+                var center:=Vector2(5020,260)
                 var radius:float=280*(1-t)+60
                 var pos:=center+Vector2.from_angle(angle)*radius
                 draw_circle(pos,4+float(i%4),Color(.98,.73,.35,.54*(1-t)))
         if _impact_flash>0:
             var power:float=_impact_flash/1.1
             for ring in range(4):
-                draw_arc(Vector2(3320,500),95+float(ring)*55+(1-power)*240,
+                draw_arc(Vector2(5020,500),95+float(ring)*55+(1-power)*240,
                     PI,TAU,60,Color(.99,.73,.35,.66*power),5,true)
