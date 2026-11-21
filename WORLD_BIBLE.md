@@ -82,3 +82,6 @@ Three stationary vascular turrets give a red aiming warning, then pump a three-b
 
 ## v2.4 — Human Last Stand prototype
 To give Human a meaningful survival identity, lethal combat damage while transformed can trigger one emergency Morph Break per life: Human returns with 35 HP, a temporary 9-second transformation lock and 1.8 seconds of invulnerability. Human gains a short Shift Dodge with a 1.3-second cooldown. If Human then dies, a normal checkpoint respawn resets the rescue. Falls never trigger Morph Break. Playtest balance, player comprehension and boss difficulty before treating these values as final.
+
+## World III ranged enemy — Volt Jelly electric pair (v2.5)
+Violet Volt Jellies announce a ranged attack with glowing rings and twin aiming guides. After the charge, two angled, crackling lightning bolts travel along fixed paths through water or air. The player can evade using vertical swimming, lateral movement or timing. This contrasts with Living World's heartbeat volleys, Toybox's ballistic ricochets and the Spore Empire's targeted spore shots.

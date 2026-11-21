@@ -241,3 +241,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Only one Last Stand rescue is available per life; the next lethal hit while Human sends the player back to the checkpoint, restores their ordinary health, and replenishes the rescue. Falling into a pit always sends the player back to the checkpoint immediately.
 - Existing morph unlocks, progression and saved checkpoints remain unchanged. This is **a gameplay prototype for balancing**, not a final design decision.
 - Godot headless tests verified lethal Morph Break, 35 HP, cooldown lock, no bypass by direct selection, Human death/respawn, no infinite rescues, re-morphing when the lock expires, dodge invulnerability, and successful rescue/respawn behavior in all four worlds. The saved-game file was backed up and restored during testing.
+
+## v2.5 — Ocean Above: telegraphed electric jelly projectiles
+- All existing World III **Volt Jellies** now charge their lightning for 0.9 seconds with a bright violet ring and visible split aiming guides. They release **two angled electric bolts** that travel through the world, rather than applying an instant invisible proximity hit.
+- Lightning bolts have violet zigzag trails, fixed trajectories after launch, bounded flight distance and lifetime, and swept collision for reliable high-speed hits. The attack can be dodged by changing position during the warning or passing between the split shots.
+- Existing Razorfin, Bonefish, Barracuda, Skywhale, inverted ocean ascent, green aurora, permanent save data, and Lime Bomb behavior are unchanged.
+- Godot tests covered all 16 existing sea enemies, jelly charge and locked aim, two projectile spawns, motion, dodging, reliable damage collisions, Skywhale preservation, and clean startup across all four worlds. Save data was preserved while testing.

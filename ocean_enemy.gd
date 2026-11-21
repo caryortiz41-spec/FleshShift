@@ -2,6 +2,7 @@ extends Node2D
 ## World III foreground foes: hunters, electric jellies, bonefish, barracudas.
 ## Distinct from the enormous non-colliding atmospheric sea giants.
 signal defeated(xp: int)
+const ELECTRIC_BOLT = preload("res://ocean_electric_bolt.gd")
 
 enum Type { RAZORFIN, VOLT_JELLY, BONEFISH, BARRACUDA }
 var kind: int = Type.RAZORFIN
@@ -13,6 +14,8 @@ var elapsed: float = 0.0
 var _strike_timer: float = 0.0
 var _contact_cooldown: float = 0.0
 var _spark_warning: float = 0.0
+var _bolt_direction: Vector2 = Vector2.LEFT
+var _bolt_count: int = 0
 var _flash: float = 0.0
 var _facing: float = -1.0
 var _motion: Vector2 = Vector2.ZERO
@@ -62,18 +65,19 @@ func _process(delta: float) -> void:
                 target.take_damage(12.0)
                 _contact_cooldown = 1.25
         Type.VOLT_JELLY:
-            # The glowing jelly hangs and sends a telegraphed electric pulse.
+            # The jelly's old instant radius hit is now a pair of traveling
+            # violet lightning bolts. Aim commits as soon as the warning begins.
             position = center+Vector2(sin(elapsed*1.1)*55.0,sin(elapsed*1.7)*48.0)
-            _strike_timer += delta
             if _spark_warning>0.0:
-                _spark_warning -= delta
+                _spark_warning = maxf(0.0,_spark_warning-delta)
                 if _spark_warning<=0.0:
-                    if target.global_position.distance_to(global_position)<157.0:
-                        target.take_damage(15.0)
-                    _contact_cooldown = 0.6
-            elif _strike_timer>3.6:
-                _strike_timer = 0.0
-                _spark_warning = 0.95
+                    _fire_electric_pair()
+            else:
+                _strike_timer += delta
+                if _strike_timer>3.6 and offset.length()<475.0:
+                    _strike_timer = 0.0
+                    _spark_warning = 0.9
+                    _bolt_direction = offset.normalized() if offset.length()>1.0 else Vector2.LEFT
         Type.BARRACUDA:
             # A visible red/green eye glint and straight-line aim precede
             # an exceptionally fast, committed charge. It cannot instantly
@@ -131,6 +135,21 @@ func _process(delta: float) -> void:
         center.y+(430.0 if kind==Type.BARRACUDA and _dart_state==2 else 215.0))
     queue_redraw()
 
+func _fire_electric_pair() -> void:
+    if not is_inside_tree():
+        return
+    # Small spread makes the pair feel electric rather than like a rifle shot,
+    # while preserving a wide dodge lane between the two trajectories.
+    for angle in [-0.19,0.19]:
+        var bolt := Node2D.new()
+        bolt.set_script(ELECTRIC_BOLT)
+        bolt.name = "JellyLightning_%d" % _bolt_count
+        get_parent().add_child(bolt)
+        bolt.global_position = global_position
+        bolt.direction = _bolt_direction.rotated(angle)
+        bolt.phase = float(_bolt_count)*1.7
+        _bolt_count += 1
+
 func take_damage(amount: float) -> void:
     if health<=0.0:
         return
@@ -174,7 +193,13 @@ func _draw() -> void:
                 draw_circle(Vector2(x,-22),6,glow)
                 draw_circle(Vector2(x,-22),2,Color("231739"))
             if _spark_warning>0.0:
-                draw_arc(Vector2.ZERO,157.0,0,TAU,52,Color(0.89,0.54,1.0,0.78),5,true)
+                draw_arc(Vector2.ZERO,74.0+7.0*sin(elapsed*18.0),0,TAU,52,Color(0.89,0.54,1.0,0.78),5,true)
+                # A fixed aim ray and two pale spread guides let the player
+                # see the firing angle before the projectiles emerge.
+                draw_line(Vector2.ZERO,_bolt_direction*460.0,Color(.88,.6,1.0,.38),3.5,true)
+                for angle in [-0.19,0.19]:
+                    draw_line(Vector2.ZERO,_bolt_direction.rotated(angle)*220.0,
+                        Color(.75,.48,1.0,.30),2.5,true)
                 for j in range(9):
                     var a := TAU*float(j)/9.0+elapsed*1.9
                     var start := Vector2.from_angle(a)*47
