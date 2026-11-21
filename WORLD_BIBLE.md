@@ -167,3 +167,6 @@ The ground should never lie. The later worlds now explicitly depict every missin
 
 ## v10.3 — Protecting transformations across the full campaign
 Completion of the last world must never erase or misrepresent earlier transformations. World-specific relics now use their own saved unlock flags instead of the status of Chimera Prime. The entire twelve-world progression chain has repeatable tests of end-screen navigation, Escape behavior and checkpoint reloads, with separate regression scenarios for all later morph pickups. Gameplay encounters and the secret 13th Floor are otherwise unchanged.
+
+## v10.4 — Powers need breathing room
+The player's morphs continue to have unique special moves and independent rechargeable meters, but a 2.4-second shared super recovery prevents swapping through an inventory of fully charged morphs to trivialize a major encounter. During recovery, normal attacks, movement and morph switching remain active. The recovery is visible in the HUD and clears at a checkpoint respawn. The change emphasizes pacing and positioning rather than restricting transformation creativity.

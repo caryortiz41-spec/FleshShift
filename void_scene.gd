@@ -321,6 +321,8 @@ func _process(delta: float) -> void:
             status_label.text="THE UNMAKING / J ATTACK / L SUPER / DODGE REALITY WAVES"
     elif _victory_notice>0:
         status_label.text="THE UNMAKING HAS FALLEN! REACH THE FINAL GATE (E)"
+    if player.shared_super_remaining>0.0 and player.morph_lock_remaining<=0.0:
+        ability_label.text+=" / SUPER %.1fs" % player.shared_super_remaining
     if Input.is_key_pressed(KEY_T) and not _return_held:
         get_tree().call_deferred("change_scene_to_file","res://forge.tscn")
     _return_held=Input.is_key_pressed(KEY_T)

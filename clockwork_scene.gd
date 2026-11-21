@@ -342,6 +342,8 @@ func _process(delta: float) -> void:
             status_label.text="THE LAST CLOCKKEEPER / DODGE GOLDEN CLOCK SNARE / J ATTACK / L SUPER"
     elif _victory_notice>0:
         status_label.text="THE LAST CLOCKKEEPER HAS FALLEN! EXIT AT THE FAR RIGHT (E)"
+    if player.shared_super_remaining>0.0 and player.morph_lock_remaining<=0.0:
+        ability_label.text+=" / SUPER %.1fs" % player.shared_super_remaining
     if Input.is_key_pressed(KEY_T) and not _return_held:
         get_tree().call_deferred("change_scene_to_file","res://library.tscn")
     _return_held=Input.is_key_pressed(KEY_T)

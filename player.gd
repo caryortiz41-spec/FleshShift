@@ -19,6 +19,9 @@ const LAST_STAND_HP := 35.0
 const MORPH_BREAK_LOCK := 9.0
 const DODGE_DURATION := 0.32
 const DODGE_COOLDOWN := 1.3
+# Prevent charged supers from being machine-gunned by cycling forms.
+# Each morph keeps its own meter; only the short recovery is shared.
+const SHARED_SUPER_RECOVERY := 2.4
 var last_stand_available: bool = true
 var morph_lock_remaining: float = 0.0
 var morph_break_flash: float = 0.0
@@ -29,6 +32,7 @@ var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
+var shared_super_remaining: float = 0.0
 var _morph_time: float = 0.0
 var _hurt_time: float = 0.0
 var _extra_jump: bool = true
@@ -296,6 +300,12 @@ func select_hero(index: int) -> bool:
 	queue_redraw()
 	return true
 
+func can_cast_super() -> bool:
+	return not transport_locked and _form != 0 and charge >= 100.0 and shared_super_remaining <= 0.0 and morph_lock_remaining <= 0.0
+
+func super_recovery_status() -> String:
+	return "SUPER RECOVERING %.1fs" % shared_super_remaining if shared_super_remaining > 0.0 else ""
+
 func last_stand_status() -> String:
 	if morph_lock_remaining>0.0:
 		return "  /  HUMAN LAST STAND %.0fs / SHIFT DODGE" % ceilf(morph_lock_remaining)
@@ -326,6 +336,7 @@ func _respawn_after_defeat() -> void:
 	morph_break_flash=0.0
 	_dodge_remaining=0.0
 	_dodge_cooldown=0.0
+	shared_super_remaining=0.0
 	last_stand_available=true
 	temporal_slow_remaining=0.0
 	temporal_slow_total=0.0
@@ -352,6 +363,7 @@ func _physics_process(delta: float) -> void:
 	_dodge_cooldown=maxf(0.0,_dodge_cooldown-delta)
 	_attack_time = maxf(0.0, _attack_time - delta)
 	_super_time = maxf(0.0, _super_time - delta)
+	shared_super_remaining = maxf(0.0, shared_super_remaining - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
 	_hurt_time = maxf(0.0, _hurt_time - delta)
 	_impact_time = maxf(0.0, _impact_time - delta)
@@ -458,7 +470,8 @@ func _physics_process(delta: float) -> void:
 		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
 		_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
-	if Input.is_action_just_pressed("super") and _form != 0 and charge >= 100.0:
+	if Input.is_action_just_pressed("super") and can_cast_super():
+		shared_super_remaining=SHARED_SUPER_RECOVERY
 		_meters[_form] = 0.0
 		charge = 0.0
 		_super_time = 0.65

@@ -445,3 +445,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Added saved/unlocked and fresh/locked scenarios for all six affected pickups. A final Chimera Prime unlock cannot hide an earlier-world collectible, and replaying a world with its own form already saved cannot spawn a duplicate.
 - Updated the Toybox HUD to remove an obsolete “World III coming later” claim.
 - Tests modify a local progress file, so the caller must back up and restore `user://metamorph_progress.cfg` when running them. The player's actual progress was backed up and restored throughout this development pass.
+
+## v10.4 — Shared super recovery / combat balance
+- Every transformation still has its own fully rechargeable 100-point super meter, but casting a charged super now starts a **2.4-second global recovery** before any other form can cast another. This prevents cycling through many precharged forms to burst down late-game bosses while retaining each form's meter and its normal nine-points-per-second recharge.
+- The super recovery timer appears next to the action hints in Worlds IV–XII. Transformation, normal attacks, jumping and dodging remain available while the shared super cooldown is active.
+- The shared recovery resets on checkpoint respawn. No new persistent save fields were added and the Cupcake Chomper's instant-defeat animation remains unchanged.
+- Added a headless gameplay regression `tests/combat_super_recovery.gd` checking first cast, form swapping, cooldown expiry, second form cast and respawn behavior. The existing campaign flow, backtracking, checkpoint and morph persistence tests remain intact.
