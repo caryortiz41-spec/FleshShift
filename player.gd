@@ -157,10 +157,7 @@ func unlock_spore() -> void:
 	spore_unlocked = true
 	if morph_lock_remaining>0.0:
 		return
-	_form = 7
-	form_name = FORMS[_form]
-	_morph_time = 0.4
-	charge = _meters[_form]
+	select_hero(7)
 
 func restore_leviathan() -> void:
 	leviathan_unlocked = true
@@ -171,10 +168,7 @@ func unlock_leviathan() -> void:
 	leviathan_unlocked = true
 	if morph_lock_remaining>0.0:
 		return
-	_form = 6
-	form_name = FORMS[_form]
-	_morph_time = 0.5
-	charge = _meters[_form]
+	select_hero(6, 0.5)
 
 func restore_windup() -> void:
 	windup_unlocked = true
@@ -185,10 +179,7 @@ func unlock_windup() -> void:
 	windup_unlocked = true
 	if morph_lock_remaining>0.0:
 		return
-	_form = 5
-	form_name = FORMS[_form]
-	_morph_time = 0.4
-	charge = _meters[_form]
+	select_hero(5)
 var parasite_xp: int = 0
 var parasite_stage: int = 1
 var evolution_flash: float = 0.0
@@ -264,12 +255,9 @@ func unlock_parasite() -> void:
 	parasite_unlocked = true
 	if morph_lock_remaining>0.0:
 		return
-	_form = 4
-	form_name = FORMS[_form]
-	_morph_time = 0.4
-	charge = _meters[_form]
+	select_hero(4)
 
-func select_hero(index: int) -> bool:
+func select_hero(index: int, morph_duration:float=0.4) -> bool:
 	if index<0 or index>=FORMS.size():
 		return false
 	if morph_lock_remaining>0.0 and index!=0:
@@ -302,8 +290,12 @@ func select_hero(index: int) -> bool:
 		return true
 	_form=index
 	form_name=FORMS[_form]
-	_morph_time=0.4
+	_morph_time=morph_duration
 	_morph_burst_remaining=.55
+	# Readiness must be re-evaluated for the newly selected meter, not
+	# inherited from the preceding hero's charge state.
+	_ready_super_was_available=false
+	_ready_super_pulse=0.0
 	charge=_meters[_form]
 	queue_redraw()
 	return true
@@ -427,10 +419,10 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 15 and not chimera_unlocked:
 				continue
-			_form = candidate
+			# Use the very same transition as direct form selection: it
+			# refreshes the active meter and shows the burst every time.
+			select_hero(candidate)
 			break
-		form_name = FORMS[_form]
-		_morph_time = 0.4
 	if _form != 0:
 		_meters[_form] = minf(100.0, _meters[_form] + delta * 9.0)
 	charge = _meters[_form]
@@ -666,10 +658,10 @@ func _draw() -> void:
 		for burst in range(10):
 			var angle:float=TAU*float(burst)/10.0
 			var dir:Vector2=Vector2.from_angle(angle)
-			var inner:float=19.0+fraction*41
+			var inner:float=22.0+fraction*52.0
 			draw_line(dir*inner+Vector2(0,-10),
-				dir*(inner+16)+Vector2(0,-10),
-				Color(tint,(1-fraction)*.78),4,true)
+				dir*(inner+12)+Vector2(0,-10),
+				Color(tint,(1-fraction)*.65),3,true)
 	if morph_lock_remaining>0.0:
 		draw_string(ThemeDB.fallback_font,Vector2(-55,-74),
 			"LAST STAND %.0fs" % ceilf(morph_lock_remaining),

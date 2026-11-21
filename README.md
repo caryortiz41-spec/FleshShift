@@ -597,3 +597,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Chimera Prime visibly combines the histories of multiple transformations into its own coherent silhouette: Phoenix-like swept wings, Leviathan tail, giant Golem arms, skeletal claw tips, Parasite energy tendrils, a many-eyed crowned head and orbiting reality shards.
 - These are additional original procedural Godot sprites rendered by dedicated methods in player.gd, without buying or downloading assets. Gameplay stats, collision, attack timing, saves and super recharge remain unchanged.
 - Extended tests/hero_art_gallery.gd to render all sixteen character close-ups. Added tests/final_hero_art_audit.gd to verify the final four visual states, unchanged collision shape and unmodified movement/combat arrays.
+
+## v12.4 — Reliable transformation presentation across unlocks and controls
+- Fixed a visual inconsistency in the core gameplay loop: K morph-cycling and the original Parasite, Wind-Up Warrior, Abyssal Leviathan and Spore Titan unlock scripts previously assigned the active form directly, bypassing the burst, charge-sync and readiness logic used by direct character selection.
+- All these form changes now use select_hero, giving them matching, compact color-coded transformation bursts and the correct per-form super meter. Leviathan retains its 0.5-second cinematic transformation rather than the default 0.4 seconds.
+- Switching forms now clears readiness effects inherited from the previous form; a new readiness pulse can occur only for the newly selected hero when its own meter becomes usable.
+- Morph burst streaks are slightly shorter and less opaque to reduce obstruction of attacks and the newly enlarged late-game character silhouettes.
+- No damage, collision, movement, cooldown, progression flags or saved data values changed.
+- Added tests/morph_transition_consistency.gd covering all four unlock effects, meter switching, readiness reset, actual K-cycle input and preserved combat-stat arrays.
