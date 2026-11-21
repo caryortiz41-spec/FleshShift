@@ -1,5 +1,6 @@
 extends Node2D
 
+const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
@@ -24,6 +25,7 @@ const PLATFORMS = [
 	Rect2(2375, 440, 230, 18)
 ]
 
+var lime_bomb: Control
 var player: CharacterBody2D
 var form_label: Label
 var health_heart: Control
@@ -107,6 +109,7 @@ func _ready() -> void:
 	controls_menu = Control.new()
 	controls_menu.set_script(CONTROLS_MENU_SCRIPT)
 	ui.add_child(controls_menu)
+	_install_lime_bomb()
 	# The evolution reveal sits above play but below the pause menu.
 	var reveal_layer := CanvasLayer.new()
 	reveal_layer.layer = 15
@@ -141,6 +144,15 @@ func _ready() -> void:
 	chapter_layer.add_child(world_complete_screen)
 	world_complete_screen.closed.connect(_close_world_complete)
 	world_complete_screen.visible = false
+
+func _install_lime_bomb() -> void:
+	var lime_layer := CanvasLayer.new()
+	lime_layer.layer = 14
+	add_child(lime_layer)
+	lime_bomb = Control.new()
+	lime_bomb.name = "LimeBomb"
+	lime_bomb.set_script(LIME_BOMB_SCRIPT)
+	lime_layer.add_child(lime_bomb)
 
 func _begin_portal_transport() -> void:
 	if _transporting or _world_screen_open or _had_boss or not bool(progress["boss_defeated"]):
@@ -195,6 +207,7 @@ func _begin_boss_fight() -> void:
 		boss.encounter_active = true
 
 func _process(delta: float) -> void:
+	lime_bomb.set_blocked(_boss_intro_started and get_tree().get_nodes_in_group("boss").size() > 0 or _transporting or _world_screen_open)
 	_update_portal_transport(delta)
 	_save_notice = maxf(0.0, _save_notice - delta)
 	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)

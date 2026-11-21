@@ -1,5 +1,6 @@
 extends Node2D
 ## World III first vertical slice: swim through suspended water to climb the sky.
+const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const LEVIATHAN_PICKUP = preload("res://leviathan_pickup.gd")
 const WORLD_SCRIPT = preload("res://ocean_world.gd")
@@ -21,6 +22,7 @@ const LEDGES := [
     Rect2(285,-2180,275,18),Rect2(665,-2470,270,18),
     Rect2(300,-2770,260,18),Rect2(555,-3060,395,20)
 ]
+var lime_bomb: Control
 var player: CharacterBody2D
 var ocean_world: Node2D
 var camera: Camera2D
@@ -118,6 +120,7 @@ func _ready() -> void:
     _controls = Control.new()
     _controls.set_script(CONTROLS_MENU)
     menu_layer.add_child(_controls)
+    _install_lime_bomb()
 
 func _spawn_skywhale() -> void:
     skywhale = Node2D.new()
@@ -143,6 +146,15 @@ func _on_skywhale_defeated(_xp: int) -> void:
     skywhale_ui.explode()
     progress["skywhale_defeated"] = true
     PROGRESS.save_progress(progress)
+
+func _install_lime_bomb() -> void:
+    var lime_layer := CanvasLayer.new()
+    lime_layer.layer = 14
+    add_child(lime_layer)
+    lime_bomb = Control.new()
+    lime_bomb.name = "LimeBomb"
+    lime_bomb.set_script(LIME_BOMB_SCRIPT)
+    lime_layer.add_child(lime_bomb)
 
 func _setup_input() -> void:
     for action in [&"morph",&"attack",&"super",&"pause",&"restart"]:
@@ -170,6 +182,7 @@ func _make_platform(rect: Rect2) -> void:
     add_child(body)
 
 func _process(_delta: float) -> void:
+    lime_bomb.set_blocked(_boss_intro_started and not _boss_dead or _stage_complete)
     if _stage_complete:
         return
     _boss_victory_notice = maxf(0.0,_boss_victory_notice-_delta)

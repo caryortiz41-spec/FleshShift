@@ -1,5 +1,6 @@
 extends Node2D
 ## Self-contained World II prototype with familiar controls and a new earned morph.
+const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://toybox_enemy.gd")
 const SCENERY_SCRIPT = preload("res://toybox_scenery.gd")
@@ -11,6 +12,7 @@ const PROGRESS = preload("res://progress.gd")
 const HEART = preload("res://health_heart.gd")
 const CONTROLS_MENU = preload("res://controls_menu.gd")
 const FLOOR_RECTS = SCENERY_SCRIPT.FLOOR_RECTS
+var lime_bomb: Control
 var player: CharacterBody2D
 var progress: Dictionary
 var _back_requested := false
@@ -118,6 +120,7 @@ func _ready() -> void:
     _controls = Control.new()
     _controls.set_script(CONTROLS_MENU)
     ui.add_child(_controls)
+    _install_lime_bomb()
 
 func _spawn_dollmaker() -> void:
     dollmaker = CharacterBody2D.new()
@@ -154,6 +157,15 @@ func _replay_dollmaker() -> void:
     boss_ui.reset_presentation()
     player.global_position = Vector2(2270,490)
 
+func _install_lime_bomb() -> void:
+    var lime_layer := CanvasLayer.new()
+    lime_layer.layer = 14
+    add_child(lime_layer)
+    lime_bomb = Control.new()
+    lime_bomb.name = "LimeBomb"
+    lime_bomb.set_script(LIME_BOMB_SCRIPT)
+    lime_layer.add_child(lime_bomb)
+
 func _ensure_input_actions() -> void:
     for action in [&"morph", &"attack", &"super", &"pause", &"restart"]:
         if not InputMap.has_action(action):
@@ -187,6 +199,7 @@ func _on_foe_defeated(xp: int) -> void:
         PROGRESS.save_progress(progress)
 
 func _process(_delta: float) -> void:
+    lime_bomb.set_blocked(_boss_intro and _boss_in_fight or _gate_transporting or _preview_overlay != null)
     # The scene root remains available for dismissing the paused interlude.
     if _preview_overlay != null:
         return

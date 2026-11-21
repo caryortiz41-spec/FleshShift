@@ -147,3 +147,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - **Tsunami Drop** (L when the super meter is full) creates a broad 155-damage shockwave with 375 reach, followed by a delayed 78-damage afterwave. While underwater it also drives the character downward. A distinctive turquoise ripple burst shows both waves.
 - The unlock is saved permanently as `leviathan=true` in the existing version-one config, so World I, World II, and World III all restore the form; no save reset or schema migration.
 - Existing six morphs, other chapters' controls, and boss encounters remain available. Headless tests verified pearl collection, unlock persistence, aquatic acceleration, both super hits, and startup of all three world scenes.
+
+## v1.5 — Lime Bomb (all worlds)
+- A rare, highly visible **Lime Bomb** flies through the gameplay viewport **once per stage visit**, at a randomized time (9–21 seconds after entering, not including boss-blocked time), height, speed, and direction. The green lime bobs as it flies with a stem, leaf, and "LIME BOMB!" label.
+- Touch/catch the moving lime (roughly 68-pixel radius) before it flies offscreen. A spectacular full-screen chartreuse **lime-juice explosion** erupts with sprays, radial splashes, green flash and an enemy-defeat tally.
+- The juice **instantly defeats only ordinary enemies currently inside the visible camera viewport**; foes outside the screen are unaffected, and no boss can ever be damaged. Enemy deaths use their existing damage/defeat callbacks, preserving normal experience rewards.
+- **Boss safety:** The Lime Bomb is not spawned during any boss encounter in the Living World, Forgotten Toybox, or Ocean Above. Any flyby already in progress is immediately canceled when a boss encounter begins, and it cannot respawn. The effect is cosmetic when no normal enemies are visible (as in the current World III prototype).
+- **Exactly one flyby per stage visit**, whether caught or missed. Restarting/re-entering a stage begins a new visit and re-arms the event. This is run-local, so no save-file fields or existing progress are modified.
+- Automated checks verified spawning in all three worlds, boss suppression, no respawn, on-screen-only elimination, boss immunity, and the lime-juice animation.
