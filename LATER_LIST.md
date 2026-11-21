@@ -79,7 +79,7 @@ Another possibility is a **Floorwalker morph** that briefly steps outside the wo
 - Polish monster silhouettes, waterfall depth, sound and environmental pacing after the stage mechanics settle.
 
 ## 5. World I — The Living World: memorable background effects
-**Status:** To-do / future atmosphere and visual polish. Make the organic opening world feel like the player is traveling **inside a living, colossal organism**, with a distinct look that rivals World III's emerald aurora.
+**Status:** First procedural atmosphere pass implemented in v4.3, awaiting visual playtesting and further polish. The Living World now has breathing background membranes, large slowly moving organs, drifting cells, double-heartbeat vessel lighting, and brief morph-reactive pulses. This is non-colliding scenery, not a gameplay change. The original organic-world goal remains an ongoing art direction.
 
 Concepts to prototype:
 - **Deep parallax anatomy:** distant rib-like structures, massive tendons and translucent membranes shifting at different depths.

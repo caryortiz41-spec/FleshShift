@@ -13,6 +13,17 @@ const PLATFORMS := [
 var _t := 0.0
 var active_checkpoint: int = 0
 var activation_flash: float = 0.0
+# Background-only atmosphere. No collision, damage, lighting or save changes.
+var _boss_presence: float = 0.0
+var _morph_response: float = 0.0
+var _beat_clock: float = 0.0
+var _heartbeat: float = 0.0
+
+func set_boss_presence(value: float) -> void:
+    _boss_presence = clampf(value,0.0,1.0)
+
+func react_to_morph() -> void:
+    _morph_response = 1.0
 
 func set_active_checkpoint(index: int) -> void:
     if index > active_checkpoint:
@@ -25,6 +36,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     _t += delta
+    _beat_clock += delta * (1.5 + _boss_presence*.95)
+    # Double heartbeat: quick contraction, second lighter beat, then rest.
+    var phase: float=fposmod(_beat_clock,TAU)
+    var first: float=exp(-pow((phase-1.05)/.22,2))
+    var second: float=exp(-pow((phase-1.72)/.28,2))*.62
+    _heartbeat=clampf(first+second,0,1)
+    _morph_response=maxf(0.0,_morph_response-delta*1.8)
     activation_flash = maxf(0.0, activation_flash - delta)
     queue_redraw()
 
@@ -38,6 +56,47 @@ func _draw() -> void:
         draw_circle(Vector2(x, 90), 79.0, Color("8b3a60"))
         draw_circle(Vector2(x + 21, 77), 73.0, Color("211528"))
         draw_arc(Vector2(x, 90), 80.0, 0, TAU, 64, Color("ef7394"), 2.0, true)
+    # Distant breathing membranes: translucent curved folds that move behind
+    # landmarks and gameplay. They are intentionally faint and non-colliding.
+    var breath: float=sin(_t*.58)
+    for sheet in range(5):
+        var x0:float=105.0+float(sheet)*580.0
+        var offset:float=breath*(15+float(sheet%3)*7)
+        var membrane:=PackedVector2Array([
+            Vector2(x0-200,-195),
+            Vector2(x0+115+offset,-176),
+            Vector2(x0+180+offset,18),
+            Vector2(x0+60-offset,165),
+            Vector2(x0-120-offset,240),
+            Vector2(x0-255,95)
+        ])
+        draw_colored_polygon(membrane,Color(.56,.22,.43,.085))
+        draw_line(Vector2(x0+112+offset,-168),Vector2(x0+57-offset,155),
+            Color(.8,.34,.49,.13),3,true)
+    # Looming slow organs: broad silhouettes slide behind the membranes.
+    for organism in range(3):
+        var x:float=480.0+float(organism)*1120.0+sin(_t*.13+organism)*125.0
+        var y:float=185.0+sin(_t*.45+organism)*19.0
+        var diameter:float=105+float(organism%2)*50
+        draw_circle(Vector2(x,y),diameter*1.28,Color(.025,.018,.05,.28))
+        draw_circle(Vector2(x+12,y-15),diameter,Color(.34,.16,.29,.17))
+        for rib in range(4):
+            draw_arc(Vector2(x,y),diameter*.6+rib*14.0,
+                PI*.16,PI*.9,34,Color(.62,.32,.44,.13),3,true)
+    # Heartbeat lighting propagates in staggered rings down deep vessel paths.
+    var power:float=clampf(_heartbeat*.56+_morph_response*.38+_boss_presence*.12,0,1)
+    if power>.02:
+        for vessel in range(8):
+            var center:=Vector2(140.0+vessel*370.0,115.0+sin(float(vessel)*1.7)*52)
+            var delay:float=fposmod(_beat_clock-float(vessel)*.17,TAU)
+            var pulse:float=exp(-pow((delay-1.05)/.32,2))*.75
+            var alpha:float=power*(.19+.24*pulse)
+            draw_circle(center,50+30*pulse,Color(.88,.23,.41,.09*power))
+            draw_arc(center,30+18*pulse,PI*.17,PI*1.87,28,
+                Color(1,.38,.53,alpha),3,true)
+            if vessel<7:
+                var next:=center+Vector2(320,sin(float(vessel+1)*1.7)*48)
+                draw_line(center,next,Color(.77,.27,.45,.075+.10*alpha),9,true)
     for i in range(125):
         var px := float((i * 1739 + 117) % int(WORLD_WIDTH))
         var py := float((i * 619 + 83) % 610) - 100.0
@@ -53,6 +112,14 @@ func _draw() -> void:
         ridge.append(Vector2(3000, 790))
         ridge.append(Vector2(0, 790))
         draw_colored_polygon(ridge, [Color("25152d"), Color("381b36"), Color("4b293c")][layer])
+    # Sparse drifting bio-luminescent sacs and migrating blood cells.
+    for i in range(32):
+        var x:float=fposmod(130.0+float(i)*117.0+_t*(8.0+float(i%5)*3),WORLD_WIDTH)
+        var y:float=fposmod(60.0+float(i)*71.0+sin(_t*.43+i)*27.0,470.0)-55
+        var bright:float=.15+.12*sin(_t*.8+i)
+        draw_circle(Vector2(x,y),4.0+float(i%3)*2,Color(.91,.37,.64,bright))
+        draw_line(Vector2(x-12,y+3),Vector2(x-3,y),
+            Color(.74,.29,.47,bright*.7),2,true)
     # Vertebrae rise from the distance; each is subtly alive.
     for x in range(95, 2920, 285):
         var base := Vector2(float(x), 525)

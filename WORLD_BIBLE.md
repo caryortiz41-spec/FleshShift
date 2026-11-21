@@ -103,3 +103,6 @@ The player does not simply spawn on screen. A comically gross, fat ink blob wadd
 
 ## v4.1 — Ink on the lens: foreshadowing through the opening
 When the hero shakes off the ink beast's vomit, several large droplets fly onto the *player's screen* rather than just into the world. These viscous shapes blot out parts of the view for roughly two seconds before dripping down and disappearing. This amusing, harmless introduction teaches the visual language of the Library's recurring **Ink Bomber** enemy. Its rotund body flashes and swells with an unmistakable warning when approached, then explodes in an ink splash that briefly obscures the camera; moving away or defeating it first avoids the blast. Player controls are never disabled by the ink effect.
+
+## v4.3 — Living World breathing-organ ambience
+The first world is the interior of an immense living organism. Distant translucent membranes flex at different rates, huge organ shadows slowly drift behind rib arcs, bio-cells pass through the air, and a double-heartbeat lights deep vascular rings. Veins brighten briefly when forms change and beat more intensely near the Heart Regent. This pass is background-only; the combat plane remains visually readable and unchanged.

@@ -293,3 +293,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 
 ## v4.2 — Smaller Lime Bomb
 - Reduced the flying Lime Bomb fruit and leaf from 72% to 62% of its original drawn size, about 14% smaller than v4.1. The lime-shaped silhouette, visual label, catch radius, flight, explosion effects and enemy-clearing behavior remain unchanged.
+
+## v4.3 — Living World organic atmosphere pass
+- Deep World I background now includes translucent membranes that gently flex, slow-moving organ silhouettes and inner rib arcs, floating cellular life, and soft vessel rings that follow a double-heartbeat rhythm.
+- The heartbeat gradually strengthens on approach to the Heart Regent, and surrounding veins flare briefly when the player changes morphs. Platform edges and enemy attacks remain legible against the darker, low-opacity layers.
+- Everything is original procedural 2D drawing behind gameplay: no new collision, hazards, save data, assets or paid dependencies.
+- Verified the near-boss heartbeat response, the morph reaction and its fade, pulse clock, unchanged platform coordinates and successful startup of all six scenes. Visible playtesting is recommended for final contrast and pacing.

@@ -48,6 +48,7 @@ var _heart_entrance_impact := 0.0
 var _heart_entrance_clock := 0.0
 var _heart_entrance_impacted := false
 var _previous_parasite_stage: int = 1
+var _last_ambient_form: String = ""
 var world_exit: Node2D
 var world_complete_screen: Control
 var _exit_key_held: bool = false
@@ -273,6 +274,12 @@ func _process(delta: float) -> void:
 		status_label.text="THE LIVING WORLD IS AWAKENING... ITS HEART IS RISING!"
 	queue_redraw()
 	var form: String = str(player.get("form_name"))
+	if _last_ambient_form != "" and form != _last_ambient_form:
+		scenery.react_to_morph()
+	_last_ambient_form=form
+	# Nearby heart tissue throbs harder as the Regent's arena approaches.
+	var presence: float=clampf((player.global_position.x-2050.0)/660.0,0.0,1.0)
+	scenery.set_boss_presence(presence)
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
 	form_label.text = "FLESHSHIFT      /      " + form.to_upper()
