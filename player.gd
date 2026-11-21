@@ -685,40 +685,7 @@ func _draw() -> void:
 		3:
 			_draw_phoenix_art(tint)
 		4:
-			# Three unmistakable silhouettes: larva, horned predator, crowned horror.
-			var pulse := 1.0 + sin(_visual_clock * (3.5 + parasite_stage)) * 0.05
-			var core_radius := (15.0 if parasite_stage == 1 else (24.0 if parasite_stage == 2 else 33.0)) * pulse
-			var body_color := Color("4a8c57") if parasite_stage == 1 else (Color("315d38") if parasite_stage == 2 else Color("281b46"))
-			var glow := tint if parasite_stage < 3 else Color("c3ff35")
-			if parasite_stage == 3:
-				# Ascension's crown of interlocking flesh-spines.
-				for i in range(7):
-					var x := float(i - 3) * 9.0
-					var crest_height := 35.0 + (3.0 - absf(float(i - 3))) * 9.0
-					draw_colored_polygon(PackedVector2Array([Vector2(x-5,-18),Vector2(x,-crest_height),Vector2(x+6,-18)]), Color("baff57"))
-			elif parasite_stage == 2:
-				for side in [-1.0,1.0]:
-					draw_colored_polygon(PackedVector2Array([Vector2(side*13,-20),Vector2(side*24,-56),Vector2(side*32,-13)]), Color("93e66f"))
-			# Long whipping organic limbs; end-stage owns the largest silhouette.
-			var limb_count := 5 if parasite_stage == 1 else (8 if parasite_stage == 2 else 12)
-			for i in range(limb_count):
-				var a := float(i) * TAU / float(limb_count) + sin(_visual_clock * 2.3 + float(i)) * 0.11
-				var v := Vector2.from_angle(a)
-				var length := (32.0 if parasite_stage == 1 else (53.0 if parasite_stage == 2 else 75.0))
-				var joint := v * length * 0.58 + Vector2(0,-8)
-				var tip := v * length + Vector2(sin(_visual_clock * 4.0 + i) * 6.0,-8)
-				draw_line(v * core_radius * 0.7 + Vector2(0,-8), joint, body_color.lightened(0.35), 8.0 if parasite_stage == 3 else 5.0, true)
-				draw_line(joint, tip, glow, 4.5 if parasite_stage == 3 else 3.5, true)
-				draw_circle(tip, 5.0 if parasite_stage == 3 else 3.5, glow)
-			draw_circle(Vector2(0,-8), core_radius + 3.0, glow.darkened(0.3))
-			draw_circle(Vector2(0,-8), core_radius, body_color)
-			for i in range(2 + parasite_stage * 2):
-				var column := float(i) - float(1 + parasite_stage)
-				var eye_pos := Vector2(column * 7.0, -12 + sin(column * 2.0) * 7.0)
-				draw_circle(eye_pos, 3.3 + float(parasite_stage) * 0.4, Color("eeff96"))
-				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
-			if parasite_stage == 3:
-				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+			_draw_parasite_art(tint)
 		15:
 			# Chimera Prime: several past bodies stitched into one final form.
 			var pulse:float=sin(_visual_clock*4)*5
@@ -854,79 +821,11 @@ func _draw() -> void:
 			draw_circle(Vector2(0,-13+levitate),13,Color("272044"))
 			draw_circle(Vector2(0,-13+levitate),7,Color("f3eaff"))
 		7:
-			# Spore Titan: hulking cap-crowned fungus with gilled arms.
-			var breathing := sin(_visual_clock*3.1)*4.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-26,-7),Vector2(-21,-37),Vector2(-9,-51),
-				Vector2(13,-51),Vector2(24,-35),Vector2(29,4),
-				Vector2(15,25),Vector2(-17,25)
-			]),Color("3d6952"))
-			for side in [-1.0,1.0]:
-				draw_line(Vector2(side*19,-14),Vector2(side*35,14+breathing),
-					Color("93b962"),10,true)
-				draw_circle(Vector2(side*35,14+breathing),9,Color("b5e775"))
-				draw_line(Vector2(side*12,20),Vector2(side*17,32),
-					Color("4a6952"),9,true)
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-43,-39+breathing),Vector2(-26,-64+breathing),
-				Vector2(0,-75+breathing),Vector2(27,-65+breathing),
-				Vector2(43,-39+breathing)
-			]),Color("8f5ca5"))
-			for spot in [-19.0,0.0,19.0]:
-				draw_circle(Vector2(spot,-54+breathing),5,Color("d6f7a2"))
-			draw_circle(Vector2(-10,-28),5,Color("d0f986"))
-			draw_circle(Vector2(11,-28),5,Color("d0f986"))
-			draw_circle(Vector2(-9,-28),2,Color("182d22"))
-			draw_circle(Vector2(12,-28),2,Color("182d22"))
+			_draw_spore_titan_art(tint)
 		6:
-			# Abyssal form: manta fins, glowing gills, scale armor and long tail.
-			var fluid := sin(_visual_clock * 6.5)
-			var abyss := Color("123f58")
-			var glow := Color("54f9e1")
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-19,-21),Vector2(-43,-36+fluid*7.0),Vector2(-29,9),
-				Vector2(-5,23),Vector2(25,9),Vector2(45,-35-fluid*7.0),
-				Vector2(20,-21)]),Color("246f87"))
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-18,-28),Vector2(0,-42),Vector2(18,-28),
-				Vector2(22,14),Vector2(0,27),Vector2(-22,14)]),abyss)
-			draw_circle(Vector2(0,-25),15,Color("1c5c72"))
-			for side in [-1.0,1.0]:
-				draw_colored_polygon(PackedVector2Array([
-					Vector2(side*10,-34),Vector2(side*19,-57),Vector2(side*23,-27)]),glow)
-				draw_line(Vector2(side*15,-6),Vector2(side*27,4+fluid*4),glow,3,true)
-				draw_circle(Vector2(side*9,-29),4.7,Color("b9fff1"))
-				draw_circle(Vector2(side*9+_facing,-29),1.7,Color("10314d"))
-				for gill in range(3):
-					draw_line(Vector2(side*12,-13+gill*6),Vector2(side*20,-9+gill*6),glow,2,true)
-				# Swept pelvic fins, visible at game scale.
-				draw_line(Vector2(side*11,16),Vector2(side*29,35+fluid*5),Color("2bd8da"),5,true)
-			# A translucent long tail arcs behind the main body.
-			draw_line(Vector2(-_facing*7,18),Vector2(-_facing*34,36+fluid*8),Color("297b8f"),8,true)
-			draw_line(Vector2(-_facing*34,36+fluid*8),Vector2(-_facing*61,18+fluid*14),glow,5,true)
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-_facing*61,18+fluid*14),Vector2(-_facing*84,-3+fluid*14),
-				Vector2(-_facing*87,32+fluid*14)]),Color("31d8cf"))
-			draw_circle(Vector2(0,-3),6.5,glow)
+			_draw_leviathan_art(tint)
 		5:
-			# Clockwork body, wind-up key, brass shoulders, and spring legs.
-			var brass := Color("d5a15f")
-			var rim := Color("7a4a46")
-			var bounce := sin(_visual_clock * 11.0) * (3.0 if _spring_time > 0.0 else 1.0)
-			draw_line(Vector2(-12,11), Vector2(-12,22 + bounce), Color("b2c2ce"), 5.0, true)
-			draw_line(Vector2(12,11), Vector2(12,22 - bounce), Color("b2c2ce"), 5.0, true)
-			draw_rect(Rect2(-15,-19,30,36), rim)
-			draw_rect(Rect2(-12,-16,24,30), brass)
-			draw_circle(Vector2(0,-21), 13.0, rim)
-			draw_circle(Vector2(0,-21), 10.0, Color("e9c48b"))
-			draw_circle(Vector2(_facing*5,-23), 3.0, Color("ce3c59"))
-			for side in [-1.0,1.0]:
-				draw_circle(Vector2(side*21,-8), 8.0, rim)
-				draw_line(Vector2(side*23,-8), Vector2(side*33,6), brass, 7.0, true)
-			draw_line(Vector2(0,-32), Vector2(0,-48), Color("dce4ea"), 5.0, true)
-			draw_line(Vector2(-10,-49), Vector2(10,-49), Color("dce4ea"), 4.0, true)
-			draw_circle(Vector2(-10,-49), 5.0, Color("abbac7"))
-			draw_circle(Vector2(10,-49), 5.0, Color("abbac7"))
+			_draw_windup_art(tint)
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -962,6 +861,208 @@ func _draw() -> void:
 	if _form == 4 and evolution_flash > 0.0:
 		for ring in range(3):
 			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)
+
+# v12.1 — striking second set of transformations, all artwork-only.
+func _draw_parasite_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var stage:int=clampi(parasite_stage,1,3)
+	var radius:float=14+stage*8+sin(t*3.4+stage)*2.2
+	var flesh:Color=Color("3e7857") if stage==1 else (Color("364d45") if stage==2 else Color("362944"))
+	var glow:Color=Color("9ee76f") if stage<3 else Color("ccfa65")
+	var limb_count:int=4+stage*3
+	# Staggered living tendrils, suckers and claw-like moving endpoints.
+	for i in range(limb_count):
+		var angle:float=TAU*float(i)/limb_count+sin(t*2.2+i)*.11
+		var v:Vector2=Vector2.from_angle(angle)
+		var length:float=23+stage*19
+		var base:Vector2=v*(radius*.67)+Vector2(0,-10)
+		var joint:Vector2=v*(length*.65)+Vector2(sin(t*4+i)*6,-10)
+		var tip:Vector2=v*(length+sin(t*3+i)*6)+Vector2(sin(t*5+i)*6,-10)
+		draw_line(base,joint,flesh.lightened(.24),5+stage,true)
+		draw_line(joint,tip,glow.darkened(.25),3.3+stage*.5,true)
+		draw_circle(tip,2.5+stage,glow)
+		if stage>=2:
+			draw_line(tip,tip+v*10,Color("e1f2a4"),2,true)
+	# Ribs visibly inhale as the living torso expands.
+	draw_circle(Vector2(0,-12),radius+4,glow.darkened(.42))
+	draw_circle(Vector2(0,-12),radius,flesh)
+	for rib in range(3+stage):
+		var x:float=-radius*.7+float(rib)*radius*1.4/(2+stage)
+		draw_line(Vector2(x,-28),Vector2(x+sin(t*3+rib)*3,4),
+			Color("88be77"),2.4,true)
+	# The creature evolves from larva to horned predator to crown beast.
+	if stage>=2:
+		for side in [-1.0,1.0]:
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(side*radius*.55,-27),Vector2(side*(radius+13),-67-stage*6),
+				Vector2(side*(radius+.9),-21)]),glow)
+	if stage==3:
+		for spike in range(5):
+			var x:float=-28+spike*14
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(x-7,-37),Vector2(x,-76-(2-abs(spike-2))*9),
+				Vector2(x+7,-36)]),Color("c9ff62"))
+	for eye in range(2+stage*2):
+		var x:float=(float(eye)-(1+stage*2)*.5)*8
+		var y:float=-15+sin(float(eye)*1.8)*6
+		draw_circle(Vector2(x,y),3.5,Color("ebff9d"))
+		draw_circle(Vector2(x+_facing,y),1.3,Color("1e3927"))
+	if stage==3:
+		draw_arc(Vector2(0,-12),radius+13,0,TAU,42,
+			Color(.7,1,.39,.36+.17*sin(t*4)),3,true)
+
+func _draw_windup_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var bounce:float=sin(t*12.5)*(.8+_spring_time*6)
+	var brass:Color=Color("d6aa69")
+	var steel:Color=Color("bfc6d2")
+	var shadow:Color=Color("4e3b50")
+	# Spring coils flex separately from the body.
+	for side in [-1.0,1.0]:
+		var leg_x:float=side*12
+		for coil in range(5):
+			var y:float=13+coil*3+bounce*.15
+			draw_line(Vector2(leg_x-5,y),Vector2(leg_x+5,y+2),steel,2.5,true)
+		draw_rect(Rect2(leg_x-10,27+bounce*.2,20,8),shadow)
+		draw_line(Vector2(leg_x-12,34+bounce*.2),
+			Vector2(leg_x+11,34+bounce*.2),brass,3,true)
+	# Oversized articulated punch arms.
+	for side in [-1.0,1.0]:
+		var pump:float=sin(t*9+side)*5
+		draw_circle(Vector2(side*22,-10),10,shadow)
+		draw_circle(Vector2(side*22,-10),6,brass)
+		draw_line(Vector2(side*25,-8),Vector2(side*42,4+pump),steel,8,true)
+		draw_rect(Rect2(side*42-12,-4+pump,24,18),brass)
+		for rivet in range(3):
+			draw_circle(Vector2(side*42-8+rivet*8,2+pump),1.9,shadow)
+	# Round brass torso and rotating clockwork core.
+	draw_rect(Rect2(-20,-33+bounce,40,48),shadow)
+	draw_rect(Rect2(-16,-29+bounce,32,41),brass)
+	draw_circle(Vector2(0,-7+bounce),13,shadow)
+	draw_circle(Vector2(0,-7+bounce),10,steel)
+	for tooth in range(8):
+		var angle:float=t*3.8+TAU*tooth/8
+		var pt:Vector2=Vector2(0,-7+bounce)+Vector2.from_angle(angle)*8
+		draw_circle(pt,2,Color("e7be83"))
+	draw_circle(Vector2(0,-7+bounce),3,Color("e86363"))
+	# Key coils around a stem high above a toy-like metal face.
+	draw_circle(Vector2(0,-41+bounce),16,shadow)
+	draw_circle(Vector2(0,-41+bounce),12,Color("edc993"))
+	draw_circle(Vector2(_facing*6,-44+bounce),3.4,Color("a43b52"))
+	draw_line(Vector2(0,-55+bounce),Vector2(0,-70+bounce),steel,5,true)
+	var key_angle:float=t*2.7
+	for side in [-1.0,1.0]:
+		var v:Vector2=Vector2.from_angle(key_angle+PI*.5*side)*13
+		draw_circle(Vector2(0,-72+bounce)+v,6,steel)
+		draw_circle(Vector2(0,-72+bounce)+v,3,shadow)
+
+func _draw_leviathan_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var wave:float=sin(t*6.2)
+	var dark:Color=Color("123949")
+	var teal:Color=Color("2fc1c4")
+	var shine:Color=Color("8af9e8")
+	# Sweeping manta fins move like enormous underwater wings.
+	for side in [-1.0,1.0]:
+		var lift:float=wave*13*side
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*11,-29),Vector2(side*52,-60+lift),
+			Vector2(side*90,-48+lift),Vector2(side*42,4+lift*.3),
+			Vector2(side*16,10)]),Color("14556b"))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*19,-27),Vector2(side*55,-50+lift),
+			Vector2(side*69,-40+lift),Vector2(side*37,-8)]),teal)
+		for gill in range(4):
+			draw_line(Vector2(side*11,-15+gill*7),
+				Vector2(side*27,-12+gill*7),shine,2,true)
+	# Eel tail snakes around behind the torso.
+	var tail_tip:Vector2=Vector2(-_facing*84,20+sin(t*5.3)*19)
+	draw_line(Vector2(-_facing*9,18),Vector2(-_facing*45,39+wave*10),dark,12,true)
+	draw_line(Vector2(-_facing*45,39+wave*10),tail_tip,teal,8,true)
+	draw_colored_polygon(PackedVector2Array([
+		tail_tip,tail_tip+Vector2(-_facing*26,-20),
+		tail_tip+Vector2(-_facing*25,18)]),Color("2bb1ae"))
+	# Scaled fish torso with a glowing chest and cruel angler-like brow.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-23,-39),Vector2(0,-56),Vector2(24,-38),
+		Vector2(22,14),Vector2(0,31),Vector2(-23,14)]),dark)
+	for scale in range(7):
+		var x:float=-13+(scale%4)*9
+		var y:float=-22+(scale/4)*16
+		draw_arc(Vector2(x,y),7,0,PI,12,Color("2d7484"),2,true)
+	draw_circle(Vector2(0,-10),13,teal)
+	draw_circle(Vector2(0,-10),6,shine)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-18,-43),Vector2(0,-67),Vector2(19,-44),
+		Vector2(16,-27),Vector2(-16,-27)]),Color("1b6979"))
+	for side in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*9,-54),Vector2(side*20,-80),
+			Vector2(side*24,-50)]),shine)
+		draw_circle(Vector2(side*10,-47),4.5,shine)
+		draw_circle(Vector2(side*11+_facing,-47),2,Color("152d45"))
+	# Several bright teeth are still visible at 1x game zoom.
+	for tooth in range(5):
+		var x:float=-13+tooth*7
+		draw_line(Vector2(x,-30),Vector2(x+2,-24),
+			Color("d6fffb"),2,true)
+	for bubble in range(5):
+		var v:float=fposmod(t*.55+bubble*.19,1)
+		draw_circle(Vector2(-31+bubble*13+sin(t+bubble)*4,18-80*v),
+			2.2,Color(.64,1,.98,(1-v)*.45))
+
+func _draw_spore_titan_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var inhale:float=sin(t*3.1)*5
+	var bark:Color=Color("355e50")
+	var pale:Color=Color("c3ee8c")
+	var cap:Color=Color("865493")
+	# Root legs branch out from beneath an enormous fungal torso.
+	for side in [-1.0,1.0]:
+		for root in range(3):
+			var x:float=side*(10+root*7)
+			draw_line(Vector2(side*15,10),Vector2(x,40+root*2),
+				Color("4f8965"),4+root*.5,true)
+		var sway:float=sin(t*4+side)*8
+		draw_line(Vector2(side*24,-21),
+			Vector2(side*38,5+sway),bark,15,true)
+		draw_circle(Vector2(side*38,5+sway),11,Color("9fca6c"))
+		for finger in range(3):
+			draw_line(Vector2(side*38,5+sway),
+				Vector2(side*(43+finger*5),14+sway+finger*3),pale,3,true)
+	# Gills and breathing layers run under the mushroom cap.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-29-inhale*.3,-20),Vector2(-17,-51),
+		Vector2(16,-51),Vector2(29+inhale*.3,-20),
+		Vector2(25,22),Vector2(-26,22)]),bark)
+	for gill in range(7):
+		var x:float=-22+gill*7
+		draw_line(Vector2(x,-43),Vector2(x+sin(t*2+gill)*3,-17),
+			Color("97ca87"),3,true)
+	for spot in range(6):
+		var x:float=-19+(spot%3)*18
+		var y:float=-14+(spot/3)*15
+		draw_circle(Vector2(x,y),4,Color("d5f29b"))
+	# A broad, breathing, ridged mushroom cap defines its silhouette.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-56,-41+inhale),Vector2(-43,-64+inhale),
+		Vector2(-20,-77+inhale),Vector2(0,-84+inhale),
+		Vector2(23,-76+inhale),Vector2(47,-60+inhale),
+		Vector2(58,-40+inhale)]),cap)
+	draw_line(Vector2(-55,-41+inhale),Vector2(57,-41+inhale),
+		Color("e9baec"),6,true)
+	for spot in range(8):
+		var x:float=-38+(spot%4)*24
+		var y:float=-53-(spot/4)*14+inhale
+		draw_circle(Vector2(x,y),5+sin(t*2+spot)*.7,pale)
+	for eye in [-12.0,12.0]:
+		draw_circle(Vector2(eye,-29),5.6,Color("f0f9be"))
+		draw_circle(Vector2(eye+_facing*1.5,-29),2,Color("21382b"))
+	# Release drifting spores periodically, without adding damage.
+	for spore in range(9):
+		var age:float=fposmod(t*.42+spore*.16,1)
+		draw_circle(Vector2(-48+spore*12+sin(t*3+spore)*5,-33-age*68),
+			2.5+1.2*(1-age),Color(.78,1,.63,(1-age)*.53))
 
 # v12.0 hero silhouettes — layered procedural sprites drawn in local space.
 # These methods never affect collision geometry or gameplay state.

@@ -1,5 +1,5 @@
 extends SceneTree
-## Render four actual hero silhouettes on the same in-game backdrop.
+## Render eight starter/mid-game heroes on the same in-game backdrop.
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
     DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://qa/screenshots"))
@@ -20,8 +20,9 @@ func _run()->void:
     cam.position_smoothing_enabled=false
     cam.zoom=Vector2(3.2,3.2)
     cam.position=Vector2(0,-23)
-    for form in range(4):
+    for form in range(8):
         hero._form=form
+        if form==4:hero.parasite_stage=3
         hero.form_name=hero.FORMS[form]
         hero._morph_time=0
         hero._morph_burst_remaining=0

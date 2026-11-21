@@ -573,3 +573,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Phoenix has sweeping flame wings, feather etchings, a crest, tail, talons and drifting embers.
 - Tests/hero_art_gallery.gd captures each form at 3.2x camera zoom on the real Living World backdrop. Screenshots are excluded from Git.
 - Art changes do not affect speed, jumps, damage, hitboxes, reach, supers, checkpoints or saves. The other twelve forms retain their existing procedural design for future art passes.
+
+## v12.1 — Parasite, Wind-Up, Leviathan and Spore Titan hero redesign
+- Parasite receives a pulsing organic ribcage and increasingly numerous independently wriggling tentacles. Stage 2 develops sharp horns; Stage 3 adds an imposing luminous flesh crown, long claw tips, and a ring of bioluminescent energy.
+- Wind-Up Warrior is now a wind-up toy automaton: compressing spring legs, heavy mechanical fists, a turning chest gear, brass shell, and rotating double-loop winding key.
+- Abyssal Leviathan has enormous animated manta fins, serpentine tail with a broad trailing fin, an armored aquatic torso, bioluminescent gills, exposed teeth and rising bubbles.
+- Spore Titan has branching root-legs, enormous fungal fists, a breathing cap with pale spotting, breathing gill ridges, glowing eyes and constantly floating spores.
+- All additions are original procedural Godot artwork rendered in player.gd, with no paid asset requirements, collision or damage changes. The 1x silhouettes and close-up captures can be reviewed inside the game and qa/screenshots.
+- Extended tests/hero_art_gallery.gd to capture all eight redesigned characters and added tests/hero_redesign_audit.gd to validate three Parasite evolution states, the new form renders, and unchanged combat-stat arrays.
