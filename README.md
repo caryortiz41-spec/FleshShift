@@ -318,3 +318,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The book displays its remaining active time, visible upward-flowing runes and particles, plus a short **2.2-second recharge** before it can be used again. It has no collision of its own and cannot lock the player inside the effect.
 - The two existing books that write solid bridges still work, and no existing save format or unlock data was changed. The area can be crossed normally without activating the book.
 - Integration tests verified activation, field-only gravity changes, exit/timeout restoration, cooldown/reactivation, existing bridge creation and checkpoint persistence. All six world scenes passed Godot startup checks. The user should visually playtest the upward acceleration and area placement.
+
+## v4.7 — The Missing Chapter and the Thirteenth Floor clue
+- World VI contains an optional misfiled bookshelf near x1985. Press E beside the subtly violet book to shift the shelf aside and enter **The Missing Chapter**, a safe, elevated hidden room, with a separate E-triggered exit.
+- A secret **Memory Fragment** permanently records its discovery and restores health and the currently selected morph's super meter. The fragment cannot be farmed by re-entering the chamber, and prior saves remain compatible through the optional `library_secret_found` key.
+- Collecting the fragment also reveals **13** on a luminous page and the cryptic text **“THE FLOOR THEY ERASED / STILL REMEMBERS YOU.”** This is foreshadowing for the planned secret thirteenth floor, not a playable Level 13 transition yet.
+- Gameplay tests verified the concealed entrance, solid room floor, transport and re-entry, one-time fragment reward, checkpoint isolation and compatibility with the bridge and gravity books. World VI loads without reported script errors; normal six-world regression startup will be verified in the final run.

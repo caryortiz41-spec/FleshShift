@@ -18,6 +18,7 @@ const SCREEN_INK = preload("res://library_screen_ink.gd")
 const INK_BOMBER = preload("res://library_ink_bomber.gd")
 const REWRITE_TOME = preload("res://library_rewrite_tome.gd")
 const GRAVITY_TOME = preload("res://library_gravity_tome.gd")
+const SECRET_CHAPTER = preload("res://library_secret_chapter.gd")
 const WIDTH := 3560.0
 const CHECKPOINTS := [Vector2(130,490),Vector2(1450,490),Vector2(2560,490)]
 const PLATFORMS := [
@@ -70,6 +71,10 @@ var _rewrite_press_held := false
 var _rewrite_notice := 0.0
 var _gravity_tome: Node2D
 var _gravity_launch_pending := false
+var _secret_chapter: Node2D
+var _secret_travel := 0.0
+var _inside_secret := false
+var _secret_notice := 0.0
 
 
 func _ready() -> void:
@@ -86,6 +91,7 @@ func _ready() -> void:
         _make_platform(r)
     _spawn_rewrite_tomes()
     _spawn_gravity_tome()
+    _spawn_secret_chapter()
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
@@ -116,6 +122,8 @@ func _ready() -> void:
         player.restore_spore()
     if bool(progress.get("gravity",false)):
         player.restore_gravity()
+    if bool(progress.get("library_secret_found",false)):
+        _secret_chapter.fragment_found=true
     if bool(progress.get("ink",false)):
         player.restore_ink()
         _unlock_saved = true
@@ -254,6 +262,46 @@ func _setup_input() -> void:
             InputMap.action_add_event(entry[0],event)
     CONTROLS.install_hero_shortcuts()
     CONTROLS.apply_saved_bindings()
+
+func _spawn_secret_chapter() -> void:
+    _secret_chapter=Node2D.new()
+    _secret_chapter.set_script(SECRET_CHAPTER)
+    _secret_chapter.name="MisfiledBookshelf"
+    add_child(_secret_chapter)
+    _secret_chapter.fragment_collected.connect(_on_secret_fragment_collected)
+
+func _on_secret_fragment_collected() -> void:
+    progress["library_secret_found"]=true
+    PROGRESS.save_progress(progress)
+    player.health=player.max_health
+    if player._form!=0:
+        player._meters[player._form]=100.0
+        player.charge=100.0
+    _secret_notice=4.0
+
+func _enter_secret() -> void:
+    if _inside_secret:
+        return
+    if not _secret_chapter.opened:
+        _secret_chapter.open_chapter()
+        # Let the shelves slide away before moving the camera.
+        _secret_travel=.7
+        player.transport_locked=true
+    else:
+        _finish_secret_travel()
+
+func _finish_secret_travel() -> void:
+    _secret_travel=0.0
+    _inside_secret=true
+    player.global_position=_secret_chapter.ROOM_ENTRY
+    player.velocity=Vector2.ZERO
+    player.transport_locked=false
+
+func _leave_secret() -> void:
+    _inside_secret=false
+    player.global_position=_secret_chapter.DOOR_POINT+Vector2(-62,0)
+    player.velocity=Vector2.ZERO
+    player.transport_locked=false
 
 func _spawn_gravity_tome() -> void:
     _gravity_tome=Node2D.new()
@@ -401,14 +449,31 @@ func _process(delta: float) -> void:
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _ink_clock+=delta
     _rewrite_notice=maxf(0.0,_rewrite_notice-delta)
-    var nearby_tome:Node2D=_nearest_rewrite_tome()
+    _secret_notice=maxf(0.0,_secret_notice-delta)
+    if _secret_travel>0:
+        _secret_travel=maxf(0,_secret_travel-delta)
+        if _secret_travel<=0:
+            _finish_secret_travel()
+        return
+    if _inside_secret and not _secret_chapter.fragment_found and (
+        player.global_position.distance_to(_secret_chapter.REWARD_POINT)<52):
+        _secret_chapter.mark_fragment_found()
+    var nearby_tome:Node2D=null if _inside_secret else _nearest_rewrite_tome()
     var use_pressed:bool=Input.is_key_pressed(KEY_E)
     var near_gravity:bool=_gravity_tome.can_activate() and (
         player.global_position.distance_to(_gravity_tome.global_position)<102.0)
+    var near_secret_exit:bool=_inside_secret and (
+        player.global_position.distance_to(_secret_chapter.ROOM_EXIT)<94.0)
+    var near_secret_entrance:bool=not _inside_secret and (
+        player.global_position.distance_to(_secret_chapter.DOOR_POINT)<82.0)
     if use_pressed and not _rewrite_press_held:
-        if nearby_tome!=null:
+        if near_secret_exit:
+            _leave_secret()
+        elif near_secret_entrance:
+            _enter_secret()
+        elif nearby_tome!=null:
             nearby_tome.activate()
-        elif near_gravity:
+        elif near_gravity and not _inside_secret:
             _gravity_tome.activate()
     _rewrite_press_held=use_pressed
     if _boss_started and not _boss_dead and is_instance_valid(author):
@@ -425,7 +490,7 @@ func _process(delta: float) -> void:
         progress["ink"]=true
         PROGRESS.save_progress(progress)
     for i in range(1,CHECKPOINTS.size()):
-        if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
+        if not _inside_secret and _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
             _checkpoint=i
             player.set_checkpoint(CHECKPOINTS[i])
             for marker_index in range(_checkpoint_lanterns.size()):
@@ -434,13 +499,13 @@ func _process(delta: float) -> void:
             PROGRESS.save_progress(progress)
     # The Falling Page temporarily reverses gravity inside its outlined area.
     # Outside it, normal physics always resumes even if the book remains open.
-    player.gravity_lift=_gravity_tome.is_rewriting() and (
+    player.gravity_lift=not _inside_secret and _gravity_tome.is_rewriting() and (
         _gravity_tome.field_rect.has_point(player.global_position))
     if _gravity_launch_pending:
         _gravity_launch_pending=false
         if player.gravity_lift:
             player.velocity.y=minf(player.velocity.y,-240.0)
-    if not _boss_started and player.global_position.x>=2930.0:
+    if not _inside_secret and not _boss_started and player.global_position.x>=2930.0:
         _boss_started=true
         _entrance_impact_done=false
         author.begin_entrance()
@@ -464,7 +529,15 @@ func _process(delta: float) -> void:
     else:
         ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / FOLLOW THE INK"
     status_label.text="LIBRARY OF LOST REALITIES / T: KINGDOM / E: EXIT AFTER AUTHOR"
-    if nearby_tome!=null:
+    if near_secret_exit:
+        status_label.text="THE MISSING CHAPTER / PRESS E TO RETURN TO THE LIBRARY"
+    elif near_secret_entrance:
+        status_label.text="A BOOK IS OUT OF PLACE / PRESS E TO REWRITE THE SHELF"
+    elif _inside_secret and not _secret_chapter.fragment_found:
+        status_label.text="SECRET CHAPTER / FOLLOW THE GLOWING FRAGMENT"
+    elif _secret_notice>0:
+        status_label.text="MEMORY FRAGMENT FOUND / A PAGE REVEALS: 13"
+    elif nearby_tome!=null:
         status_label.text="UNWRITTEN PAGE NEARBY / PRESS E TO REWRITE THE BRIDGE"
     elif near_gravity:
         status_label.text="THE FALLING PAGE / PRESS E TO REVERSE GRAVITY IN THE VIOLET FIELD"

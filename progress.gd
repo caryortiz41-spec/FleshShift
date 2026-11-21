@@ -4,7 +4,7 @@ const SAVE_PATH := "user://metamorph_progress.cfg"
 const SAVE_VERSION := 1
 
 static func load_progress() -> Dictionary:
-	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0, "skywhale_defeated": false, "leviathan": false, "spore": false, "spore_checkpoint": 0, "spore_queen_defeated": false, "gravity": false, "gravity_checkpoint": 0, "inverted_monarch_defeated": false, "ink": false, "library_checkpoint": 0, "unwritten_author_defeated": false}
+	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false, "dollmaker_defeated": false, "ocean_checkpoint": 0, "skywhale_defeated": false, "leviathan": false, "spore": false, "spore_checkpoint": 0, "spore_queen_defeated": false, "gravity": false, "gravity_checkpoint": 0, "inverted_monarch_defeated": false, "ink": false, "library_checkpoint": 0, "unwritten_author_defeated": false, "library_secret_found": false}
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return data
@@ -29,6 +29,7 @@ static func load_progress() -> Dictionary:
 	data["ink"] = bool(config.get_value("save", "ink", false))
 	data["library_checkpoint"] = clampi(int(config.get_value("save", "library_checkpoint", 0)),0,2)
 	data["unwritten_author_defeated"] = bool(config.get_value("save", "unwritten_author_defeated", false))
+	data["library_secret_found"] = bool(config.get_value("save", "library_secret_found", false))
 	return data
 
 static func save_progress(data: Dictionary) -> Error:
@@ -53,4 +54,5 @@ static func save_progress(data: Dictionary) -> Error:
 	config.set_value("save", "ink", bool(data.get("ink", false)))
 	config.set_value("save", "library_checkpoint", clampi(int(data.get("library_checkpoint", 0)),0,2))
 	config.set_value("save", "unwritten_author_defeated", bool(data.get("unwritten_author_defeated", false)))
+	config.set_value("save", "library_secret_found", bool(data.get("library_secret_found", false)))
 	return config.save(SAVE_PATH)
