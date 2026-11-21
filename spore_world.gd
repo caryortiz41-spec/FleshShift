@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/spore_backdrop.png")
 ## World IV original procedural background: spores, luminous mycelium, mushrooms.
 const WIDTH := 3400.0
 var elapsed := 0.0
@@ -9,10 +10,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    draw_rect(Rect2(0,-180,WIDTH,900),Color("090e17"))
-    for layer in range(12):
-        var yy := -180.0+float(layer)*71.0
-        draw_rect(Rect2(0,yy,WIDTH,72),Color("101525").lerp(Color("293329"),float(layer)/11.0))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-180))
     # A ribbed fungal canopy far behind the platforms.
     for i in range(42):
         var x := float(i)*91.0

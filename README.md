@@ -630,3 +630,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World III Ocean now imports a full-height 1280x4080 illustrated abyss under its moving auroras, inverted ocean pockets, waterfalls, atmospheric sea monsters and navigation ledges. It adds shafts of deep teal light, layered distant ruins, underwater cliffs, silhouettes of distant marine life and bioluminescent particles.
 - Both images were generated locally with Pillow from tools/generate_toybox_ocean_art.py, with no downloaded artwork or paid services. No existing level geometry, collision, progress, enemy attacks or timers were changed.
 - Added tests/painted_worlds_audit.gd to validate imported texture sizes, scene composition behind gameplay and unchanged level/platform bounds. The original visual smoke test continues to render all twelve stages.
+
+## v12.9 — Spore Empire and Inverted Kingdom illustrated environments
+- Spore Empire imports a new 3400x900 original illustrated fungal backdrop with massive spotted mushroom canopies, organic trunks, distant mycelium filaments and luminous spores. Existing animated fungi, gameplay markers, ledges and precisely exposed pits remain in front.
+- Inverted Kingdom imports a new 3500x1060 painted upside-down palace landscape, with hanging inverted towers, broken spatial rings, floating architectural fragments, receding city structures and violet starry particles. Existing gravity lifts, sentries and marked pits remain above the painting.
+- Both generated locally with Pillow from tools/generate_spore_gravity_art.py with no purchased or downloaded art. Level geometry, attacks, saved progression and hazard warning timings are unchanged.
+- Added tests/spore_gravity_art_audit.gd to verify texture imports, the precise original gap bounds and negative scenery draw order. All twelve worlds remain accessible.

@@ -238,3 +238,6 @@ The first world now has its own original illustrated landscape beneath the anima
 
 ## v12.8 — Toybox and Ocean painted backgrounds
 Toybox's abandoned playroom is now a grand ruined nursery of crooked shelving, giant eyes, doll strings and dusty theatrical drapery. The foreground remains deceptively playful while background scale implies a child's world built for enormous, sinister caretakers. Ocean takes the opposite spatial approach: a tall inverted sea with dim ancient towers, deep teal light shafts, receding ruins and distant, near-silent leviathan silhouettes. Painted backgrounds stay below the moving train, sea creatures, platforms, attacks and UI; no decorative feature can interrupt navigation or collision readability.
+
+## v12.9 — Fungal Empire and inverted royal skies
+World IV now contains an original layered illustrated forest of mushroom cathedrals, lit spores and towering fungal pillars. The atmosphere may feel overgrown but must never obscure the visually open lethal ground gaps. World V is instead a broken palace hung from the ceiling of its own world: inverted towers, fractured gravity rings, floating crystalline debris and endless violet space. The painted backdrops remain behind stage architecture, enemies, boss attacks, and player UI, preserving the procedural systems until later full-art replacements.

@@ -1,4 +1,5 @@
 extends Node2D
+const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/gravity_backdrop.png")
 ## An upside-down royal city where architecture hangs over broken sky.
 const WIDTH := 3500.0
 var clock := 0.0
@@ -7,10 +8,7 @@ func _process(delta: float) -> void:
     clock+=delta
     queue_redraw()
 func _draw() -> void:
-    draw_rect(Rect2(0,-240,WIDTH,1060),Color("151329"))
-    for band in range(16):
-        var y := -240.0+float(band)*60.0
-        draw_rect(Rect2(0,y,WIDTH,61),Color("242147").lerp(Color("48416d"),float(band)/16))
+    draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-240))
     # Ceiling is a glowing, upside-down boulevard in impossible perspective.
     for i in range(26):
         var x := float(i)*140.0
