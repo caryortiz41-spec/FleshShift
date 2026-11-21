@@ -198,3 +198,7 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Replaced the round orb graphic with a visibly elongated lime fruit, gently tapered lemon-like ends, dark-green peel, bright lime-green center, shaded lower rind, peel speckles, highlight and small stem/leaf.
 - The lime keeps its existing motion, readable label, collection radius, once-per-level appearance, and full-screen enemy-clearing lime-juice explosion. Only its rendering changed.
 - Checked loading all three playable world scenes headlessly.
+
+## v1.11 — User-referenced Lime Bomb art
+- Adjusted the Lime Bomb's hand-drawn procedural fruit to match the supplied reference: an upright slightly asymmetrical pear/egg-shaped bright lime with green mottling, dark green curved lower-right shading, short brown stem and a prominent broad green leaf angled right.
+- Maintains readable "LIME BOMB!" label, random flight, catch detection, once-per-stage limit, and unchanged lime-juice detonation.

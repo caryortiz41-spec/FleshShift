@@ -98,39 +98,66 @@ func _draw() -> void:
     if started and not caught and not finished and not blocked:
         var tilt := sin(_flight_elapsed*13.0)*0.19
         draw_set_transform(flight_position,tilt)
-        # An unmistakable *lime-shaped* fruit, not a round arcade orb:
-        # elongated oval, softly pointed citrus tips, lime peel and glint.
-        var outline := PackedVector2Array([
-            Vector2(-33,0),Vector2(-27,-9),Vector2(-16,-17),
-            Vector2(1,-20),Vector2(21,-16),Vector2(30,-8),
-            Vector2(36,0),Vector2(29,10),Vector2(15,18),
-            Vector2(-5,21),Vector2(-23,15)
+        # Bright hand-drawn citrus silhouette based on the supplied reference:
+        # upright pear/egg-shaped lime, dark lower-right peel, large top leaf.
+        # An extra subtle wobble makes the stem flutter, not the whole lime spin.
+        var glow_points := PackedVector2Array([
+            Vector2(-34,-17),Vector2(-20,-34),Vector2(3,-38),Vector2(26,-28),
+            Vector2(38,-6),Vector2(36,22),Vector2(18,40),Vector2(-10,42),
+            Vector2(-36,27),Vector2(-43,0)
         ])
+        draw_colored_polygon(glow_points,Color(0.53,1.0,0.20,0.13))
+        # Thin dark outline with a slightly narrower neck and broad base.
+        var peel_outline := PackedVector2Array([
+            Vector2(-7,-29),Vector2(8,-33),Vector2(22,-27),
+            Vector2(31,-15),Vector2(35,1),Vector2(33,18),
+            Vector2(26,31),Vector2(11,38),Vector2(-7,40),
+            Vector2(-23,36),Vector2(-33,26),Vector2(-36,10),
+            Vector2(-33,-9),Vector2(-23,-23)
+        ])
+        draw_colored_polygon(peel_outline,Color("173e1b"))
+        var lime_body := PackedVector2Array([
+            Vector2(-7,-27),Vector2(8,-31),Vector2(20,-25),
+            Vector2(28,-13),Vector2(32,1),Vector2(30,17),
+            Vector2(23,29),Vector2(10,35),Vector2(-6,37),
+            Vector2(-21,33),Vector2(-30,24),Vector2(-33,10),
+            Vector2(-30,-8),Vector2(-21,-21)
+        ])
+        draw_colored_polygon(lime_body,Color("8bd539"))
+        # The curved lower-right dark section makes it read as a lime,
+        # not as an oval with flat shading.
         draw_colored_polygon(PackedVector2Array([
-            Vector2(-42,-4),Vector2(-35,-24),Vector2(-8,-29),
-            Vector2(27,-23),Vector2(43,-3),Vector2(33,21),
-            Vector2(-11,29),Vector2(-40,15)
-        ]),Color(0.53,1.0,0.13,0.13))
-        draw_colored_polygon(outline,Color("397f16"))
+            Vector2(29,-4),Vector2(32,1),Vector2(30,17),Vector2(23,29),
+            Vector2(10,35),Vector2(-6,37),Vector2(-21,33),
+            Vector2(-26,27),Vector2(-9,30),Vector2(8,28),
+            Vector2(23,18),Vector2(27,7)
+        ]),Color("419d32"))
         draw_colored_polygon(PackedVector2Array([
-            Vector2(-30,-2),Vector2(-22,-11),Vector2(-7,-16),
-            Vector2(12,-16),Vector2(25,-10),Vector2(31,-2),
-            Vector2(25,9),Vector2(10,16),Vector2(-7,17),
-            Vector2(-22,12)
-        ]),Color("8edb27"))
-        # The curved underside and speckled peel help it read as fruit.
+            Vector2(-29,-9),Vector2(-20,-21),Vector2(-7,-27),
+            Vector2(8,-29),Vector2(15,-23),Vector2(-4,-21),
+            Vector2(-18,-10),Vector2(-26,6)
+        ]),Color(0.83,1.0,0.48,0.27))
+        # Soft organic peel markings, as in the provided drawing.
+        for spot in [
+            Vector2(-14,3),Vector2(-9,10),Vector2(9,17),
+            Vector2(18,25),Vector2(-2,24)
+        ]:
+            draw_circle(spot,1.7,Color(0.24,0.57,0.14,0.32))
+        # Brown stem with a single large, raised leaf pointing right.
+        draw_line(Vector2(3,-30),Vector2(4,-46),Color("322c17"),6.0,true)
+        draw_line(Vector2(3,-31),Vector2(4,-45),Color("a8783f"),3.5,true)
+        var leaf := PackedVector2Array([
+            Vector2(6,-42),Vector2(13,-54),Vector2(24,-56),
+            Vector2(37,-51),Vector2(49,-40),Vector2(50,-31),
+            Vector2(39,-34),Vector2(28,-35),Vector2(17,-38)
+        ])
+        draw_colored_polygon(leaf,Color("234c19"))
         draw_colored_polygon(PackedVector2Array([
-            Vector2(-25,10),Vector2(-7,17),Vector2(10,16),
-            Vector2(25,9),Vector2(15,17),Vector2(-5,21)
-        ]),Color("5ba71c"))
-        draw_arc(Vector2(-8,-5),13.0,PI*1.12,PI*1.73,17,Color("dbff8d"),3.0,true)
-        for spot in [Vector2(-16,6),Vector2(5,8),Vector2(15,-5)]:
-            draw_circle(spot,1.4,Color(0.22,0.48,0.07,0.33))
-        # A smaller stem and leaf preserve the strong citrus silhouette.
-        draw_line(Vector2(2,-19),Vector2(5,-26),Color("386c1b"),3.0,true)
-        draw_colored_polygon(PackedVector2Array([
-            Vector2(5,-25),Vector2(18,-30),Vector2(12,-20)
-        ]),Color("4eb02b"))
+            Vector2(9,-42),Vector2(15,-52),Vector2(25,-54),
+            Vector2(36,-49),Vector2(46,-41),Vector2(48,-34),
+            Vector2(38,-36),Vector2(27,-37),Vector2(17,-40)
+        ]),Color("81cb3c"))
+        draw_line(Vector2(10,-43),Vector2(44,-37),Color("4f9a2b"),1.7,true)
         draw_set_transform(Vector2.ZERO)
         draw_string_outline(ThemeDB.fallback_font,flight_position+Vector2(-40,-35),
             "LIME BOMB!",HORIZONTAL_ALIGNMENT_LEFT,-1,15,3,Color("0b2712"))
