@@ -109,6 +109,8 @@ func _ready() -> void:
         player.restore_mirror()
     if bool(progress.get("glutton",false)):
         player.restore_glutton()
+    if bool(progress.get("bone",false)):
+        player.restore_bone()
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):

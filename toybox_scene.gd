@@ -87,6 +87,8 @@ func _ready() -> void:
         player.restore_mirror()
     if bool(progress.get("glutton",false)):
         player.restore_glutton()
+    if bool(progress.get("bone",false)):
+        player.restore_bone()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:

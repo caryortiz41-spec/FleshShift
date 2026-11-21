@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith", "Glutton Beast"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0, 275.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0, 480.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0, 60.0, 64.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0, 190.0, 205.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a"), Color("b9eaff"), Color("ffacd0")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith", "Glutton Beast", "Bone Colossus"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0, 275.0, 225.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0, 480.0, 450.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0, 60.0, 64.0, 70.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0, 190.0, 205.0, 230.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a"), Color("b9eaff"), Color("ffacd0"), Color("d4ead8")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
@@ -25,7 +25,7 @@ var morph_break_flash: float = 0.0
 var _dodge_remaining: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _dodge_direction: float = 1.0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -42,6 +42,7 @@ var ink_unlocked: bool = false
 var chrono_unlocked: bool = false
 var mirror_unlocked: bool = false
 var glutton_unlocked: bool = false
+var bone_unlocked: bool = false
 var temporal_slow_remaining: float = 0.0
 var temporal_slow_total: float = 0.0
 var temporal_release_flash: float = 0.0
@@ -58,6 +59,16 @@ var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_bone() -> void:
+	bone_unlocked=true
+
+func unlock_bone() -> void:
+	if bone_unlocked:
+		return
+	bone_unlocked=true
+	if morph_lock_remaining<=0:
+		select_hero(13)
 
 func restore_glutton() -> void:
 	glutton_unlocked=true
@@ -247,6 +258,8 @@ func select_hero(index: int) -> bool:
 		return false
 	if index==12 and not glutton_unlocked:
 		return false
+	if index==13 and not bone_unlocked:
+		return false
 	if _form==index:
 		return true
 	_form=index
@@ -358,6 +371,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 12 and not glutton_unlocked:
 				continue
+			if candidate == 13 and not bone_unlocked:
+				continue
 			_form = candidate
 			break
 		form_name = FORMS[_form]
@@ -424,6 +439,10 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			13:
+				# Grave Awakening: exploding ribs and bone pillars.
+				_strike(285.0,475.0,true)
+				velocity.y=-205.0
 			12:
 				# Sugar Rush: a wide sugary shockwave and unstoppable forward dash.
 				_strike(255.0,440.0,true)
@@ -616,6 +635,20 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		13:
+			# Bone Colossus: broad ivory skeleton with rattling armor.
+			var rattling:float=sin(_visual_clock*4)*4
+			for rib in range(5):
+				var yy:float=-38+rib*12
+				draw_arc(Vector2(0,yy+rattling),22+float(rib%2)*6,
+					PI*.1,PI*.9,25,Color("d2dfd1"),5,true)
+				draw_arc(Vector2(0,yy+rattling),22+float(rib%2)*6,
+					PI*1.1,PI*1.9,25,Color("d2dfd1"),5,true)
+			draw_circle(Vector2(0,-44+rattling),24,Color("e5e6d5"))
+			for eye in [-9.0,9.0]:
+				draw_circle(Vector2(eye,-48+rattling),7,Color("283e37"))
+			draw_line(Vector2(-13,19),Vector2(-21,40),Color("c1d2c4"),8,true)
+			draw_line(Vector2(13,19),Vector2(21,40),Color("c1d2c4"),8,true)
 		12:
 			# Glutton Beast: a round monstrous jaw wearing melting candy armor.
 			var wobble:float=sin(_visual_clock*4)*4
@@ -831,6 +864,11 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			13: # Bone claws smash forward.
+				for i in range(6):
+					var x:float=_facing*(34+float(i)*21)
+					draw_line(Vector2(x,-32),Vector2(x+_facing*12,29),
+						Color("e5efdf"),5,true)
 			12: # Sugar teeth burst forward with exaggerated chomps.
 				for i in range(6):
 					var x:float=_facing*(30+float(i)*18)
@@ -879,6 +917,13 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			13:
+				# Grave Awakening: a radial halo of giant ribs.
+				for i in range(14):
+					var a:float=TAU*float(i)/14
+					var start:=Vector2.from_angle(a)*(55+410*(1-power))
+					var tip:=start+Vector2.from_angle(a)*33
+					draw_line(start,tip,Color(.82,.94,.83,.84*power),8,true)
 			12:
 				# Sugar Rush candy storm: expanding jaw-shaped confetti.
 				for i in range(16):

@@ -93,6 +93,8 @@ func _ready() -> void:
 		player.call("restore_mirror")
 	if bool(progress.get("glutton",false)):
 		player.call("restore_glutton")
+	if bool(progress.get("bone",false)):
+		player.call("restore_bone")
 	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
