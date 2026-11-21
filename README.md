@@ -100,3 +100,8 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Its first appearance happens about five seconds into the world; subsequent passes repeat about every 12–17 seconds. The train approaches from the right and races left, close to the camera's current play region so it stays visible during exploration.
 - White-green phantom windows, eerie smoke and a fading violet trail distinguish the train from the existing small toy train in the background.
 - This event is scenic and non-colliding. Toybox controls also initialize when World II is opened directly in Godot.
+
+### Haunted train: randomized flybys and spectral exhaust
+- The non-colliding haunted locomotive now selects one of three flight heights independently on each pass: high, middle, or low.
+- Its trail is a long animated purple flame plume (roughly 540 world pixels), made of layered translucent violet ribbons, flickering tongues, ghost-white cinders, and the existing purple fog.
+- The train remains purely scenic for now; low passes do not harm the player. A future hazard version would require a clear warning cue before impact.

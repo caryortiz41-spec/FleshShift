@@ -14,7 +14,14 @@ var ghost_train_x: float = -900.0
 var ghost_train_target_x: float = 0.0
 var ghost_train_wait: float = 5.0
 var ghost_train_passes: int = 0
+var ghost_train_height: float = 254.0
+var ghost_train_height_band: int = 1
+var _ghost_rng := RandomNumberGenerator.new()
+const GHOST_TRAIN_HEIGHTS := [110.0, 240.0, 370.0]
 const GHOST_TRAIN_SPEED: float = 610.0
+
+func _ready() -> void:
+    _ghost_rng.randomize()
 
 func _process(delta: float) -> void:
     clock += delta
@@ -31,6 +38,9 @@ func _process(delta: float) -> void:
             var focus_x := player.global_position.x if is_instance_valid(player) else 600.0
             ghost_train_x = focus_x + 820.0
             ghost_train_target_x = focus_x - 950.0
+            # Choose a fresh high / mid / low flyby for each appearance.
+            ghost_train_height_band = _ghost_rng.randi_range(0, GHOST_TRAIN_HEIGHTS.size() - 1)
+            ghost_train_height = GHOST_TRAIN_HEIGHTS[ghost_train_height_band]
             ghost_train_active = true
     queue_redraw()
 
@@ -81,7 +91,8 @@ func _draw() -> void:
 
 func _draw_haunted_train() -> void:
     var x := ghost_train_x
-    var y := 254.0 + sin(clock * 7.2) * 5.0
+    var y := ghost_train_height + sin(clock * 7.2) * 5.0
+    _draw_purple_fire(x, y)
     # Phantom trail and cold fog behind the racing engine.
     for i in range(9):
         var trail_x := x + 75.0 + float(i) * 46.0
@@ -131,3 +142,55 @@ func _draw_haunted_train() -> void:
         draw_circle(Vector2(wheel,y+46),17.0,Color("1f1931"))
         draw_circle(Vector2(wheel,y+46),8.0,Color("d2bdd9"))
     # No collision: this periodic spectacle is always scenery, never a hazard.
+
+
+func _draw_purple_fire(x: float, y: float) -> void:
+    # The engine travels LEFT, so the supernatural exhaust reaches RIGHT,
+    # beyond its trailing carriages. Layers overlap without a texture asset.
+    var mouth := x + 478.0
+    var fire_length := 540.0
+    var rhythm := sin(clock * 13.0)
+    var flicker := 1.0 + rhythm * 0.08
+    # Outer haze: dark-violet flames with segmented, fluttering edges.
+    for layer in range(4):
+        var fraction := float(layer) / 3.0
+        var length := fire_length * (1.0 - fraction * 0.15)
+        var thickness := (69.0 - fraction * 49.0) * flicker
+        var colors: Array[Color] = [Color(0.27,0.055,0.55,0.38), Color(0.43,0.11,0.78,0.46), Color(0.65,0.30,0.98,0.58), Color(0.88,0.70,1.0,0.76)]
+        var color: Color = colors[layer]
+        # Draw short convex flame ribbons, rather than one self-crossing
+        # polygon. This stays valid as the animated edges ripple.
+        for j in range(12):
+            var u0 := float(j) / 12.0
+            var u1 := float(j+1) / 12.0
+            var center0 := y + sin(clock*10.5-u0*20.0 + fraction*3.0) * 11.0 * (1.0-u0)
+            var center1 := y + sin(clock*10.5-u1*20.0 + fraction*3.0) * 11.0 * (1.0-u1)
+            var thick0 := 4.0 + thickness * pow(1.0-u0,0.7)
+            var thick1 := 4.0 + thickness * pow(1.0-u1,0.7)
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(mouth + u0*length, center0-thick0),
+                Vector2(mouth + u1*length, center1-thick1),
+                Vector2(mouth + u1*length, center1+thick1),
+                Vector2(mouth + u0*length, center0+thick0)
+            ]),color)
+    # Independent flame tongues, curling backwards and fading away.
+    for i in range(15):
+        var u := float(i) / 15.0
+        var tail_x := mouth + (u + 0.05)*fire_length
+        var tip_y := y + sin(clock*9.0 + float(i)*2.5)*35.0 * (1.0-u)
+        var length := 32.0 + float(i%5)*16.0
+        var height := 10.0 + float(i%4)*5.0
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(tail_x-28.0, y-height),
+            Vector2(tail_x+length, tip_y),
+            Vector2(tail_x-28.0, y+height)
+        ]), Color(0.65,0.25,1.0,0.24*(1.0-u)))
+    # Little ghost-white cinders whirl through the full trailing plume.
+    for i in range(28):
+        var u := fposmod(float(i)*0.177 + clock*(0.055+float(i%3)*0.013),1.0)
+        var px := mouth + u*fire_length
+        var offset := sin(clock*7.0 + float(i)*2.4 + u*19.0) * 24.0 * (1.0-u)
+        var alpha := 0.85*(1.0-u)
+        draw_circle(Vector2(px,y+offset),1.4+float(i%3),Color(1.0,0.96,1.0,alpha))
+        if i%5 == 0:
+            draw_line(Vector2(px-4.0,y+offset),Vector2(px+5.0,y+offset),Color(0.91,0.75,1.0,alpha*0.7),1.5,true)
