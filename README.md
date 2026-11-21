@@ -370,3 +370,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - World VIII's victory card now sends ENTER to playable World IX; ESC goes back to World VII. World IX concludes with a preview of World X: The Walking Graveyard, returning to Mirror for now.
 - Backward-compatible save keys: glutton, sugar_checkpoint and confectioner_defeated. The secret Thirteenth Floor remains optional and unrelated to the new playable stage.
 - Automated tests verified 11 gumdrops, four cupcake enemy spawns, cupcake telegraph/lunge/damage/recovery and defeat, Glutton Beast unlock, boss entrance and title, dodgeable Sugar Crash, boss phase two and victory save. Gameplay tests backed up and restored the current save.
+
+## v7.1 — Cupcake Chomper special sugar-pile death
+- World IX's Cupcake Chompers now have an exclusive defeat gag when their **lethal bite** eats the hero. The player visibly shrinks into the opened icing jaws, the cupcake gulps with closed happy eyes, then spits out a glittering mound of sugar and crystalline sprinkles.
+- Animated callouts **GULP!**, **PTOOEY!**, and **SUGAR'D!** reinforce the joke. A brief spectator camera tracks the cupcake; the player cannot move or take further damage during the animation. After about 2.55 seconds, the player reappears safely at their last checkpoint with normal respawn health and unlocked forms preserved.
+- Nonlethal cupcake bites still apply the ordinary 23 damage. The cupcake stays alive after swallowing somebody and remains a normal defeatable enemy before the lethal bite. No save format or world progression changes.
+- Automated gameplay tests verified lethal swallowing/visibility lock, gulp timing, sugar-pile spawning, delayed checkpoint respawn, cupcake survival, and ordinary damage from nonlethal bites.

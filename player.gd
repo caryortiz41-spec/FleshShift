@@ -477,6 +477,22 @@ func _physics_process(delta: float) -> void:
 		_respawn_after_defeat()
 	queue_redraw()
 
+func begin_cupcake_death() -> void:
+	# Suppress normal respawning until the cupcake finishes its one-off gag.
+	transport_locked=true
+	visible=false
+	velocity=Vector2.ZERO
+	_hurt_time=0.0
+
+func finish_cupcake_death() -> void:
+	_respawn_after_defeat()
+	transport_locked=false
+	visible=true
+	var camera:=get_node_or_null("Camera2D") as Camera2D
+	if camera:
+		camera.position=Vector2(0,-94)
+	queue_redraw()
+
 func take_damage(amount: float) -> void:
 	if transport_locked or _hurt_time > 0.0:
 		return
