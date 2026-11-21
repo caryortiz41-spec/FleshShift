@@ -324,3 +324,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - A secret **Memory Fragment** permanently records its discovery and restores health and the currently selected morph's super meter. The fragment cannot be farmed by re-entering the chamber, and prior saves remain compatible through the optional `library_secret_found` key.
 - Collecting the fragment also reveals **13** on a luminous page and the cryptic text **“THE FLOOR THEY ERASED / STILL REMEMBERS YOU.”** This is foreshadowing for the planned secret thirteenth floor, not a playable Level 13 transition yet.
 - Gameplay tests verified the concealed entrance, solid room floor, transport and re-entry, one-time fragment reward, checkpoint isolation and compatibility with the bridge and gravity books. World VI loads without reported script errors; normal six-world regression startup will be verified in the final run.
+
+## v4.8 — Lost Pages journal remembers the Thirteenth Floor clue
+- Press **P** from any of the six playable worlds to open a lightweight pause-and-read **The Lost Pages** notebook. Press **P** or **ESC** to close and resume.
+- Before the Library's hidden Memory Fragment is discovered, the notebook reads **No lost pages recovered** and never spoils the number.
+- After collecting the fragment in **The Missing Chapter**, the first recovered page displays **13**, **“The floor they erased still remembers you.”**, and an added marginal hint about an untrustworthy elevator.
+- The journal is registered once globally, reloads the existing local save when opened and works after crossing between worlds; no new progress keys, paid tools or active secret-floor portal have been added.
+- Automated tests verified no spoilers before discovery, pause/unpause and reentrancy, persistent clue visibility, a world change and save readback. All six scenes start cleanly.
