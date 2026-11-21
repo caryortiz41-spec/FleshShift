@@ -767,3 +767,7 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Parasite now uses a 30-pose original atlas: ten actions in each of Awakening, Mutation, and Ascension.
 - The evolution stage selects a distinct sprite row without changing movement, damage, reach, or existing stage mechanics.
 - Parasite audit validates all thirty frames and action-state selectors.
+
+### Wind-Up Warrior authored sprite milestone (2026-11-21)
+- Added ten original Wind-Up Warrior sprite poses with clockwork movement, spring jump, punch, and injury states.
+- Sprite regression verifies pose coverage and unchanged gameplay parameters.

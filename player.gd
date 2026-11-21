@@ -1,6 +1,9 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const WINDUP_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/windup_mechanist_atlas.png")
+const WINDUP_FRAME_SIZE:=Vector2(112,112)
+const WINDUP_FRAME_COUNT:=10
 const PARASITE_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/parasite_evolution_atlas.png")
 const PARASITE_FRAME_SIZE:=Vector2(112,112)
 const PARASITE_FRAME_COUNT:=10
@@ -717,7 +720,7 @@ func _draw() -> void:
 		6:
 			_draw_leviathan_art(tint)
 		5:
-			_draw_windup_art(tint)
+			_draw_windup_sprite()
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -1279,6 +1282,21 @@ func _draw_parasite_art(_tint:Color)->void:
 	if stage==3:
 		draw_arc(Vector2(0,-12),radius+13,0,TAU,42,
 			Color(.7,1,.39,.36+.17*sin(t*4)),3,true)
+
+# Clockwork idle, stride, spring jump, gauntlet punch, and impact poses.
+func _windup_sprite_frame()->int:
+	if _hurt_time>0:return 9
+	if _attack_time>0:return 7 if _attack_time>.11 else 8
+	if not is_on_floor() and absf(velocity.y)>90:return 6
+	if absf(velocity.x)>35:return 2+int(floor(_visual_clock*9.0))%4
+	return int(floor(_visual_clock*2.0))%2
+
+func _draw_windup_sprite()->void:
+	var frame:int=_windup_sprite_frame()
+	var region:=Rect2(Vector2(float(frame)*WINDUP_FRAME_SIZE.x,0),WINDUP_FRAME_SIZE)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_texture_rect_region(WINDUP_PIXEL_ATLAS,Rect2(-43,-64,86,96),region,Color.WHITE,false,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_windup_art(_tint:Color)->void:
 	var t:float=_visual_clock
