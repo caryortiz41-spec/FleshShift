@@ -5,6 +5,8 @@ const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
+const PROGRESS = preload("res://progress.gd")
+const CHECKPOINT_POSITIONS = [Vector2(100, 490), Vector2(1000, 490), Vector2(2110, 325)]
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
 	Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
@@ -22,8 +24,14 @@ var health_bar: ProgressBar
 var super_bar: ProgressBar
 var status_label: Label
 var ability_label: Label
+var progress: Dictionary = {}
+var _last_checkpoint: int = 0
+var _had_boss: bool = false
+var _save_notice: float = 0.0
 
 func _ready() -> void:
+	progress = PROGRESS.load_progress()
+	_last_checkpoint = int(progress["checkpoint"])
 	var scenery := Node2D.new()
 	scenery.name = "LivingWorld"
 	scenery.set_script(LIVING_WORLD_SCRIPT)
@@ -33,16 +41,27 @@ func _ready() -> void:
 	for platform in PLATFORMS:
 		_make_platform(platform)
 	_spawn_player()
+	player.position = CHECKPOINT_POSITIONS[_last_checkpoint]
+	player.call("set_checkpoint", CHECKPOINT_POSITIONS[_last_checkpoint])
+	if bool(progress["parasite"]):
+		player.call("restore_parasite")
+	if bool(progress["boss_defeated"]):
+		player.call("apply_boss_reward")
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
 		_spawn_enemy(Vector2(x, 490))
-	_spawn_boss(Vector2(2725, 467))
-	_spawn_parasite_pickup(Vector2(1170, 275))
+	if not bool(progress["boss_defeated"]):
+		_spawn_boss(Vector2(2725, 467))
+		_had_boss = true
+	if not bool(progress["parasite"]):
+		_spawn_parasite_pickup(Vector2(1170, 275))
 	_make_hud()
 
-func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("restart") or player.position.y > 810:
+func _process(delta: float) -> void:
+	_save_notice = maxf(0.0, _save_notice - delta)
+	if Input.is_action_just_pressed("restart"):
 		get_tree().reload_current_scene()
 		return
+	_update_progress()
 	var form: String = str(player.get("form_name"))
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
@@ -53,22 +72,50 @@ func _process(_delta: float) -> void:
 		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
 		"Parasite": ability_label.text = "HEARTQUAKE  /  Double jump and bio-shockwave"
 		_: ability_label.text = "HUMAN  /  Morph to unleash ancient powers"
+	health_bar.max_value = float(player.get("max_health"))
 	health_bar.value = hp
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()
-	if hp <= 0.0:
-		status_label.text = "FALLEN  /  Press R to restart"
+	if bool(progress["boss_defeated"]):
+		status_label.text = "HEART REGENT DEFEATED  /  +25 PERMANENT MAX HEALTH"
 	elif remaining == 0:
-		status_label.text = "ARENA CLEARED  /  THE HEART REGENT DEFEATED"
+		status_label.text = "ARENA CLEARED"
 	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
 	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
 		status_label.text = "BOSS: THE HEART REGENT  /  Watch for the red slam warning"
 	else:
-		var progress: String = "SUPER READY" if energy >= 100.0 else "Super recharging..."
+		var progress_text: String = "SUPER READY" if energy >= 100.0 else "Super recharging..."
 		if form == "Human":
-			progress = "No super in human form"
-		status_label.text = "%d hostile spirits left   •   %s" % [remaining, progress]
+			progress_text = "No super in human form"
+		status_label.text = "%d foes remain  /  %s  /  CHECKPOINT %d" % [remaining, progress_text, _last_checkpoint + 1]
+
+	if _save_notice > 0.0:
+		status_label.text += "   /   PROGRESS SAVED"
+
+func _update_progress() -> void:
+	if bool(player.get("parasite_unlocked")) and not bool(progress["parasite"]):
+		progress["parasite"] = true
+		_save_game()
+	for i in range(_last_checkpoint + 1, CHECKPOINT_POSITIONS.size()):
+		# Advance through the stage, but do not award skips from loaded positions.
+		if player.global_position.x >= CHECKPOINT_POSITIONS[i].x:
+			_last_checkpoint = i
+			progress["checkpoint"] = i
+			player.call("set_checkpoint", CHECKPOINT_POSITIONS[i])
+			_save_game()
+	if _had_boss and get_tree().get_nodes_in_group("boss").is_empty():
+		_had_boss = false
+		progress["boss_defeated"] = true
+		player.call("apply_boss_reward")
+		_save_game()
+
+func _save_game() -> void:
+	var error: Error = PROGRESS.save_progress(progress)
+	if error != OK:
+		push_warning("Metamorph save failed: " + error_string(error))
+	else:
+		_save_notice = 2.0
 
 func _make_platform(rect: Rect2) -> void:
 	var body := StaticBody2D.new()

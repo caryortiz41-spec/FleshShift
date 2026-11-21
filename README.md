@@ -17,3 +17,12 @@ Each creature's meter independently starts full and recharges only while active.
 
 ## v0.2 Parasite mutation
 Reach the glowing green Parasite Mutation above the platform around x=1170 to unlock the fifth form. It auto-equips on collection. Parasite double-jumps, attacks using tendrils, and performs a 245-unit radial Heartquake with L when its super meter is full. Press K to cycle back to Parasite after collecting it. Unlock currently resets when the scene restarts; persistent progression is planned for a later milestone.
+
+## v0.3 persistent progress (development)
+- Progress is saved locally with Godot ConfigFile under user://metamorph_progress.cfg; no cloud or paid services.
+- Parasite stays unlocked after restarting. Its mutation pickup only appears before it is earned.
+- Amber CHECKPOINT arches at approximately x=1000 and x=2110 activate automatically on passing them; the furthest checkpoint persists.
+- On defeat or a fall, health and position reset to the latest checkpoint without losing unlocked morphs.
+- Press R to reload the stage at your saved checkpoint. Enemy kills do not yet persist.
+- The first defeat of the Heart Regent grants +25 permanent maximum health (125 total), persisted between sessions. Boss does not respawn once defeated.
+- v0.3 only tracks these three progress fields; multiple save slots, settings menu, stage selection, and full campaign persistence are future work.

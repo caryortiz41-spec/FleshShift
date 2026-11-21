@@ -11,6 +11,7 @@ const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a
 var form_name: String = "Human"
 var charge: float = 0.0
 var health: float = 100.0
+var max_health: float = 100.0
 var _form: int = 0
 var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
@@ -25,6 +26,16 @@ var parasite_unlocked: bool = false
 func _ready() -> void:
 	add_to_group("player")
 	_spawn = global_position
+
+func restore_parasite() -> void:
+	parasite_unlocked = true
+
+func set_checkpoint(pos: Vector2) -> void:
+	_spawn = pos
+
+func apply_boss_reward() -> void:
+	max_health = 125.0
+	health = minf(max_health, health + 25.0)
 
 func unlock_parasite() -> void:
 	if parasite_unlocked:
@@ -84,10 +95,10 @@ func _physics_process(delta: float) -> void:
 				# Heartquake: an expanding omni-directional bio-shockwave.
 				_strike(115.0, 245.0, true)
 	move_and_slide()
-	if health <= 0.0 or global_position.y > _spawn.y + 1000.0:
+	if health <= 0.0 or global_position.y > 850.0:
 		global_position = _spawn
 		velocity = Vector2.ZERO
-		health = 100.0
+		health = max_health
 		_hurt_time = 1.0
 	queue_redraw()
 

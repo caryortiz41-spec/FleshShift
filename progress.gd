@@ -1,0 +1,24 @@
+extends RefCounted
+## Versioned, local-only prototype progress. No network or paid services.
+const SAVE_PATH := "user://metamorph_progress.cfg"
+const SAVE_VERSION := 1
+
+static func load_progress() -> Dictionary:
+	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false}
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return data
+	if int(config.get_value("save", "version", -1)) != SAVE_VERSION:
+		return data
+	data["parasite"] = bool(config.get_value("save", "parasite", false))
+	data["checkpoint"] = clampi(int(config.get_value("save", "checkpoint", 0)), 0, 2)
+	data["boss_defeated"] = bool(config.get_value("save", "boss_defeated", false))
+	return data
+
+static func save_progress(data: Dictionary) -> Error:
+	var config := ConfigFile.new()
+	config.set_value("save", "version", SAVE_VERSION)
+	config.set_value("save", "parasite", bool(data.get("parasite", false)))
+	config.set_value("save", "checkpoint", clampi(int(data.get("checkpoint", 0)), 0, 2))
+	config.set_value("save", "boss_defeated", bool(data.get("boss_defeated", false)))
+	return config.save(SAVE_PATH)

@@ -65,6 +65,15 @@ func _draw() -> void:
             var y1: float = minf(rect.end.y, y0 + 55.0)
             draw_line(Vector2(xx_f, y0), Vector2(xx_f + 17, y1), Color("a74e65"), 3, true)
             draw_circle(Vector2(xx_f + 17, y1), 3.0, Color("dd7888"))
+    # Checkpoints are shown as distinct amber arches, separate from scenery.
+    for x in [1000.0, 2110.0]:
+        var ground_y := 530.0 if x < 2000.0 else 365.0
+        var top := Vector2(x, ground_y - 70.0)
+        var glow := 0.55 + sin(_t * 3.0 + x) * 0.3
+        draw_line(Vector2(x-20.0, ground_y), top, Color("ffbb68"), 5.0, true)
+        draw_line(Vector2(x+20.0, ground_y), top, Color("ffbb68"), 5.0, true)
+        draw_circle(top, 14.0, Color(1.0, 0.65, 0.24, glow))
+        draw_string(_font, Vector2(x-49, ground_y-86), "CHECKPOINT", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffe0a9"))
     # Luminescent hearts function as visual landmarks.
     for x in [190.0, 990.0, 2510.0]:
         var p := Vector2(x, 453)
