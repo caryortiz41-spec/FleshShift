@@ -40,6 +40,8 @@ var super_bar: ProgressBar
 var _checkpoint := 0
 var _checkpoint_lanterns: Array[Node2D] = []
 var _boss_started := false
+var _entrance_impact_done := false
+var _root_impact := 0.0
 var _boss_dead := false
 var _stage_complete := false
 var _victory_notice := 0.0
@@ -110,6 +112,7 @@ func _ready() -> void:
     queen.position = Vector2(3080,481)
     add_child(queen)
     queen.defeated.connect(_on_queen_defeated)
+    queen.entrance_finished.connect(_on_queen_entrance_finished)
     camera = Camera2D.new()
     camera.position = Vector2(0,-94)
     camera.position_smoothing_enabled = true
@@ -195,8 +198,13 @@ func _on_foe_defeated(xp: int) -> void:
         progress["parasite_xp"]=player.parasite_xp
         PROGRESS.save_progress(progress)
 
+func _on_queen_entrance_finished() -> void:
+    if not _boss_dead:
+        boss_ui.start_intro()
+
 func _start_boss_combat() -> void:
-    queen.active=true
+    if is_instance_valid(queen) and queen.entrance_complete:
+        queen.active=true
 
 func _on_queen_defeated(_xp: int) -> void:
     _boss_dead=true
@@ -238,6 +246,11 @@ func _process(delta: float) -> void:
     _victory_notice=maxf(0.0,_victory_notice-delta)
     _unlock_notice=maxf(0.0,_unlock_notice-delta)
     _cloud_clock+=delta
+    if _boss_started and not _boss_dead and is_instance_valid(queen) and queen.entrance_playing:
+        if not _entrance_impact_done and queen.entrance_elapsed>=2.8:
+            _entrance_impact_done=true
+            _root_impact=1.2
+    _root_impact=maxf(0.0,_root_impact-delta)
     _cloud_damage_clock=maxf(0.0,_cloud_damage_clock-delta)
     if player.spore_unlocked and not _unlock_saved:
         _unlock_saved=true
@@ -260,7 +273,8 @@ func _process(delta: float) -> void:
                 break
     if not _boss_started and player.global_position.x>=2810.0:
         _boss_started=true
-        boss_ui.start_intro()
+        _entrance_impact_done=false
+        queen.begin_entrance()
     if _boss_started and is_instance_valid(queen):
         boss_ui.set_boss_health(queen.health,queen.MAX_HEALTH)
     if Input.is_action_just_pressed("pause"):
@@ -285,6 +299,8 @@ func _process(delta: float) -> void:
     status_label.text="THE SPORE EMPIRE / T: OCEAN / E: EXIT AFTER QUEEN"
     if _unlock_notice>0:
         status_label.text="SPORE TITAN UNLOCKED! PRESS K TO MORPH / L MYCELIUM UPRISING"
+    elif _boss_started and not _boss_dead and queen.entrance_playing:
+        status_label.text="THE MYCELIUM AWAKENS... SOMETHING ENORMOUS IS GROWING!"
     elif _boss_started and not _boss_dead:
         status_label.text="THE SPORE QUEEN / J ATTACK / L SUPER / DODGE PULSE"
     elif _victory_notice>0:
@@ -329,6 +345,30 @@ func _unhandled_key_input(event: InputEvent) -> void:
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
+    # Roots convulse before the Queen erupts through the cavern floor.
+    if _boss_started and not _boss_dead and is_instance_valid(queen):
+        if queen.entrance_playing:
+            var t: float = queen.entrance_elapsed/queen.ENTRANCE_DURATION
+            var rumble: float = .6+.35*sin(_cloud_clock*18)
+            var expansion: float=clampf((t-.08)/.66,0,1)
+            for i in range(18):
+                var x: float=2920.0+float(i)*21.0
+                var root_height: float=expansion*(65.0+float(i%5)*33.0)
+                var sway: float=sin(_cloud_clock*7+i)*11.0
+                draw_line(Vector2(x,535),Vector2(x+sway,535-root_height),
+                    Color(.53,.82,.4,rumble*.45),4.0+float(i%3),true)
+            for i in range(55):
+                var x: float=2870+fposmod(float(i)*73.0,470)
+                var y: float=515-fposmod(float(i)*41.0+t*420,280)
+                draw_circle(Vector2(x,y),2.5+float(i%4),
+                    Color(.71,1,.48,(1-t*.45)*.5))
+            draw_arc(Vector2(3080,520),70.0+expansion*220,PI,TAU,60,
+                Color(.78,1,.54,(1-t)*.7),5,true)
+        if _root_impact>0:
+            var brightness: float=_root_impact/1.2
+            for ring in range(3):
+                draw_arc(Vector2(3080,530),100+float(ring)*80+(1-brightness)*200,
+                    PI,TAU,56,Color(.71,1,.45,.67*brightness),5,true)
     # Mushroom spores telegraph damaging environmental zones.
     for i in range(SPORE_CLOUDS.size()):
         var r: Rect2 = SPORE_CLOUDS[i]

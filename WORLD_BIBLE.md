@@ -91,3 +91,6 @@ First playable horizontal traversal prototype under an inverted royal city, with
 
 ## v3.1 — Inverted Monarch entrance
 The upside-down throne seems part of the castle ceiling until the player's arrival. The ceiling breaks, crown and armor rotate right-side-up during a long fall, and the giant Monarch slams into the courtyard. Expanding violet gravity rings punctuate the landing, then the chrome boss title flies in and docks. Combat begins after the title—not during the spectacle. This establishes the standard for bespoke World V boss presentation.
+
+## v3.2 — Spore Queen cinematic entrance
+The Queen is buried beneath her Empire until the player approaches. Roots erupt across the arena, spores fill the air, and a colossal mushroom crown blossoms from the ground. A luminous shockwave seals her emergence. Her chrome name appears only after she finishes growing; the fight begins once that title docks, not before. World IV now has an environmental boss arrival comparable to World III and World V.

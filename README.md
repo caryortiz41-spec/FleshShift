@@ -263,3 +263,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Only after the Monarch lands does the existing chrome **THE INVERTED MONARCH** title animate and dock. The boss remains invulnerable and unable to attack throughout the cinematic and title, then begins its original two-phase fight.
 - Arrival triggers again on fresh visits; saved boss victories, checkpoints, form unlocks, Lime Bomb behavior and existing attacks remain unchanged.
 - Tests confirmed pre-encounter hidden state, start trigger, suspended combat during descent and title, correct landing position/orientation, impact effect, boss activation and saved defeat. Saved progress was backed up and restored.
+
+## v3.2 — Spore Queen emerges from the fungal floor
+- The Spore Queen in World IV now begins hidden underground. Approaching the arena triggers a 3.5-second, original cinematic: giant glowing roots grow through the floor, luminescent spores rise in clouds, and the Queen's mushroom crown expands as she emerges.
+- A final root shockwave signals the completed arrival. Only then does the existing chrome title **THE SPORE QUEEN** animate and dock; combat begins after the title, avoiding unavoidable damage during the spectacle.
+- No attacks can harm the Queen before the entrance and boss title complete. Her original two combat patterns, faster second phase, checkpoints, Lime Bomb rules, save data, and World V transition are preserved.
+- Headless Godot tests verified hidden state, triggering, arrival trajectory, visual-impact trigger, boss-title timing, pre-combat invulnerability, combat activation, phase two, and victory persistence. Saved progress was restored after testing.

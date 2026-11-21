@@ -1,6 +1,12 @@
 extends Node2D
 ## Oversized rooted fungal boss with two telegraphed shock patterns.
 signal defeated(xp: int)
+signal entrance_finished
+const ENTRANCE_DURATION := 3.5
+var entrance_playing := false
+var entrance_complete := false
+var entrance_elapsed := 0.0
+var _root_position := Vector2.ZERO
 const MAX_HEALTH := 560.0
 var health: float = MAX_HEALTH
 var phase: int = 1
@@ -16,10 +22,45 @@ func _ready() -> void:
     add_to_group("enemy")
     add_to_group("spore_boss")
     target = get_tree().get_first_node_in_group("player") as CharacterBody2D
+    _root_position = position
+    visible = false
+
+func begin_entrance() -> void:
+    if entrance_playing or entrance_complete:
+        return
+    entrance_playing = true
+    entrance_elapsed = 0.0
+    visible = true
+    position = _root_position + Vector2(0,235)
+    scale = Vector2(.18,.12)
+    rotation = -.15
+    queue_redraw()
+
+func _advance_entrance(delta: float) -> void:
+    entrance_elapsed = minf(ENTRANCE_DURATION, entrance_elapsed + delta)
+    var t: float = entrance_elapsed / ENTRANCE_DURATION
+    # First the buried stalk grows, then the giant cap unfolds into a crown.
+    var grow: float = clampf((t-.13)/.72,0,1)
+    grow = grow*grow*(3.0-2.0*grow)
+    var ease: float=1.0-pow(1.0-grow,3.0)
+    position = _root_position + Vector2(0,235*(1.0-ease))
+    scale = Vector2(lerpf(.18,1.0,grow),lerpf(.12,1.0,grow))
+    rotation = -.15*(1.0-grow)+sin(t*16.0)*(1.0-grow)*.07
+    if t>=1.0:
+        entrance_playing=false
+        entrance_complete=true
+        scale=Vector2.ONE
+        rotation=0.0
+        position=_root_position
+        entrance_finished.emit()
 
 func _process(delta: float) -> void:
     clock += delta
     flash=maxf(0.0,flash-delta)
+    if entrance_playing:
+        _advance_entrance(delta)
+        queue_redraw()
+        return
     if not active:
         queue_redraw()
         return
