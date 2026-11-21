@@ -112,14 +112,31 @@ func _draw() -> void:
     var matrix := Transform2D(Vector2(scale_value, 0.0), Vector2(-0.24 * scale_value, scale_value), location)
     draw_set_transform_matrix(matrix)
     var baseline := 18.0 if state == "fight" else 23.0
-    var text_color := Color("ff779b")
-    draw_string(ThemeDB.fallback_font, Vector2(3.0, baseline + 3.0), "HEART REGENT", HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, Color("3b071f"))
-    draw_string(ThemeDB.fallback_font, Vector2.ZERO + Vector2(0.0, baseline), "HEART REGENT", HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, text_color)
+    var font := ThemeDB.fallback_font
+    var title := "HEART REGENT"
+    var origin := Vector2(0.0, baseline)
+    # Layered beveled chrome border inspired by the player's silver heart.
+    # A deep steel cast shadow gives depth; thick silver beneath narrow bright
+    # edges keeps the pink/red letter interiors readable at docked size.
+    draw_string_outline(font, origin + Vector2(2.5, 3.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 9, Color("222938"))
+    draw_string_outline(font, origin + Vector2(0.3, 0.8), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 7, Color("617285"))
+    draw_string_outline(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 4, Color("c4d0dc"))
+    draw_string_outline(font, origin + Vector2(-0.7, -1.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, 2, Color("f6fbff"))
+    draw_string(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font, Color("ff779b"))
+    # Restrained chrome glints track the name as it flies in and docks.
+    var glint_alpha := 0.48 + 0.24 * sin(elapsed * 3.8)
+    draw_line(Vector2(5.0, -8.0), Vector2(21.0, -8.0), Color(1.0, 1.0, 1.0, glint_alpha), 1.4, true)
+    draw_line(Vector2(235.0, 25.0), Vector2(250.0, 25.0), Color(0.91, 0.98, 1.0, glint_alpha * 0.8), 1.2, true)
     draw_set_transform_matrix(Transform2D.IDENTITY)
     if state == "fight":
         var bar := Rect2(Vector2(DOCK_X - 8.0, DOCK_Y - 29.0), Vector2(284.0, 15.0))
-        draw_rect(bar.grow(3.0), Color("200b20"))
+        # Matching raised silver bezel around the boss-health meter.
+        draw_rect(bar.grow(5.0), Color("202633"))
+        draw_rect(bar.grow(3.0), Color("718397"))
+        draw_rect(bar.grow(1.0), Color("d4dfe9"))
         draw_rect(bar, Color("452138"))
         draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(hp / max_hp, 0.0, 1.0), bar.size.y)), Color("ff678a"))
-        draw_rect(bar, Color("f7bfd0", 0.0), false, 2.0)
-        draw_line(bar.position, bar.position + Vector2(bar.size.x, 0.0), Color("ffe5e9"), 2.0)
+        draw_line(bar.position + Vector2(1.0, -2.0), bar.position + Vector2(bar.size.x - 1.0, -2.0), Color("f7fbff"), 2.0, true)
+        draw_line(bar.position + Vector2(-2.0, 1.0), bar.position + Vector2(-2.0, bar.size.y - 1.0), Color("e4edf5"), 1.6, true)
+        draw_line(bar.end + Vector2(-1.0, 3.0), bar.end + Vector2(-bar.size.x, 3.0), Color("465567"), 2.0, true)
+        draw_line(bar.position + Vector2(18.0, -4.0), bar.position + Vector2(34.0, -4.0), Color("ffffff"), 2.0, true)

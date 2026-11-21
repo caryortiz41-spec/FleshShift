@@ -67,3 +67,8 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Misleading static HEART REGENT text has been removed from the background.
 - If the boss was previously defeated, go to the far-right arena and press keyboard B to replay it; saved victory and +25 maximum HP remain intact. The same animation plays during replay.
 - No purchased art or font assets; lettering is skewed using the native CanvasItem transform.
+
+### v0.8 chrome boss title polish
+- HEART REGENT keeps the slanted magenta lettering but gains a layered steel-shadow, silver bevel and bright chrome edge matching the heart health HUD.
+- The upper-right boss health meter uses a matching raised silver bezel and small white glints.
+- Boss intro movement, docking, defeat fragmentation and stored progress are unchanged.
