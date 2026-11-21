@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan", "Spore Titan", "Gravity Beast", "Ink Demon", "Chrono Phantom", "Mirror Wraith"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0, 255.0, 300.0, 325.0, 340.0, 350.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0, 465.0, 610.0, 520.0, 555.0, 570.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0, 47.0, 50.0, 54.0, 58.0, 60.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0, 142.0, 160.0, 168.0, 180.0, 190.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3"), Color("b9ef78"), Color("c9b2ff"), Color("a1a4e9"), Color("eed39a"), Color("b9eaff")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
@@ -25,7 +25,7 @@ var morph_break_flash: float = 0.0
 var _dodge_remaining: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _dodge_direction: float = 1.0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -40,6 +40,7 @@ var spore_unlocked: bool = false
 var gravity_unlocked: bool = false
 var ink_unlocked: bool = false
 var chrono_unlocked: bool = false
+var mirror_unlocked: bool = false
 var temporal_slow_remaining: float = 0.0
 var temporal_slow_total: float = 0.0
 var temporal_release_flash: float = 0.0
@@ -56,6 +57,16 @@ var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_mirror() -> void:
+	mirror_unlocked=true
+
+func unlock_mirror() -> void:
+	if mirror_unlocked:
+		return
+	mirror_unlocked=true
+	if morph_lock_remaining<=0:
+		select_hero(11)
 
 func restore_chrono() -> void:
 	chrono_unlocked=true
@@ -221,6 +232,8 @@ func select_hero(index: int) -> bool:
 		return false
 	if index==10 and not chrono_unlocked:
 		return false
+	if index==11 and not mirror_unlocked:
+		return false
 	if _form==index:
 		return true
 	_form=index
@@ -328,6 +341,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if candidate == 10 and not chrono_unlocked:
 				continue
+			if candidate == 11 and not mirror_unlocked:
+				continue
 			_form = candidate
 			break
 		form_name = FORMS[_form]
@@ -394,6 +409,10 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			11:
+				# Shatterstorm sends crystalline shards through an entire arena.
+				_strike(240.0,425.0,true)
+				velocity.y=-170.0
 			10:
 				# Time Fracture: a massive pulse and fast temporal dash.
 				_strike(225.0,400.0,true)
@@ -562,6 +581,20 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		11:
+			# Mirror Wraith: a translucent many-faceted silhouette.
+			var reflection_y:float=sin(_visual_clock*3.5)*6
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-29,-38+reflection_y),Vector2(-3,-70+reflection_y),
+				Vector2(25,-40+reflection_y),Vector2(31,10+reflection_y),
+				Vector2(0,41+reflection_y),Vector2(-31,11+reflection_y)
+			]),Color("2a5576"))
+			for shard in range(5):
+				var xx:float=-24+float(shard)*12
+				draw_line(Vector2(xx,-35+reflection_y),
+					Vector2(-xx*.6,27+reflection_y),Color(.63,.92,1,.8),2,true)
+			for eye in [-11.0,11.0]:
+				draw_circle(Vector2(eye,-24+reflection_y),5,Color("e2faff"))
 		10:
 			# Chrono Phantom: spectral cloak with a rotating amber dial.
 			var bob:float=sin(_visual_clock*3.0)*5.0
@@ -747,6 +780,11 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			11: # Mirror Wraith scatters reflective blade cuts.
+				for i in range(5):
+					var x:float=_facing*(31+float(i)*19)
+					draw_line(Vector2(x,-31),Vector2(x+_facing*17,22),
+						Color(.65,.95,1,.83),3,true)
 			9: # Ink-written slash tears across the enemy.
 				for i in range(4):
 					draw_line(Vector2(_facing*(30+i*21),-30),
@@ -785,6 +823,15 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			11:
+				# Shatterstorm: twelve expanding crystalline slivers.
+				for i in range(12):
+					var angle:float=TAU*float(i)/12+_visual_clock*.5
+					var start:=Vector2.from_angle(angle)*(55+330*(1-power))
+					draw_colored_polygon(PackedVector2Array([
+						start,start+Vector2.from_angle(angle+.18)*26,
+						start+Vector2.from_angle(angle-.15)*35
+					]),Color(.60,.94,1,.84*power))
 			9:
 				for i in range(9):
 					var a:float=TAU*float(i)/9

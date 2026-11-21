@@ -1,0 +1,136 @@
+extends Node2D
+signal defeated(xp:int)
+signal entrance_finished
+const MAX_HEALTH:=740.0
+const ENTRANCE_DURATION:=3.5
+var health:float=MAX_HEALTH
+var active:=false
+var entrance_playing:=false
+var entrance_complete:=false
+var entrance_elapsed:=0.0
+var phase:=1
+var clock:=0.0
+var cooldown:=0.0
+var warning:=0.0
+var pattern:=0
+var flash:=0.0
+var _home:=Vector2.ZERO
+var target:CharacterBody2D
+var frozen_target:=Vector2.ZERO
+var fake_positions: Array[Vector2]=[]
+func _ready()->void:
+    _home=position
+    visible=false
+    target=get_tree().get_first_node_in_group("player") as CharacterBody2D
+    add_to_group("enemy")
+    add_to_group("mirror_boss")
+func begin_entrance()->void:
+    if entrance_playing or entrance_complete:
+        return
+    entrance_playing=true
+    entrance_elapsed=0
+    position=_home+Vector2(0,-240)
+    scale=Vector2(.12,1.8)
+    visible=true
+func _process(delta:float)->void:
+    clock+=delta
+    flash=maxf(0,flash-delta)
+    if entrance_playing:
+        entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
+        var t:float=entrance_elapsed/ENTRANCE_DURATION
+        var grown:float=clampf((t-.1)/.78,0,1)
+        grown=grown*grown*(3-2*grown)
+        scale=Vector2(lerpf(.12,1,grown),lerpf(1.8,1,grown))
+        position=_home+Vector2(0,-240*(1-grown))
+        if t>=1:
+            entrance_playing=false
+            entrance_complete=true
+            position=_home
+            scale=Vector2.ONE
+            entrance_finished.emit()
+        queue_redraw()
+        return
+    if not active:
+        queue_redraw()
+        return
+    phase=2 if health<MAX_HEALTH*.5 else 1
+    if warning>0:
+        warning=maxf(0,warning-delta)
+        if warning<=0:
+            _attack()
+    else:
+        cooldown+=delta
+        if cooldown>(2.4 if phase==1 else 1.55):
+            cooldown=0
+            warning=.95 if phase==1 else .7
+            pattern=(pattern+1)%3
+            if is_instance_valid(target):
+                frozen_target=target.global_position
+    queue_redraw()
+func _attack()->void:
+    if not is_instance_valid(target):
+        return
+    var difference:Vector2=target.global_position-global_position
+    if pattern==0 and absf(difference.x)<300 and absf(difference.y)<160:
+        target.take_damage(28 if phase==1 else 36)
+    elif pattern==1 and difference.length()<245:
+        target.take_damage(24 if phase==1 else 31)
+    elif pattern==2 and target.global_position.distance_to(frozen_target)<70:
+        target.take_damage(32 if phase==1 else 39)
+func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
+    if not active:
+        return false
+    var rel:Vector2=attacker-global_position
+    var bounds:=Rect2(-117,-258,234,285)
+    var near:=Vector2(clampf(rel.x,bounds.position.x,bounds.end.x),
+        clampf(rel.y,bounds.position.y,bounds.end.y))
+    var diff:=near-rel
+    return diff.length()<=reach and (omni or diff.x*facing>=-12)
+func take_damage(amount:float)->void:
+    if not active:
+        return
+    health=maxf(0,health-amount)
+    flash=.16
+    if health<=0:
+        active=false
+        remove_from_group("enemy")
+        remove_from_group("mirror_boss")
+        defeated.emit(315)
+        queue_free()
+func _draw()->void:
+    var tint:Color=Color("ffffff") if flash>0 else Color("a7def2")
+    var wobble:float=sin(clock*3)*6
+    # Dozens of glass panels fold into a many-faceted version of the player.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-98,-17),Vector2(-126,-206+wobble),Vector2(0,-287+wobble),
+        Vector2(126,-206+wobble),Vector2(98,-17)
+    ]),Color("203b56"))
+    for i in range(7):
+        var x:float=-98+float(i)*32
+        draw_line(Vector2(x,-31),Vector2(x*1.13,-208+wobble),
+            Color(.45,.84,1,.44),4,true)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-72,-221+wobble),Vector2(0,-273+wobble),
+        Vector2(72,-221+wobble),Vector2(0,-167+wobble)
+    ]),tint)
+    draw_circle(Vector2(-30,-150+wobble),12,Color("11263e"))
+    draw_circle(Vector2(30,-150+wobble),12,Color("11263e"))
+    for i in range(5):
+        draw_line(Vector2(-75+i*38,-18),Vector2(-83+i*39,42+sin(clock*4+i)*7),
+            Color(.57,.84,1,.6),4,true)
+    if warning>0:
+        if pattern==0:
+            draw_rect(Rect2(-300,-155,600,315),Color(.4,.8,1,.13))
+        elif pattern==1:
+            draw_arc(Vector2.ZERO,245,0,TAU,60,Color(.7,.94,1,.63),5,true)
+        else:
+            var marker:Vector2=frozen_target-global_position
+            draw_arc(marker,70,0,TAU,50,Color(.87,.97,1,.86),5,true)
+            for a in range(4):
+                draw_line(marker+Vector2.from_angle(a*TAU/4)*38,
+                    marker+Vector2.from_angle(a*TAU/4)*65,
+                    Color(.84,.95,1,.8),4,true)
+            draw_string(ThemeDB.fallback_font,marker+Vector2(-63,-92),
+                "ECHO STRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("d8f8ff"))
+    draw_rect(Rect2(-143,-318,286,12),Color("203449"))
+    draw_rect(Rect2(-139,-314,279*health/MAX_HEALTH,6),tint)

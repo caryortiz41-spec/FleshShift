@@ -351,3 +351,12 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - An expanding golden ring marks the actual impact even when the player evades it. Affected characters display a local spinning clock halo and a remaining-time counter; the World VII HUD also explains the temporary slow.
 - Once movement and attack speed return to normal, a short greenish recovery pulse clears the effect unmistakably. Chrono Phantom still resists part of its duration. No save schema changes.
 - Gameplay tests passed for wind-up, hit, countdown, recovery, safe-distance escape and Chrono Phantom resistance.
+
+## v6.0 — World VIII: The Mirror Dimension (first playable build)
+- The eighth world is a surreal palace of towering fractured mirrors, reflections that drift out of alignment, suspended blue-white glass shards, and cold crystalline flooring.
+- Nine Reflection Stalkers copy the player's position into a telegraphed strike. Inside the two glowing reflection fields, each attack can also land at a second mirrored position; both danger circles are shown before the attack. Staying mobile avoids the echo.
+- Collect the **Mirror Heart** to permanently unlock the new **Mirror Wraith** form. Press **G** to select it (1–9, 0 and F retain their existing slots). Its charged **Shatterstorm** super throws a ring of crystalline blades around the player.
+- Unique boss **The Other Self** emerges through a folding glass portal, receives a chrome title before the fight, and uses sweeping shards, a radius attack and **Echo Strike** which targets a fixed copy of where the player stood at the start of the warning. In the second phase it attacks more often.
+- World VII completion now leads to World VIII on ENTER; ESC still returns to the Library. World VIII's completed card teases World IX: The Sugar Apocalypse, returning to Clockwork for now.
+- New optional save keys `mirror`, `mirror_checkpoint`, and `other_self_defeated` are backward-compatible. The separate Thirteenth Floor clue and Lost Pages journal remain unchanged.
+- Headless integration tests verified new enemies and reflection zones, Mirror Heart unlock and G shortcut, mirrored attack mode, ordered boss intro/title, dodgeable Echo Strike, phase two and victory persistence. Existing save backed up and restored during tests.

@@ -101,6 +101,8 @@ func _ready() -> void:
         player.restore_ink()
     if bool(progress.get("chrono",false)):
         player.restore_chrono()
+    if bool(progress.get("mirror",false)):
+        player.restore_mirror()
         _unlock_saved = true
     else:
         var pickup := Node2D.new()
@@ -357,7 +359,7 @@ func _show_end() -> void:
     txt.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
-    txt.text="WORLD VII COMPLETE\nTHE CLOCKWORK WASTELAND\n\nTHE LAST CLOCKKEEPER HAS FALLEN\n\nWORLD VIII: MIRROR DIMENSION (COMING LATER)\n\nENTER / ESC: RETURN TO THE LIBRARY"
+    txt.text="WORLD VII COMPLETE\nTHE CLOCKWORK WASTELAND\n\nTHE LAST CLOCKKEEPER HAS FALLEN\n\nWORLD VIII: MIRROR DIMENSION AWAITS\n\nENTER: WORLD VIII / ESC: RETURN TO THE LIBRARY"
     shade.add_child(txt)
     get_tree().paused=true
 
@@ -367,7 +369,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
         get_viewport().set_input_as_handled()
         get_tree().paused=false
-        var next_scene := "res://library.tscn"
+        var next_scene := "res://library.tscn" if event.keycode==KEY_ESCAPE else "res://mirror.tscn"
         get_tree().call_deferred("change_scene_to_file",next_scene)
 
 func _draw() -> void:
