@@ -2,6 +2,7 @@ extends Node2D
 ## A vast necropolis walking on the backs of colossal, articulated skeletons.
 const WIDTH:=3900.0
 var clock:=0.0
+const GAP_RECTS := [Vector2(1060, 1140), Vector2(2400, 2480)]
 func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
@@ -45,6 +46,20 @@ func _draw()->void:
         draw_circle(Vector2(x,y),2+float(motes%3),Color(.67,.87,.74,.15))
     draw_rect(Rect2(0,535,WIDTH,240),Color("2b333b"))
     draw_line(Vector2(0,535),Vector2(WIDTH,535),Color("a5b5a4"),7,true)
+    # Exact collision gaps: render dangerous pits as open space rather
+    # than painting an apparently safe, uninterrupted ground strip.
+    for span in GAP_RECTS:
+        var left:float=span.x
+        var right:float=span.y
+        draw_rect(Rect2(left,531,right-left,310),Color("101321"))
+        draw_line(Vector2(left-3,531),Vector2(left-3,597),
+            Color("ffd3aa"),5,true)
+        draw_line(Vector2(right+3,531),Vector2(right+3,597),
+            Color("ffd3aa"),5,true)
+        for stripe in range(3):
+            var depth:float=550+stripe*30
+            draw_line(Vector2(left+7,depth),Vector2(right-7,depth+11),
+                Color(.63,.39,.45,.16),2,true)
     draw_string(ThemeDB.fallback_font,Vector2(89,240),"WORLD X / THE WALKING GRAVEYARD",
         HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color("e2e9dd"))
     draw_string(ThemeDB.fallback_font,Vector2(89,273),"THE DEAD HAVE NOT STOPPED WALKING.",

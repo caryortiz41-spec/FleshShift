@@ -2,6 +2,7 @@ extends Node2D
 ## Blackened celestial foundry, immense chains and ever-burning crucibles.
 const WIDTH:=3900.0
 var clock:=0.0
+const GAP_RECTS := [Vector2(1060, 1140), Vector2(2400, 2480)]
 func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
@@ -36,6 +37,20 @@ func _draw()->void:
     for i in range(100):
         var x:float=i*40.0
         draw_line(Vector2(x,540),Vector2(x+18,556),Color(.8,.36,.22,.4),3,true)
+    # Exact collision gaps: render dangerous pits as open space rather
+    # than painting an apparently safe, uninterrupted ground strip.
+    for span in GAP_RECTS:
+        var left:float=span.x
+        var right:float=span.y
+        draw_rect(Rect2(left,531,right-left,310),Color("101321"))
+        draw_line(Vector2(left-3,531),Vector2(left-3,597),
+            Color("ffd3aa"),5,true)
+        draw_line(Vector2(right+3,531),Vector2(right+3,597),
+            Color("ffd3aa"),5,true)
+        for stripe in range(3):
+            var depth:float=550+stripe*30
+            draw_line(Vector2(left+7,depth),Vector2(right-7,depth+11),
+                Color(.63,.39,.45,.16),2,true)
     draw_string(ThemeDB.fallback_font,Vector2(94,238),"WORLD XI / THE FORGE OF GODS",
         HORIZONTAL_ALIGNMENT_LEFT,-1,27,Color("ffead0"))
     draw_string(ThemeDB.fallback_font,Vector2(94,270),"WHERE THE FIRST WEAPONS WERE BORN.",

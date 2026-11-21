@@ -431,3 +431,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The boss cancels normal attacks, becomes briefly invulnerable, and charges for **1.15 seconds** with green prismatic sigils and an obvious HUD warning. Its HP then regenerates smoothly to **75% maximum health** over **1.45 seconds**, with the total sequence lasting 2.6 seconds.
 - After regeneration the boss stays in **phase two** permanently, even though its health is back above 50%. Falling below 50% again will not trigger another heal. The spell does not add save keys or alter unlocked morphs.
 - Automated tests verified the threshold, immunity during casting, gradual healing, healing cap, HUD text, permanent phase-two aggression, no repeat cast, ordinary boss defeat and victory saving. The saved progress file was backed up and restored after testing.
+
+## v10.2 — Visible pits and campaign transition audit
+- Fixed misleading scenery in Worlds IV–XII: nine later worlds previously painted solid ground straight across actual collision gaps. Each gap is now rendered as an obvious dark open pit with contrasting edge posts and depth streaks. The terrain collision, jump widths, checkpoints and difficulty settings remain unchanged.
+- Verified the visual pit coordinates are derived exactly from each world's ground collision rectangles: **18 pit spans across nine scenes**, all matching the corresponding real gaps. These are render-only updates; no save data was modified.
+- Audited the 11 main campaign stage-to-stage code links from World I through World XII. All intended forward scene filenames are present. This does not replace a full manual end-to-end playthrough with controller/keyboard input, but catches missing or mistyped destinations.
+- All scene startup checks were run for affected worlds; the existing Floor 13 secret remains a separate future feature.

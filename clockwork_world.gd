@@ -2,6 +2,7 @@ extends Node2D
 ## A fractured timeline: enormous rusted gears turn behind a ruined clock city.
 const WIDTH:=3700.0
 var clock:=0.0
+const GAP_RECTS := [Vector2(1060, 1140), Vector2(2400, 2480)]
 func _process(delta:float)->void:
     clock+=delta
     queue_redraw()
@@ -43,6 +44,20 @@ func _draw()->void:
     draw_line(Vector2.ZERO+Vector2(0,535),Vector2(WIDTH,535),Color("bd9161"),7,true)
     for i in range(90):
         draw_line(Vector2(i*43.0,550),Vector2(i*43.0+13,568),Color(.64,.48,.32,.4),2,true)
+    # Exact collision gaps: render dangerous pits as open space rather
+    # than painting an apparently safe, uninterrupted ground strip.
+    for span in GAP_RECTS:
+        var left:float=span.x
+        var right:float=span.y
+        draw_rect(Rect2(left,531,right-left,310),Color("101321"))
+        draw_line(Vector2(left-3,531),Vector2(left-3,597),
+            Color("ffd3aa"),5,true)
+        draw_line(Vector2(right+3,531),Vector2(right+3,597),
+            Color("ffd3aa"),5,true)
+        for stripe in range(3):
+            var depth:float=550+stripe*30
+            draw_line(Vector2(left+7,depth),Vector2(right-7,depth+11),
+                Color(.63,.39,.45,.16),2,true)
     draw_string(ThemeDB.fallback_font,Vector2(100,237),"WORLD VII / THE CLOCKWORK WASTELAND",
         HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color("f6d9aa"))
     draw_string(ThemeDB.fallback_font,Vector2(100,268),"THE HOUR IS BROKEN. TIME IS NOT.",

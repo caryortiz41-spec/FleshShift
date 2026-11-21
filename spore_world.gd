@@ -3,6 +3,7 @@ extends Node2D
 const WIDTH := 3400.0
 var elapsed := 0.0
 
+const GAP_RECTS := [Vector2(1020, 1100), Vector2(2340, 2440)]
 func _process(delta: float) -> void:
     elapsed += delta
     queue_redraw()
@@ -59,6 +60,20 @@ func _draw() -> void:
         var x := float(i)*44.0
         var glimmer := .25+.1*sin(elapsed*2+i)
         draw_line(Vector2(x,541),Vector2(x+25,560),Color(.27,.72,.38,glimmer),3,true)
+    # Exact collision gaps: render dangerous pits as open space rather
+    # than painting an apparently safe, uninterrupted ground strip.
+    for span in GAP_RECTS:
+        var left:float=span.x
+        var right:float=span.y
+        draw_rect(Rect2(left,531,right-left,310),Color("101321"))
+        draw_line(Vector2(left-3,531),Vector2(left-3,597),
+            Color("ffd3aa"),5,true)
+        draw_line(Vector2(right+3,531),Vector2(right+3,597),
+            Color("ffd3aa"),5,true)
+        for stripe in range(3):
+            var depth:float=550+stripe*30
+            draw_line(Vector2(left+7,depth),Vector2(right-7,depth+11),
+                Color(.63,.39,.45,.16),2,true)
     draw_string(ThemeDB.fallback_font,Vector2(115,270),"WORLD IV / THE SPORE EMPIRE",
         HORIZONTAL_ALIGNMENT_LEFT,-1,29,Color("b8f2bb"))
     draw_string(ThemeDB.fallback_font,Vector2(118,303),"EVERYTHING THAT BREATHES BECOMES PART OF THE FOREST.",

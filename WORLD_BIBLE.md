@@ -161,3 +161,6 @@ The finale takes place where every previous world is falling apart. Suspended fr
 
 ## v10.1 — Reality Restoration: The Unmaking refuses to end
 At precisely half health, the final antagonist performs its signature healing incantation: **Reality Restoration**. Its attacks cease while emerald sigils coil inward, broken reality stitches itself together, and the health meter visibly rises from half to three-quarters full. After the ritual it moves and attacks in its faster second phase. This dramatic recovery can only happen once; returning below the half-health threshold does not begin an endless regeneration loop. The boss is briefly invulnerable during the ritual so the set-piece cannot be skipped.
+
+## v10.2 — Fair level readability
+The ground should never lie. The later worlds now explicitly depict every missing ground collision segment as a dark pit with high-contrast ledges and a little interior depth. The gaps and required jumps are mechanically unchanged; this is a readability improvement intended to make falling feel like an avoidable player decision. The complete twelve-world navigation chain was also audited for broken forward destination links.
