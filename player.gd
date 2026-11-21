@@ -687,63 +687,13 @@ func _draw() -> void:
 		4:
 			_draw_parasite_art(tint)
 		15:
-			# Chimera Prime: several past bodies stitched into one final form.
-			var pulse:float=sin(_visual_clock*4)*5
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-36,-47),Vector2(0,-77+pulse),Vector2(36,-47),
-				Vector2(29,23),Vector2(0,44),Vector2(-29,23)
-			]),Color("483760"))
-			for wing in [-1.0,1.0]:
-				draw_line(Vector2(wing*23,-27),Vector2(wing*54,-51+pulse),
-					Color("88d4da"),8,true)
-				draw_line(Vector2(wing*18,-4),Vector2(wing*43,20),
-					Color("ec9977"),7,true)
-			for eye in [-12.0,12.0]:
-				draw_circle(Vector2(eye,-40+pulse),7,Color("f4e2ff"))
-			draw_circle(Vector2(0,-3),18,Color("b293e7"))
+			_draw_chimera_prime_art(tint)
 		14:
-			# Molten Juggernaut: obsidian plates separated by a lava core.
-			var heat:float=sin(_visual_clock*5)*4
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-34,-48),Vector2(-14,-72),Vector2(15,-72),
-				Vector2(35,-46),Vector2(29,20),Vector2(-30,20)
-			]),Color("342c35"))
-			draw_circle(Vector2(0,-18),23+heat*.2,Color("ffa04f"))
-			for eye in [-12.0,12.0]:
-				draw_circle(Vector2(eye,-46),7,Color("ffe49e"))
-			for i in range(5):
-				var x:float=-25+float(i)*12
-				draw_line(Vector2(x,-8),Vector2(x+6,25),Color("ef7542"),5,true)
+			_draw_molten_juggernaut_art(tint)
 		13:
-			# Bone Colossus: broad ivory skeleton with rattling armor.
-			var rattling:float=sin(_visual_clock*4)*4
-			for rib in range(5):
-				var yy:float=-38+rib*12
-				draw_arc(Vector2(0,yy+rattling),22+float(rib%2)*6,
-					PI*.1,PI*.9,25,Color("d2dfd1"),5,true)
-				draw_arc(Vector2(0,yy+rattling),22+float(rib%2)*6,
-					PI*1.1,PI*1.9,25,Color("d2dfd1"),5,true)
-			draw_circle(Vector2(0,-44+rattling),24,Color("e5e6d5"))
-			for eye in [-9.0,9.0]:
-				draw_circle(Vector2(eye,-48+rattling),7,Color("283e37"))
-			draw_line(Vector2(-13,19),Vector2(-21,40),Color("c1d2c4"),8,true)
-			draw_line(Vector2(13,19),Vector2(21,40),Color("c1d2c4"),8,true)
+			_draw_bone_colossus_art(tint)
 		12:
-			# Glutton Beast: a round monstrous jaw wearing melting candy armor.
-			var wobble:float=sin(_visual_clock*4)*4
-			draw_circle(Vector2(0,-13+wobble),39,Color("dc6eaa"))
-			draw_circle(Vector2(0,-4+wobble),31,Color("7d335d"))
-			for eye in [-15.0,15.0]:
-				draw_circle(Vector2(eye,-27+wobble),8,Color("fff9e9"))
-				draw_circle(Vector2(eye+_facing*2,-27+wobble),3,Color("4d2349"))
-			for tooth in range(5):
-				var x:float=-23+float(tooth)*12
-				draw_line(Vector2(x,9+wobble),Vector2(x+3,22+wobble),
-					Color("fff6e8"),4,true)
-			for candy in range(6):
-				var a:float=TAU*float(candy)/6+_visual_clock*.5
-				draw_circle(Vector2(0,-13+wobble)+Vector2.from_angle(a)*41,
-					5,Color("ffe6a7"))
+			_draw_glutton_beast_art(tint)
 		11:
 			_draw_mirror_wraith_art(tint)
 		10:
@@ -794,6 +744,269 @@ func _draw() -> void:
 		for ring in range(3):
 			draw_arc(Vector2.ZERO, 45.0 + ring * 26.0 + (1.2-evolution_flash) * 60.0, 0, TAU, 40, Color(0.68, 1.0, 0.35, evolution_flash / 1.2), 6.0, true)
 
+# v12.3 — final four playable transformations, art only.
+func _draw_glutton_beast_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var wobble:float=sin(t*4.7)*5.0
+	var open:float=8.0+absf(sin(t*2.9))*14.0
+	var frosting:Color=Color("f3a5d0")
+	var candy:Color=Color("ffe7a3")
+	var mouth:Color=Color("541f45")
+	# Jiggling gumdrop legs keep the cute disguise visibly unstable.
+	for side in [-1.0,1.0]:
+		var step:float=sin(t*6.5+side)*6.0
+		draw_line(Vector2(side*21,15+wobble),Vector2(side*30,39+step),
+			Color("ad5187"),13,true)
+		draw_circle(Vector2(side*30,39+step),11,Color("ffd17e"))
+	# Candy tendrils have three-fingered pincers around each wrist.
+	for side in [-1.0,1.0]:
+		var wave:float=sin(t*5+side)*15.0
+		draw_line(Vector2(side*31,-14+wobble),
+			Vector2(side*52,2+wave+wobble),Color("e986b6"),11,true)
+		for finger in range(3):
+			draw_line(Vector2(side*52,2+wave+wobble),
+				Vector2(side*(59+finger*7),9+wave+finger*5+wobble),
+				candy,3.5,true)
+	# Sweet icing shell melts over the edge of a swollen predator body.
+	draw_circle(Vector2(0,-18+wobble),43,Color("ad4b8c"))
+	draw_circle(Vector2(0,-23+wobble),39,frosting)
+	for drip in range(7):
+		var x:float=-31+float(drip)*10
+		var drip_length:float=8+absf(sin(t*3+drip))*8
+		draw_line(Vector2(x,-17+wobble),Vector2(x,-8+drip_length+wobble),
+			Color("f6bad6"),5,true)
+	# A cute expression sits above a mouth stretching impossibly wide.
+	for side in [-1.0,1.0]:
+		draw_circle(Vector2(side*15,-39+wobble),8,Color("fff5ea"))
+		draw_circle(Vector2(side*15+_facing*2,-38+wobble),3.5,
+			Color("43283f"))
+	for cheek in [-1.0,1.0]:
+		draw_circle(Vector2(cheek*27,-27+wobble),6,Color("e869a5"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-31,-16+wobble),Vector2(-28,-3-open*.25+wobble),
+		Vector2(-20,9+open*.5+wobble),Vector2(0,15+open+wobble),
+		Vector2(20,9+open*.5+wobble),Vector2(28,-3-open*.25+wobble),
+		Vector2(31,-16+wobble)]),mouth)
+	for tooth in range(7):
+		var x:float=-25+float(tooth)*8.3
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x-4,-12+wobble),Vector2(x+5,-12+wobble),
+			Vector2(x,-1+wobble)]),Color("fff7e3"))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x-4,9+open*.4+wobble),
+			Vector2(x+5,9+open*.4+wobble),
+			Vector2(x,1+open*.4+wobble)]),Color("fff7e3"))
+	# Rotating sprinkles give the shell personality without hiding the jaw.
+	for sprinkle in range(9):
+		var a:float=t*.65+TAU*float(sprinkle)/9.0
+		var pos:Vector2=Vector2(0,-20+wobble)+Vector2.from_angle(a)*43
+		draw_circle(pos,4.5,Color("ffe5a1") if sprinkle%2==0 else Color("87f3d4"))
+
+func _draw_bone_colossus_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var rattle:float=sin(t*7.5)*2.8
+	var bone:Color=Color("e9e4cb")
+	var shadow:Color=Color("9daea7")
+	var hollow:Color=Color("293536")
+	# Jointed legs and wide three-toed skeletal feet.
+	for side in [-1.0,1.0]:
+		var gait:float=sin(t*4+side)*6
+		draw_line(Vector2(side*14,14),Vector2(side*24,32+gait),
+			shadow,12,true)
+		draw_circle(Vector2(side*24,32+gait),8,bone)
+		for toe in range(3):
+			draw_line(Vector2(side*24,32+gait),
+				Vector2(side*(31+toe*6),43+gait),bone,3.5,true)
+	# Two shoulders unfold into massive articulated bone claws.
+	for side in [-1.0,1.0]:
+		var swing:float=sin(t*4.8+side)*13
+		draw_circle(Vector2(side*27,-36+rattle),14,shadow)
+		draw_line(Vector2(side*27,-36+rattle),
+			Vector2(side*43,-4+swing),bone,12,true)
+		draw_circle(Vector2(side*43,-4+swing),7,shadow)
+		draw_line(Vector2(side*43,-4+swing),
+			Vector2(side*56,23+swing),bone,11,true)
+		for claw in range(4):
+			draw_line(Vector2(side*56,23+swing),
+				Vector2(side*(61+claw*6),35+swing+claw*4),
+				Color("fff8e2"),3,true)
+	# Spinal column and hollow, expanding rib cage.
+	for vertebra in range(6):
+		var yy:float=-46+vertebra*12
+		draw_circle(Vector2(0,yy+rattle*.3),5.5,bone)
+	for rib in range(5):
+		var yy:float=-40+rib*11
+		for side in [-1.0,1.0]:
+			var exhale:float=sin(t*3.5+rib*.25)*4
+			draw_arc(Vector2(0,yy+rattle),21+rib%2*5+exhale,
+				PI*.05 if side>0 else PI*1.05,
+				PI*.95 if side>0 else PI*1.95,22,bone,5,true)
+			draw_circle(Vector2(side*24,yy+rattle),3.5,shadow)
+	# Cracked animal skull, articulated jaw and swept horn fragments.
+	var nod:float=sin(t*2.5)*3
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-28,-57+nod),Vector2(-24,-78+nod),
+		Vector2(-9,-88+nod),Vector2(10,-87+nod),
+		Vector2(27,-73+nod),Vector2(26,-54+nod),
+		Vector2(16,-42+nod),Vector2(-17,-42+nod)]),bone)
+	for horn in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(horn*19,-77+nod),Vector2(horn*41,-113+nod),
+			Vector2(horn*29,-71+nod)]),shadow)
+		draw_circle(Vector2(horn*11,-66+nod),9,hollow)
+		draw_circle(Vector2(horn*12,-67+nod),3.5,Color("a7f7c6"))
+	draw_line(Vector2(-16,-48+nod),Vector2(17,-48+nod),
+		Color("80938a"),5,true)
+	var jaw:float=sin(t*5.4)*4
+	draw_line(Vector2(-15,-42+nod),Vector2(15,-42+nod+jaw),
+		bone,6,true)
+	for tooth in range(5):
+		var x:float=-13+tooth*6
+		draw_line(Vector2(x,-42+nod),Vector2(x,-37+nod+jaw),
+			Color("fff8e2"),2,true)
+
+func _draw_molten_juggernaut_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var heat:float=sin(t*5.2)*4
+	var crust:Color=Color("302e38")
+	var armor:Color=Color("51444a")
+	var lava:Color=Color("ff8e40")
+	# Heavy iron-shod boots and glowing joints.
+	for side in [-1.0,1.0]:
+		var stomp:float=sin(t*3.7+side)*3
+		draw_line(Vector2(side*15,7),Vector2(side*21,29+stomp),
+			armor,17,true)
+		draw_rect(Rect2(side*22-17,22+stomp,34,14),crust)
+		draw_line(Vector2(side*8,20+stomp),
+			Vector2(side*27,21+stomp),lava,4,true)
+	# Overlapping obsidian shoulders and piston fists.
+	for side in [-1.0,1.0]:
+		var lurch:float=sin(t*4.8+side)*8
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side*18,-50+heat),Vector2(side*34,-77+heat),
+			Vector2(side*50,-58+heat),Vector2(side*42,-24+heat),
+			Vector2(side*22,-24+heat)]),crust)
+		draw_line(Vector2(side*39,-26+heat),
+			Vector2(side*57,6+lurch),armor,16,true)
+		draw_rect(Rect2(side*58-13,-1+lurch,27,26),crust)
+		for seam in range(3):
+			draw_line(Vector2(side*45+seam*side*8,13+lurch),
+				Vector2(side*48+seam*side*8,20+lurch),lava,2.8,true)
+	# Segmented mountain-sized shell, revealing a pulsing lava furnace.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-30,-58+heat),Vector2(-16,-78+heat),
+		Vector2(0,-86+heat),Vector2(20,-74+heat),
+		Vector2(34,-45+heat),Vector2(31,15),
+		Vector2(-32,15)]),crust)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-23,-56+heat),Vector2(-13,-69+heat),
+		Vector2(13,-64+heat),Vector2(24,-44+heat),
+		Vector2(19,8),Vector2(-21,8)]),armor)
+	draw_circle(Vector2(0,-26+heat*.3),23+heat*.5,lava)
+	draw_circle(Vector2(0,-26+heat*.3),13+heat*.3,Color("ffd07a"))
+	for crack in range(8):
+		var angle:float=TAU*float(crack)/8+t*.13
+		var v:Vector2=Vector2.from_angle(angle)
+		draw_line(Vector2(0,-26)+v*18,Vector2(0,-26)+v*(36+sin(t+crack)*4),
+			Color("ed6940"),3,true)
+	# Furnace vents and visor stare from a molten rock crown.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-25,-69+heat),Vector2(-15,-96+heat),
+		Vector2(0,-89+heat),Vector2(16,-98+heat),
+		Vector2(27,-67+heat)]),crust)
+	draw_line(Vector2(-19,-70+heat),Vector2(20,-70+heat),
+		Color("ffbf66"),6,true)
+	for eye in [-11.0,11.0]:
+		draw_circle(Vector2(eye,-70+heat),3.5,Color("fff1ad"))
+	for spark in range(10):
+		var f:float=fposmod(t*.7+spark*.13,1)
+		var x:float=-42+spark*9+sin(t*3+spark)*8
+		draw_circle(Vector2(x,-52-f*72),3*(1-f)+1,
+			Color(1,.57,.22,(1-f)*.58))
+
+func _draw_chimera_prime_art(_tint:Color)->void:
+	var t:float=_visual_clock
+	var pulse:float=sin(t*4)*5
+	var prime:Color=Color("463b65")
+	var ether:Color=Color("cdb2fa")
+	# No single animal can contain this body: four morph histories blend.
+	# Leviathan tail and Phoenix wings establish a vast silhouette.
+	var tail_wave:float=sin(t*5.5)*16
+	draw_line(Vector2(-_facing*12,8),Vector2(-_facing*57,27+tail_wave),
+		Color("397e92"),11,true)
+	draw_line(Vector2(-_facing*57,27+tail_wave),
+		Vector2(-_facing*81,11+tail_wave),Color("59cfc8"),7,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-_facing*80,11+tail_wave),
+		Vector2(-_facing*103,-9+tail_wave),
+		Vector2(-_facing*102,34+tail_wave)]),Color("6bdad4"))
+	for wing in [-1.0,1.0]:
+		var flare:float=sin(t*7+wing)*14
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(wing*22,-37+pulse),Vector2(wing*63,-67+flare),
+			Vector2(wing*96,-90+flare),Vector2(wing*73,-18),
+			Vector2(wing*31,-11)]),
+			Color("be625e") if wing>0 else Color("7d659f"))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(wing*31,-36+pulse),Vector2(wing*69,-57+flare),
+			Vector2(wing*83,-72+flare),Vector2(wing*60,-23)]),
+			Color("ffb878") if wing>0 else Color("92e5e8"))
+	# Broad Golem forearms with Bone Colossus claw tips.
+	for side in [-1.0,1.0]:
+		var sweep:float=sin(t*4.5+side)*10
+		draw_line(Vector2(side*30,-30+pulse),
+			Vector2(side*52,12+sweep),Color("6d677a"),16,true)
+		draw_circle(Vector2(side*52,12+sweep),12,
+			Color("9c8da9"))
+		for finger in range(4):
+			draw_line(Vector2(side*52,12+sweep),
+				Vector2(side*(58+finger*6),28+sweep+finger*4),
+				Color("e5e6d6"),3,true)
+	# Rooted body becomes a giant living multi-layered armored chest.
+	for side in [-1.0,1.0]:
+		draw_line(Vector2(side*15,18),Vector2(side*30,46+sin(t*4+side)*5),
+			Color("66567c"),16,true)
+		draw_line(Vector2(side*20,46),Vector2(side*43,47),
+			Color("a3a6b9"),6,true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-34,-53+pulse),Vector2(-12,-85+pulse),
+		Vector2(13,-84+pulse),Vector2(39,-52+pulse),
+		Vector2(33,18),Vector2(0,34),Vector2(-34,18)]),prime)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-27,-47+pulse),Vector2(-5,-68+pulse),
+		Vector2(-5,22),Vector2(-28,12)]),Color("73628c"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(7,-67+pulse),Vector2(31,-46+pulse),
+		Vector2(27,12),Vector2(7,23)]),Color("56556f"))
+	# Parasite tendrils ripple around the body's central heart.
+	for tendril in range(8):
+		var a:float=TAU*float(tendril)/8+t*.75
+		var v:Vector2=Vector2.from_angle(a)
+		draw_line(Vector2(0,-17)+v*20,
+			Vector2(0,-17)+v*(33+sin(t*5+tendril)*4),
+			Color("9fe9a0"),3,true)
+	draw_circle(Vector2(0,-17),19,ether)
+	draw_circle(Vector2(0,-17),11,Color("332443"))
+	draw_circle(Vector2(0,-17),6+sin(t*5)*2,Color("d4ffb9"))
+	# The final form carries the crown, horns and many glowing eyes.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-25,-71+pulse),Vector2(-11,-101+pulse),
+		Vector2(0,-86+pulse),Vector2(14,-106+pulse),
+		Vector2(27,-70+pulse)]),Color("9080b3"))
+	for horn in [-1.0,1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(horn*17,-90+pulse),Vector2(horn*44,-120+pulse),
+			Vector2(horn*30,-80+pulse)]),Color("c8e1d7"))
+	for eye in [-20.0,-7.0,7.0,20.0]:
+		draw_circle(Vector2(eye,-58+pulse),4.5,
+			Color("c7ffdd") if absf(eye)>10 else Color("ffddac"))
+	# Reality splinters orbit its silhouette even while idle.
+	for fragment in range(7):
+		var angle:float=TAU*float(fragment)/7+t*.45
+		var pt:Vector2=Vector2(0,-28)+Vector2.from_angle(angle)*78
+		draw_colored_polygon(PackedVector2Array([
+			pt+Vector2(-5,-7),pt+Vector2(6,-3),pt+Vector2(1,10)]),
+			Color(.8,.7,1,.35))
 # v12.2 — four supernatural bodies with different physical languages.
 func _draw_gravity_beast_art(_tint:Color)->void:
 	var t:float=_visual_clock

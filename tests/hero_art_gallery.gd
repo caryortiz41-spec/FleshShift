@@ -1,5 +1,5 @@
 extends SceneTree
-## Render twelve redesigned heroes on the same in-game backdrop.
+## Render all sixteen redesigned playable forms on the in-game backdrop.
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
     DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://qa/screenshots"))
@@ -10,7 +10,7 @@ func _run()->void:
     level.set_process(false)
     var hero:CharacterBody2D=level.player
     hero.set_physics_process(false)
-    hero.global_position=Vector2(310,500)
+    hero.global_position=Vector2(590,500)
     var cam:Camera2D=null
     for child in hero.get_children():
         if child is Camera2D:
@@ -20,7 +20,7 @@ func _run()->void:
     cam.position_smoothing_enabled=false
     cam.zoom=Vector2(3.2,3.2)
     cam.position=Vector2(0,-23)
-    for form in range(12):
+    for form in range(16):
         hero._form=form
         if form==4:hero.parasite_stage=3
         hero.form_name=hero.FORMS[form]

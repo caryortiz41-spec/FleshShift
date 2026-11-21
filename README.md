@@ -589,3 +589,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Mirror Wraith is a tall, angular reflective creature: floating glass shards, asymmetrically reflective torso halves, fractured arms, bright mirrored seams and fading offset silhouettes.
 - All artwork is original procedural Godot rendering and does not change hitboxes, stats, attack timing, player control or saved profiles.
 - Extended tests/hero_art_gallery.gd to render the first twelve transformed character silhouettes at 3.2x zoom. Added tests/supernatural_hero_audit.gd to verify every new form visual state and combat-stat preservation.
+
+## v12.3 — All sixteen transformation silhouettes redesigned
+- Glutton Beast now disguises a grotesque expanding, double-rowed tooth-filled jaw beneath cheerful pink frosting, cartoon-bright eyes, bright candies, gelatinous legs and sugary grasping arms.
+- Bone Colossus has a massive horned skull, articulated clacking jaw, hollow eye sockets, visible breathing ribs and spine, huge skeletal claw hands and bony feet.
+- Molten Juggernaut sports enormous layered volcanic shoulders, angular obsidian crown, heavy block fists and boots, luminous glowing seams, erupting embers and a bright furnace heart.
+- Chimera Prime visibly combines the histories of multiple transformations into its own coherent silhouette: Phoenix-like swept wings, Leviathan tail, giant Golem arms, skeletal claw tips, Parasite energy tendrils, a many-eyed crowned head and orbiting reality shards.
+- These are additional original procedural Godot sprites rendered by dedicated methods in player.gd, without buying or downloading assets. Gameplay stats, collision, attack timing, saves and super recharge remain unchanged.
+- Extended tests/hero_art_gallery.gd to render all sixteen character close-ups. Added tests/final_hero_art_audit.gd to verify the final four visual states, unchanged collision shape and unmodified movement/combat arrays.
