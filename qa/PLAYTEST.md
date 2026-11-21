@@ -70,3 +70,15 @@ The test temporarily opens Godot on the desktop and restores the existing
 game save and custom controls when it exits. On playthrough, verify that
 all pit edges match floor collision, new checkpoint heals fire only once,
 and the boss-intro trigger occurs after the final checkpoint.
+
+## Extended-level encounter playtest
+- [ ] Watch for the yellow DODGE warning before each biome-specific eruption.
+- [ ] Test jumping/dashing away; standing inside an active trap should not take repeated damage every frame.
+- [ ] Confirm the gear, singularity, fungal, bone, lava and candy hazards are visually readable in motion.
+- [ ] Test Golem head bowling and Wind-Up ricochets while dodging the new traps.
+- [ ] Verify new checkpoint recovery still works and traps do not fire during boss cinematics.
+
+Automated verification:
+
+    godot4 --headless --path . --script res://tests/expanded_encounter_hazards.gd
+    ./qa/run_extended_visual_smoke.sh

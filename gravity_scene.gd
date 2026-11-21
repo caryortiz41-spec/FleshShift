@@ -82,6 +82,18 @@ func _ready() -> void:
     extension_art.biome="gravity"
     extension_art.z_index=-6
     add_child(extension_art)
+    var hazard_0:Node2D=Node2D.new()
+    hazard_0.set_script(preload("res://extended_encounter_hazard.gd"))
+    hazard_0.style=2
+    hazard_0.position=Vector2(3665,530)
+    hazard_0.name="ExtendedHazard1"
+    add_child(hazard_0)
+    var hazard_1:Node2D=Node2D.new()
+    hazard_1.set_script(preload("res://extended_encounter_hazard.gd"))
+    hazard_1.style=1
+    hazard_1.position=Vector2(4255,530)
+    hazard_1.name="ExtendedHazard2"
+    add_child(hazard_1)
     for i in range(1,CHECKPOINTS.size()):
         var marker := Node2D.new()
         marker.set_script(CHECKPOINT_VISUAL)
