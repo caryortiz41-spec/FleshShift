@@ -111,6 +111,7 @@ func _ready() -> void:
         player.restore_molten()
     if bool(progress.get("chimera",false)):
         player.restore_chimera()
+    if bool(progress.get("mirror",false)):
         _unlock_saved=true
     else:
         var pickup:=Node2D.new()

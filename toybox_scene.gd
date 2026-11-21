@@ -295,7 +295,7 @@ func _process(_delta: float) -> void:
         _begin_clockwork_transport()
     _gate_key_held = key_now
     if _preview_overlay != null:
-        _return_label.text = "WORLD II COMPLETE - WORLD III: THE OCEAN ABOVE (COMING LATER)"
+        _return_label.text = "WORLD II COMPLETE - PRESS ENTER TO PLAY WORLD III: THE OCEAN ABOVE"
     elif _dollmaker_victory_notice > 0.0:
         _return_label.text = "THE DOLLMAKER FALLS! +15 PERMANENT MAX HEALTH - GATE UNLOCKED!"
     elif clockwork_gate.enabled:

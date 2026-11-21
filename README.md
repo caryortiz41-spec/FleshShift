@@ -437,3 +437,11 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - Verified the visual pit coordinates are derived exactly from each world's ground collision rectangles: **18 pit spans across nine scenes**, all matching the corresponding real gaps. These are render-only updates; no save data was modified.
 - Audited the 11 main campaign stage-to-stage code links from World I through World XII. All intended forward scene filenames are present. This does not replace a full manual end-to-end playthrough with controller/keyboard input, but catches missing or mistyped destinations.
 - All scene startup checks were run for affected worlds; the existing Floor 13 secret remains a separate future feature.
+
+## v10.3 — Campaign progression and persistent unlock regression tests
+- Added reproducible Godot headless integration tests in `tests/` for the complete main-campaign **Enter** handoff from World I through World XII, **Escape** backtracking on Worlds III–XII, and cancelling the World II exit gate. These tests exercise real scene transitions, pause/unpause behavior and completion handlers, not just scene filenames.
+- Validated each checkpoint on Worlds IV–XII: activation and save writes at checkpoints 1 and 2, death respawn location, and loading a new scene from the persisted checkpoint. The Library's scripted opening must finish before its checkpoint logic is exercised.
+- Fixed a real bug in the **Library, Clockwork, Mirror, Sugar, Graveyard, and Forge**: later Chimera Prime restore code had accidentally taken ownership of each stage's pickup/spawn guard. Every world now independently uses its own unlock key (ink, chrono, mirror, glutton, bone, molten) to decide whether to spawn its unique collectible. All later morphs still restore as expected.
+- Added saved/unlocked and fresh/locked scenarios for all six affected pickups. A final Chimera Prime unlock cannot hide an earlier-world collectible, and replaying a world with its own form already saved cannot spawn a duplicate.
+- Updated the Toybox HUD to remove an obsolete “World III coming later” claim.
+- Tests modify a local progress file, so the caller must back up and restore `user://metamorph_progress.cfg` when running them. The player's actual progress was backed up and restored throughout this development pass.

@@ -164,3 +164,6 @@ At precisely half health, the final antagonist performs its signature healing in
 
 ## v10.2 — Fair level readability
 The ground should never lie. The later worlds now explicitly depict every missing ground collision segment as a dark pit with high-contrast ledges and a little interior depth. The gaps and required jumps are mechanically unchanged; this is a readability improvement intended to make falling feel like an avoidable player decision. The complete twelve-world navigation chain was also audited for broken forward destination links.
+
+## v10.3 — Protecting transformations across the full campaign
+Completion of the last world must never erase or misrepresent earlier transformations. World-specific relics now use their own saved unlock flags instead of the status of Chimera Prime. The entire twelve-world progression chain has repeatable tests of end-screen navigation, Escape behavior and checkpoint reloads, with separate regression scenarios for all later morph pickups. Gameplay encounters and the secret 13th Floor are otherwise unchanged.
