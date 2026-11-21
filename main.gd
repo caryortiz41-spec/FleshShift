@@ -283,10 +283,10 @@ func _process(delta: float) -> void:
 	if world_exit.enabled and near_exit and exit_pressed and not _exit_key_held:
 		_begin_portal_transport()
 	_exit_key_held = exit_pressed
-	if not _transporting and bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 3850.0 and Input.is_key_pressed(KEY_B):
+	if not _transporting and bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 4150.0 and Input.is_key_pressed(KEY_B):
 		_replay_boss()
 	var boss := get_tree().get_first_node_in_group("boss")
-	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 3850.0:
+	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 4150.0:
 		_boss_intro_started = true
 		_heart_entrance_impacted=false
 		scenery.begin_heart_regent_entrance()
@@ -332,9 +332,9 @@ func _process(delta: float) -> void:
 		status_label.text = "WORLD EXIT OPEN! Far right: E to enter  /  B to replay boss"
 	elif remaining == 0:
 		status_label.text = "ARENA CLEARED"
-	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 3850.0:
+	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 4150.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
-	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 3850.0:
+	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 4150.0:
 		var enraged: bool = int(boss.get("phase")) == 2
 		status_label.text = "HEART REGENT PHASE II: Dodge red slam and wide PINK pulse!" if enraged else "HEART REGENT: J attack / L super; dodge RED ring. Enrages at half health."
 	else:
@@ -363,7 +363,10 @@ func _update_progress() -> void:
 		if player.global_position.x >= CHECKPOINT_POSITIONS[i].x:
 			_last_checkpoint = i
 			progress["checkpoint"] = i
-			player.call("set_checkpoint", CHECKPOINT_POSITIONS[i])
+			if i>=3:
+				player.call("activate_extended_checkpoint", CHECKPOINT_POSITIONS[i])
+			else:
+				player.call("set_checkpoint", CHECKPOINT_POSITIONS[i])
 			scenery.call("set_active_checkpoint", i)
 			_checkpoint_notice = 2.5
 			_save_game()

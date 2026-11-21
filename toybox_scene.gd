@@ -42,7 +42,7 @@ var _gate_transporting: bool = false
 var _gate_clock: float = 0.0
 var _gate_origin: Vector2
 var _preview_overlay: ColorRect
-const TOYBOX_CHECKPOINTS=[Vector2(130,480),Vector2(3460,490),Vector2(3920,490)]
+const TOYBOX_CHECKPOINTS=[Vector2(130,480),Vector2(2950,490),Vector2(3570,490)]
 const TOYBOX_CHECKPOINT_VISUAL=preload("res://gravity_checkpoint.gd")
 var _checkpoint_index:int=0
 var _new_checkpoint_markers:Array[Node2D]=[]
@@ -317,7 +317,7 @@ func _process(_delta: float) -> void:
         if player.global_position.x>=TOYBOX_CHECKPOINTS[i].x:
             _checkpoint_index=i
             _checkpoint=TOYBOX_CHECKPOINTS[i]
-            player.set_checkpoint(_checkpoint)
+            player.activate_extended_checkpoint(_checkpoint)
             progress["toybox_checkpoint"]=i
             PROGRESS.save_progress(progress)
             for marker_index in range(_new_checkpoint_markers.size()):

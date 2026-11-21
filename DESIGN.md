@@ -64,3 +64,8 @@ The original 2.7k–3.9k horizontal chapters were too short. World I and Toybox 
 
 ### Human signature chain morning star (2026-11-21)
 The Human uses a three-step spiked-ball-on-chain attack. Each press within a 0.95-second combo window advances its attack reach and damage, concluding with a heavy finisher. The original sword element is removed from the authored atlas; the live chain and spiked ball are drawn above the Human sprite during combat and hang at rest. No changes to movement or other forms. The Human still retains its dodge as a defensive signature.
+
+### Long-level checkpoint pacing pass (2026-11-21)
+- All nine extended horizontal boss approaches now trigger their encounter 70 game units after the final new checkpoint. The opening Living World and Toybox use the same checkpoint-before-boss ordering.
+- Reaching each new expansion checkpoint restores 20% maximum health once. Loading a save or repeating the checkpoint does not create free healing. This keeps the extra enemy gauntlets from becoming attrition-only routes.
+- Automated boss_checkpoint_approach and checkpoint_balance_audit tests validate ordering and earned healing. The level layout, transition and combat regression audits also completed without reported errors.

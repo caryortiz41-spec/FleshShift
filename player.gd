@@ -275,6 +275,13 @@ func restore_parasite() -> void:
 func set_checkpoint(pos: Vector2) -> void:
 	_spawn = pos
 
+# One-time reward for earning a new checkpoint during the extended route.
+# Restoring an existing save still calls set_checkpoint(), never this helper.
+func activate_extended_checkpoint(pos:Vector2)->void:
+	set_checkpoint(pos)
+	health=minf(max_health,health+max_health*.20)
+
+
 func apply_boss_reward() -> void:
 	max_health = 125.0
 	health = minf(max_health, health + 25.0)

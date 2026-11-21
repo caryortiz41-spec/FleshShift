@@ -276,7 +276,10 @@ func _process(_delta: float) -> void:
     for i in range(1,CHECKPOINTS.size()):
         if _checkpoint_index<i and player.global_position.y <= CHECKPOINTS[i].y+65.0:
             _checkpoint_index = i
-            player.set_checkpoint(CHECKPOINTS[i])
+            if i>=3:
+                player.activate_extended_checkpoint(CHECKPOINTS[i])
+            else:
+                player.set_checkpoint(CHECKPOINTS[i])
             progress["ocean_checkpoint"] = i
             PROGRESS.save_progress(progress)
     if player.global_position.y > STAGE_FLOOR+310.0:

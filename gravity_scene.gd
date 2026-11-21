@@ -309,7 +309,10 @@ func _process(delta: float) -> void:
     for i in range(1,CHECKPOINTS.size()):
         if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
             _checkpoint=i
-            player.set_checkpoint(CHECKPOINTS[i])
+            if i>=3:
+                player.activate_extended_checkpoint(CHECKPOINTS[i])
+            else:
+                player.set_checkpoint(CHECKPOINTS[i])
             for marker_index in range(_checkpoint_lanterns.size()):
                 _checkpoint_lanterns[marker_index].activated=marker_index+1<=_checkpoint
             progress["gravity_checkpoint"]=i
@@ -319,7 +322,7 @@ func _process(delta: float) -> void:
         if field.has_point(player.global_position):
             player.gravity_lift=true
             break
-    if not _boss_started and player.global_position.x>=4580.0:
+    if not _boss_started and player.global_position.x>=4715.0:
         _boss_started=true
         _entrance_impact_done=false
         monarch.begin_entrance()

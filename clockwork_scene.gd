@@ -317,7 +317,10 @@ func _process(delta: float) -> void:
     for i in range(1,CHECKPOINTS.size()):
         if _checkpoint<i and player.global_position.x>=CHECKPOINTS[i].x:
             _checkpoint=i
-            player.set_checkpoint(CHECKPOINTS[i])
+            if i>=3:
+                player.activate_extended_checkpoint(CHECKPOINTS[i])
+            else:
+                player.set_checkpoint(CHECKPOINTS[i])
             for marker_index in range(_checkpoint_lanterns.size()):
                 _checkpoint_lanterns[marker_index].activated=marker_index+1<=_checkpoint
             progress["clockwork_checkpoint"]=i
@@ -330,7 +333,7 @@ func _process(delta: float) -> void:
                 slowed=true
                 break
         timed.time_slow_factor=.35 if slowed else 1.0
-    if not _boss_started and player.global_position.x>=4720.0:
+    if not _boss_started and player.global_position.x>=4915.0:
         _boss_started=true
         _entrance_impact_done=false
         clockkeeper.begin_entrance()
