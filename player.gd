@@ -666,6 +666,8 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font,Vector2(-55,-74),
 			"LAST STAND %.0fs" % ceilf(morph_lock_remaining),
 			HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("d0f6ff"))
+	# Motion arcs sit behind the creature, with a readable direction and speed.
+	_draw_kinetic_trails(tint)
 	# Different silhouettes and strong colors make form changes clear without art assets.
 	match _form:
 		0:
@@ -714,6 +716,7 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
 			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)
 	_draw_combat_fx(tint)
+	_draw_transformation_chrysalis(tint)
 	if _hit_confirm_remaining>0.0:
 		# Brief impact sparks confirm hits without obscuring the foe or HUD.
 		var contact:float=_hit_confirm_remaining/.24
@@ -1596,6 +1599,83 @@ func _draw_phoenix_art(tint:Color) -> void:
 		var t:float=fposmod(_visual_clock*.7+spark*.21,1.0)
 		draw_circle(Vector2(-30+spark*15+sin(_visual_clock*3+spark)*8,
 			22-t*80),2.2+1.5*(1-t),Color(1,.74,.31,(1-t)*.72))
+
+# v14.1 — motion-only overlays; no change to collision, attacks, velocity,
+# morph selection, timers, or super meter rules. Visual offsets are local.
+func _draw_kinetic_trails(tint:Color)->void:
+	var motion:float=clampf(absf(velocity.x)/maxf(SPEEDS[_form],1.0),0,1.6)
+	var flying:bool=absf(velocity.y)>95.0
+	if motion>.15:
+		var backwards:float=-1.0 if velocity.x>=0 else 1.0
+		var ribbons:int=3+int(motion*4)
+		for i in range(ribbons):
+			var t:float=float(i)/float(ribbons)
+			var wiggle:float=sin(_visual_clock*10+float(i)*1.9)*2.7
+			var x:float=backwards*(19+float(i)*13+motion*9)
+			var y:float=-30+t*47+wiggle
+			var length:float=11+motion*20*(1-t)
+			var alpha:float=(.11+.24*motion)*(1-t*.65)
+			var color:Color=Color(tint,alpha)
+			match _form:
+				1: color=Color(.64,.84,1,alpha)
+				3: color=Color(1,.56,.27,alpha)
+				4,7: color=Color(.72,1,.42,alpha)
+				5,10,14: color=Color(1,.75,.39,alpha)
+				6: color=Color(.38,1,.92,alpha)
+				8,9,11,15: color=Color(.77,.61,1,alpha)
+			draw_line(Vector2(x,y),Vector2(x+backwards*length,y+wiggle*.5),
+				color,2.0+motion,true)
+		if _form==1 or _form==15:
+			# Ground-racing claws leave offset flashes; no extra collision hit.
+			for claw in range(3):
+				var x:float=backwards*(14+claw*13+motion*19)
+				draw_line(Vector2(x,15-claw*9),
+					Vector2(x+backwards*(10+motion*8),23-claw*9),
+					Color(.79,.92,1,.28*motion),2.2,true)
+	if flying:
+		var rising:bool=velocity.y<0
+		var direction:float=1.0 if rising else -1.0
+		var speed:float=clampf(absf(velocity.y)/650.0,.12,1.0)
+		for plume in range(5):
+			var x:float=-23+float(plume)*12
+			var y:float=25 if rising else -61
+			var sway:float=sin(_visual_clock*6+plume*1.5)*5
+			draw_line(Vector2(x,y),Vector2(x+sway,
+				y+direction*(12+speed*29+plume%2*7)),
+				Color(tint,.12+speed*.28),2.2,true)
+		if _form==3 or _form==6:
+			for spark in range(5):
+				var x:float=-26+spark*13+sin(_visual_clock*7+spark)*3
+				var y:float=(35 if rising else -73)+sin(_visual_clock*9+spark)*5
+				draw_circle(Vector2(x,y),2.0+speed*1.8,
+					Color(1,.68,.34,speed*.38) if _form==3 else Color(.37,1,.9,speed*.38))
+
+func _draw_transformation_chrysalis(tint:Color)->void:
+	if _morph_burst_remaining<=0.0:
+		return
+	var progress:float=clampf(1.0-_morph_burst_remaining/.55,0,1)
+	var fading:float=1.0-progress
+	# The new body emerges through multiple rotating split-shell arcs rather
+	# than only an expanding ring. The shell dissolves before movement resumes.
+	for shell in range(8):
+		var angle:float=TAU*float(shell)/8+progress*.62
+		var n:Vector2=Vector2.from_angle(angle)
+		var radius:float=21+progress*61+shell%3*5
+		var p:Vector2=Vector2(0,-9)+n*radius
+		var tangent:Vector2=Vector2(-n.y,n.x)
+		var length:float=12+fading*20
+		draw_line(p-tangent*length*.5,p+tangent*length*.5,
+			Color(tint,fading*.42),3+fading*2,true)
+		if shell%2==0:
+			draw_colored_polygon(PackedVector2Array([
+				p+n*5+tangent*4,p+n*(14+fading*9),
+				p+n*5-tangent*4]),Color(tint,fading*.31))
+	# Staggered echo silhouettes pulse as a transformation completes.
+	for echo in range(3):
+		var spread:float=(1-progress)*(13+echo*13)
+		var y:float=-9+sin(_visual_clock*12+echo)*3
+		draw_arc(Vector2(0,y),33+spread,PI*.16,PI*.84,20,
+			Color(tint,fading*(.3-echo*.07)),2.3,true)
 
 func _draw_combat_fx(tint: Color) -> void:
 	# Every morph has its own readable visual signature during attacks and supers.

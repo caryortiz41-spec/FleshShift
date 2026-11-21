@@ -709,3 +709,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The Unmaking has asymmetrical multi-limbed antlered anatomy, a fractured mask of four eyes, a toothed void jaw, glowing central energy chamber and orbiting body fragments. Its existing half-health self-regeneration to 75% health, teleport attack and green regeneration sigils remain intact and draw on top of this detail.
 - All boss appearances are additional original procedural Godot drawings, leaving collision shapes, attacks, encounter health, checkpoint save files and scripted cinematics untouched. This completes all 12 bosses' *first-pass* anatomical upgrade; final sprite art, movement refinement and human QA remain future milestones.
 - tests/final_three_boss_art_audit.gd verifies these bosses' imported art hooks, preserved health, entrances, warnings, floor-smash animation and regeneration presentation.
+
+## v14.1 — Kinetic movement and transformation presentation
+- All 16 forms now use a shared, restrained in-engine motion language: speed-scaled horizontal afterimage ribbons, sharper racing claw trails for Wolf and Chimera, and context-sensitive vertical air streams during rising/falling. Phoenix and Leviathan gain form-colored atmospheric particles while airborne.
+- Each morph change now adds an animated shell of expanding, rotating breakaway energy segments, offset crystalline shards and fading transformation arcs on top of the already existing morph and super effects.
+- All motion effects use the player velocity and existing timers only. No physics, health, hitboxes, attack reach, super cooldown, save state or gameplay timers are changed; the drawings are noncollidable.
+- Added tests/kinetic_hero_animation.gd, which renders normal, running, airborne, morphing and Chimera states on the game camera and compares real image pixels, and checks that all 16 forms' movement and damage arrays are unchanged.
+- This is presentation polish for the working procedural character animations, not a finished hand-drawn sprite animation pipeline.
