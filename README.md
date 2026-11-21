@@ -193,3 +193,8 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - A saved Skywhale victory previously suppressed the boss on repeat World III visits. It now spawns every visit and performs its complete background-water breach, title and combat sequence.
 - The World III exit unlocks only once the boss is beaten on that visit. Existing saved victories and other progress remain preserved; no duplicate unlock reward.
 - Headless integration test confirmed spawn despite a saved victory, breach, fight, re-defeat and final exit. Original save was restored after testing.
+
+## v1.10 — Citrus-shaped Lime Bomb
+- Replaced the round orb graphic with a visibly elongated lime fruit, gently tapered lemon-like ends, dark-green peel, bright lime-green center, shaded lower rind, peel speckles, highlight and small stem/leaf.
+- The lime keeps its existing motion, readable label, collection radius, once-per-level appearance, and full-screen enemy-clearing lime-juice explosion. Only its rendering changed.
+- Checked loading all three playable world scenes headlessly.
