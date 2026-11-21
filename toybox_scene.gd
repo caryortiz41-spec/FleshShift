@@ -67,6 +67,8 @@ func _ready() -> void:
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):
         player.apply_toybox_reward()
+    if bool(progress.get("leviathan",false)):
+        player.restore_leviathan()
     if bool(progress.get("windup",false)):
         player.restore_windup()
     else:

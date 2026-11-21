@@ -139,3 +139,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Five previously implemented ambient sea giants remain unrelated, background-only and non-colliding.
 - **Later polish milestone:** Revisit the Heart Regent and Dollmaker entrance animations so each boss has a distinctive environmental reveal comparable to the Skywhale's dramatic breach, without altering their working fight mechanics.
 - Headless gameplay tests verified shadow scaling, foreground emergence, lock and unlock timing, boss intro, phase changes, victory persistence and returning from the World III chapter ending.
+
+## v1.4 — Abyssal Leviathan aquatic transformation
+- World III now contains the **Abyssal Pearl** at x=690, y=-125, near the opening water pocket. Collect it by swimming close to it to transform into the **Abyssal Leviathan**, the seventh playable form.
+- The Leviathan has a unique teal/blue abyssal silhouette with luminous gills, fins, and a swaying aquatic tail; 43 base melee damage and 145 reach.
+- Inside World III's floating water pockets, the Leviathan swims about 1.75× faster horizontally, with stronger vertical acceleration, swimming thrust, and buoyancy. Land movement keeps normal rules.
+- **Tsunami Drop** (L when the super meter is full) creates a broad 155-damage shockwave with 375 reach, followed by a delayed 78-damage afterwave. While underwater it also drives the character downward. A distinctive turquoise ripple burst shows both waves.
+- The unlock is saved permanently as `leviathan=true` in the existing version-one config, so World I, World II, and World III all restore the form; no save reset or schema migration.
+- Existing six morphs, other chapters' controls, and boss encounters remain available. Headless tests verified pearl collection, unlock persistence, aquatic acceleration, both super hits, and startup of all three world scenes.

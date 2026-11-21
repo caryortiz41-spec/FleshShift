@@ -1,19 +1,19 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior", "Abyssal Leviathan"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0, 285.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0, 475.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0, 43.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0, 145.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a"), Color("3ff0e3")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
 var health: float = 100.0
 var max_health: float = 100.0
 var _form: int = 0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -23,8 +23,23 @@ var _extra_jump: bool = true
 var _spawn: Vector2
 var parasite_unlocked: bool = false
 var windup_unlocked: bool = false
+var leviathan_unlocked: bool = false
+var _tsunami_time: float = 0.0
+var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
 var _spring_time: float = 0.0
+
+func restore_leviathan() -> void:
+	leviathan_unlocked = true
+
+func unlock_leviathan() -> void:
+	if leviathan_unlocked:
+		return
+	leviathan_unlocked = true
+	_form = 6
+	form_name = FORMS[_form]
+	_morph_time = 0.5
+	charge = _meters[_form]
 
 func restore_windup() -> void:
 	windup_unlocked = true
@@ -119,6 +134,10 @@ func _physics_process(delta: float) -> void:
 	_visual_clock += delta
 	_aftershock_time = maxf(0.0, _aftershock_time - delta)
 	_spring_time = maxf(0.0, _spring_time - delta)
+	_tsunami_time = maxf(0.0, _tsunami_time - delta)
+	if _tsunami_second_wave and _tsunami_time <= 0.38:
+		_tsunami_second_wave = false
+		_strike(78.0, 310.0, true)
 	if _aftershock_time > 0.0 and _aftershock_time <= 0.33 and not _aftershock_fired:
 		_aftershock_fired = true
 		_strike(46.0, 335.0, true)
@@ -132,6 +151,8 @@ func _physics_process(delta: float) -> void:
 			_form = 0
 		if _form == 5 and not windup_unlocked:
 			_form = 0
+		if _form == 6 and not leviathan_unlocked:
+			_form = 0
 		form_name = FORMS[_form]
 		_morph_time = 0.4
 	if _form != 0:
@@ -140,13 +161,15 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
 	if absf(direction) > 0.01:
 		_facing = signf(direction)
-	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]), delta * 2300.0)
+	var aquatic_boost := 1.75 if water_swimming and _form == 6 else 1.0
+	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost, delta * 2300.0 * aquatic_boost)
 	if water_swimming:
 		# Water pockets allow full vertical movement and buoyancy, without
 		# holding jump down as repeated jump events.
 		var up_axis := Input.get_action_strength("ui_up")
 		var down_axis := 1.0 if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) else 0.0
-		velocity.y = move_toward(velocity.y, (down_axis - up_axis) * 285.0 - 68.0, delta * 760.0)
+		var swim_power := 480.0 if _form == 6 else 285.0
+		velocity.y = move_toward(velocity.y, (down_axis - up_axis) * swim_power - (95.0 if _form == 6 else 68.0), delta * (1100.0 if _form == 6 else 760.0))
 	elif is_on_floor():
 		_extra_jump = true
 		_mutation_slam_ready = true
@@ -184,6 +207,14 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			6:
+				# Tsunami Drop: a crushing omnidirectional water blast and
+				# delayed afterwave that punishes clustered enemies.
+				_strike(155.0, 375.0, true)
+				_tsunami_time = 0.65
+				_tsunami_second_wave = true
+				if water_swimming:
+					velocity.y = 390.0
 			5:
 				# Toy Tantrum: a blast of metal springs and clockwork.
 				_strike(118.0, 235.0, true)
@@ -284,6 +315,36 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		6:
+			# Abyssal form: manta fins, glowing gills, scale armor and long tail.
+			var fluid := sin(_visual_clock * 6.5)
+			var abyss := Color("123f58")
+			var glow := Color("54f9e1")
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-19,-21),Vector2(-43,-36+fluid*7.0),Vector2(-29,9),
+				Vector2(-5,23),Vector2(25,9),Vector2(45,-35-fluid*7.0),
+				Vector2(20,-21)]),Color("246f87"))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-18,-28),Vector2(0,-42),Vector2(18,-28),
+				Vector2(22,14),Vector2(0,27),Vector2(-22,14)]),abyss)
+			draw_circle(Vector2(0,-25),15,Color("1c5c72"))
+			for side in [-1.0,1.0]:
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(side*10,-34),Vector2(side*19,-57),Vector2(side*23,-27)]),glow)
+				draw_line(Vector2(side*15,-6),Vector2(side*27,4+fluid*4),glow,3,true)
+				draw_circle(Vector2(side*9,-29),4.7,Color("b9fff1"))
+				draw_circle(Vector2(side*9+_facing,-29),1.7,Color("10314d"))
+				for gill in range(3):
+					draw_line(Vector2(side*12,-13+gill*6),Vector2(side*20,-9+gill*6),glow,2,true)
+				# Swept pelvic fins, visible at game scale.
+				draw_line(Vector2(side*11,16),Vector2(side*29,35+fluid*5),Color("2bd8da"),5,true)
+			# A translucent long tail arcs behind the main body.
+			draw_line(Vector2(-_facing*7,18),Vector2(-_facing*34,36+fluid*8),Color("297b8f"),8,true)
+			draw_line(Vector2(-_facing*34,36+fluid*8),Vector2(-_facing*61,18+fluid*14),glow,5,true)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-_facing*61,18+fluid*14),Vector2(-_facing*84,-3+fluid*14),
+				Vector2(-_facing*87,32+fluid*14)]),Color("31d8cf"))
+			draw_circle(Vector2(0,-3),6.5,glow)
 		5:
 			# Clockwork body, wind-up key, brass shoulders, and spring legs.
 			var brass := Color("d5a15f")
@@ -352,6 +413,10 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			6: # Fanged current of bioluminescent water.
+				for i in range(5):
+					var x := _facing*(30.0+float(i)*21.0)
+					draw_arc(Vector2(x,-5.0),17.0,PI*0.7,PI*1.85,18,Color("80fff1"),4.0,true)
 			5: # Whipping brass gear and spring strike.
 				for i in range(5):
 					var x := _facing * (26.0 + float(i) * 14.0)
@@ -373,6 +438,10 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			6:
+				for i in range(7):
+					var radius := 48.0+float(i)*28.0+120.0*(1.0-power)
+					draw_arc(Vector2(0,-5),radius,PI*0.12,PI*1.88,45,Color(0.37,0.98,0.94,power*(1.0-float(i)*0.09)),7,true)
 			5:
 				for i in range(16):
 					var a := TAU * float(i) / 16.0 + _visual_clock * 5.0

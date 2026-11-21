@@ -1,6 +1,7 @@
 extends Node2D
 ## World III first vertical slice: swim through suspended water to climb the sky.
 const PLAYER_SCRIPT = preload("res://player.gd")
+const LEVIATHAN_PICKUP = preload("res://leviathan_pickup.gd")
 const WORLD_SCRIPT = preload("res://ocean_world.gd")
 const SKYWHALE_SCRIPT = preload("res://skywhale.gd")
 const BOSS_UI_SCRIPT = preload("res://boss_presentation.gd")
@@ -41,6 +42,8 @@ var _boss_intro_started: bool = false
 var _boss_emerged: bool = false
 var _boss_dead: bool = false
 var _boss_victory_notice: float = 0.0
+var _leviathan_saved: bool = false
+var _unlock_notice: float = 0.0
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -70,6 +73,15 @@ func _ready() -> void:
     player.restore_parasite_evolution(int(progress.get("parasite_xp",0)))
     if bool(progress.get("windup",false)):
         player.restore_windup()
+    if bool(progress.get("leviathan",false)):
+        player.restore_leviathan()
+        _leviathan_saved = true
+    else:
+        var pearl := Node2D.new()
+        pearl.name = "AbyssalPearl"
+        pearl.set_script(LEVIATHAN_PICKUP)
+        pearl.position = Vector2(690,-125)
+        add_child(pearl)
     if bool(progress.get("boss_defeated",false)):
         player.apply_boss_reward()
     if bool(progress.get("dollmaker_defeated",false)):
@@ -161,6 +173,12 @@ func _process(_delta: float) -> void:
     if _stage_complete:
         return
     _boss_victory_notice = maxf(0.0,_boss_victory_notice-_delta)
+    _unlock_notice = maxf(0.0,_unlock_notice-_delta)
+    if player.leviathan_unlocked and not _leviathan_saved:
+        _leviathan_saved = true
+        _unlock_notice = 5.0
+        progress["leviathan"] = true
+        PROGRESS.save_progress(progress)
     # Swimming is detected in world coordinates, without a collision area that
     # might alter combat. Ocean pockets are large enough for vertical travel.
     var submerged := false
@@ -200,7 +218,9 @@ func _process(_delta: float) -> void:
     _form_label.text = "WORLD III  /  " + player.form_name.to_upper()
     _health.set_health(player.health,player.max_health)
     _super.value = player.charge
-    if submerged:
+    if player.form_name == "Abyssal Leviathan":
+        _ability_label.text = "ABYSSAL LEVIATHAN: FAST SWIM / L TSUNAMI DROP"
+    elif submerged:
         _ability_label.text = "WATER POCKET: W / SPACE SWIM UP, S SWIM DOWN"
     else:
         _ability_label.text = "CLIMB THE RUINS TO REACH THE OCEAN ABOVE"
@@ -219,6 +239,8 @@ func _process(_delta: float) -> void:
         _notice.text = "THE SKYWHALE HAS BREACHED! / J ATTACK / L SUPER / DODGE WAVES"
     elif _boss_victory_notice>0.0:
         _notice.text = "THE SKYWHALE FALLS! / SWIM UPWARD TO FINISH WORLD III"
+    elif _unlock_notice>0.0:
+        _notice.text = "ABYSSAL LEVIATHAN UNLOCKED! PRESS K TO MORPH / L TSUNAMI DROP"
     if reach_top and _boss_dead and top_pressed and not _top_held:
         _show_end()
     _top_held = top_pressed
