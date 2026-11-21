@@ -1,18 +1,18 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0]
-const REACH := [66.0, 76.0, 91.0, 105.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
 var health: float = 100.0
 var _form: int = 0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -20,10 +20,20 @@ var _morph_time: float = 0.0
 var _hurt_time: float = 0.0
 var _extra_jump: bool = true
 var _spawn: Vector2
+var parasite_unlocked: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
 	_spawn = global_position
+
+func unlock_parasite() -> void:
+	if parasite_unlocked:
+		return
+	parasite_unlocked = true
+	_form = 4
+	form_name = FORMS[_form]
+	_morph_time = 0.4
+	charge = _meters[_form]
 
 func _physics_process(delta: float) -> void:
 	_attack_time = maxf(0.0, _attack_time - delta)
@@ -32,6 +42,8 @@ func _physics_process(delta: float) -> void:
 	_hurt_time = maxf(0.0, _hurt_time - delta)
 	if Input.is_action_just_pressed("morph"):
 		_form = (_form + 1) % FORMS.size()
+		if _form == 4 and not parasite_unlocked:
+			_form = 0
 		form_name = FORMS[_form]
 		_morph_time = 0.4
 	if _form != 0:
@@ -50,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_up"):
 		if is_on_floor():
 			velocity.y = -float(JUMPS[_form])
-		elif _form == 1 and _extra_jump:
+		elif (_form == 1 or _form == 4) and _extra_jump:
 			velocity.y = -float(JUMPS[_form]) * 0.82
 			_extra_jump = false
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
@@ -68,6 +80,9 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			4:
+				# Heartquake: an expanding omni-directional bio-shockwave.
+				_strike(115.0, 245.0, true)
 	move_and_slide()
 	if health <= 0.0 or global_position.y > _spawn.y + 1000.0:
 		global_position = _spawn
@@ -115,6 +130,16 @@ func _draw() -> void:
 			draw_rect(Rect2(-12,15,10,9), tint)
 			draw_rect(Rect2(2,15,10,9), tint)
 			draw_circle(Vector2(0,-3), 6, Color("e9f8b0"))
+		4:
+			# Glowing segmented body, tendrils and multiple eyes.
+			draw_circle(Vector2(0, -8), 17, tint.darkened(0.45))
+			for i in range(5):
+				var a := float(i) * TAU / 5.0
+				var v := Vector2.from_angle(a)
+				draw_line(v * 11.0 + Vector2(0, -7), v * 34.0 + Vector2(0, -7), tint, 5, true)
+				draw_circle(v * 34.0 + Vector2(0, -7), 5, tint.lightened(0.25))
+			for i in range(3):
+				draw_circle(Vector2(-9 + i * 9, -15), 3.4, Color("f5ffb0"))
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -148,6 +173,10 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (28.0 + float(i) * 15.0)
 					draw_line(Vector2(x, 24), Vector2(x + _facing * 6.0, 9 - float(i % 2) * 9.0), Color("f2c887"), 4.0, true)
+			4: # Parasite tendrils
+				for i in range(4):
+					var x := _facing * (30.0 + i * 14.0)
+					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
 			3: # Phoenix embers
 				for i in range(6):
 					var x := _facing * (30.0 + float(i) * 13.0)
@@ -162,6 +191,9 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(8):
 					var a := TAU * float(i) / 8.0
 					draw_line(Vector2.from_angle(a) * 50.0, Vector2.from_angle(a) * 155.0, Color(0.96, 0.72, 0.4, power), 6.0, true)
+			4:
+				for i in range(4):
+					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
 			3:
 				for i in range(12):
 					var a := TAU * float(i) / 12.0

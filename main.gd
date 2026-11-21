@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
+const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
 const WORLD_WIDTH = 2880
 const PLATFORMS = [
 	Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
@@ -35,6 +36,7 @@ func _ready() -> void:
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
 		_spawn_enemy(Vector2(x, 490))
 	_spawn_boss(Vector2(2725, 467))
+	_spawn_parasite_pickup(Vector2(1170, 275))
 	_make_hud()
 
 func _process(_delta: float) -> void:
@@ -49,6 +51,7 @@ func _process(_delta: float) -> void:
 		"Wolf": ability_label.text = "PRIMAL FURY  /  Double jump and quick strike"
 		"Golem": ability_label.text = "EARTHSHATTER  /  Armored heavy attacks"
 		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
+		"Parasite": ability_label.text = "HEARTQUAKE  /  Double jump and bio-shockwave"
 		_: ability_label.text = "HUMAN  /  Morph to unleash ancient powers"
 	health_bar.value = hp
 	super_bar.value = energy
@@ -57,6 +60,8 @@ func _process(_delta: float) -> void:
 		status_label.text = "FALLEN  /  Press R to restart"
 	elif remaining == 0:
 		status_label.text = "ARENA CLEARED  /  THE HEART REGENT DEFEATED"
+	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
+		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
 	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
 		status_label.text = "BOSS: THE HEART REGENT  /  Watch for the red slam warning"
 	else:
@@ -104,6 +109,13 @@ func _spawn_enemy(pos: Vector2) -> void:
 	enemy.position = pos
 	enemy.add_to_group("enemy")
 	add_child(enemy)
+
+func _spawn_parasite_pickup(pos: Vector2) -> void:
+	var pickup := Node2D.new()
+	pickup.name = "ParasiteMutation"
+	pickup.set_script(PARASITE_PICKUP_SCRIPT)
+	pickup.position = pos
+	add_child(pickup)
 
 func _spawn_boss(pos: Vector2) -> void:
 	var boss := CharacterBody2D.new()
