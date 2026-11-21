@@ -40,8 +40,8 @@ func _draw() -> void:
     _centered("A NEW REALITY IS WAITING", 338, 21, Color("e9e3f5"), width, font)
     _centered("WORLD II  /  THE FORGOTTEN TOYBOX", 393, 27, Color("ffd2a1"), width, font)
     _centered("Abandoned playthings. Winding gears. Something still watching.", 431, 16, Color("c6bbd4"), width, font)
-    _centered("NEXT WORLD IN DEVELOPMENT", 502, 15, Color("bac6d6"), width, font)
-    _centered("ENTER / ESC  -  RETURN TO THE LIVING WORLD", 576, 17, Color("ffffff"), width, font)
+    _centered("NEXT WORLD PLAYABLE PROTOTYPE", 502, 15, Color("bac6d6"), width, font)
+    _centered("ENTER / ESC  -  ENTER THE FORGOTTEN TOYBOX", 576, 17, Color("ffffff"), width, font)
 
 func _centered(value: String, y: float, font_size: int, color: Color, width: float, font: Font) -> void:
     var text_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

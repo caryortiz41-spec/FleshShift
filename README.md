@@ -86,3 +86,11 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - The current morph is drawn into the center of the beam and rises over a 2.25-second ascent, gradually fading into the light; movement and enemy damage are disabled during transport.
 - After the ascent, World I's completion screen opens. Closing it returns the character safely near the portal with full visibility and normal movement.
 - The effect is implemented with original procedural graphics; no paid assets or save migration required.
+
+## v1.0 first playable World II — The Forgotten Toybox
+- Completing the Living World and closing the chapter-complete screen now loads the **Forgotten Toybox**, a separate Godot scene. Returning is possible with T; the Living World retains its original checkpoints and boss replay.
+- The first Toybox prototype is a side-scrolling haunted nursery with giant toy blocks, dangling dolls, eerie wallpaper, a toy train, and handcrafted procedural platforms. The Toybox contains five foes, including two new families: marching Tin Soldiers and leaping Stitched Dolls.
+- A glowing wind-up-key collectible near the beginning unlocks **Wind-Up Warrior**, a sixth morph with spring-jump movement, mechanical melee attacks, and the radial **Toy Tantrum** super.
+- The Wind-Up unlock is saved under a new backward-compatible config field without altering prior World I completion data. Returning to the Living World preserves access to Wind-Up Warrior via the morph cycle.
+- The Toybox is an early playable stage prototype; The Dollmaker boss, stage-specific checkpoints, and final graphics are planned for subsequent iterations.
+- Controls: A/D move; Space jump; J attack; K morph; L super; Escape keybindings; T returns to the Living World from the Toybox.

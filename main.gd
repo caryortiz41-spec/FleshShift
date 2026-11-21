@@ -69,6 +69,8 @@ func _ready() -> void:
 	player.call("set_checkpoint", CHECKPOINT_POSITIONS[_last_checkpoint])
 	if bool(progress["parasite"]):
 		player.call("restore_parasite")
+	if bool(progress.get("windup", false)):
+		player.call("restore_windup")
 	player.call("restore_parasite_evolution", int(progress.get("parasite_xp", 0)))
 	_previous_parasite_stage = int(player.get("parasite_stage"))
 	if bool(progress["boss_defeated"]):
@@ -180,6 +182,8 @@ func _close_world_complete() -> void:
 	world_complete_screen.visible = false
 	get_tree().paused = false
 	player.transport_locked = false
+	if bool(progress.get("world_complete", false)):
+		get_tree().change_scene_to_file("res://toybox.tscn")
 
 func _begin_boss_fight() -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
@@ -225,6 +229,7 @@ func _process(delta: float) -> void:
 		"Wolf": ability_label.text = "PRIMAL FURY  /  Double jump and quick strike"
 		"Golem": ability_label.text = "EARTHSHATTER  /  Armored heavy attacks"
 		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
+		"Wind-Up Warrior": ability_label.text = "TOY TANTRUM  /  Spring jump and clockwork blast"
 		"Parasite":
 			var stage: int = int(player.get("parasite_stage"))
 			var xp: int = int(player.get("parasite_xp"))

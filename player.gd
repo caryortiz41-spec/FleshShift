@@ -1,19 +1,19 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
-const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite"]
-const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0]
-const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0]
-const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0]
-const REACH := [66.0, 76.0, 91.0, 105.0, 115.0]
-const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72")]
+const FORMS := ["Human", "Wolf", "Golem", "Phoenix", "Parasite", "Wind-Up Warrior"]
+const SPEEDS := [245.0, 380.0, 170.0, 270.0, 310.0, 280.0]
+const JUMPS := [440.0, 530.0, 370.0, 490.0, 465.0, 550.0]
+const DAMAGE := [18.0, 25.0, 38.0, 22.0, 27.0, 34.0]
+const REACH := [66.0, 76.0, 91.0, 105.0, 115.0, 122.0]
+const TINTS := [Color("b9d5e4"), Color("8bb2ff"), Color("d9af79"), Color("ff884a"), Color("b7ff72"), Color("e8b46a")]
 
 var form_name: String = "Human"
 var charge: float = 0.0
 var health: float = 100.0
 var max_health: float = 100.0
 var _form: int = 0
-var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0]
+var _meters: Array[float] = [0.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 var _facing: float = 1.0
 var _attack_time: float = 0.0
 var _super_time: float = 0.0
@@ -22,6 +22,21 @@ var _hurt_time: float = 0.0
 var _extra_jump: bool = true
 var _spawn: Vector2
 var parasite_unlocked: bool = false
+var windup_unlocked: bool = false
+var windup_xp: int = 0
+var _spring_time: float = 0.0
+
+func restore_windup() -> void:
+	windup_unlocked = true
+
+func unlock_windup() -> void:
+	if windup_unlocked:
+		return
+	windup_unlocked = true
+	_form = 5
+	form_name = FORMS[_form]
+	_morph_time = 0.4
+	charge = _meters[_form]
 var parasite_xp: int = 0
 var parasite_stage: int = 1
 var evolution_flash: float = 0.0
@@ -95,6 +110,7 @@ func _physics_process(delta: float) -> void:
 	_shake_time = maxf(0.0, _shake_time - delta)
 	_visual_clock += delta
 	_aftershock_time = maxf(0.0, _aftershock_time - delta)
+	_spring_time = maxf(0.0, _spring_time - delta)
 	if _aftershock_time > 0.0 and _aftershock_time <= 0.33 and not _aftershock_fired:
 		_aftershock_fired = true
 		_strike(46.0, 335.0, true)
@@ -105,6 +121,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("morph"):
 		_form = (_form + 1) % FORMS.size()
 		if _form == 4 and not parasite_unlocked:
+			_form = 0
+		if _form == 5 and not windup_unlocked:
 			_form = 0
 		form_name = FORMS[_form]
 		_morph_time = 0.4
@@ -125,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_up"):
 		if is_on_floor():
 			velocity.y = -float(JUMPS[_form])
+			if _form == 5:
+				_spring_time = 0.35
 		elif (_form == 4 and parasite_stage >= 2 and not _extra_jump and _mutation_slam_ready):
 			# Mutation and Ascension get a third vertical jump that slams nearby enemies.
 			velocity.y = -355.0
@@ -150,6 +170,11 @@ func _physics_process(delta: float) -> void:
 				_strike(95.0, 185.0, true)
 			3:
 				_strike(80.0, 265.0, true)
+			5:
+				# Toy Tantrum: a blast of metal springs and clockwork.
+				_strike(118.0, 235.0, true)
+				velocity.y = -330.0
+				_spring_time = 0.65
 			4:
 				# Heartquake: an expanding omni-directional bio-shockwave.
 				_strike(115.0 + float(parasite_stage - 1) * 40.0, 245.0 + float(parasite_stage - 1) * 45.0, true)
@@ -245,6 +270,25 @@ func _draw() -> void:
 				draw_circle(eye_pos + Vector2(_facing,0), 1.4, Color("243b17"))
 			if parasite_stage == 3:
 				draw_arc(Vector2(0,-8), 42.0 + sin(_visual_clock*4.0)*2.0, 0.0, TAU, 48, Color(0.7,1.0,0.35,0.65), 2.5, true)
+		5:
+			# Clockwork body, wind-up key, brass shoulders, and spring legs.
+			var brass := Color("d5a15f")
+			var rim := Color("7a4a46")
+			var bounce := sin(_visual_clock * 11.0) * (3.0 if _spring_time > 0.0 else 1.0)
+			draw_line(Vector2(-12,11), Vector2(-12,22 + bounce), Color("b2c2ce"), 5.0, true)
+			draw_line(Vector2(12,11), Vector2(12,22 - bounce), Color("b2c2ce"), 5.0, true)
+			draw_rect(Rect2(-15,-19,30,36), rim)
+			draw_rect(Rect2(-12,-16,24,30), brass)
+			draw_circle(Vector2(0,-21), 13.0, rim)
+			draw_circle(Vector2(0,-21), 10.0, Color("e9c48b"))
+			draw_circle(Vector2(_facing*5,-23), 3.0, Color("ce3c59"))
+			for side in [-1.0,1.0]:
+				draw_circle(Vector2(side*21,-8), 8.0, rim)
+				draw_line(Vector2(side*23,-8), Vector2(side*33,6), brass, 7.0, true)
+			draw_line(Vector2(0,-32), Vector2(0,-48), Color("dce4ea"), 5.0, true)
+			draw_line(Vector2(-10,-49), Vector2(10,-49), Color("dce4ea"), 4.0, true)
+			draw_circle(Vector2(-10,-49), 5.0, Color("abbac7"))
+			draw_circle(Vector2(10,-49), 5.0, Color("abbac7"))
 		3:
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-11), Vector2(-29,-20), Vector2(-16,9), Vector2(0,18), Vector2(16,9), Vector2(29,-20)]), tint)
 			draw_circle(Vector2(0,-11), 9, tint.lightened(0.4))
@@ -294,6 +338,10 @@ func _draw_combat_fx(tint: Color) -> void:
 				for i in range(4):
 					var x := _facing * (30.0 + i * 14.0)
 					draw_arc(Vector2(x, -4.0), 13.0, -PI/2.0, PI/2.0, 12, Color("c7ff79"), 3.0, true)
+			5: # Whipping brass gear and spring strike.
+				for i in range(5):
+					var x := _facing * (26.0 + float(i) * 14.0)
+					draw_circle(Vector2(x, -7.0 + sin(_visual_clock*19.0 + float(i))*9.0), 6.0, Color("f9ca71"))
 			3: # Phoenix embers
 				for i in range(6):
 					var x := _facing * (30.0 + float(i) * 13.0)
@@ -311,6 +359,11 @@ func _draw_combat_fx(tint: Color) -> void:
 			4:
 				for i in range(4):
 					draw_arc(Vector2.ZERO, 65.0 + i * 38.0, 0.0, TAU, 48, Color(0.58, 1.0, 0.31, power * (1.0 - float(i) * 0.13)), 7.0, true)
+			5:
+				for i in range(16):
+					var a := TAU * float(i) / 16.0 + _visual_clock * 5.0
+					var pos := Vector2.from_angle(a) * (45.0 + 150.0 * (1.0-power))
+					draw_circle(pos, 5.0 + 3.0*power, Color(0.95,0.72,0.32,power))
 			3:
 				for i in range(12):
 					var a := TAU * float(i) / 12.0

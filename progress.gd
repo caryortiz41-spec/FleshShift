@@ -4,7 +4,7 @@ const SAVE_PATH := "user://metamorph_progress.cfg"
 const SAVE_VERSION := 1
 
 static func load_progress() -> Dictionary:
-	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false}
+	var data := {"parasite": false, "checkpoint": 0, "boss_defeated": false, "parasite_xp": 0, "world_complete": false, "windup": false}
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return data
@@ -15,6 +15,7 @@ static func load_progress() -> Dictionary:
 	data["boss_defeated"] = bool(config.get_value("save", "boss_defeated", false))
 	data["parasite_xp"] = clampi(int(config.get_value("save", "parasite_xp", 0)), 0, 9999)
 	data["world_complete"] = bool(config.get_value("save", "world_complete", false))
+	data["windup"] = bool(config.get_value("save", "windup", false))
 	return data
 
 static func save_progress(data: Dictionary) -> Error:
@@ -25,4 +26,5 @@ static func save_progress(data: Dictionary) -> Error:
 	config.set_value("save", "boss_defeated", bool(data.get("boss_defeated", false)))
 	config.set_value("save", "parasite_xp", clampi(int(data.get("parasite_xp", 0)), 0, 9999))
 	config.set_value("save", "world_complete", bool(data.get("world_complete", false)))
+	config.set_value("save", "windup", bool(data.get("windup", false)))
 	return config.save(SAVE_PATH)
