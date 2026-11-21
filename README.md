@@ -52,3 +52,10 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Ascension's Heartquake has a delayed second area wave, and its Devour passive restores 8 health on every enemy kill while Parasite is selected.
 - Attacks that connect display impact sparks and camera shake. Player damage also triggers a brief camera shake.
 - Existing saves, controls, and world progression are preserved. Evolution announcements only trigger on newly reached stages, not when loading a saved stage.
+
+## v0.7 The Living World fights back
+- Three enemy behaviors now coexist: horned **Stalkers** patrol as before; winged **Leapers** jump aggressively toward players within 280 units; **Spore** creatures warn with a green 120-unit blast ring and release a short-range burst.
+- Three pulsing corrosive tissue hazards are placed throughout The Living World. They become red/dangerous in cycles, dealing 14 damage on contact with a one-second cooldown. Jump or change movement timing to avoid them.
+- The Heart Regent becomes enraged under 50% health: faster pursuit, stronger and larger slam attacks, and a separate telegraphed 250-unit pink shockwave every few seconds. The boss announces PHASE II above its head.
+- Variant foes grant 25/35/30 Parasite evolution XP respectively; existing boss, checkpoint, save, and controller systems remain compatible.
+- New enemy/hazard types are still procedural prototypes and will receive deeper art, attack anticipation, and level-tuning passes later.

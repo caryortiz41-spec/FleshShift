@@ -3,6 +3,7 @@ extends Node2D
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://enemy.gd")
 const BOSS_SCRIPT = preload("res://boss.gd")
+const BIO_HAZARD_SCRIPT = preload("res://bio_hazard.gd")
 const LIVING_WORLD_SCRIPT = preload("res://living_world.gd")
 const PARASITE_PICKUP_SCRIPT = preload("res://parasite_pickup.gd")
 const PROGRESS = preload("res://progress.gd")
@@ -60,7 +61,15 @@ func _ready() -> void:
 	if bool(progress["boss_defeated"]):
 		player.call("apply_boss_reward")
 	for x in [460.0, 870.0, 1110.0, 1590.0, 1890.0, 2240.0, 2620.0]:
-		_spawn_enemy(Vector2(x, 490))
+		_spawn_enemy(Vector2(x, 490), 0)
+	# Unique silhouettes and tactics: leap attacks and stationary spore bursts.
+	for x in [735.0, 1720.0, 2430.0]:
+		_spawn_enemy(Vector2(x, 490), 1)
+	for x in [1230.0, 2020.0]:
+		_spawn_enemy(Vector2(x, 490), 2)
+	# The pools pulse red before they become corrosive.
+	for x in [770.0, 1640.0, 2280.0]:
+		_spawn_bio_hazard(Vector2(x, 526))
 	if not bool(progress["boss_defeated"]):
 		_spawn_boss(Vector2(2725, 467))
 		_had_boss = true
@@ -131,7 +140,9 @@ func _process(delta: float) -> void:
 	elif bool(player.get("parasite_unlocked")) and form == "Parasite" and player.global_position.x < 2350.0:
 		status_label.text = "PARASITE UNLOCKED  /  Press L for HEARTQUAKE"
 	elif get_tree().get_nodes_in_group("boss").size() > 0 and player.global_position.x > 2350.0:
-		status_label.text = "HEART REGENT BOSS: J attack / L super. Dodge the RED ring before it slams! Defeat it for +25 max HP."
+		var boss: Node = get_tree().get_first_node_in_group("boss")
+		var enraged: bool = int(boss.get("phase")) == 2
+		status_label.text = "HEART REGENT PHASE II: Dodge red slam and wide PINK pulse!" if enraged else "HEART REGENT: J attack / L super; dodge RED ring. Enrages at half health."
 	else:
 		var progress_text: String = "SUPER READY" if energy >= 100.0 else "Super recharging..."
 		if form == "Human":
@@ -204,13 +215,20 @@ func _spawn_player() -> void:
 	player.add_child(camera)
 	camera.make_current()
 
-func _spawn_enemy(pos: Vector2) -> void:
+func _spawn_enemy(pos: Vector2, enemy_kind: int = 0) -> void:
 	var enemy := CharacterBody2D.new()
 	enemy.set_script(ENEMY_SCRIPT)
+	enemy.kind = enemy_kind
 	enemy.position = pos
 	enemy.add_to_group("enemy")
 	add_child(enemy)
 	enemy.defeated.connect(_on_enemy_defeated)
+
+func _spawn_bio_hazard(pos: Vector2) -> void:
+	var hazard := Node2D.new()
+	hazard.set_script(BIO_HAZARD_SCRIPT)
+	hazard.position = pos
+	add_child(hazard)
 
 func _spawn_parasite_pickup(pos: Vector2) -> void:
 	var pickup := Node2D.new()

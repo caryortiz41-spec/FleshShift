@@ -10,6 +10,10 @@ var _slam_flash: float = 0.0
 var _hurt_flash: float = 0.0
 var _attack_cooldown: float = 1.6
 var _facing: float = -1.0
+var phase: int = 1
+var _pulse_timer: float = 0.0
+var _pulse_warning: float = 0.0
+var _pulse_flash: float = 0.0
 var _target: Node2D
 
 func _ready() -> void:
@@ -28,6 +32,22 @@ func _physics_process(delta: float) -> void:
     _time += delta
     _hurt_flash = maxf(0.0, _hurt_flash - delta)
     _slam_flash = maxf(0.0, _slam_flash - delta)
+    _pulse_flash = maxf(0.0, _pulse_flash - delta)
+    if health <= max_health * 0.5 and phase == 1:
+        phase = 2
+        _attack_cooldown = 1.05
+        _pulse_timer = 0.0
+    if phase == 2:
+        _pulse_timer += delta
+        if _pulse_warning > 0.0:
+            _pulse_warning -= delta
+            if _pulse_warning <= 0.0:
+                _pulse_flash = 0.35
+                if is_instance_valid(_target) and _target.global_position.distance_to(global_position) <= 250.0:
+                    _target.call("take_damage", 17.0)
+        elif _pulse_timer >= 4.4:
+            _pulse_timer = 0.0
+            _pulse_warning = 1.0
     if not is_instance_valid(_target):
         _target = get_tree().get_first_node_in_group("player") as Node2D
     if not is_on_floor():
@@ -40,12 +60,12 @@ func _physics_process(delta: float) -> void:
             _windup -= delta
             if _windup <= 0.0:
                 _slam_flash = 0.35
-                if offset.length() <= 160.0 and _target.has_method("take_damage"):
-                    _target.take_damage(22.0)
+                if offset.length() <= (190.0 if phase == 2 else 160.0) and _target.has_method("take_damage"):
+                    _target.take_damage(29.0 if phase == 2 else 22.0)
         else:
             _attack_clock += delta
             if absf(offset.x) > 85.0 and absf(offset.x) < 600.0:
-                velocity.x = _facing * 95.0
+                velocity.x = _facing * (145.0 if phase == 2 else 95.0)
             if absf(offset.x) < 200.0 and _attack_clock >= _attack_cooldown:
                 _attack_clock = 0.0
                 _windup = 0.7
@@ -66,7 +86,7 @@ func take_damage(amount: float) -> void:
         queue_redraw()
 
 func _draw() -> void:
-    var color := Color("b36674") if _hurt_flash <= 0.0 else Color("ffddd5")
+    var color := (Color("d65a81") if phase == 2 else Color("b36674")) if _hurt_flash <= 0.0 else Color("ffddd5")
     var heart := Color("ff4e70")
     var bob := sin(_time * 2.7) * 3.0
     # Ribs, horns and a beating heart: original placeholder boss silhouette.
@@ -81,11 +101,20 @@ func _draw() -> void:
             draw_line(Vector2(side*8,-13+rib*13+bob),Vector2(side*34,-20+rib*12+bob),color,5.0,true)
     draw_circle(Vector2(0,-8+bob),14.0+sin(_time*6.0)*2.0,heart)
     draw_circle(Vector2(_facing*13,-45+bob),5.0,Color("ffe4b6"))
+    if phase == 2:
+        for i in range(6):
+            var angle := float(i) * TAU / 6.0 + _time * 0.65
+            draw_circle(Vector2.from_angle(angle) * 64.0 + Vector2(0,-8), 6.0, Color("ff95cf"))
+        draw_string(ThemeDB.fallback_font, Vector2(-62,-118), "PHASE II: ENRAGED", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffb3d7"))
+    if _pulse_warning > 0.0:
+        draw_arc(Vector2.ZERO, 250.0, 0.0, TAU, 60, Color(1.0,0.42,0.77, 0.75), 5.0, true)
+    if _pulse_flash > 0.0:
+        draw_arc(Vector2.ZERO, 250.0, 0.0, TAU, 60, Color(1.0,0.8,0.95, _pulse_flash / 0.35), 14.0, true)
     # Telegraph is intentionally visible before damage lands.
     if _windup > 0.0:
-        draw_arc(Vector2.ZERO,160.0,0.0,TAU,64,Color(1.0,0.25,0.28,0.75),5.0,true)
+        draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.25,0.28,0.75),5.0,true)
         draw_line(Vector2(-160,48),Vector2(160,48),Color(1.0,0.25,0.28,0.8),4.0)
     if _slam_flash > 0.0:
-        draw_arc(Vector2.ZERO,160.0,0.0,TAU,64,Color(1.0,0.58,0.32,_slam_flash/0.35),12.0,true)
+        draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.58,0.32,_slam_flash/0.35),12.0,true)
     draw_rect(Rect2(-65,-92,130,10),Color("191923"))
     draw_rect(Rect2(-63,-90,126.0*health/max_health,6),heart)
