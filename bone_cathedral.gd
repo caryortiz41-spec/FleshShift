@@ -17,6 +17,12 @@ var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var marked:=Vector2.ZERO
+# A colossal walking skeleton: ribs breathe apart, vertebrae flex, broken
+# hands drag, and the spire rocks violently before each strike.
+var rib_breath_clock:=0.0
+var footstep_clock:=0.0
+var bone_clatter_clock:=0.0
+var jaw_clench_clock:=0.0
 func _ready()->void:
     _home=position
     visible=false
@@ -32,6 +38,10 @@ func begin_entrance()->void:
     visible=true
 func _process(delta:float)->void:
     clock+=delta
+    rib_breath_clock+=delta*(3.2 if phase==2 else 2.15)
+    footstep_clock+=delta*(7.8 if phase==2 else 4.6)
+    bone_clatter_clock+=delta*(16.0 if warning>0 else 6.5)
+    jaw_clench_clock+=delta*5.0
     flash=maxf(0,flash-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
@@ -91,23 +101,65 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("ffffff") if flash>0 else Color("ccd8c8")
+    var inhale:float=sin(rib_breath_clock)*8.0
+    var stagger:float=sin(footstep_clock)*6.0
+    var rattle:float=sin(bone_clatter_clock)*3.5
+    var windup:float=1.0-warning/(1.05 if phase==1 else .78) if warning>0 else 0.0
+    # Vertebrae articulate from head to pelvis while enormous bone
+    # legs drag in alternating steps beneath the cathedral.
+    for foot in [-1.0,1.0]:
+        var shamble:float=sin(footstep_clock+(0.0 if foot<0 else PI))*18
+        draw_line(Vector2(foot*68,-32),
+            Vector2(foot*75+shamble,21+absf(shamble)*.3),
+            Color("8bada5"),18,true)
+        draw_line(Vector2(foot*75+shamble,21+absf(shamble)*.3),
+            Vector2(foot*90+shamble*1.5,42+absf(shamble)*.2),
+            tint,14,true)
+        draw_circle(Vector2(foot*90+shamble*1.5,42+absf(shamble)*.2),
+            13,Color("9cbab0"))
+        # Cathedral arms unfold like swinging skeletal flying buttresses.
+        var swing:float=sin(footstep_clock+foot)*20.0
+        draw_line(Vector2(foot*116,-211),
+            Vector2(foot*(163+swing),-110-35*windup),
+            Color("dbe9d3"),15,true)
+        draw_line(Vector2(foot*(163+swing),-110-35*windup),
+            Vector2(foot*(178+swing),-35-85*windup),
+            Color("9ebbac"),12,true)
+        for claw in range(3):
+            draw_line(Vector2(foot*(178+swing),-35-85*windup),
+                Vector2(foot*(186+swing+claw*9),-15-80*windup+claw*9),
+                tint,4,true)
     # A walking gothic cathedral made of ribcages, skulls and vertebrae.
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-122,-10),Vector2(-145,-215),Vector2(-70,-280),
-        Vector2(0,-350),Vector2(70,-280),Vector2(145,-215),Vector2(122,-10)
+        Vector2(-122-inhale*.2,-10),Vector2(-145-inhale,-215+stagger),
+        Vector2(-70,-280+stagger*.5),Vector2(rattle,-350-inhale*.35),
+        Vector2(70,-280-stagger*.5),Vector2(145+inhale,-215-stagger),
+        Vector2(122+inhale*.2,-10)
     ]),Color("334b49"))
     for i in range(7):
         var x:float=-104+i*35
-        draw_line(Vector2(x,-20),Vector2(x*.55,-244),tint,12,true)
-        draw_arc(Vector2(x*.55,-228),28,PI,TAU,27,tint,6,true)
-    draw_circle(Vector2(0,-257),55,tint)
-    draw_circle(Vector2(-23,-268),16,Color("233a39"))
-    draw_circle(Vector2(23,-268),16,Color("233a39"))
+        var rib_spread:float=inhale*(.4+absf(x)/110.0)
+        draw_line(Vector2(x+rib_spread,-20),
+            Vector2(x*.55+rib_spread*.5,-244+stagger*.5),tint,12,true)
+        draw_arc(Vector2(x*.55+rib_spread*.5,-228+stagger*.5),
+            28+absf(inhale)*.22,PI,TAU,27,tint,6,true)
+    draw_circle(Vector2(rattle,-257+stagger*.45),55+inhale*.18,tint)
+    draw_circle(Vector2(-23+rattle,-268+stagger*.45),16,Color("233a39"))
+    draw_circle(Vector2(23+rattle,-268+stagger*.45),16,Color("233a39"))
+    var jaws:float=absf(sin(jaw_clench_clock))*8+windup*15
+    draw_line(Vector2(-31+rattle,-216),Vector2(31+rattle,-216+jaws),
+        Color("b3cdbf"),7,true)
+    for tooth in range(5):
+        var tx:float=-24+tooth*12
+        draw_line(Vector2(tx+rattle,-216),
+            Vector2(tx+rattle,-207+jaws),Color("f0f4e1"),3,true)
     draw_colored_polygon(PackedVector2Array([
         Vector2(0,-247),Vector2(-12,-224),Vector2(12,-224)
     ]),Color("263d3b"))
-    draw_line(Vector2(0,-338),Vector2(0,-380),tint,9,true)
-    draw_line(Vector2(-40,-319),Vector2(40,-319),tint,9,true)
+    draw_line(Vector2(rattle,-338),Vector2(rattle+stagger,-380-18*windup),
+        tint,9,true)
+    draw_line(Vector2(-40-rattle,-319),Vector2(40+rattle,-319),
+        tint,9,true)
     if phase==2:
         for ring in range(3):
             draw_arc(Vector2(0,-200),110+ring*28,0,TAU,42,

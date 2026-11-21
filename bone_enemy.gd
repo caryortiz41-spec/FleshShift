@@ -10,6 +10,12 @@ var target:CharacterBody2D
 var aiming:=Vector2.ZERO
 var flash:=0.0
 var origin:=Vector2.ZERO
+# A floating skull rattles its jaw, drags spectral bone arms, and
+# locks its jaws open when a telegraphed bone rain is about to fire.
+var jaw_clock:=0.0
+var bone_rattle_clock:=0.0
+var lurch_clock:=0.0
+var impact_shiver:=0.0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -17,6 +23,10 @@ func _ready()->void:
     add_to_group("bone_enemy")
 func _process(delta:float)->void:
     clock+=delta
+    jaw_clock+=delta*(13.5 if warning>0 else 4.8)
+    bone_rattle_clock+=delta*(19.0 if warning>0 else 7.2)
+    lurch_clock+=delta*2.1
+    impact_shiver=maxf(0.0,impact_shiver-delta)
     flash=maxf(0,flash-delta)
     position=origin+Vector2(sin(clock*.8)*17,sin(clock*1.4)*10)
     if not is_instance_valid(target):
@@ -24,6 +34,7 @@ func _process(delta:float)->void:
     if warning>0:
         warning=maxf(0,warning-delta)
         if warning<=0 and is_instance_valid(target):
+            impact_shiver=.28
             if target.global_position.distance_to(aiming)<69:
                 target.take_damage(20)
     elif is_instance_valid(target) and target.global_position.distance_to(global_position)<455:
@@ -42,18 +53,42 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var bone:Color=Color("ffffff") if flash>0 else Color("d2d8c4")
-    draw_circle(Vector2(0,-18),36,bone)
+    var lurch:float=sin(lurch_clock)*5.0
+    var rattle:float=sin(bone_rattle_clock)*3.0
+    var jaw_open:float=(1.0-warning/.9)*12.0 if warning>0 else 2.5+absf(sin(jaw_clock))*4.0
+    # Spine and arms hang loosely, never quite attached to the skull.
+    for arm in [-1.0,1.0]:
+        var loose:float=sin(jaw_clock+arm*1.8)*10.0
+        draw_line(Vector2(arm*28,-8),
+            Vector2(arm*(39+loose),18+lurch),
+            Color("aab9a7"),7,true)
+        draw_line(Vector2(arm*(39+loose),18+lurch),
+            Vector2(arm*(43+loose),40+absf(loose)),
+            bone,5,true)
+        draw_circle(Vector2(arm*(43+loose),40+absf(loose)),5,bone)
+    draw_circle(Vector2(rattle,-18+lurch),36,bone)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-26,2),Vector2(26,2),Vector2(22,25),Vector2(-22,25)
+        Vector2(-26+rattle,2+lurch+jaw_open*.15),
+        Vector2(26+rattle,2+lurch+jaw_open*.15),
+        Vector2(22+rattle,25+jaw_open),
+        Vector2(-22+rattle,25+jaw_open)
     ]),bone)
-    draw_circle(Vector2(-14,-23),11,Color("273a38"))
-    draw_circle(Vector2(14,-23),11,Color("273a38"))
+    draw_circle(Vector2(-14+rattle*.5,-23+lurch),11,Color("273a38"))
+    draw_circle(Vector2(14+rattle*.5,-23+lurch),11,Color("273a38"))
+    if impact_shiver>0.0:
+        for shard in range(8):
+            var angle:float=TAU*shard/8+clock
+            var radius:float=25+(1-impact_shiver/.28)*24
+            draw_circle(Vector2.from_angle(angle)*radius,
+                3.0,Color(.7,1,.82,impact_shiver/.28*.72))
     draw_colored_polygon(PackedVector2Array([
         Vector2(0,-6),Vector2(-8,6),Vector2(8,6)
     ]),Color("314439"))
     for i in range(5):
         var x:float=-20+i*10
-        draw_line(Vector2(x,15),Vector2(x,27),Color("40534a"),3,true)
+        draw_line(Vector2(x+rattle,15+jaw_open*.3),
+            Vector2(x+rattle+sin(jaw_clock+i)*2,27+jaw_open),
+            Color("40534a"),3,true)
     if warning>0:
         var marker:Vector2=aiming-global_position
         draw_arc(marker,69,0,TAU,50,Color(.6,.98,.76,.78),4,true)

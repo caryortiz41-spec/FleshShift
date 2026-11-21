@@ -490,3 +490,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **The Other Self** now breathes as mismatched glass slabs, blinks out of rhythm, twitches its asymmetric glass eyes, and gestures with five independently moving arms. Each **Mirror Step** leaves fading fractured copies behind at its new location for 0.65 seconds.
 - These changes deliberately preserve the existing fixed-position echo attack markers, Mirror Step windup, arena boundaries and second-phase health transition.
 - Added `tests/mirror_creature_animation.gd` to verify the motion clocks, dodgeable strike warning, teleport afterimage and preserved boss phase changes.
+
+## v11.0 — World X: Graveyard creature animation
+- **Rattling skull enemies** now clatter their jaws, swing disjointed spectral bone arms, lurch while hovering and release a brief burst of rattling fragments after the existing Bone Rain attack. Their locked targeting circle and hit timing are unchanged.
+- **The Bone Cathedral** now expands and contracts through breathing ribcages, shambles on alternating heavy bone legs, drags huge skeletal arms and finger claws, flexes its jaw and shudders its tallest spire during its attack windups. The animation speeds up during phase two.
+- All motion is procedural drawing; health values, warning periods, damage, group signals, progression, checkpoint and stored morphs remain untouched.
+- Added `tests/graveyard_creature_animation.gd` to check animation timing and preservation of the dodgeable Bone Rain/Bone Spire attack markers and second-phase health threshold.
