@@ -75,3 +75,16 @@ Another possibility is a **Floorwalker morph** that briefly steps outside the wo
 ## 4. World III final art and atmosphere
 - Preserve and refine the **emerald aurora borealis**, with moving ribbons, changes in brightness, and reflections in suspended water. The aurora could intensify during the Skywhale breach.
 - Polish monster silhouettes, waterfall depth, sound and environmental pacing after the stage mechanics settle.
+
+## 5. World I — The Living World: memorable background effects
+**Status:** To-do / future atmosphere and visual polish. Make the organic opening world feel like the player is traveling **inside a living, colossal organism**, with a distinct look that rivals World III's emerald aurora.
+
+Concepts to prototype:
+- **Deep parallax anatomy:** distant rib-like structures, massive tendons and translucent membranes shifting at different depths.
+- **Slow heartbeat lighting:** low-frequency red/rose light pulses travel along veins and faintly illuminate the environment; optionally intensify near the Heart Regent.
+- **Breathing terrain:** subtle background-only expansion and contraction of fleshy walls and enormous sleeping organs.
+- **Bio-luminescent life:** drifting spores, glowing motes, and occasional organisms moving far behind the stage.
+- **Huge unsettling silhouettes:** something massive occasionally moves behind a semitransparent membrane, never interfering with combat.
+- **Environmental reactions:** background vessels briefly pulse when the player morphs, uses a super, or approaches the boss arena.
+
+Implementation guidance for later: layer procedural Godot 2D drawing with gentle shader effects where useful; favor atmospheric depth and strong silhouettes over visual clutter. Keep foreground enemies/platform edges readable and effects performant on Genesis. Preserve World I's gameplay and save progression. Select and tune effects after a visual playtest.
