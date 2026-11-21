@@ -221,3 +221,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **World IV Spore Spitter polish:** orange targeting warning and a visible, traveling, glowing spore projectile replace the old invisible distance-based damage. Players can jump or move out of its fixed trajectory during the warning. Collision checks use a swept segment to avoid tunneling.
 - **Checkpoint visibility:** two mushroom lanterns activate as saved checkpoints are reached, and accurately light up when previously reached checkpoints are loaded.
 - The new input, saved checkpoint markers, spitter projectile dodging/hits and all four world start-ups were tested headlessly; the existing save file was restored after gameplay tests.
+
+## v2.2 — Toybox haunted marble launchers
+- World II now features **three haunted jack-in-the-box launchers** alongside its original soldiers and stitched dolls. They use a pink warning line and reticle to lock the player's position, then launch glowing cursed marbles in a fixed, dodgeable ballistic arc.
+- Glass marbles visibly **ricochet off shelves and the floor** with decreasing energy, expire after a short flight, and use swept collision to prevent skipped hits. Moving after the warning is a reliable way to dodge.
+- Launchers are destructible regular enemies, award Parasite mutation XP, and can be cleared by the Lime Bomb if visible. Boss combat, the haunted train, saved progress and all hero controls are unchanged.
+- Godot gameplay tests verified three active launchers, targeting warnings, projectile release, dodging, player hit detection, defeating launchers and bouncing off solid terrain. Original progress file was backed up and restored while testing.

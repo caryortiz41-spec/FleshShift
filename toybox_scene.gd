@@ -3,6 +3,7 @@ extends Node2D
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
 const ENEMY_SCRIPT = preload("res://toybox_enemy.gd")
+const MARBLE_SHOOTER_SCRIPT = preload("res://toybox_shooter.gd")
 const SCENERY_SCRIPT = preload("res://toybox_scenery.gd")
 const PICKUP_SCRIPT = preload("res://toybox_pickup.gd")
 const EXIT_SCRIPT = preload("res://toybox_exit.gd")
@@ -87,6 +88,15 @@ func _ready() -> void:
         enemy.kind = int(spec[1])
         add_child(enemy)
         enemy.defeated.connect(_on_foe_defeated)
+    # Distinct Toybox ranged enemies, safely spaced between melee encounters.
+    # Their cursed marbles arc and ricochet off platforms rather than tracking.
+    for spawn_x in [590.0,1645.0,1995.0]:
+        var shooter := Node2D.new()
+        shooter.set_script(MARBLE_SHOOTER_SCRIPT)
+        shooter.position=Vector2(spawn_x,528)
+        shooter.name="HauntedMarbleLauncher"
+        add_child(shooter)
+        shooter.defeated.connect(_on_foe_defeated)
     if not bool(progress.get("dollmaker_defeated", false)):
         _spawn_dollmaker()
     clockwork_gate = Node2D.new()

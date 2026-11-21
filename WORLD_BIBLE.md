@@ -73,3 +73,6 @@ The 12 worlds are a creative commitment, not a claim that all content is impleme
 
 ## Approved combat pillar: varied world-specific ranged enemies
 The World IV Spore Spitter establishes the desired style: visible telegraphs and moving projectiles that reward jumping, dodging and positioning. Every world should contain a distinct ranged archetype, with different patterns (including three-way spreads, timed volleys, arcing shots, rare tracking attacks or charged beams) and visually clear warnings. Avoid invisible instant hits and repetitive reskins. Detailed implementation ideas and fairness rules are recorded in `LATER_LIST.md`.
+
+## World II ranged enemy — haunted marble launcher (v2.2)
+Three jack-in-the-box sentries fire bouncing cursed marbles after a clear pink targeting warning. Unlike the World IV Spore Spitters' fast direct shots, Toybox marbles follow gravity, ricochet off platforms and decay over time. Their aim commits before launch, allowing intentional evasive movement.
