@@ -477,3 +477,10 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - **The Unwritten Author** animates breathing robes, trailing ink threads, a blinking face, a quill-arm that rises during attack windups, and circling particles during its existing Ink Rewrite teleport.
 - These animations are procedural and deliberately leave combat timing, projectile counts, scene progression, checkpoint files and telegraphed danger zones unchanged.
 - Added `tests/library_creature_animation.gd`: verifies that the entrance spit event, Ink Scribe triple volley, Ink Bomber warning and Author ink teleport still function with the new motion.
+
+## v10.8 — World VII clockwork animation polish
+- Gear enemies now animate alternating piston legs, snapping spring-loaded arms, rotating teeth and a secondary inner gear; attack preparation winds the spring tighter and accelerates the outer teeth.
+- Numeral enemies twitch between broken-digit poses, flex their mechanical arms and legs, and glitch more rapidly while charging twin clock bolts.
+- The Last Clockkeeper now has giant independent pistons, animated legs, a pumping bellows-shaped body, a rotating secondary gear and clock hands that step in discrete ticks; electricity sparks around it while attacks charge.
+- All changes are procedural drawing animation. Enemy patrol movement, dual-bolt attacks, time dilation, Clock Snare, damage and boss phases remain unchanged.
+- Added `tests/clockwork_creature_animation.gd` to verify both types' animation clocks, the two-bolt volleys, the Clockkeeper's windup and slow effect, and the phase-two health transition. Existing save backed up/restored during testing.

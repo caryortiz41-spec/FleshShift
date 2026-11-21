@@ -18,6 +18,9 @@ var snare_impact_flash:=0.0
 var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
+var clock_breath:float=0.0
+var piston_clock:float=0.0
+var ticking_hands:float=0.0
 func _ready()->void:
     _home=position
     visible=false
@@ -34,6 +37,9 @@ func begin_entrance()->void:
     visible=true
 func _process(delta:float)->void:
     clock+=delta
+    clock_breath+=delta*(3.8 if phase==2 else 2.2)
+    piston_clock+=delta*(14.0 if warning>0 else 7.0)
+    ticking_hands+=delta*(4.6 if phase==2 else 2.4)
     flash=maxf(0,flash-delta)
     snare_impact_flash=maxf(0,snare_impact_flash-delta)
     if entrance_playing:
@@ -107,8 +113,22 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("fff3d2") if flash>0 else Color("b38e5f")
+    var inhale:float=sin(clock_breath)*5
+    var lunge:float=1.0-warning/maxf(.01,warning_duration) if warning>0 else 0.0
+    # The Clockkeeper's limbs are enormous pistons which slam together
+    # faster as it becomes damaged, with bellows pumping in its chest.
+    for piston in [-1.0,1.0]:
+        var pump:float=absf(sin(piston_clock+piston))*24
+        draw_line(Vector2(piston*83,-177),Vector2(piston*(119+pump),-70),
+            Color("7a665a"),18,true)
+        draw_line(Vector2(piston*(119+pump),-70),Vector2(piston*(90+12*lunge),12),
+            tint,15,true)
+        draw_circle(Vector2(piston*(119+pump),-70),11,Color("ead2a7"))
+        draw_line(Vector2(piston*65,-9),Vector2(piston*(75+pump*.25),33),
+            Color("554d4c"),17,true)
+        draw_circle(Vector2(piston*(75+pump*.25),33),11,Color("a68b66"))
     for ring in range(4):
-        var radius:float=95+ring*26
+        var radius:float=95+ring*26+inhale*.25
         draw_arc(Vector2(0,-125),radius,0,TAU,60,
             Color(.78,.57,.28,.32),9,true)
         for i in range(8):
@@ -116,16 +136,31 @@ func _draw()->void:
             var origin:=Vector2(0,-125)+Vector2.from_angle(a)*radius
             draw_line(origin,origin+Vector2.from_angle(a)*15,tint,8,true)
     draw_colored_polygon(PackedVector2Array([
-        Vector2(-79,-15),Vector2(-116,-209),Vector2(0,-273),
-        Vector2(116,-209),Vector2(79,-15)
+        Vector2(-79-inhale*.15,-15),Vector2(-116-inhale,-209),
+        Vector2(0,-273-inhale*.4),Vector2(116+inhale,-209),
+        Vector2(79+inhale*.15,-15)
     ]),Color("383441"))
-    draw_circle(Vector2(0,-176),50,tint)
+    draw_circle(Vector2(0,-176),50+inhale*.45,tint)
     draw_circle(Vector2(0,-176),37,Color("282936"))
+    # Clock hands tick in abrupt intervals, not a smooth organic orbit.
+    for gear in range(10):
+        var a:float=TAU*gear/10+ticking_hands*.45
+        var offset:Vector2=Vector2.from_angle(a)*65+Vector2(0,-176)
+        draw_circle(offset,5,Color("e5b66d"))
     for i in range(12):
         var a:float=TAU*i/12
         draw_circle(Vector2(0,-176)+Vector2.from_angle(a)*31,2,Color("f4dfbb"))
-    draw_line(Vector2(0,-176),Vector2(24,-193),Color("f6d9a6"),4,true)
-    draw_line(Vector2(0,-176),Vector2(0,-204),Color("f6d9a6"),3,true)
+    var hand_angle:float=floorf(ticking_hands*4)*PI/18
+    draw_line(Vector2(0,-176),Vector2(0,-176)+Vector2.from_angle(hand_angle)*32,
+        Color("f6d9a6"),4,true)
+    draw_line(Vector2(0,-176),
+        Vector2(0,-176)+Vector2.from_angle(hand_angle*3-PI*.5)*26,
+        Color("f6d9a6"),3,true)
+    if warning>0:
+        for spark in range(9):
+            var spark_angle:float=TAU*spark/9+clock*2
+            var spark_pos:Vector2=Vector2.from_angle(spark_angle)*(120+24*lunge)
+            draw_circle(spark_pos,3,Color(1,.81,.37,.65))
     if warning>0:
         if pattern==0:
             draw_rect(Rect2(-310,-150,620,310),Color(.99,.7,.32,.14))

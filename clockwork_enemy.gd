@@ -13,6 +13,10 @@ var aim:=Vector2.RIGHT
 var flash:=0.0
 var numeral_enemy:=false
 var glyph: String = "7"
+# Mechanical enemies have driven motions, not the organic breathing of spores.
+var spring_compression:float=0.0
+var jitter_clock:float=0.0
+var motor_beat:float=0.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -25,6 +29,9 @@ func _ready()->void:
 func _process(delta:float)->void:
     var step:float=delta*time_slow_factor
     clock+=step
+    jitter_clock+=step*11.0
+    motor_beat+=step*(14.0 if warning>0 else 7.0)
+    spring_compression=maxf(0.0,spring_compression-delta*2.0)
     flash=maxf(0,flash-delta)
     position=center+Vector2(sin(clock*.65)*18,sin(clock*1.2)*13)
     if not is_instance_valid(target):
@@ -38,6 +45,7 @@ func _process(delta:float)->void:
         if cooldown<=0:
             cooldown=2.4
             warning=.85
+            spring_compression=1.0
             var d:Vector2=target.global_position-global_position
             aim=d.normalized() if d.length()>1 else Vector2.RIGHT
     queue_redraw()
@@ -57,12 +65,28 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("ffedcb") if flash>0 else Color("b68d58")
+    var tick:float=sin(floorf(clock*6.0)*.92)*3.5
+    var windup:float=1.0-warning/.85 if warning>0 else 0.0
     if numeral_enemy:
+        # Animated numerals jerk between crooked poses like broken digits.
+        var bend:float=sin(motor_beat)*8
+        var glitch:float=sin(jitter_clock)*3.5
+        for limb in [-1.0,1.0]:
+            draw_line(Vector2(limb*21,17),Vector2(limb*32+bend,38+tick),
+                Color("8d6b4f"),6,true)
+            draw_line(Vector2(limb*22,-16),Vector2(limb*42+glitch,-26+tick),
+                Color("d6a36d"),5,true)
+        if warning>0:
+            for digit in range(5):
+                var jitter:float=sin(clock*23+digit)*7
+                draw_line(Vector2(-26+digit*13,-42),
+                    Vector2(-26+digit*13+jitter,-49-windup*9),
+                    Color("f9cf77"),3,true)
         draw_circle(Vector2.ZERO,38,Color(.55,.37,.2,.28))
         draw_colored_polygon(PackedVector2Array([
             Vector2(-24,-30),Vector2(20,-32),Vector2(33,20),Vector2(-28,28)
         ]),Color("3a2c38"))
-        draw_string(ThemeDB.fallback_font,Vector2(-18,17),glyph,
+        draw_string(ThemeDB.fallback_font,Vector2(-18+glitch,17+tick),glyph,
             HORIZONTAL_ALIGNMENT_LEFT,-1,53,Color("f2c876"))
         draw_arc(Vector2.ZERO,41,0,TAU,38,Color(.98,.72,.35,.62),4,true)
         if warning>0:
@@ -70,12 +94,32 @@ func _draw()->void:
         draw_rect(Rect2(-31,-64,62,5),Color("2e2624"))
         draw_rect(Rect2(-30,-63,60*health/max_health,3),tint)
         return
-    draw_circle(Vector2.ZERO,36,Color(.55,.37,.2,.28))
+    # Walking clock gears rotate, stomp on articulated clockwork legs,
+    # and snap spring-loaded arms back before releasing a bolt pair.
+    var foot_phase:float=clock*9.0
+    for foot in [-1.0,1.0]:
+        var step:float=sin(foot_phase+(0.0 if foot<0 else PI))*9.0
+        draw_line(Vector2(foot*15,14),Vector2(foot*27+step,39+absf(step)*.3),
+            Color("806049"),8,true)
+        draw_circle(Vector2(foot*27+step,39+absf(step)*.3),7,
+            Color("bda278"))
+        var arm_recoil:float=spring_compression*14.0
+        draw_line(Vector2(foot*26,-8),
+            Vector2(foot*(49-arm_recoil),-15+sin(clock*7+foot)*6),
+            Color("aa8b63"),7,true)
+        draw_circle(Vector2(foot*(49-arm_recoil),-15+sin(clock*7+foot)*6),5,
+            Color("e7bf84"))
+    draw_circle(Vector2(0,tick),36,Color(.55,.37,.2,.28))
     for i in range(8):
-        var angle:float=TAU*float(i)/8+clock*.6
+        var angle:float=TAU*float(i)/8+clock*(1.55 if warning>0 else .8)
         draw_line(Vector2.from_angle(angle)*24,Vector2.from_angle(angle)*41,tint,9,true)
-    draw_circle(Vector2.ZERO,28,Color("55433e"))
-    draw_circle(Vector2.ZERO,18,tint)
+    draw_circle(Vector2(0,tick),28+spring_compression*3,Color("55433e"))
+    draw_circle(Vector2(0,tick),18,tint)
+    for tooth in range(6):
+        var a:float=TAU*tooth/6-clock*1.6
+        draw_line(Vector2.from_angle(a)*8+Vector2(0,tick),
+            Vector2.from_angle(a)*16+Vector2(0,tick),
+            Color("f5daaa"),3,true)
     draw_circle(Vector2(-8,-4),6,Color("241f29"))
     draw_circle(Vector2(8,-4),6,Color("241f29"))
     if warning>0:
