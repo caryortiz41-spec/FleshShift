@@ -167,3 +167,7 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - **Skywhale melee fix:** the player's attack targeting now supports large bosses with multiple hit regions. The Skywhale's head, torso, towering fins, and tail register attacks within actual melee/super range rather than only at its center. Outside-range attacks still miss.
 - The five giant passing background creatures remain environmental scenery, separate from these new combat enemies.
 - Automated tests verified four enemy families (16 total), damage and death, Barracuda telegraph and high-speed charge, Skywhale head/fin/tail hit regions, actual player melee, and the Lime Bomb's onscreen-only kills with boss immunity. Original save data preserved.
+
+
+## Future / deferred ideas
+See **`LATER_LIST.md`** for planned but unimplemented additions: at least one secret in each of the twelve regular worlds, an unlisted psychological-thriller secret **Level 13: The Thirteenth Floor**, alternative secret-portal discovery concepts, distinctive entrances for the Heart Regent and Dollmaker, and emerald-aurora art polish. These are roadmap notes only; they do not alter gameplay or saves.

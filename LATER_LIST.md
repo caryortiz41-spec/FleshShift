@@ -1,0 +1,68 @@
+# FLESHSHIFT — LATER LIST
+Ideas deliberately deferred until the core gameplay and the twelve main worlds are stable. These are **design concepts, not implemented features**.
+
+## 1. At least one meaningful secret in every world
+**Status:** Later / approved direction. **Goal:** Minimum 12 independently discoverable secrets, one in each canonical world; optional extra secrets if production allows.
+
+Design principles:
+- Reward curiosity, pattern recognition, or mastery of a transformation—not random invisible-wall checking.
+- Give each secret a subtle, fair clue in the environment and a small moment of discovery.
+- Secret content should feel unique to that world's rules. Potential rewards: alternate rooms, lore fragments, rare visual transformations, remix challenges, or an unusual cosmetic. Never make finding secrets mandatory to finish the main 12 worlds.
+- Track discoveries in a future save-compatible collectible system, with a secrets menu or map indicator only after discovery. No implementation or save migration yet.
+- Consider whether some discoveries form an optional breadcrumb trail toward secret Level 13, without requiring all of them for ordinary game completion.
+
+World-by-world **candidate secrets (not final designs):**
+1. **Living World:** A pulsing vein beats in a different rhythm. Match its timing to open a hidden chamber inside the organism.
+2. **Forgotten Toybox:** Wind up a broken music box while a ghost train passes to reveal a false-bottom toy chest.
+3. **Ocean Above:** Follow a distant sea monster's moving shadow to a hidden air pocket behind an upward waterfall.
+4. **Spore Empire:** Stand perfectly still as harmless spores settle on the player and sketch an otherwise invisible doorway.
+5. **Upside-Down Kingdom:** Use gravity reversal on an object that should not fall, opening a room on the *wrong* ceiling.
+6. **Library of Lost Realities:** Arrange page fragments into a sentence that causes a missing room to be written into existence.
+7. **Clockwork Wasteland:** Freeze time during a specific clock chime to reveal a staircase trapped between seconds.
+8. **Mirror Dimension:** Turn away from the reflection; it continues moving and opens a passage that does not exist in the real room.
+9. **Sugar Apocalypse:** A candy display hides a darker flavor; following tiny sour-lime clues reveals an underground confectionery.
+10. **Walking Graveyard:** A quiet crypt opens only as its giant skeleton takes a particular step.
+11. **Forge of Gods:** Place a seemingly worthless scrap in an active star forge to reveal a secret creation.
+12. **End of Everything:** Revisit a recognizable fragment of an earlier world and notice a detail that has inexplicably changed; resolve it with a cross-world morph ability.
+
+## 2. Secret Level 13 — THE THIRTEENTH FLOOR
+**Status:** Later / concept approved. **Visibility:** Do **not** show Level 13 on the normal 12-world map, level count, chapter select, achievements, or introductory material. It is an optional hidden discovery.
+
+### Core experience
+A surreal, psychological, mind-bending thriller inspired by the superstition that hotels and office towers skip the 13th floor. The level should feel like the game is quietly violating its own rules, while staying safely within the game's fiction.
+
+Possible opening image: a seemingly ordinary elevator lists floors **11, 12, 14**. There is no 13 button. On one descent, the elevator stops anyway. A soft voice says, "Thirteenth floor." The doors open on a hallway that is longer on the inside than the tower could possibly contain.
+
+Potential mechanics:
+- **Impossible spaces:** Walking through a door returns you to the same room, but a single object is different. Notice and act on the changes to escape.
+- **Unreliable geography:** Stairs count backward, rooms shift positions while offscreen, and a familiar exit leads to a different reality. Use fair, learnable patterns rather than unavoidable randomness.
+- **Uncanny doubles:** An apparent duplicate of the player waits at the far end of a hallway and performs actions a few seconds before the player does.
+- **Perceptual contradictions:** The player's shadow moves independently, background characters notice the camera rather than the avatar, and signage insists that floor 13 does not exist.
+- **Subtle sound design:** Muffled elevator chimes, distant footsteps that do not match the player's movement, interrupted ambience, and strategic silence.
+- **Thriller pacing:** Build dread with anticipation and clever reveals, not a constant stream of jump scares. Include a logical path to completion and explicit escape/pause controls; don't fake OS/system errors or risk actual save data.
+
+Possible final reveal: the player is not exploring the thirteenth floor—the floor has been observing the player across earlier worlds, and **some environmental details from those levels were evidence of its presence**. Make this payoff coherent rather than a disconnected twist.
+
+### Secret portal discovery — options to prototype later
+**Do not lock one in yet**; the mystery is better if the entry is surprising but discoverable.
+- **A. The missing elevator button:** A subtly misplaced elevator in one world has buttons 12 and 14. After an unusual interaction, a scratched "13" appears between them.
+- **B. Twelve anomalies:** Each world hides a symbol, a floor number or a tiny architectural impossibility. Discovering enough clues makes the secret elevator appear. Prefer hints over a compulsory 12-item grind.
+- **C. The impossible doorway:** One seemingly ordinary door across the campaign begins opening onto a hotel corridor when revisited under specific, hinted conditions.
+- **D. A portal that doesn't appear on maps:** One of the established world portals sometimes casts the shadow of a **thirteenth** opening; interacting with that shadow under the right circumstances reveals the hidden level.
+
+Recommended initial direction: **combine B and A**—optional mysteries scattered throughout the 12 worlds reveal clues to a missing elevator, but require only a few well-signposted discoveries so Level 13 remains a surprising reward rather than a tedious checklist. Keep alternatives open until playtesting.
+
+### Design guardrails
+- The thirteenth floor is optional and does not replace the intended ending of World XII.
+- It should have a distinct transformation/ability or twist, but the reward and boss are **TBD**; don't force an early design.
+- Preserve normal pause, restart, accessibility options and real saved progress. Psychological tension comes from fictional space and rules, not from deceiving the user about their actual computer.
+- Prototype a single impossible corridor first, then test whether its spatial puzzles are understandable without instructions.
+
+## 3. Revisit earlier boss introductions
+- Heart Regent: devise a grotesque environmental arrival from the Living World itself.
+- Dollmaker: devise a theatrical horror entrance from the haunted nursery's scenery.
+- Preserve their working combat and existing boss title system. Skywhale's inverted-ocean breach establishes the benchmark.
+
+## 4. World III final art and atmosphere
+- Preserve and refine the **emerald aurora borealis**, with moving ribbons, changes in brightness, and reflections in suspended water. The aurora could intensify during the Skywhale breach.
+- Polish monster silhouettes, waterfall depth, sound and environmental pacing after the stage mechanics settle.

@@ -9,6 +9,11 @@ Creative direction approved 2026-11-21
 - Morph evolution has three conceptual tiers: Awakening, Mutation, Ascension.
 - Preserve v0.1 Human/Wolf/Golem/Phoenix as mechanics-test forms; final unlock progression is TBD.
 
+## Future discovery / hidden content
+- **At least one secret in each of the 12 canonical worlds.** Design proposals and fair-clue guidelines live in `LATER_LIST.md`.
+- **Secret, unlisted Level 13: THE THIRTEENTH FLOOR.** A hidden psychological thriller drawing on the superstition of skipped thirteenth floors. Its exact portal discovery, gameplay reward and possible boss are intentionally undecided. Treat it as optional extra content, not a publicly listed thirteenth canonical world. Details and four possible entry mechanisms are in `LATER_LIST.md`.
+- These are future ideas only; don't change live scene transitions, saves or menus until we explicitly implement them.
+
 ## Canonical 12 worlds
 | # | World | Signature rule | Signature morph | Super | Boss seed |
 |---|---|---|---|---|---|
