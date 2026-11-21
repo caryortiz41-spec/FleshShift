@@ -163,5 +163,63 @@ func _draw() -> void:
             for n in range(3):
                 draw_circle(spore_position-spore_velocity.normalized()*float(n+1)*10.0,
                     4.0-float(n)*.7,Color(.68,1,.48,.22))
+    _draw_fungal_anatomy()
     draw_rect(Rect2(-21,-59,42,5),Color("1c2724"))
     draw_rect(Rect2(-20,-58,40*health/max_health,3),Color("bef2a0"))
+
+
+# v13.5 World IV bestiary details, painted in local space.
+# All targeting, warning windows, projectile trajectories and hitboxes unchanged.
+func _draw_fungal_anatomy() -> void:
+    var breath:float=sin(breathing_phase)*3.0
+    var bob:float=sin(clock*6.0)*2.0
+    if kind==0:
+        # Capcrawler: armored segmented mushroom-crab with multiple feelers.
+        for side in [-1.0,1.0]:
+            var foot:Vector2=Vector2(side*18,19+sin(clock*9.0+side)*4)
+            draw_line(Vector2(side*14,5),foot,Color("5b7565"),8,true)
+            for claw in range(3):
+                draw_line(foot,foot+Vector2(side*(7+claw*4),4+claw*3),
+                    Color("cee3a7"),2.4,true)
+            draw_line(Vector2(side*12,-12),Vector2(side*36,-23+breath),
+                Color("627c6b"),4,true)
+            draw_circle(Vector2(side*36,-23+breath),5,Color("d8f3c2"))
+            draw_circle(Vector2(side*36,-23+breath),2,Color("2c4034"))
+        # Crowded spotted shell with irregular hard rings.
+        for scallop in range(7):
+            var xx:float=-21+scallop*7
+            var yy:float=-27-absf(sin(scallop*1.4))*9+bob
+            draw_arc(Vector2(xx,yy),7,PI*1.08,TAU-PI*.18,12,
+                Color("d9c4e6"),2.6,true)
+            draw_circle(Vector2(xx,yy-5),2.1,Color("f9e6fc"))
+        for segment in range(3):
+            draw_line(Vector2(-11,-6+segment*5),
+                Vector2(12,-4+segment*5),Color("425d4b"),2.3,true)
+        draw_line(Vector2(-10,7),Vector2(9,7+breath*.22),
+            Color("283b38"),3,true)
+    else:
+        # Spitter: enormous cystic throat, segmented gill valves and
+        # tiny chimney fungus clusters; visible before a warned shot.
+        var readiness:float=clampf(warning/.9,0,1)
+        var swell:float=2+readiness*4+breath*.3
+        draw_circle(Vector2(0,-9+bob),11+swell,Color("5f7c52"))
+        draw_circle(Vector2(0,-9+bob),7+swell*.7,Color("e0aa83"))
+        draw_circle(Vector2(0,-9+bob),3+swell*.6,Color("613c40"))
+        for side in [-1.0,1.0]:
+            for pore in range(3):
+                var xx:float=side*(17+pore*8)
+                var yy:float=-22-pore*7+bob
+                draw_line(Vector2(side*10,-14),Vector2(xx,yy),
+                    Color("607b51"),3,true)
+                draw_circle(Vector2(xx,yy),4+pore*.6,
+                    Color("e0e6a7"))
+                draw_circle(Vector2(xx,yy),1.5,Color("7bb462"))
+        for seam in range(5):
+            var xx:float=-20+seam*10
+            draw_line(Vector2(xx,-34+bob),
+                Vector2(xx+3,-39+bob-breath*.15),
+                Color("f1bfad"),2,true)
+        for blister in range(6):
+            var angle:float=TAU*blister/6.0+clock*.35
+            draw_circle(Vector2(0,-20)+Vector2.from_angle(angle)*(25+breath*.2),
+                3+readiness*1.3,Color("d8ff9b"))

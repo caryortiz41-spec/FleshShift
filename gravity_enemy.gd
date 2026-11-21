@@ -84,8 +84,58 @@ func _draw() -> void:
     for a in range(4):
         var angle := clock*1.1+TAU*a/4.0
         draw_circle(Vector2.from_angle(angle)*35,5,Color("e5d9ff"))
+    _draw_royal_anatomy()
     if warning>0:
         draw_line(Vector2.ZERO,to_local(aim),Color(.96,.8,1,.55),3,true)
         draw_arc(Vector2.ZERO,54,0,TAU,46,Color(.95,.69,1,.5),4,true)
     draw_rect(Rect2(-31,-66,62,5),Color("292039"))
     draw_rect(Rect2(-30,-65,60*health/max_health,3),Color("dec4ff"))
+
+
+# v13.5: crown, cloak and distorted limbs of a royal gravity sentry.
+func _draw_royal_anatomy() -> void:
+    var phase:float=inversion_clock
+    var compress:float=sin(charging_clock)*3.0
+    var charged:float=clampf(warning/.95,0,1)
+    # Two opposing semi-transparent cloaks react to the orbiting body.
+    for side in [-1.0,1.0]:
+        var wave:float=sin(phase*1.2+side)*6
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*18,-25),Vector2(side*33,-14+wave),
+            Vector2(side*43,32+wave),Vector2(side*20,26),
+            Vector2(side*13,6)]),Color(.36,.3,.59,.65))
+        # Dislocated spectral arms reach past the torso.
+        var elbow:Vector2=Vector2(side*(34+compress*.2),-10+wave)
+        var wrist:Vector2=Vector2(side*(46+charged*8),19+wave)
+        draw_line(Vector2(side*18,-18),elbow,Color("b6a6e8"),6,true)
+        draw_line(elbow,wrist,Color("8d7bbf"),5,true)
+        draw_circle(wrist,6+charged*2,Color("d8c6ff"))
+        for finger in range(3):
+            draw_line(wrist,wrist+Vector2(side*(7+finger*3),5+finger*3),
+                Color("f1dfff"),2,true)
+    # Shattered monarch mask and metallic crown of misaligned spikes.
+    var nod:float=sin(phase*1.5)*3
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-18,-32+nod),Vector2(-10,-43+nod),
+        Vector2(13,-42+nod),Vector2(19,-30+nod),
+        Vector2(12,-14+nod),Vector2(-12,-14+nod)]),Color("555075"))
+    for spike in range(5):
+        var xx:float=-19+spike*9.5
+        var height:float=13+float(spike%2)*8
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(xx-5,-39+nod),Vector2(xx,-39-height+nod),
+            Vector2(xx+5,-38+nod)]),
+            Color("dfc6f4") if spike%2==0 else Color("938aca"))
+    for eye in [-7.5,7.5]:
+        draw_circle(Vector2(eye,-28+nod),4,Color("f4eaff"))
+        draw_circle(Vector2(eye,-28+nod),1.8,Color("513675"))
+    draw_line(Vector2(-8,-19+nod),Vector2(8,-19+nod),
+        Color("281e42"),2,true)
+    # Gravity pulls geometric crystal fragments into counter-orbits.
+    for shard in range(7):
+        var angle:float=TAU*float(shard)/7+orbit_clock*(.34 if shard%2 else -.27)
+        var point:Vector2=Vector2.from_angle(angle)*(52+sin(phase+shard)*4)
+        draw_colored_polygon(PackedVector2Array([
+            point+Vector2(-4,-8),point+Vector2(5,-3),
+            point+Vector2(1,9)]),
+            Color(.82,.72,1,.28+charged*.23))

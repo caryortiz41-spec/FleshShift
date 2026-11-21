@@ -79,6 +79,7 @@ func _draw()->void:
     for i in range(4):
         draw_line(Vector2(-30+i*20,26),Vector2(-37+i*22,50+sin(elapsed*3+i)*8),
             glow,3,true)
+    _draw_manuscript_anatomy()
     if warning>0:
         draw_line(Vector2.ZERO,aim*420,Color(.75,.61,1,.4),2.5,true)
         for angle in [-.18,.18]:
@@ -86,3 +87,56 @@ func _draw()->void:
         draw_arc(Vector2.ZERO,48,0,TAU,35,Color(.85,.73,1,.6),3,true)
     draw_rect(Rect2(-34,-62,68,6),Color("201e32"))
     draw_rect(Rect2(-33,-61,66*health/max_health,4),glow)
+
+
+# v13.5: ink-wraith anatomy: orbiting books, calligraphic ribs, exposed quill
+# crown and a mouth that contracts before its existing three-shard volley.
+func _draw_manuscript_anatomy() -> void:
+    var breath:float=sin(elapsed*3.2)*3.5
+    var charge:float=clampf(warning/.85,0,1)
+    # Floating book-page mantle, offset from the soft central ink mass.
+    for side in [-1.0,1.0]:
+        var curl:float=sin(elapsed*3.4+side)*9
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*19,-27),Vector2(side*(33+curl*.25),-38),
+            Vector2(side*(48+curl),-13),
+            Vector2(side*(42+curl),19+breath),
+            Vector2(side*24,28)]),Color(.45,.37,.62,.61))
+        for stripe in range(4):
+            var yy:float=-21+stripe*10+breath*.15
+            draw_line(Vector2(side*27,yy),Vector2(side*(36+curl*.6),yy-3),
+                Color(.79,.69,.9,.42),1.6,true)
+    # Floating spines and page fragments pulled around the body.
+    for page in range(7):
+        var angle:float=TAU*page/7+elapsed*.47
+        var point:Vector2=Vector2.from_angle(angle)*(44+sin(elapsed+page)*5)
+        draw_colored_polygon(PackedVector2Array([
+            point+Vector2(-6,-8),point+Vector2(5,-6),
+            point+Vector2(7,8),point+Vector2(-4,6)]),
+            Color(.83,.78,.89,.45))
+        draw_line(point+Vector2(-3,-1),point+Vector2(4,0),
+            Color(.33,.24,.45,.61),1.5,true)
+    # Crown consists of three sharp broken quills dripping black ink.
+    for quill in range(3):
+        var xx:float=-17+quill*16
+        var height:float=15+quill%2*11
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(xx-5,-29),Vector2(xx+3,-39-height),
+            Vector2(xx+8,-27)]),Color("aeb0df"))
+        draw_circle(Vector2(xx+3,-39-height),2,Color("21192f"))
+    # Face gapes while warning and develops multiple lit iris slits.
+    for side in [-1.0,1.0]:
+        draw_circle(Vector2(side*10,-10),7,Color("28223d"))
+        draw_circle(Vector2(side*10,-10),3.8,
+            Color("f2e3ff") if warning==0 else Color("e7a5fa"))
+        draw_line(Vector2(side*6,-13),Vector2(side*14,-9),
+            Color("786a96"),1.5,true)
+    var maw:float=4.0+charge*8.0+absf(sin(elapsed*5))*2
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-11,11),Vector2(11,11),
+        Vector2(8,11+maw),Vector2(-8,11+maw)]),
+        Color("100d1f"))
+    for tooth in range(5):
+        var xx:float=-8+tooth*4
+        draw_line(Vector2(xx,12),Vector2(xx+1,17+charge*2),
+            Color("ead9f5"),1.7,true)

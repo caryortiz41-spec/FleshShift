@@ -256,3 +256,6 @@ The Stalker should feel like a hungry and exhausted scavenger: it hunches, drags
 
 ## v13.4 — Toybox and Ocean bestiary art clarity
 Toybox's Wind-up Soldier should have crisp straight metal edges, a winding mechanism, rigid marching legs and a face that barely moves; the Stitched Doll is its opposite, with limp thread-tugged limbs, patchwork skin and mismatched eyes. Ocean's four threats must read from shape: plated sharklike Razorfin, pulsing bell-shaped electrical jelly, hollow segmented Bonefish and needle-long saw-backed Barracuda. Retain every existing attack telegraph clearly visible over the anatomical detail, so increased beauty never makes fighting unfair.
+
+## v13.5 — Kingdom, fungal forest and book-wraith bestiary
+Spore Crawler is a nimble, crab-legged walking fungus with an overlapping mushroom shell. The Spitter is its more rooted, infection-bloated cousin; a visibly dilating throat and parasitic fungal chimneys signal a dangerous ranged discharge. Gravity's Royal Sentry should resemble a fallen monarch whose limbs and crystal regalia float at incompatible orbital rates. Library's Ink Wraith should look like a possessed volume erupting into a face, mouths, sharp quills and flapping pages. Preserve each enemy's existing bright, specific combat telegraph and original hitbox.
