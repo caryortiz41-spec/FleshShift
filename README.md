@@ -80,3 +80,9 @@ Reach the glowing green Parasite Mutation above the platform around x=1170 to un
 - Chapter completion is recorded as world_complete=true in the existing backward-compatible local save.
 - Existing boss victories already qualify: the exit is available on next load without repeating the fight. Replaying the Heart Regent with B temporarily reseals the doorway until defeated again.
 - The completion overlay pauses gameplay while displayed; all existing controls, checkpoints, health rewards, and morph progression are preserved.
+
+### v0.9 portal beam-up effect
+- Press E near the unlocked World Exit: the portal creates a tall translucent dark-purple transport beam, animated white motes orbiting in spirals and upward-traveling light rings.
+- The current morph is drawn into the center of the beam and rises over a 2.25-second ascent, gradually fading into the light; movement and enemy damage are disabled during transport.
+- After the ascent, World I's completion screen opens. Closing it returns the character safely near the portal with full visibility and normal movement.
+- The effect is implemented with original procedural graphics; no paid assets or save migration required.

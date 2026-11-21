@@ -2,6 +2,14 @@ extends Node2D
 ## The Living World's beating dimensional doorway. Drawn without external assets.
 var enabled: bool = false
 var _time: float = 0.0
+var transport_active: bool = false
+var transport_progress: float = 0.0
+
+func set_transport(active: bool, progress: float = 0.0) -> void:
+    transport_active = active
+    transport_progress = clampf(progress, 0.0, 1.0)
+    queue_redraw()
+
 
 func _process(delta: float) -> void:
     _time += delta
@@ -27,5 +35,47 @@ func _draw() -> void:
         var a := float(i) * TAU / 8.0 + _time * 0.8
         var pos := Vector2(0,-62) + Vector2.from_angle(a) * 63.0
         draw_circle(pos, 3.0 + float(i % 3), Color("e7f5ff"))
+    if transport_active:
+        _draw_transport_beam()
     draw_string(ThemeDB.fallback_font, Vector2(-68,-139), "WORLD EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("f5e9ff"))
     draw_string(ThemeDB.fallback_font, Vector2(-65,27), "E  ENTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffffff"))
+
+
+func _draw_transport_beam() -> void:
+    # A dramatic transparent violet column leading up beyond the screen.
+    # Drawn in front of the character, but transparent enough to reveal ascent.
+    var height := 760.0
+    var top := -height
+    var bottom := -14.0
+    var intensity := minf(1.0, transport_progress * 5.0 + 0.35)
+    var beam_layers := [
+        {"half_width": 74.0, "color": Color(0.16, 0.035, 0.32, 0.32 * intensity)},
+        {"half_width": 53.0, "color": Color(0.27, 0.07, 0.47, 0.48 * intensity)},
+        {"half_width": 31.0, "color": Color(0.48, 0.22, 0.72, 0.28 * intensity)}
+    ]
+    for layer in beam_layers:
+        var half_width: float = layer["half_width"]
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(-half_width, bottom),
+            Vector2(-half_width * 0.52, top),
+            Vector2(half_width * 0.52, top),
+            Vector2(half_width, bottom)
+        ]), layer["color"])
+    for side in [-1.0, 1.0]:
+        draw_line(Vector2(side * 67.0, bottom), Vector2(side * 33.0, top), Color(0.78, 0.52, 1.0, 0.48 * intensity), 2.5, true)
+    # White motes orbit a tightening helix while drifting continuously upward.
+    for i in range(47):
+        var phase := float(i) * 2.39996 + _time * (3.2 + float(i % 3) * 0.23)
+        var ascent := fposmod(float(i) * 43.0 + _time * (95.0 + float(i % 5) * 17.0), height)
+        var depth := (height - ascent) / height
+        var swirl_width := 8.0 + depth * 43.0
+        var x := sin(phase + ascent * 0.013) * swirl_width
+        var y := bottom - ascent
+        var sparkle := 1.3 + float(i % 4) * 0.55 + maxf(0.0, sin(_time * 7.0 + i)) * 0.9
+        draw_circle(Vector2(x, y), sparkle + 1.5, Color(0.83, 0.70, 1.0, 0.18 * intensity))
+        draw_circle(Vector2(x, y), sparkle, Color(1.0, 1.0, 1.0, (0.66 + 0.30 * sin(_time * 4.0 + i)) * intensity))
+    # Concentric lift rings accelerate out of the mouth of the portal.
+    for j in range(4):
+        var rise := fposmod(_time * 130.0 + float(j) * 85.0, 470.0)
+        var r := maxf(8.0, 52.0 - rise * 0.055)
+        draw_arc(Vector2(0, -24 - rise), r, 0, TAU, 44, Color(0.88,0.73,1.0, (1.0-rise/470.0)*0.48*intensity), 2.0, true)

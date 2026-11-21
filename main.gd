@@ -46,6 +46,10 @@ var world_exit: Node2D
 var world_complete_screen: Control
 var _exit_key_held: bool = false
 var _world_screen_open: bool = false
+var _transporting: bool = false
+var _transport_clock: float = 0.0
+var _transport_origin: Vector2 = Vector2.ZERO
+const TRANSPORT_DURATION := 2.25
 
 func _ready() -> void:
 	progress = PROGRESS.load_progress()
@@ -132,6 +136,33 @@ func _ready() -> void:
 	world_complete_screen.closed.connect(_close_world_complete)
 	world_complete_screen.visible = false
 
+func _begin_portal_transport() -> void:
+	if _transporting or _world_screen_open or _had_boss or not bool(progress["boss_defeated"]):
+		return
+	_transporting = true
+	_transport_clock = 0.0
+	_transport_origin = player.global_position
+	player.transport_locked = true
+	player.velocity = Vector2.ZERO
+	world_exit.set_transport(true, 0.0)
+
+func _update_portal_transport(delta: float) -> void:
+	if not _transporting:
+		return
+	_transport_clock += delta
+	var amount := clampf(_transport_clock / TRANSPORT_DURATION, 0.0, 1.0)
+	var lift := amount * amount * (3.0 - 2.0 * amount)
+	var portal_x := world_exit.global_position.x
+	player.global_position = Vector2(lerpf(_transport_origin.x, portal_x, minf(1.0, lift * 3.0)), lerpf(_transport_origin.y, world_exit.global_position.y - 510.0, lift))
+	player.modulate.a = 1.0 - clampf((amount - 0.65) / 0.35, 0.0, 1.0)
+	world_exit.set_transport(true, amount)
+	if amount >= 1.0:
+		_transporting = false
+		world_exit.set_transport(false)
+		player.global_position = Vector2(portal_x - 78.0, 490.0)
+		player.modulate.a = 1.0
+		_open_world_complete()
+
 func _open_world_complete() -> void:
 	if _world_screen_open or not bool(progress["boss_defeated"]) or _had_boss:
 		return
@@ -148,6 +179,7 @@ func _close_world_complete() -> void:
 	_world_screen_open = false
 	world_complete_screen.visible = false
 	get_tree().paused = false
+	player.transport_locked = false
 
 func _begin_boss_fight() -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
@@ -155,6 +187,7 @@ func _begin_boss_fight() -> void:
 		boss.encounter_active = true
 
 func _process(delta: float) -> void:
+	_update_portal_transport(delta)
 	_save_notice = maxf(0.0, _save_notice - delta)
 	_checkpoint_notice = maxf(0.0, _checkpoint_notice - delta)
 	_evolution_notice = maxf(0.0, _evolution_notice - delta)
@@ -174,9 +207,9 @@ func _process(delta: float) -> void:
 	var near_exit: bool = player.global_position.distance_to(Vector2(2810, 485)) < 115.0
 	var exit_pressed: bool = Input.is_key_pressed(KEY_E)
 	if world_exit.enabled and near_exit and exit_pressed and not _exit_key_held:
-		_open_world_complete()
+		_begin_portal_transport()
 	_exit_key_held = exit_pressed
-	if bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 2350.0 and Input.is_key_pressed(KEY_B):
+	if not _transporting and bool(progress["boss_defeated"]) and not _had_boss and player.global_position.x >= 2350.0 and Input.is_key_pressed(KEY_B):
 		_replay_boss()
 	var boss := get_tree().get_first_node_in_group("boss")
 	if is_instance_valid(boss) and not _boss_intro_started and player.global_position.x >= 2350.0:
@@ -216,7 +249,9 @@ func _process(delta: float) -> void:
 			progress_text = "No super in human form"
 		status_label.text = "%d foes remain  /  %s  /  CHECKPOINT %d" % [remaining, progress_text, _last_checkpoint + 1]
 
-	if _evolution_notice > 0.0:
+	if _transporting:
+		status_label.text = "ASCENDING THROUGH THE WORLD GATE..."
+	elif _evolution_notice > 0.0:
 		status_label.text = "PARASITE EVOLVED: %s! Stronger tendrils and Heartquake." % player.call("parasite_stage_name")
 	elif _checkpoint_notice > 0.0:
 		status_label.text = "CHECKPOINT ACTIVATED! Respawn point saved."

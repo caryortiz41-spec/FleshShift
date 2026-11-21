@@ -31,6 +31,7 @@ var _visual_clock: float = 0.0
 var _aftershock_time: float = 0.0
 var _aftershock_fired: bool = false
 var _mutation_slam_ready: bool = true
+var transport_locked: bool = false
 
 func on_enemy_defeated() -> void:
 	# Ascension's new passive: Devour grants health on every kill.
@@ -82,6 +83,10 @@ func unlock_parasite() -> void:
 	charge = _meters[_form]
 
 func _physics_process(delta: float) -> void:
+	if transport_locked:
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
 	_attack_time = maxf(0.0, _attack_time - delta)
 	_super_time = maxf(0.0, _super_time - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
@@ -161,7 +166,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func take_damage(amount: float) -> void:
-	if _hurt_time > 0.0:
+	if transport_locked or _hurt_time > 0.0:
 		return
 	health = maxf(0.0, health - amount * (0.55 if _form == 2 else 1.0))
 	_hurt_time = 0.8
