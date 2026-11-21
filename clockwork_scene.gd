@@ -323,7 +323,12 @@ func _process(delta: float) -> void:
     elif _boss_started and not _boss_dead and clockkeeper.entrance_playing:
         status_label.text="THE HOURS ARE BREAKING... THE LAST CLOCKKEEPER DESCENDS!"
     elif _boss_started and not _boss_dead:
-        status_label.text="THE LAST CLOCKKEEPER / DODGE GOLDEN CLOCK SNARE / J ATTACK / L SUPER"
+        if player.temporal_slow_remaining>0:
+            status_label.text="CLOCK SNARE! / %.1fs UNTIL TIME RETURNS / KEEP MOVING" % player.temporal_slow_remaining
+        elif clockkeeper.warning>0 and clockkeeper.pattern==2:
+            status_label.text="CLOCK SNARE INCOMING / ESCAPE THE GOLDEN RADIUS!"
+        else:
+            status_label.text="THE LAST CLOCKKEEPER / DODGE GOLDEN CLOCK SNARE / J ATTACK / L SUPER"
     elif _victory_notice>0:
         status_label.text="THE LAST CLOCKKEEPER HAS FALLEN! EXIT AT THE FAR RIGHT (E)"
     if Input.is_key_pressed(KEY_T) and not _return_held:

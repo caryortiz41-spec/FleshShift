@@ -41,12 +41,17 @@ var gravity_unlocked: bool = false
 var ink_unlocked: bool = false
 var chrono_unlocked: bool = false
 var temporal_slow_remaining: float = 0.0
+var temporal_slow_total: float = 0.0
+var temporal_release_flash: float = 0.0
 const TEMPORAL_SLOW_FACTOR := 0.55
 
 func apply_temporal_slow(duration:float=2.3) -> void:
 	# Temporal armor gives the Chrono Phantom a modest resistance.
 	var duration_factor:float=.55 if _form==10 else 1.0
-	temporal_slow_remaining=maxf(temporal_slow_remaining,duration*duration_factor)
+	var effective_duration:float=duration*duration_factor
+	temporal_slow_remaining=maxf(temporal_slow_remaining,effective_duration)
+	temporal_slow_total=maxf(temporal_slow_total,temporal_slow_remaining)
+	temporal_release_flash=0.0
 var _tsunami_time: float = 0.0
 var _tsunami_second_wave: bool = false
 var windup_xp: int = 0
@@ -257,6 +262,8 @@ func _respawn_after_defeat() -> void:
 	_dodge_cooldown=0.0
 	last_stand_available=true
 	temporal_slow_remaining=0.0
+	temporal_slow_total=0.0
+	temporal_release_flash=0.0
 	# Restart safely in Human form, keeping all unlocked morphs available.
 	_form=0
 	form_name=FORMS[0]
@@ -267,7 +274,12 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		queue_redraw()
 		return
+	temporal_release_flash=maxf(0.0,temporal_release_flash-delta)
+	var was_temporally_slowed:bool=temporal_slow_remaining>0.0
 	temporal_slow_remaining=maxf(0.0,temporal_slow_remaining-delta)
+	if was_temporally_slowed and temporal_slow_remaining<=0:
+		temporal_release_flash=.65
+		temporal_slow_total=0.0
 	morph_lock_remaining=maxf(0.0,morph_lock_remaining-delta)
 	morph_break_flash=maxf(0.0,morph_break_flash-delta)
 	_dodge_remaining=maxf(0.0,_dodge_remaining-delta)
@@ -458,6 +470,25 @@ func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 		_shake_time = minf(0.28, _shake_time + 0.1 + float(hits) * 0.045)
 
 func _draw() -> void:
+	# Visible local feedback: trapped clock hands wind down around the hero,
+	# then a short golden burst signals that normal movement has returned.
+	if temporal_slow_remaining>0.0:
+		var fraction:float=clampf(temporal_slow_remaining/maxf(temporal_slow_total,.1),0,1)
+		var halo:=Color(.99,.73,.32,.52+.23*sin(_visual_clock*11))
+		draw_arc(Vector2(0,-13),40,-PI*.5,-PI*.5+TAU*fraction,44,halo,4,true)
+		draw_circle(Vector2(0,-13),30,Color(.75,.48,.18,.13))
+		for tick in range(8):
+			var angle:float=TAU*float(tick)/8+_visual_clock*.4
+			var a:=Vector2.from_angle(angle)
+			draw_line(Vector2(0,-13)+a*30,Vector2(0,-13)+a*39,
+				Color(.99,.85,.48,.71),3,true)
+		draw_string(ThemeDB.fallback_font,Vector2(-24,-60),
+			"%.1fs" % temporal_slow_remaining,HORIZONTAL_ALIGNMENT_LEFT,-1,14,
+			Color("fbdc99"))
+	elif temporal_release_flash>0:
+		var amount:float=temporal_release_flash/.65
+		draw_arc(Vector2(0,-13),42+(1-amount)*35,0,TAU,40,
+			Color(.72,1,.82,.72*amount),4,true)
 	var tint: Color = TINTS[_form]
 	if _hurt_time > 0.0 and int(_hurt_time * 18.0) % 2 == 0:
 		tint = Color.WHITE

@@ -13,6 +13,8 @@ var clock:=0.0
 var cooldown:=0.0
 var warning:=0.0
 var pattern:=0
+var warning_duration:=.85
+var snare_impact_flash:=0.0
 var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
@@ -33,6 +35,7 @@ func begin_entrance()->void:
 func _process(delta:float)->void:
     clock+=delta
     flash=maxf(0,flash-delta)
+    snare_impact_flash=maxf(0,snare_impact_flash-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
         var t:float=entrance_elapsed/ENTRANCE_DURATION
@@ -62,8 +65,10 @@ func _process(delta:float)->void:
         cooldown+=delta
         if cooldown>(2.5 if phase==1 else 1.65):
             cooldown=0
-            warning=.85 if phase==1 else .62
             pattern=(pattern+1)%3
+            # Distinct, fair wind-up for the disabling attack, even in phase 2.
+            warning_duration=(1.2 if phase==1 else 1.05) if pattern==2 else (.85 if phase==1 else .62)
+            warning=warning_duration
     queue_redraw()
 func _attack()->void:
     if not is_instance_valid(target):
@@ -73,11 +78,13 @@ func _attack()->void:
         target.take_damage(27 if phase==1 else 34)
     elif pattern==1 and d.length()<245:
         target.take_damage(23 if phase==1 else 32)
-    elif pattern==2 and d.length()<365:
-        # The third move is Clock Snare: temporal drag without an unfair stun.
-        # It can be sidestepped or jumped out of range during the golden tell.
-        target.apply_temporal_slow(2.3 if phase==1 else 2.7)
-        target.take_damage(9 if phase==1 else 13)
+    elif pattern==2:
+        # Golden impact ring fires even if the player escapes. Snare only
+        # applies to those still inside the accurately telegraphed radius.
+        snare_impact_flash=.42
+        if d.length()<365:
+            target.apply_temporal_slow(2.3 if phase==1 else 2.7)
+            target.take_damage(9 if phase==1 else 13)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active:
         return false
@@ -125,13 +132,31 @@ func _draw()->void:
         elif pattern==1:
             draw_arc(Vector2.ZERO,245,0,TAU,60,Color(.99,.75,.4,.62),5,true)
         else:
-            # Warning halo shows the time-slow range before it hits.
-            draw_circle(Vector2.ZERO,365,Color(.9,.57,.18,.12))
-            for ring in range(3):
-                draw_arc(Vector2.ZERO,270+ring*45,0,TAU,68,
-                    Color(1,.81,.4,.56),4,true)
-            draw_string(ThemeDB.fallback_font,Vector2(-65,-290),
-                "CLOCK SNARE",HORIZONTAL_ALIGNMENT_LEFT,-1,19,
+            # The full 365px boundary remains fixed. Clock hands sweep
+            # towards zero, telling the player when the snare will fire.
+            var fraction:float=clampf(warning/maxf(warning_duration,.01),0,1)
+            var windup:float=1.0-fraction
+            draw_circle(Vector2.ZERO,365,Color(.92,.54,.12,.065+.085*windup))
+            draw_arc(Vector2.ZERO,365,0,TAU,76,
+                Color(1,.77,.36,.48+.35*windup),5,true)
+            draw_arc(Vector2.ZERO,330,-PI*.5,-PI*.5+TAU*windup,72,
+                Color(1,.9,.58,.88),8,true)
+            for hour in range(12):
+                var angle:float=TAU*float(hour)/12
+                var direction:=Vector2.from_angle(angle)
+                draw_line(direction*345,direction*361,Color(1,.93,.71,.88),
+                    5,true)
+            var hand:Vector2=Vector2.from_angle(-PI*.5+TAU*windup)
+            draw_line(Vector2.ZERO,hand*280,Color(1,.92,.64,.85),6,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-95,-287),
+                "CLOCK SNARE",HORIZONTAL_ALIGNMENT_LEFT,-1,23,
                 Color("ffe3a5"))
+            draw_string(ThemeDB.fallback_font,Vector2(-31,-260),
+                "%.1fs" % warning,HORIZONTAL_ALIGNMENT_LEFT,-1,21,
+                Color("fff0c7"))
+    if snare_impact_flash>0:
+        var fade:float=snare_impact_flash/.42
+        draw_arc(Vector2.ZERO,365+(1-fade)*55,0,TAU,80,
+            Color(.99,.85,.47,.80*fade),12,true)
     draw_rect(Rect2(-144,-317,288,12),Color("302b2c"))
     draw_rect(Rect2(-141,-313,282*health/MAX_HEALTH,6),tint)

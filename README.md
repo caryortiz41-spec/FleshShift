@@ -345,3 +345,9 @@ Beating the hidden Thirteenth Floor is planned to award a major, permanent repla
 - The Clockkeeper assembles from suspended rotating gears in a 3.4-second unique entrance, then receives the normal chrome title before combat. It has two phases and three attack patterns, including **Clock Snare**, a telegraphed golden radius which imposes 55% player movement speed and slower attacks for 2.3–2.7 seconds if it connects. The Chrono Phantom resists the debuff's duration.
 - World VI's completed end card now sends ENTER to World VII; ESC still returns to World V. World VII's completed card previews World VIII and returns to the Library. Existing saved progress remains backward-compatible via chrono, clockwork_checkpoint and last_clockkeeper_defeated.
 - Automated tests verified enemy variety, the Chrono Phantom pickup and slot, enemy clock slowdown, boss intro/title synchronization, Clock Snare application and avoidance, boss phase two and victory save. All seven world scenes passed headless startup checks. Save was backed up and restored after gameplay tests. Visual playtesting remains recommended.
+
+## v5.1 — Clock Snare readability and recovery polish
+- The Last Clockkeeper's signature move now winds up with a longer, distinct golden warning: 1.2 seconds in phase one and 1.05 seconds in phase two. The danger radius is visibly marked with twelve clock ticks, a sweeping hand, and an overhead countdown.
+- An expanding golden ring marks the actual impact even when the player evades it. Affected characters display a local spinning clock halo and a remaining-time counter; the World VII HUD also explains the temporary slow.
+- Once movement and attack speed return to normal, a short greenish recovery pulse clears the effect unmistakably. Chrono Phantom still resists part of its duration. No save schema changes.
+- Gameplay tests passed for wind-up, hit, countdown, recovery, safe-distance escape and Chrono Phantom resistance.
