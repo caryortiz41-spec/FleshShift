@@ -98,3 +98,9 @@ short delayed burn ticks. Terrain blocks feathers; burn damage respects
 the target's existing armor rules. The form keeps its existing aerial
 glide and charged super. Godot tests verify angles, single impact,
 delayed burns, and armored target resistance.
+
+### Spore Titan basic attack — lingering pod (2026-11-21)
+- Pressing J as Spore Titan throws one slow seed pod in a forward ballistic arc. It bursts upon hitting floor/wall/enemy or after 1.1 seconds, spreading a 95-unit-radius toxic cloud for up to 2.6 seconds.
+- Enemies inside take up to four spaced 9-point damage pulses; leaving the cloud avoids later ticks. Clouds do not hurt the player, and enemy-specific armor damage reduction still applies. This differentiates Spore Titan's zone control from Phoenix feather volleys, Human chain strikes, Golem head pierce, and Wind-Up ricochet.
+- Godot unit tests validate launch, burst timer, multi-target coverage, moving out of range, maximum tick count, no player-friendly fire, and armored damage reduction.
+- Actual renderer captures spore_pod.png and spore_cloud.png under qa/screenshots/expanded/ using tests/spore_pod_visual_smoke.gd.

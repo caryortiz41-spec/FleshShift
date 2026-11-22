@@ -3,6 +3,7 @@ extends CharacterBody2D
 # Prototype-only movement and morph data. All meters use the range 0..100.
 const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
 const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
+const SPORE_POD=preload("res://spore_pod.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -536,6 +537,8 @@ func _physics_process(delta: float) -> void:
 			_launch_signature_basic()
 		elif _form==3:
 			_launch_phoenix_feathers()
+		elif _form==7:
+			_throw_spore_pod()
 		else:
 			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and can_cast_super():
@@ -672,6 +675,16 @@ func _launch_phoenix_feathers()->void:
 		get_parent().add_child(feather)
 		feather.global_position=global_position+Vector2(_facing*32,-18)+Vector2(0,spread*30.0)
 	_impact_time=maxf(_impact_time,.12)
+
+# Spore Titan throws a slow, arcing seed. It creates a lingering fungal
+# cloud that damages enemies which remain inside instead of instant melee.
+func _throw_spore_pod()->void:
+	var pod:Node2D=SPORE_POD.new()
+	pod.shooter=self
+	pod.velocity=Vector2(_facing*SPORE_POD.POD_SPEED,SPORE_POD.POD_LIFT)
+	get_parent().add_child(pod)
+	pod.global_position=global_position+Vector2(_facing*40,-19)
+	_impact_time=maxf(_impact_time,.13)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

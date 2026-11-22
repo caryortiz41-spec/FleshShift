@@ -98,3 +98,10 @@ Automated verification:
       through collision.
 - [ ] Attack the Iron Reliquary with feathers and compare its armor
       resistance against the Golem's shield-breaking bowling head.
+
+## Spore Titan pod and lingering cloud
+- [ ] Select Spore Titan and press J; confirm the pod arcs forward and bursts on terrain or enemy impact.
+- [ ] Watch the burst cloud linger while enemies walk into or out of it; escaping the cloud should prevent later ticks.
+- [ ] Test a shielded Iron Reliquary inside a spore cloud and compare damage against a Golem head strike.
+- [ ] Verify the player never takes damage from their own pod, and several consecutive pods don't freeze or stutter the stage.
+- [ ] For actual rendering snapshots use: godot4 --path . --script res://tests/spore_pod_visual_smoke.gd
