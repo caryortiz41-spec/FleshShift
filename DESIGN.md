@@ -637,3 +637,7 @@ delayed burns, and armored target resistance.
 ### Graveyard skull impact reaction
 - Damage-scaled loose-bone body recoil responds to light, heavy, and crushing strikes. Bone-rain aim warnings and health UI remain anchored; jaw interrupt behavior is unchanged.
 - Added regression coverage for recoil strength, recovery, direction, and invariant target marker.
+
+### Sugar biome hit animation
+- The smiling candy enemy now squashes and springs away from light, heavy, and crushing impacts. Its warning radius and actual blast damage remain anchored.
+- Added a focused regression for recoil recovery, attacker direction, and invariant blast reach.

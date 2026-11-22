@@ -17,6 +17,11 @@ const DEFUSE_RECOVERY:=1.25
 var defuse_remaining:float=0.0
 var defuse_count:int=0
 var sugar_fizz:float=0.0
+# Gelatinous body recoil only; warning ring and actual blast radius stay fixed.
+const CANDY_RECOIL_DURATION:float=.32
+var candy_recoil_time:float=0.0
+var candy_recoil_strength:float=0.0
+var candy_recoil_direction:float=1.0
 var target:CharacterBody2D
 func _ready()->void:
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -25,6 +30,7 @@ func _ready()->void:
 func _process(delta:float)->void:
     clock+=delta
     sugar_fizz=maxf(0.0,sugar_fizz-delta)
+    candy_recoil_time=maxf(0.0,candy_recoil_time-delta)
     if defuse_remaining>0.0:
         defuse_remaining=maxf(0.0,defuse_remaining-delta)
         queue_redraw()
@@ -57,12 +63,23 @@ func take_damage(amount:float)->void:
         sugar_fizz=.62
         defuse_count+=1
     health-=amount
+    candy_recoil_time=CANDY_RECOIL_DURATION
+    candy_recoil_strength=.34 if amount<32 else (.66 if amount<70 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        candy_recoil_direction=signf(global_position.x-target.global_position.x)
     IMPACT_FX.spawn(self,amount,1.00,Color(1,.75,.87))
     if health<=0:
         defeated.emit(44)
         remove_from_group("enemy")
         queue_free()
 func _draw()->void:
+    # Candy stretches and squashes on impact. Only the artwork transforms.
+    if candy_recoil_time>0.0:
+        var fraction:float=candy_recoil_time/CANDY_RECOIL_DURATION
+        var bounce:float=fraction*fraction*candy_recoil_strength
+        draw_set_transform(Vector2(candy_recoil_direction*11.0*bounce,4.0*bounce),
+            candy_recoil_direction*.15*bounce,
+            Vector2(1.0+.16*bounce,1.0-.19*bounce))
     var wobble:float=1+.15*sin(clock*23) if triggered else 1+.06*sin(clock*3)
     var hop:float=absf(sin(clock*(19 if triggered else 4.4)))*(4 if triggered else 2)
     # Candy feet alternate between planted and airborne; warning speeds up
@@ -102,6 +119,7 @@ func _draw()->void:
             var pos:Vector2=Vector2(0,-23)+dir*(30+24*(1-sparkle))
             draw_circle(pos,3+float(puff%3),Color(1,.91,.63,sparkle*.9))
             draw_line(pos,pos+dir*8,Color(.99,.55,.82,sparkle*.7),2,true)
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if triggered:
         # The old 48px decorative ring badly understated the real 195px
         # explosion. Show the actual radius as a subtle, timed danger field.
