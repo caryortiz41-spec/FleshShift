@@ -257,3 +257,10 @@ Automated verification:
       should appear, but the spear preparation should still complete.
 - [ ] Run `godot4 --headless --path . --script
       res://tests/armored_guard_interrupt_counterplay.gd`.
+
+## Clockwork sentry heavy-hit interrupts
+- [ ] Stand near a clockwork shooter until its golden warning appears; hit it with a weak strike and verify the warned volley still fires.
+- [ ] Repeat with a strong strike (at least 30 damage). The warning should cancel, gears spark, and the enemy should stagger briefly before resuming its normal cadence.
+- [ ] Test the animated numeral enemies and confirm they share the same misfire language.
+- [ ] Confirm Chrono Phantom's slow still functions without permanently freezing the sentry.
+- [ ] Reproduce the tests with `godot4 --headless --path . --script res://tests/clockwork_sentry_stagger_counterplay.gd` and visual captures with `DISPLAY=:0 godot4 --path . --script res://tests/clockwork_stagger_visual_smoke.gd`.

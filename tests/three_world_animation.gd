@@ -70,6 +70,10 @@ func _test_ocean()->void:
         assert(foe.fin_clock>0 and foe.gill_clock>0)
     print("OCEAN ALL FOUR SPECIES ANIMATE FINS, GILLS AND CURRENTS: PASS")
     var jelly:Node2D=kinds[1]
+    # This check must not depend on the user's saved Ocean checkpoint:
+    # electric enemies only finish a warning while their target is active.
+    level.player.global_position=jelly.global_position+Vector2(-165,0)
+    jelly.target=level.player
     jelly._spark_warning=.15
     var bolts:int=jelly._bolt_count
     jelly._process(.18)

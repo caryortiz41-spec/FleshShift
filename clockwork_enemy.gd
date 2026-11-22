@@ -23,6 +23,14 @@ var glyph: String = "7"
 var spring_compression:float=0.0
 var jitter_clock:float=0.0
 var motor_beat:float=0.0
+# A solid hit during a shot warning can jar the gears out of alignment.
+# Weaker pokes still inflict damage but do not indefinitely silence it.
+const STAGGER_DAMAGE_THRESHOLD:=30.0
+const STAGGER_DURATION:=.30
+const STAGGER_RECOVERY:=.95
+var stagger_remaining:float=0.0
+var stagger_count:int=0
+var misfire_sparks:float=0.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -43,6 +51,13 @@ func _process(delta:float)->void:
     motor_beat+=step*(14.0 if warning>0 else 7.0)
     spring_compression=maxf(0.0,spring_compression-delta*2.0)
     flash=maxf(0,flash-delta)
+    misfire_sparks=maxf(0.0,misfire_sparks-delta)
+    if stagger_remaining>0.0:
+        stagger_remaining=maxf(0.0,stagger_remaining-delta)
+        # Even when stagger finishes this frame, resume the regular
+        # warning/cooldown on the following frame; no instant surprise bolt.
+        queue_redraw()
+        return
     position=center+Vector2(sin(clock*.65)*18,sin(clock*1.2)*13)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -67,6 +82,17 @@ func _fire()->void:
         bolt.global_position=global_position
         bolt.velocity=aim.rotated(angle)*290
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
+    # A heavy attack breaks an active firing tell. The new cooldown is
+    # finite and applies only after warning was genuinely underway.
+    if warning>0.0 and amount>=STAGGER_DAMAGE_THRESHOLD:
+        warning=0.0
+        stagger_remaining=STAGGER_DURATION
+        cooldown=maxf(cooldown,STAGGER_RECOVERY)
+        misfire_sparks=.42
+        spring_compression=1.0
+        stagger_count+=1
     health=maxf(0,health-amount)
     flash=.18
     IMPACT_FX.spawn(self,amount,1.00,Color(1,0.77,0.4))
@@ -78,6 +104,13 @@ func _draw()->void:
     var tint:Color=Color("ffedcb") if flash>0 else Color("b68d58")
     var tick:float=sin(floorf(clock*6.0)*.92)*3.5
     var windup:float=1.0-warning/.85 if warning>0 else 0.0
+    if misfire_sparks>0.0:
+        var intensity:float=clampf(misfire_sparks/.42,0.0,1.0)
+        for burst in range(7):
+            var direction:Vector2=Vector2.from_angle(TAU*float(burst)/7.0+clock*3.8)
+            var inner:Vector2=direction*23
+            var outer:Vector2=direction*(34+12*(1.0-intensity))
+            draw_line(inner,outer,Color(1.0,.75,.27,.85*intensity),3,true)
     if numeral_enemy:
         # Animated numerals jerk between crooked poses like broken digits.
         var bend:float=sin(motor_beat)*8

@@ -272,3 +272,9 @@ delayed burns, and armored target resistance.
 - The earlier armor-signature test now clears the prior stagger when it
   deliberately checks a freshly readied guard. All eight relevant
   regression scripts passed.
+
+### Clockwork heavy-hit misfire counterplay (2026-11-21)
+- Clockwork sentries and living numeral enemies now have a readable, finite misfire response when struck by a substantial hit (30+ damage) during their visible 0.85-second firing warning.
+- Heavy damage cancels the active warning, briefly stalls their mechanical movement, produces golden gear sparks, and respects their normal cooldown before preparing another volley. Light damage still harms the foe but cannot spam-interrupt it. Existing Chrono stasis behavior is preserved.
+- tests/clockwork_sentry_stagger_counterplay.gd checks light-versus-heavy interrupts, no untelegraphed bolts, eventual two-bolt recovery, and numeral enemy consistency. tests/clockwork_stagger_visual_smoke.gd renders warning.png and misfire.png under qa/screenshots/clockwork_stagger/.
+- tests/three_world_animation.gd now places the Ocean test player near the Volt Jelly so its warning test no longer depends on saved checkpoint position. Ten targeted regressions passed.
