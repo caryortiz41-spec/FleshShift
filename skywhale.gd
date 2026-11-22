@@ -120,19 +120,20 @@ func take_damage(amount: float) -> void:
         defeated.emit(230)
         queue_free()
 
+# The hit rules and warnings use identical distances and boundaries.
+func warned_attack_contains(point:Vector2)->bool:
+    var distance:Vector2=point-CENTER
+    if _attack_type==0:
+        return absf(distance.y)<88.0 and absf(distance.x)<490.0
+    return distance.length()<(230.0 if phase==1 else 295.0)
 func _strike() -> void:
     _attack_flash = 0.32
-    if not is_instance_valid(_target):
+    if not is_instance_valid(_target) or not warned_attack_contains(_target.global_position):
         return
-    var distance := _target.global_position-CENTER
-    if _attack_type == 0:
-        # Horizontal blast of high-pressure seawater. Telegraph: horizontal band.
-        if absf(distance.y) < 88.0 and absf(distance.x) < 490.0:
-            _target.call("take_damage",24.0 if phase==1 else 31.0)
+    if _attack_type==0:
+        _target.call("take_damage",24.0 if phase==1 else 31.0)
     else:
-        # Whirlpool shock ring. Swim away from the core while charging.
-        if distance.length() < (230.0 if phase==1 else 295.0):
-            _target.call("take_damage",20.0 if phase==1 else 27.0)
+        _target.call("take_damage",20.0 if phase==1 else 27.0)
 
 func _draw() -> void:
     if state == "hidden" or state == "dead":
@@ -200,16 +201,24 @@ func _draw() -> void:
     draw_set_transform_matrix(Transform2D.IDENTITY)
     if state == "fight":
         if _windup > 0.0:
+            var total:float=1.1 if phase==1 else .72
+            var charge:float=clampf(1.0-_windup/total,0,1)
+            var bright:Color=Color(.72,.95,1,.56+.42*charge)
             if _attack_type == 0:
-                # Warning bounds deliberately match the real blast's
-                # +/-490 horizontal and +/-88 vertical hit region.
-                draw_rect(Rect2(-490,-88,980,176),Color(0.35,0.84,1.0,0.18))
-                draw_line(Vector2(-490,-88),Vector2(490,-88),
-                    Color(0.72,0.95,1.0,0.74),5,true)
-                draw_line(Vector2(-490,88),Vector2(490,88),
-                    Color(0.72,0.95,1.0,0.74),5,true)
+                draw_rect(Rect2(-490,-88,980,176),Color(.35,.84,1,.1+.13*charge))
+                draw_rect(Rect2(-490,-88,980,176),bright,false,5,true)
+                draw_string(ThemeDB.fallback_font,Vector2(-205,-110),
+                    "TIDAL LANCE / SWIM UP OR DOWN",HORIZONTAL_ALIGNMENT_LEFT,-1,19,
+                    Color("defcff"))
             else:
-                draw_arc(Vector2.ZERO,230 if phase==1 else 295,0,TAU,58,Color(0.42,0.88,1,0.77),6,true)
+                var radius:float=230.0 if phase==1 else 295.0
+                draw_circle(Vector2.ZERO,radius,Color(.3,.78,1,.09+.12*charge))
+                draw_arc(Vector2.ZERO,radius,0,TAU,58,bright,6,true)
+                draw_string(ThemeDB.fallback_font,Vector2(-165,-radius-27),
+                    "WHIRLPOOL / ESCAPE THE RING",HORIZONTAL_ALIGNMENT_LEFT,-1,19,
+                    Color("defcff"))
+            draw_arc(Vector2.ZERO,20+28*(1.0-charge),0,TAU,32,
+                Color(.84,1,1,.55+.4*charge),4,true)
         if _attack_flash > 0.0:
             draw_arc(Vector2.ZERO,340,0,TAU,52,Color(0.65,0.93,1,_attack_flash/0.32),11,true)
 

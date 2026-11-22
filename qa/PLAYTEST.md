@@ -318,3 +318,10 @@ Automated verification:
 - [ ] In phase two, look for the longer-range HEART PULSE / RETREAT warning and avoid the highlighted 250-pixel zone.
 - [ ] Stand just outside the edge of either warning to verify that the attack does not damage the player.
 - [ ] Run godot4 --headless --path . --script res://tests/heart_regent_warning_boundaries.gd and DISPLAY=:0 godot4 --path . --script res://tests/heart_regent_warning_visual_smoke.gd.
+
+## Skywhale underwater warning clarity
+- [ ] In Ocean's Skywhale encounter, observe the TIDAL LANCE horizontal band and leave it vertically before it resolves.
+- [ ] Observe the WHIRLPOOL circle and swim beyond the ring. Both attacks must have a readable countdown.
+- [ ] Check safe outer edges in both boss phases, including the larger phase-two Whirlpool.
+- [ ] Verify the whale's breach animation and original damage values remain unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/skywhale_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/skywhale_warning_visual_smoke.gd.

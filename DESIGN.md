@@ -325,3 +325,9 @@ delayed burns, and armored target resistance.
 - The slam covers 160 units in phase one and 190 in phase two; the phase-two pulse covers 250. The visual radius matches the underlying attack boundary.
 - tests/heart_regent_warning_boundaries.gd checks both slam phases and the pulse near/outside their damage edges, including boss spawning when the campaign scene has no active boss yet.
 - tests/heart_regent_warning_visual_smoke.gd captures the two distinct GPU warnings. Seven targeted regressions passed.
+
+### Skywhale Tidal Lance and Whirlpool warning readability (2026-11-21)
+- The Skywhale's horizontal Tidal Lance and circular Whirlpool now have individual attack labels, escape hints and an advancing countdown ring.
+- The warning boundaries exactly match the shared hit geometry: +/-490 horizontal and +/-88 vertical for Tidal Lance, and radius 230/295 for Whirlpool across the two boss phases.
+- tests/skywhale_warning_geometry.gd checks both attacks in both phases, safe exact edges and dangerous interior. tests/skywhale_warning_visual_smoke.gd captures both phase-two warnings in the actual vertical Ocean level.
+- Seven targeted boss, Ocean and campaign regressions and two GPU capture checks passed.
