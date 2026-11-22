@@ -48,6 +48,10 @@ func _run()->void:
     guard2.take_damage(20)
     assert(is_equal_approx(guard2.health,guard2.MAX_HEALTH-6))
     print("GENERIC BASIC ATTACKS HAVE ARMOR DAMAGE REDUCTION: PASS")
+    # Reset the prior shatter stagger when checking a fresh ready-to-attack
+    # guard. A real shatter intentionally interrupts its current windup.
+    guard2.stagger_time=0.0
+    guard2.shield_break_time=0.0
     guard2.warning=0
     guard2.cooldown=0
     hero.global_position=guard2.global_position+Vector2(-75,0)

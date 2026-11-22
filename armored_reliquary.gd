@@ -54,6 +54,11 @@ func _physics_process(delta:float)->void:
         return
     var offset:Vector2=target.global_position-global_position
     # No instant facing flips: flank attacks and reflected gears are viable.
+    if stagger_time>0:
+        # A real stagger also suspends the attack preparation; a blocked
+        # gear only rattles the shield and cannot force permanent stun.
+        queue_redraw()
+        return
     if warning>0:
         warning=maxf(0.0,warning-delta)
         if warning<=0 and not target.transport_locked:
@@ -75,6 +80,10 @@ func receive_signature_hit(kind:int,amount:float,incoming:float)->bool:
         guard_flash=.65
         shield_break_time=.85
         stagger_time=.32
+        # A committed counterattack must be interruptible by an actual
+        # guard breaker. Ordinary chip damage does not cancel windup.
+        warning=0.0
+        cooldown=maxf(cooldown,1.10)
         _apply_damage(amount)
         return true
     if kind==0 and _front_guard(incoming):

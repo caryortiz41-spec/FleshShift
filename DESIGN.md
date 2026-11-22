@@ -259,3 +259,16 @@ delayed burns, and armored target resistance.
   qa/screenshots/armored_guard/idle.png, warning.png and broken.png.
 - Existing armor, encounters, hazards, impact, HUD and form integration
   regressions passed during this pass.
+
+### Interruptible Iron Reliquary shield-break window (2026-11-21)
+- During the Iron Reliquary's visible THRUST windup, a genuine Golem
+  bowling-head guard break now cancels the pending stab and imposes a
+  short recovery. This makes the armor-breaking transformation valuable
+  defensively, not only as a damage multiplier.
+- Reflected gears that bounce harmlessly off the front shield still
+  cause a brief rattle, but they do not cancel the attack telegraph.
+- tests/armored_guard_interrupt_counterplay.gd verifies both cases and
+  ensures a broken guard does not get a free strike while staggered.
+- The earlier armor-signature test now clears the prior stagger when it
+  deliberately checks a freshly readied guard. All eight relevant
+  regression scripts passed.

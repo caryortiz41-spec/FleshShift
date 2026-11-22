@@ -247,3 +247,13 @@ Automated verification:
       res://tests/armored_guard_visual_smoke.gd`.
 - [ ] Regression: `godot4 --headless --path . --script
       res://tests/armored_guard_animation_audit.gd`.
+
+## Iron Reliquary shield-break counterplay
+- [ ] Approach a guard and wait for the spear THRUST warning.
+- [ ] Break the shield mid-warning with the Golem head. The attack should
+      cancel, the guard should stagger, and there should be time to move
+      past it before another stab starts.
+- [ ] Instead block a Wind-Up gear on the frontal shield: short sparks
+      should appear, but the spear preparation should still complete.
+- [ ] Run `godot4 --headless --path . --script
+      res://tests/armored_guard_interrupt_counterplay.gd`.
