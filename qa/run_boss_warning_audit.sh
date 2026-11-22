@@ -17,6 +17,7 @@ tests=(
   heart_regent_warning_boundaries
   heart_regent_dodge_counterplay
   dollmaker_warning_geometry
+  dollmaker_dodge_damage_regression
   skywhale_warning_geometry
   confectioner_warning_geometry
   smith_attack_warning_geometry

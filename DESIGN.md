@@ -738,3 +738,6 @@ delayed burns, and armored target resistance.
 
 ### Confectioner dodge vs. candy attacks (2026-11-22)
 - `tests/confectioner_dodge_damage_regression.gd` exercises real Human dodge against all three Confectioner attack patterns in both phases, checking warning overlap, invulnerability, and original 28/25/31 and 35/34/41 damage after dodge expires. Included in the permanent boss gate.
+
+### Dollmaker dodge and damage regression (2026-11-22)
+- `tests/dollmaker_dodge_damage_regression.gd` verifies Human's actual Shift dodge immunity against both Dollmaker attacks in both phases, and confirms original 19/22 and 26/30 damage after invulnerability expires. It runs in the permanent boss warning/campaign gate.
