@@ -610,3 +610,9 @@ Automated verification:
 - [ ] Confirm the health bars remain readable and stationary, collisions stay aligned with the terrain, and leaper jump/spore cough gameplay remains unchanged.
 - [ ] Verify bosses still use their existing distinct phase, stagger and hit-reaction rules.
 - [ ] Run godot4 --headless --path . --script res://tests/living_enemy_hit_recoil.gd. GPU visual capture: DISPLAY=:0 godot4 --path . --script res://tests/living_enemy_hit_recoil_visual.gd.
+
+## Toybox enemy hit recoil
+- [ ] Strike the tin soldier with weak, heavy, and crushing attacks. Its rigid body should compress briefly without making the soldier's actual collision box shift.
+- [ ] Hit the stitched doll at the same strengths; its cloth body should flop and swing more noticeably than the soldier.
+- [ ] Confirm their old jump, attack and patrol timings are unchanged and health bars remain stationary.
+- [ ] Run godot4 --headless --path . --script res://tests/toybox_enemy_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/toybox_hit_recoil_visual.gd.

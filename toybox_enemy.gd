@@ -15,6 +15,12 @@ var _target: CharacterBody2D
 var _windup_clock:float=0.0
 var _puppet_clock:float=0.0
 var _spring_recoil:float=0.0
+# A tin soldier compresses its frame on impact; a doll swings loosely.
+# Sprite-only reaction keeps patrol, collision and attack spring authoritative.
+const HIT_REACTION_DURATION:float=.34
+var _hit_reaction_time:float=0.0
+var _hit_reaction_strength:float=0.0
+var _hit_reaction_direction:float=1.0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -33,6 +39,7 @@ func _physics_process(delta: float) -> void:
     _windup_clock += delta*(13.0 if kind==0 else 5.0)
     _puppet_clock += delta*(3.1 if kind==0 else 8.5)
     _spring_recoil=maxf(0.0,_spring_recoil-delta)
+    _hit_reaction_time=maxf(0.0,_hit_reaction_time-delta)
     _attack_clock += delta
     _hit_flash = maxf(0.0, _hit_flash-delta)
     _hurt_cooldown = maxf(0.0, _hurt_cooldown-delta)
@@ -67,6 +74,11 @@ func take_damage(amount: float) -> void:
     if health <= 0.0:
         return
     health = maxf(0.0,health-amount)
+    var attacker:Node2D=get_tree().get_first_node_in_group("player") as Node2D
+    if is_instance_valid(attacker):
+        _hit_reaction_direction=1.0 if global_position.x>=attacker.global_position.x else -1.0
+    _hit_reaction_strength=.3 if amount<32 else (.62 if amount<70 else 1.0)
+    _hit_reaction_time=HIT_REACTION_DURATION
     _hit_flash = 0.15
     IMPACT_FX.spawn(self,amount,.95,Color("f9d1bc"))
     if health <= 0.0:
@@ -75,11 +87,18 @@ func take_damage(amount: float) -> void:
         queue_free()
 
 func _draw() -> void:
-    # World II art pass: mechanically rigid soldiers versus limp, thread-pulled dolls.
+    # Mechanical soldiers squash rigidly; dolls swing with loose fabric joints.
+    # The health bar and physics collision are never transformed.
+    var fraction:float=clampf(_hit_reaction_time/HIT_REACTION_DURATION,0.0,1.0)
+    var weight:float=fraction*fraction*_hit_reaction_strength
+    var tilt:float=_hit_reaction_direction*weight*(.09 if kind==0 else .27)
+    var squash:Vector2=Vector2(1.0+weight*.05,1.0-weight*(.15 if kind==0 else .07))
+    draw_set_transform(Vector2(_hit_reaction_direction*weight*9.0,weight*6.0),tilt,squash)
     if kind==0:
         _draw_tin_soldier()
     else:
         _draw_stitched_doll()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     draw_rect(Rect2(-23,-78,46,5),Color("2b2132"))
     draw_rect(Rect2(-22,-77,44.0*clampf(health/maxf(max_health,1),0,1),3),
         Color("ffbd82"))

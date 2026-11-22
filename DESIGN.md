@@ -623,3 +623,9 @@ delayed burns, and armored target resistance.
 - tests/living_enemy_hit_recoil.gd verifies hit-strength thresholds, left/right reaction direction, finite recovery, original movement speed, unchanged attack warning and damage for each of three kinds.
 - tests/living_enemy_hit_recoil_visual.gd captures idle, heavy, and crushing poses for all three kinds in the Living World, nine actual AMD GPU frames. All renders passed, and each kind's idle/heavy and heavy/crushing images differ measurably.
 - Six targeted combat and art regressions passed. Both tests are included in qa/run_playability_gate.sh, with GPU captures only during --visual mode.
+
+### Toybox tin soldier and stitched doll hit reactions (2026-11-21)
+- Tin soldiers now compress and tilt rigidly after a hit, while stitched dolls swing more loosely. Impact strength follows the same light/heavy/crushing categories as the Living World but uses distinct Toybox mechanics and a short 0.34-second recovery.
+- Only the visual drawing transform changes. Toybox creature collision bodies, attack clocks, spring-attack recoil, movement and health bars remain unaffected.
+- tests/toybox_enemy_hit_recoil.gd tests both creatures and all three strength tiers plus facing and recovery. tests/toybox_hit_recoil_visual.gd renders idle, heavy, and crushing poses for both enemy types in the real Toybox scene.
+- Six actual GPU captures passed with measurable visual differences. Four targeted gameplay, campaign and art regressions passed. Both tests are integrated into qa/run_playability_gate.sh.
