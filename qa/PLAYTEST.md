@@ -472,3 +472,8 @@ Automated verification:
 - [ ] Dodge shots normally and verify their damage and trajectory have not changed.
 - [ ] Move away: shots should expire naturally after their normal travel/time budget, rather than accumulating offscreen.
 - [ ] Run godot4 --headless --path . --script res://tests/expanded_projectile_lifetime.gd, now also included in qa/run_playability_gate.sh.
+
+## Real expanded-corridor ranged enemies
+- [ ] Run godot4 --headless --path . --script res://tests/expanded_ranged_enemy_integration.gd.
+- [ ] Three real scenes should create 2 clockwork bolts, 3 Library ink shards, and 1 Gravity disc in a far-right encounter, with projectiles remaining active after their first movement step.
+- [ ] This now runs as part of qa/run_playability_gate.sh.

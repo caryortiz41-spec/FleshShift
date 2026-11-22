@@ -478,3 +478,8 @@ delayed burns, and armored target resistance.
 - Removed the obsolete world-x bounds for these three projectile classes. Each retains a finite, independent age and/or travel distance limit (Clockwork 5 seconds, Library 2 seconds, Gravity 580px or 2.7 seconds), avoiding persistent offscreen entities while preserving legitimate shots.
 - tests/expanded_projectile_lifetime.gd verifies all three types spawn and hit at x4450+, and also expire harmlessly with no target; no other enemy attack timings or damage values were altered.
 - Eight targeted combat/world regressions passed. The unified playability gate now includes expanded projectile range coverage.
+
+### Actual late-world ranged enemy integration (2026-11-21)
+- Added tests/expanded_ranged_enemy_integration.gd, which loads the actual Clockwork, Library, and Gravity scenes, positions their respective shooter and player beyond the obsolete world-width cutoffs, completes the true attack warning, and advances the created projectiles.
+- The real enemies successfully spawned two clockwork bolts, three manuscript shards, and one gravity disc respectively, with none disappearing immediately due to chapter x-position.
+- Added this real-scene test to the full playability gate alongside the projectile lifetime test.
