@@ -98,13 +98,62 @@ func _draw_biome_landmarks()->void:
                     var dir:Vector2=Vector2.from_angle(TAU*float(spoke)/8.0+elapsed*.20)
                     draw_line(Vector2(x,455)+dir*12,Vector2(x,455)+dir*35,region_color,5,true)
                 draw_circle(Vector2(x,455),8,pale)
-            "gravity","mirror","void":
-                var rise:float=12.0*pulse
+            "gravity":
+                # Heavy stone masses hang in a local gravity well. Orbiting
+                # chips travel in the opposite direction to the suspended slab.
+                var rise:float=13.0*pulse
+                var center:Vector2=Vector2(x,454+rise)
                 draw_colored_polygon(PackedVector2Array([
-                    Vector2(x,405+rise),Vector2(x+33,455+rise),
-                    Vector2(x,502+rise),Vector2(x-33,455+rise)]),ink)
-                draw_line(Vector2(x,409+rise),Vector2(x+29,454+rise),pale,3,true)
-                draw_circle(Vector2(x,455+rise),7,region_color)
+                    center+Vector2(-48,-18),center+Vector2(8,-48),
+                    center+Vector2(49,-12),center+Vector2(30,32),
+                    center+Vector2(-26,44)]),ink)
+                draw_line(center+Vector2(-27,-13),center+Vector2(6,-37),
+                    pale,3,true)
+                draw_line(center+Vector2(5,-37),center+Vector2(28,-9),
+                    region_color,2.5,true)
+                draw_arc(center,71,PI*.15,PI*1.85,42,
+                    Color(region_color,.25+.11*pulse),2.5,true)
+                for rock in range(3):
+                    var angle:float=TAU*float(rock)/3.0-elapsed*.23+i*.4
+                    var fragment:Vector2=center+Vector2.from_angle(angle)*73
+                    draw_colored_polygon(PackedVector2Array([
+                        fragment+Vector2(-8,-5),fragment+Vector2(6,-9),
+                        fragment+Vector2(9,4),fragment+Vector2(-5,7)]),pale.darkened(.26))
+            "mirror":
+                # Narrow fractured glass spires create razor-edged reflections,
+                # with a second offset reflection that changes as the shards sway.
+                var tilt:float=9.0*pulse
+                var top:Vector2=Vector2(x+tilt,374)
+                var bottom:Vector2=Vector2(x-tilt*.6,529)
+                draw_colored_polygon(PackedVector2Array([
+                    top,bottom+Vector2(28,0),bottom+Vector2(-23,0)
+                ]),ink)
+                draw_colored_polygon(PackedVector2Array([
+                    top,top+Vector2(11,40),bottom+Vector2(28,0)
+                ]),Color(pale,.48))
+                draw_line(top,bottom+Vector2(-23,0),
+                    Color(region_color,.65),3.0,true)
+                for copy in range(3):
+                    var drift:float=sin(elapsed*.48+copy+i)*9.0
+                    var reflection:Vector2=Vector2(x+65+copy*12+drift,427+copy*26)
+                    draw_line(reflection,reflection+Vector2(15,-40),
+                        Color(pale,.17+.1*(2-copy)),2.0,true)
+            "void":
+                # Deliberately irregular gaps in a fading silhouette; the
+                # central absence is darker than the distant region backdrop.
+                var fade:float=.58+.26*pulse
+                var hollow:Vector2=Vector2(x,450+14.0*pulse)
+                draw_circle(hollow,59,Color(.02,.015,.05,.61*fade))
+                draw_arc(hollow,48,PI*.23,PI*1.57,38,
+                    Color(region_color,.32*fade),4.0,true)
+                draw_arc(hollow,65,PI*1.05,PI*1.93,34,
+                    Color(pale,.21*fade),3.0,true)
+                for shard in range(5):
+                    var angle:float=float(shard)*TAU/5.0+elapsed*.12
+                    var point:Vector2=hollow+Vector2.from_angle(angle)*83.0
+                    var ray:Vector2=Vector2.from_angle(angle+.37)
+                    draw_line(point,point+ray*(17+float(shard%3)*8.0),
+                        Color(region_color,.38*fade),3.0,true)
             "library":
                 draw_rect(Rect2(x-27,407,54,124),ink)
                 for book in range(5):

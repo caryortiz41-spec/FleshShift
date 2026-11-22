@@ -79,6 +79,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'GPU RENDER: PASS' "$tmp/pit_rim_visual.log"
+  timeout 35 godot4 --path . --script res://tests/distinct_corridor_silhouettes_visual_smoke.gd >"$tmp/distinct_corridors_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/distinct_corridors_visual.log"; then
+    tail -25 "$tmp/distinct_corridors_visual.log"
+    exit 1
+  fi
+  grep 'GPU RENDER: PASS' "$tmp/distinct_corridors_visual.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

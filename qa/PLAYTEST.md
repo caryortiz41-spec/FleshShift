@@ -516,3 +516,9 @@ Automated verification:
 - [ ] Inspect alternate biome colors, especially dark Mirror and Void corridors, for sufficient contrast over their region-specific backgrounds.
 - [ ] Run godot4 --headless --path . --script res://tests/extended_corridor_gap_diagnostic.gd to verify the open pits still match the collision floor at every pixel.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/extended_pit_rim_visual_smoke.gd for Spore and Forge motion captures.
+
+## Distinct Gravity, Mirror, and Void environmental silhouettes
+- [ ] Traverse each world’s extended corridor. Gravity should show orbiting suspended stone, Mirror should show pale broken glass spires, and Void should show dark hollow rings and drifting fragments.
+- [ ] The motifs must remain behind enemy telegraphs and never read as collidable platforms.
+- [ ] Verify the two actual pit boundaries per extended world remain visually obvious and unchanged.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/distinct_corridor_silhouettes_visual_smoke.gd and qa/run_playability_gate.sh.

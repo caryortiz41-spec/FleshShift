@@ -525,3 +525,9 @@ delayed burns, and armored target resistance.
 - Visual pulses help distinguish solid approach ground from the open pit without creating the impression of a bridge over the void.
 - tests/extended_pit_rim_visual_smoke.gd renders two animation poses each from real Spore and Forge scenes using Genesis's RX 9070. Four screenshots passed, and the two phases differ measurably.
 - Original nine-biome pixelwise pit-floor audit, world-layout, hazard and spawn-spacing regressions all passed. Optional visual captures are included in qa/run_playability_gate.sh --visual.
+
+### Distinct expanded biome silhouettes for Gravity, Mirror and Void (2026-11-21)
+- Replaced one shared floating-diamond environmental motif with three distinct non-colliding background languages: massive orbiting stone fragments in Gravity, swaying reflected glass spires in Mirror, and hollow, fading absence-rings in Void.
+- Each motif has subtle independent animation and uses the biome palette. Existing platforms, boss attacks, enemy placement, checkpoint saves and real painted gap zones are unchanged.
+- tests/distinct_corridor_silhouettes_visual_smoke.gd captures two GPU frames per biome using the real stages. All six renders passed on Genesis, with measurable differences between animation frames.
+- Shared pit geometry, expanded stage layouts, hazards and boss warning fairness passed regression checks. The new GPU visual check runs in optional full playability --visual mode.
