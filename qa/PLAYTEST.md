@@ -488,3 +488,8 @@ Automated verification:
 - [ ] At the highest Ocean checkpoints, especially above y=-3320, approach a Volt Jelly and ensure its two electric arcs travel normally and can be dodged.
 - [ ] Verify the bolts still expire when they miss after their original range or lifetime.
 - [ ] Run godot4 --headless --path . --script res://tests/upper_ocean_electric_bolts.gd and tests/upper_ocean_jelly_integration.gd. Both are now included in qa/run_playability_gate.sh.
+
+## Living vein projectile range and illustrated platform preservation
+- [ ] Run godot4 --headless --path . --script res://tests/expanded_vein_projectile_lifetime.gd to verify expanded positions, lifetime, and a three-beat volley.
+- [ ] Run godot4 --headless --path . --script res://tests/living_art_audit.gd to verify the backdrop remains behind the geometry and every original platform still exists.
+- [ ] Both checks are included in qa/run_playability_gate.sh. The visual backdrop's illustration width remains the original 2880px and still warrants an art pass for the extended chapter.

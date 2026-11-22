@@ -16,6 +16,10 @@ func _run()->void:
     assert(art!=null and art.z_index<0)
     assert(art.ILLUSTRATED_BACKDROP==WORLD.ILLUSTRATED_BACKDROP)
     print("PAINTING STAYS BEHIND PLAYABLE LEVEL GEOMETRY: PASS")
-    assert(WORLD.PLATFORMS==scene.PLATFORMS)
+    # Expanded chapters add new grounded platforms, but the original art
+    # must still align with every platform in the illustrated opening.
+    for original in WORLD.PLATFORMS:
+        assert(original in scene.PLATFORMS)
+    assert(scene.PLATFORMS.size()>=WORLD.PLATFORMS.size())
     print("ILLUSTRATION PRESERVES ALL ORIGINAL PLATFORM BOUNDS: PASS")
     quit(0)

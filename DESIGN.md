@@ -495,3 +495,9 @@ delayed burns, and armored target resistance.
 - Replaced the obsolete fixed Ocean x/y bounds with existing finite time/range cleanup (1.45 seconds or 490px). Warnings, electric bolt velocity, damage, and committed trajectories remain unchanged.
 - tests/upper_ocean_electric_bolts.gd verifies hits at y=-3680 and -4130 and finite off-target lifetime. tests/upper_ocean_jelly_integration.gd instantiates the actual Ocean stage and confirms an upper-area jelly fires two functioning bolts.
 - Eight Ocean, boss, campaign and morph attack regressions passed. Both new tests are included in the unified playability gate.
+
+### Living vein projectile future expansion and original painting audit (2026-11-21)
+- Living World's heartbeat bolts retained an obsolete x>2970 cleanup bound even though the playable chapter reaches x4380. The current stationary launchers sit in the original area, so this is a future-proof correction for expanded-area projectile positions, not an observed failure of the existing launcher locations.
+- Vein pulses now expire by their original finite 2.15-second age budget alone. Their hit detection, 305px/s speed, visual wobble, damage, and the three-beat launcher cadence are unchanged.
+- tests/expanded_vein_projectile_lifetime.gd verifies that a bolt can hit at x2850, x3500 and x4080, missed bolts expire, and a launcher can still deliver exactly three heartbeat shots.
+- The original Living World painting test was outdated after the level extension: it demanded that the entire platform arrays match. It now verifies every original illustrated platform persists in the larger level while permitting additional terrain. All eight targeted regression scripts pass with this corrected expectation.

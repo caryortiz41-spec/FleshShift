@@ -28,7 +28,10 @@ func _process(delta: float) -> void:
             target.take_damage(damage)
             queue_free()
             return
-    if age>=lifetime or next.y>825 or next.y < -330 or next.x< -90 or next.x>2970:
+    # Each pulse already has a strict 2.15-second lifetime. Do not tie its
+    # existence to the original short chapter width: expanded arenas extend
+    # well beyond x=2970 and future artillery must still fire correctly.
+    if age>=lifetime:
         queue_free()
         return
     queue_redraw()
