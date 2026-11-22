@@ -662,3 +662,8 @@ Automated verification:
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_moving_ai_gpu_combat.gd. It should verify movement, active enemy AI, visible warning states, accepted player damage and multiple enemies struck by Phoenix.
 - [ ] Compare its p95 frame pacing to the stationary real-AI run; moving the camera and combat is a distinct load.
 - [ ] Check qa/screenshots/crowded_moving_ai_combat/moving_super_and_ai.png and manually judge attack-warning clarity while the player navigates moving creatures.
+
+## World-anchored crowded Living World attack warnings
+- [ ] Strike a Leaper or Spore enemy while its attack warning is active. Its body should recoil without shifting the warning ring away from the collision and actual impact position.
+- [ ] Observe the strengthened final warning pulse: Spore's outer ring must still show the entire 120px danger radius even if multiple foes overlap.
+- [ ] Run godot4 --headless --path . --script res://tests/living_warning_recoil_anchor.gd; GPU: DISPLAY=:0 godot4 --path . --script res://tests/living_warning_recoil_visual.gd.

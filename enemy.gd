@@ -141,7 +141,27 @@ func _draw() -> void:
 		2:
 			_draw_spore()
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+	_draw_attack_warning()
 	_draw_health()
+
+# Telegraphs are world-anchored, even while a damaged body recoils.
+# Spore's full 120px blast radius is never visually reduced.
+func _draw_attack_warning()->void:
+	if _warn<=0.0 or kind==0:
+		return
+	if kind==1:
+		var pulse:float=clampf((.45-_warn)/.45,0.0,1.0)
+		var tint:Color=Color(1,.66,.88,.48+.42*pulse)
+		draw_arc(Vector2.ZERO,35+_warn*15,0,TAU,42,tint,3.0+pulse*1.4,true)
+		if pulse>.65:
+			draw_circle(Vector2(0,-43),2.4+pulse*2,Color(1,.95,.99,.78*pulse))
+	elif kind==2:
+		var urgent:float=clampf((.22-_warn)/.22,0.0,1.0)
+		draw_arc(Vector2.ZERO,120,0,TAU,64,
+			Color(.5,1,.73,.72+.26*urgent),3.0+urgent*2,true)
+		# Inner clock ring advances without suggesting a smaller blast radius.
+		draw_arc(Vector2.ZERO,34,0,TAU*(1.0-clampf(_warn/.7,0.0,1.0)),
+			32,Color(.88,1,.82,.55+.42*urgent),3,true)
 
 func _draw_health() -> void:
 	# Small, centered health bar raised above the tallest silhouettes.
@@ -279,9 +299,6 @@ func _draw_leaper() -> void:
 			var a:float=TAU*shard/6+t
 			draw_circle(Vector2.from_angle(a)*35,2.5,
 				Color(1,.64,.91,_lunge_shiver*.75))
-	if _warn>0:
-		draw_arc(Vector2.ZERO,35+_warn*15,0,TAU,42,
-			Color(1,.66,.88,_warn*.85),3,true)
 
 func _draw_spore() -> void:
 	var t:float=_animation_time
@@ -336,7 +353,3 @@ func _draw_spore() -> void:
 			var angle:float=TAU*float(mote)/10+t
 			draw_circle(Vector2(0,-15)+Vector2.from_angle(angle)*(19+age*(18+mote*3)),
 				2.4,Color(.68,1,.71,(1-age)*.72))
-	if _warn>0:
-		# The existing 120px blast indicator remains prominent.
-		draw_arc(Vector2.ZERO,120,0,TAU,48,
-			Color(.5,1,.73,.75),3,true)
