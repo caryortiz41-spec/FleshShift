@@ -307,3 +307,9 @@ delayed burns, and armored target resistance.
 - Forge sentries now have a counterattack opportunity during their visible fixed-position molten strike warning. A 38+ damage hit releases furnace pressure early, cancels that specific marked strike, and produces a short animated steam vent.
 - Light damage still leaves the warning and original fixed-target strike intact. After a finite cooling delay and ordinary cooldown the foe can warn and strike normally again.
 - tests/forge_sentry_pressure_vent.gd verifies light/heavy thresholds, no unexpected blast after venting and restored original marked attack. Eight relevant regressions passed.
+
+### First Smith three-pattern warning reliability (2026-11-21)
+- The Forge boss's Furnace Sweep, Hammer Shock and Star Hammer now use shared hit geometry between telegraph and resolved damage. The sweep display covers the complete 640x370 region (previous warning understated the actual vertical hitbox).
+- Each attack has an individual readable warning label, clearer tinted damage zone, and a contracting countdown ring. Marked Star Hammer still targets the original location rather than tracking the player during the warning.
+- tests/smith_attack_warning_geometry.gd checks the safe exact boundary, dangerous interior, and moving away from a marked strike across all three patterns in both boss phases. tests/smith_warning_visual_smoke.gd captures three GPU-rendered Underforge warning patterns.
+- Seven targeted boss and campaign regressions passed.

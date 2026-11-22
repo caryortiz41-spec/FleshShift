@@ -118,15 +118,22 @@ func _stride_underforge(delta:float)->void:
         position.x=clampf(position.x+stride_direction*85*delta,
             UNDERFORGE_MIN_X,UNDERFORGE_MAX_X)
 
+# The same geometry drives both the telegraph and resolved damage.
+# Exact edges are safe, making warnings reliable even when dodging late.
+func warned_attack_contains(point:Vector2)->bool:
+    var relative:Vector2=point-global_position
+    match pattern:
+        0:return absf(relative.x)<320.0 and absf(relative.y)<185.0
+        1:return relative.length()<280.0
+        2:return point.distance_to(marked)<85.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):return
-    var d:Vector2=target.global_position-global_position
-    if pattern==0 and absf(d.x)<320 and absf(d.y)<185:
-        target.take_damage(31 if phase==1 else 39)
-    elif pattern==1 and d.length()<280:
-        target.take_damage(29 if phase==1 else 38)
-    elif pattern==2 and target.global_position.distance_to(marked)<85:
-        target.take_damage(35 if phase==1 else 45)
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
+        return
+    match pattern:
+        0:target.take_damage(31 if phase==1 else 39)
+        1:target.take_damage(29 if phase==1 else 38)
+        2:target.take_damage(35 if phase==1 else 45)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active:return false
     var rel:Vector2=attacker-global_position
@@ -279,13 +286,32 @@ func _draw()->void:
                 Color(.98,.56,.26,.8),4,true)
     _draw_smith_anatomy()
     if warning>0:
-        if pattern==0:draw_rect(Rect2(-320,-180,640,355),Color(1,.48,.23,.17))
-        elif pattern==1:draw_arc(Vector2.ZERO,280,0,TAU,60,Color(1,.65,.34,.75),5,true)
+        var duration:float=1.0 if phase==1 else .73
+        var charge:float=clampf(1.0-warning/duration,0.0,1.0)
+        var pulse:float=.45+.45*charge
+        var aura:Color=Color(1,.64,.29,.17+.11*charge)
+        var text_color:Color=Color("ffe0b9")
+        if pattern==0:
+            # Exactly the same +/-320 by +/-185 damage area as _attack.
+            draw_rect(Rect2(-320,-185,640,370),aura)
+            draw_rect(Rect2(-320,-185,640,370),Color(1,.68,.27,pulse),false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-174,-215),
+                "FURNACE SWEEP  /  DODGE OUT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,text_color)
+        elif pattern==1:
+            draw_circle(Vector2.ZERO,280,Color(1,.48,.21,.10+.08*charge))
+            draw_arc(Vector2.ZERO,280,0,TAU,60,Color(1,.7,.35,pulse),5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-150,-302),
+                "HAMMER SHOCK  /  RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,text_color)
         else:
             var mark:Vector2=marked-global_position
-            draw_arc(mark,85,0,TAU,55,Color(1,.81,.37,.89),5,true)
-            draw_string(ThemeDB.fallback_font,mark+Vector2(-72,-100),"STAR HAMMER",
-                HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("ffe0b9"))
+            draw_circle(mark,85,Color(1,.53,.21,.11+.12*charge))
+            draw_arc(mark,85,0,TAU,55,Color(1,.81,.37,pulse),5,true)
+            draw_string(ThemeDB.fallback_font,mark+Vector2(-72,-109),
+                "STAR HAMMER  /  MOVE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,text_color)
+        # A shrinking ring is a consistent countdown for all three moves.
+        var timing_origin:Vector2=marked-global_position if pattern==2 else Vector2.ZERO
+        draw_arc(timing_origin,23+25*(1.0-charge),0,TAU,32,
+            Color(1,.92,.64,.50+.4*charge),3,true)
     draw_rect(Rect2(-153,-390,306,13),Color("302734"))
     draw_rect(Rect2(-150,-385,300*health/MAX_HEALTH,7),metal)
 

@@ -298,3 +298,10 @@ Automated verification:
 - [ ] Small attacks should not remove the warning. A strong 38+ damage blow should release steam and cancel the pending molten strike.
 - [ ] Wait until the furnace recovers. It should still mark and strike a fixed target after warning.
 - [ ] Run godot4 --headless --path . --script res://tests/forge_sentry_pressure_vent.gd.
+
+## First Smith boss warning clarity
+- [ ] In the Underforge, watch all three warned attacks: FURNACE SWEEP, HAMMER SHOCK, STAR HAMMER. Each shows its danger zone and shrinking warning timer.
+- [ ] Dodge just outside the outer edges of each marker; the warning geometry should agree with actual damage.
+- [ ] Move away from a STAR HAMMER location while the warning is active. The marker must not follow the player.
+- [ ] Test both phases. Keep the scripted floor-collapse hammer cinematic intact.
+- [ ] Run godot4 --headless --path . --script res://tests/smith_attack_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/smith_warning_visual_smoke.gd.
