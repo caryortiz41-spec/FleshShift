@@ -58,15 +58,22 @@ func _damage_along_segment(start:Vector2,finish:Vector2)->void:
         var t:float=clampf((target_pos-start).dot(segment)/maxf(segment.length_squared(),.001),0.0,1.0)
         var nearest:Vector2=start+segment*t
         if nearest.distance_to(target_pos) <= (26.0 if kind==GOLEM_HEAD else 20.0):
-            struck.append(foe)
-            foe.take_damage(damage)
-            # The head rolls through multiple enemies; gears rebound from walls.
+            var connected:bool=true
+            if foe.has_method("receive_signature_hit"):
+                connected=bool(foe.receive_signature_hit(kind,damage,direction))
+            else:
+                foe.take_damage(damage)
+            # A frontal armored block does not count as hitting this enemy;
+            # the next reflected strike may land on the unguarded side.
+            if connected:
+                struck.append(foe)
+                if is_instance_valid(shooter) and shooter.has_method("set"):
+                    shooter.set("_hit_confirm_remaining",.24)
+                    shooter.set("_hit_confirm_count",mini(struck.size(),6))
             if kind==GEAR:
                 direction*=-1.0
                 remaining_bounces=maxi(remaining_bounces-1,0)
-            if is_instance_valid(shooter):
-                shooter.set("_hit_confirm_remaining",.24)
-                shooter.set("_hit_confirm_count",mini(struck.size(),6))
+                break
 
 func _draw()->void:
     if kind==GEAR:

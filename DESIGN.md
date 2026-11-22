@@ -82,3 +82,9 @@ The Human uses a three-step spiked-ball-on-chain attack. Each press within a 0.9
 - Eleven horizontal chapters now feature two additional telegraphed hazards in their expanded sections, for 22 new encounter sites total. Environmental styles vary by biome: fungal eruptions, gear sweeps, singularity pulses, bone spikes, molten vents, and candy bursts.
 - The hazards remain dormant until approached; each has a 1.1-second visible DODGE warning, a 0.52-second active window, and 2.45-second recovery. Each activation damages the player at most once, with damage tailored to the hazard type. Encounters are positioned on solid floor and keep the new checkpoint lanes clear.
 - tests/expanded_encounter_hazards.gd checks both encounters in all eleven horizontal chapters for telegraph timing, single damage, and cooldown reset. All existing traversability, checkpoint, character attack, and rendered screenshot smoke tests pass.
+
+### Iron Reliquary armored enemy — counterplay milestone (2026-11-21)
+- Pairs of shielded Iron Reliquaries appear in the expanded Toybox, Spore, Clockwork, and Forge approaches (eight total). They hold their guard orientation instead of instantly following the player.
+- Ordinary attacks deal reduced damage while the guard is intact. A frontal Wind-Up gear bounces harmlessly off the shield but can strike the exposed rear after a wall ricochet; a Golem bowling head shatters the guard and continues through the target.
+- Armor-breaking and successful rear hits use explicit projectile-to-enemy interaction, rather than treating every hit as identical. An armored enemy telegraphs a limited-range frontal thrust before damaging the player.
+- Godot tests check frontal blocking, rear hits, shield destruction, reduced generic damage, the attack warning, placements on safe platforms, and existing gameplay regressions.

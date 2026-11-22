@@ -94,6 +94,20 @@ func _ready() -> void:
     extension_art.gap_widths=[110.0,110.0]
     extension_art.z_index=-6
     add_child(extension_art)
+    var armored_0:CharacterBody2D=CharacterBody2D.new()
+    armored_0.set_script(preload("res://armored_reliquary.gd"))
+    armored_0.position=Vector2(4215,487)
+    armored_0.facing=-1.0
+    armored_0.name="IronReliquary1"
+    add_child(armored_0)
+    armored_0.defeated.connect(_on_foe_defeated)
+    var armored_1:CharacterBody2D=CharacterBody2D.new()
+    armored_1.set_script(preload("res://armored_reliquary.gd"))
+    armored_1.position=Vector2(4670,487)
+    armored_1.facing=1.0
+    armored_1.name="IronReliquary2"
+    add_child(armored_1)
+    armored_1.defeated.connect(_on_foe_defeated)
     var hazard_0:Node2D=Node2D.new()
     hazard_0.set_script(preload("res://extended_encounter_hazard.gd"))
     hazard_0.style=4

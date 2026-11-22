@@ -82,3 +82,9 @@ Automated verification:
 
     godot4 --headless --path . --script res://tests/expanded_encounter_hazards.gd
     ./qa/run_extended_visual_smoke.sh
+
+## Armored Iron Reliquary combat tests
+- [ ] In Toybox, Spore, Clockwork, or Forge, approach a shield-bearing Iron Reliquary from the front and observe its short THRUST warning.
+- [ ] Throw a Wind-Up gear at its front: the gear should bounce off harmlessly. Try rebounding the gear off terrain into its unshielded back.
+- [ ] Bowl the Golem's head into the front guard: the shield should visibly shatter while the head continues forward.
+- [ ] Check that non-signature attacks still work (albeit less effectively while the guard remains), and that defeating the guard rewards normal mutation XP.
