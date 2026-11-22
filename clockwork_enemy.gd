@@ -34,6 +34,11 @@ var misfire_sparks:float=0.0
 # A committed shot pops the mechanical muzzle, then settles visibly.
 const MUZZLE_RECOIL_DURATION:=.32
 var muzzle_recoil:float=0.0
+# Visual hit response independent of shot/muzzle recoil and chrono slow.
+const BODY_HIT_RECOIL_DURATION:float=.30
+var body_hit_recoil_time:float=0.0
+var body_hit_recoil_strength:float=0.0
+var body_hit_recoil_direction:float=1.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -56,6 +61,7 @@ func _process(delta:float)->void:
     flash=maxf(0,flash-delta)
     misfire_sparks=maxf(0.0,misfire_sparks-delta)
     muzzle_recoil=maxf(0.0,muzzle_recoil-delta)
+    body_hit_recoil_time=maxf(0.0,body_hit_recoil_time-delta)
     if stagger_remaining>0.0:
         stagger_remaining=maxf(0.0,stagger_remaining-delta)
         # Even when stagger finishes this frame, resume the regular
@@ -101,6 +107,10 @@ func take_damage(amount:float)->void:
         stagger_count+=1
     health=maxf(0,health-amount)
     flash=.18
+    body_hit_recoil_time=BODY_HIT_RECOIL_DURATION
+    body_hit_recoil_strength=.30 if amount<32.0 else (.62 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        body_hit_recoil_direction=signf(global_position.x-target.global_position.x)
     IMPACT_FX.spawn(self,amount,1.00,Color(1,0.77,0.4))
     if health<=0:
         defeated.emit(54)
@@ -126,6 +136,13 @@ func _draw()->void:
             var inner:Vector2=direction*23
             var outer:Vector2=direction*(34+12*(1.0-intensity))
             draw_line(inner,outer,Color(1.0,.75,.27,.85*intensity),3,true)
+    # Rigid gears rock slightly, while crooked numerals bend more sharply.
+    # Drawing-only transform never changes aim, collision or warning geometry.
+    if body_hit_recoil_time>0.0:
+        var weight:float=pow(body_hit_recoil_time/BODY_HIT_RECOIL_DURATION,2.0)*body_hit_recoil_strength
+        var tilt:float=body_hit_recoil_direction*weight*(.23 if numeral_enemy else .10)
+        draw_set_transform(Vector2(body_hit_recoil_direction*10.0*weight,3.0*weight),
+            tilt,Vector2(1.0+.05*weight,1.0-(.09 if numeral_enemy else .14)*weight))
     if numeral_enemy:
         # Animated numerals jerk between crooked poses like broken digits.
         var bend:float=sin(motor_beat)*8
@@ -148,6 +165,7 @@ func _draw()->void:
         draw_string(ThemeDB.fallback_font,Vector2(-18+glitch,17+tick),glyph,
             HORIZONTAL_ALIGNMENT_LEFT,-1,53,Color("f2c876"))
         draw_arc(Vector2.ZERO,41,0,TAU,38,Color(.98,.72,.35,.62),4,true)
+        draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
         if warning>0:
             draw_line(Vector2.ZERO,aim*350,Color(.99,.7,.3,.55),3,true)
         _draw_numeral_details()
@@ -182,6 +200,7 @@ func _draw()->void:
             Color("f5daaa"),3,true)
     draw_circle(Vector2(-8,-4),6,Color("241f29"))
     draw_circle(Vector2(8,-4),6,Color("241f29"))
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         draw_line(Vector2.ZERO,aim*360,Color(.99,.7,.33,.55),3,true)
         draw_arc(Vector2.ZERO,47,0,TAU,35,Color(.98,.7,.3,.8),3,true)

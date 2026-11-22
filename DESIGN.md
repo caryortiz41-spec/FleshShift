@@ -641,3 +641,7 @@ delayed burns, and armored target resistance.
 ### Sugar biome hit animation
 - The smiling candy enemy now squashes and springs away from light, heavy, and crushing impacts. Its warning radius and actual blast damage remain anchored.
 - Added a focused regression for recoil recovery, attacker direction, and invariant blast reach.
+
+### Clockwork impact response
+- Mechanical gear enemies rock rigidly while numeral creatures buckle and tilt on light/heavy/crushing hits. Artwork-only transforms reset before aim warnings and health bars.
+- Added regression coverage for attack timing, position, direction, and recoil recovery; muzzle and stagger behavior remains unchanged.
