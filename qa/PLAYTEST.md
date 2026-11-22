@@ -426,3 +426,9 @@ Automated verification:
 - [ ] Run qa/run_boss_phase_combat_audit.sh to check all 16 attack entrypoints, projectiles, persistent hazards, attack cleanup and four actual campaign boss protected/exposed transitions.
 - [ ] Verify by hand that a Spore Queen ceiling attack, Ink Rewrite, Mirror Step or Unmaking regeneration visually communicate why a boss cannot be hit.
 - [ ] Run qa/run_boss_warning_audit.sh separately for telegraph geometry and phase progression.
+
+## Wind-Up and Golem against protected bosses
+- [ ] Fire a ricochet gear while the Author or Other Self is teleporting. The protected boss should not reflect or consume it; solid enemy and terrain reflections should remain intact.
+- [ ] Roll the Golem head through a temporarily protected boss. It should be able to hit that boss after vulnerability returns without counting a previous false impact.
+- [ ] Test the Golem head against an Iron Reliquary to confirm its shield break still works.
+- [ ] Run godot4 --headless --path . --script res://tests/signature_projectile_boss_immunity.gd.

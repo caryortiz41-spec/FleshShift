@@ -17,6 +17,9 @@ tests=(
   all_morphs_stage_combat_smoke
   area_attack_boss_immunity
   projectile_boss_immunity
+  signature_projectile_boss_immunity
+  signature_basic_attacks
+  armored_signature_counterplay
   lingering_attack_boss_immunity
   real_boss_phase_damage_audit
   gravity_well_combat

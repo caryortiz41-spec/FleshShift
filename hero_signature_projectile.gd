@@ -58,6 +58,12 @@ func _damage_along_segment(start:Vector2,finish:Vector2)->void:
         var t:float=clampf((target_pos-start).dot(segment)/maxf(segment.length_squared(),.001),0.0,1.0)
         var nearest:Vector2=start+segment*t
         if nearest.distance_to(target_pos) <= (26.0 if kind==GOLEM_HEAD else 20.0):
+            # Protected boss phases are intangible to signature shots. Do
+            # not deflect a gear or consume a bowling head on an immune boss.
+            if foe.has_method("can_receive_attack_at"):
+                var reach:float=26.0 if kind==GOLEM_HEAD else 20.0
+                if not bool(foe.can_receive_attack_at(nearest,reach,direction,true)):
+                    continue
             var connected:bool=true
             if foe.has_method("receive_signature_hit"):
                 connected=bool(foe.receive_signature_hit(kind,damage,direction))

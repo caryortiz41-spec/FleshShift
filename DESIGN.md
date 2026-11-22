@@ -432,3 +432,9 @@ delayed burns, and armored target resistance.
 - tests/real_boss_phase_damage_audit.gd instantiates four actual campaign scenes, exercises their protected boss windows, then confirms the same gravity collapse damages each boss when exposed: Spore Queen ceiling hunt, Unwritten Author Ink Rewrite, Other Self Mirror Step, and Unmaking regeneration.
 - qa/run_boss_phase_combat_audit.sh combines all sixteen morph attack entrypoints, the four boss-phase immunity audits, individual area/projectile/persistent combat tests, effect lifetime and campaign impact. It runs headlessly, preserves the player's saved progress and controls, and fails on reported Godot script errors.
 - All 14 integrated combat test scripts passed on Genesis. The updated boss-protection rules do not disable ordinary combat or bypass any intended protected phase.
+
+### Wind-Up and Golem projectiles respect boss phase transitions (2026-11-21)
+- Wind-Up Warrior's ricocheting gear and Golem's piercing head now pass through bosses that currently reject hits during a teleport, regeneration, or other protected transition, instead of deflecting or counting a false attack impact.
+- Once a boss returns to a vulnerable state, those same projectiles can connect normally. The Wind-Up gear still rebounds off solid enemies and terrain, and the Golem head still pierces and breaks the Iron Reliquary's forward shield.
+- tests/signature_projectile_boss_immunity.gd verifies protected and exposed targets, correct ricochet, piercing, and no repeated impact. Seven targeted regressions passed, including the armored guard behavior.
+- Added this test and the signature armor regressions to the shared boss phase combat audit.
