@@ -11,6 +11,11 @@ var clock := 0.0
 var warning := 0.0
 var cooldown := 0.0
 var flash := 0.0
+# Creature artwork recoils without moving physics, aim reticle or flying spores.
+const SPORE_HIT_RECOIL_DURATION:float=.30
+var spore_hit_recoil_time:float=0.0
+var spore_hit_recoil_strength:float=0.0
+var spore_hit_recoil_direction:float=1.0
 var target: CharacterBody2D
 var aim_position := Vector2.ZERO
 var spore_flying := false
@@ -48,6 +53,7 @@ func _physics_process(delta: float) -> void:
     breathing_phase += delta*(7.5 if warning>0 else 3.5)
     cooldown = maxf(0.0,cooldown-delta)
     flash = maxf(0.0,flash-delta)
+    spore_hit_recoil_time=maxf(0.0,spore_hit_recoil_time-delta)
     forced_cough_time=maxf(0.0,forced_cough_time-delta)
     if not is_instance_valid(target):
         target = get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -124,6 +130,10 @@ func take_damage(amount: float) -> void:
         interrupted_spits+=1
     health=maxf(0.0,health-amount)
     flash=.2
+    spore_hit_recoil_time=SPORE_HIT_RECOIL_DURATION
+    spore_hit_recoil_strength=.34 if amount<32.0 else (.67 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        spore_hit_recoil_direction=signf(global_position.x-target.global_position.x)
     IMPACT_FX.spawn(self,amount,0.90,Color(0.78,1,0.57))
     if health<=0:
         defeated.emit(32 if kind==0 else 48)
@@ -134,6 +144,12 @@ func take_damage(amount: float) -> void:
         queue_redraw()
 
 func _draw() -> void:
+    if spore_hit_recoil_time>0.0:
+        var weight:float=pow(spore_hit_recoil_time/SPORE_HIT_RECOIL_DURATION,2.0)*spore_hit_recoil_strength
+        # Crawler caps wobble broadly; spitters hunch and cough on impact.
+        draw_set_transform(Vector2(spore_hit_recoil_direction*10.0*weight,4.0*weight),
+            spore_hit_recoil_direction*(.18 if kind==0 else .11)*weight,
+            Vector2(1.0+(.13 if kind==0 else .07)*weight,1.0-(.13 if kind==0 else .17)*weight))
     var cap := Color("e4ffdb") if flash>0 else (Color("9865a0") if kind==0 else Color("b85d69"))
     var bob := sin(clock*6.0)*2.0
     var inhale:float=sin(breathing_phase)*3.0
@@ -177,6 +193,9 @@ func _draw() -> void:
         for i in range(5):
             var a := float(i)*TAU/5.0+clock
             draw_circle(Vector2.from_angle(a)*24+Vector2(0,-23),4,Color("d0f9aa"))
+    _draw_fungal_anatomy()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+    if kind==1:
         if warning>0.0:
             # Warning line leads toward the position the enemy will fire at.
             var local_target := to_local(aim_position)
@@ -190,7 +209,6 @@ func _draw() -> void:
             for n in range(3):
                 draw_circle(spore_position-spore_velocity.normalized()*float(n+1)*10.0,
                     4.0-float(n)*.7,Color(.68,1,.48,.22))
-    _draw_fungal_anatomy()
     draw_rect(Rect2(-21,-59,42,5),Color("1c2724"))
     draw_rect(Rect2(-20,-58,40*health/max_health,3),Color("bef2a0"))
 

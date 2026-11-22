@@ -645,3 +645,8 @@ delayed burns, and armored target resistance.
 ### Clockwork impact response
 - Mechanical gear enemies rock rigidly while numeral creatures buckle and tilt on light/heavy/crushing hits. Artwork-only transforms reset before aim warnings and health bars.
 - Added regression coverage for attack timing, position, direction, and recoil recovery; muzzle and stagger behavior remains unchanged.
+
+### Spore biome hit feedback
+- Capcrawlers wobble elastically while spitters hunch under light, heavy, and crushing hits; transforms affect creature artwork only.
+- Moved spore aim warnings and flying projectile visuals outside the recoil transform, preserving accurate telegraphs and projectile motion.
+- Added focused headless recoil regression to the playability gate.
