@@ -681,3 +681,7 @@ delayed burns, and armored target resistance.
 - The existing post-cast shard recoil is separate; the real/echo attack targeting markers, attack warning time, hover center, damage and health bar stay in their original positions.
 - tests/mirror_enemy_hit_fracture.gd validates three impact tiers, recovery, both attacker directions and unchanged twin strike markers. tests/mirror_enemy_hit_fracture_visual.gd captures idle/heavy/crushing reactions from a real Mirror chapter scene.
 - Three actual GPU renders and focused Mirror/combat regressions pass. Both checks are integrated into the full playability gate.
+
+### Super motion QA teardown fix (2026-11-22)
+- The visual-mode playability run exposed residual Godot object/resource references when tests/super_signature_motion_audit.gd quit immediately after sampling all fifteen super animations.
+- The test now releases its real campaign scene and yields one frame before exiting. All fifteen motion checks still pass, and the audit no longer emits resource leaks. Actual combat/super mechanics are unchanged.

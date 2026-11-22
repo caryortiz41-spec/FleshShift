@@ -66,4 +66,9 @@ func _run()->void:
         hero.queue_redraw()
         await process_frame
     print("ALL 15 CHARGED SUPER ANIMATIONS HAVE VISIBLE TEMPORAL MOTION")
+    # Release the real scene and its dynamically spawned audio/impact nodes
+    # before quitting Godot; otherwise the GPU audit reports false leaks.
+    current_scene=null
+    stage.queue_free()
+    await process_frame
     quit(0)
