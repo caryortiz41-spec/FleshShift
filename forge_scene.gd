@@ -468,6 +468,8 @@ func _process(delta: float) -> void:
         ability_label.text="MOLTEN JUGGERNAUT / N SELECT / L STARFALL"
     else:
         ability_label.text="1-9/0/F/G/H/V/N HERO / K CYCLE / DODGE MOLTEN MARKS"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="FORGE OF GODS / T: WALKING GRAVEYARD / THE CRUCIBLES ARE AWAKE"
     if _phase2_started and not _phase2_landed:
         status_label.text="THE FLOOR IS COLLAPSING! / THE HEART OF THE FORGE AWAKENS!"

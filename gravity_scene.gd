@@ -358,6 +358,8 @@ func _process(delta: float) -> void:
         ability_label.text="GRAVITY BEAST / L GRAVITY COLLAPSE / FLOAT THROUGH LIFT FIELDS"
     else:
         ability_label.text="HUMAN SHIFT DODGE / 1-9/0 HERO / K CYCLE / LIFT FIELDS REVERSE GRAVITY"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="THE UPSIDE-DOWN KINGDOM / T: SPORE EMPIRE / E: EXIT AFTER MONARCH"
     var near_lift:bool=forgotten_elevator.near_player(player)
     var elevator_e:bool=Input.is_key_pressed(KEY_E)

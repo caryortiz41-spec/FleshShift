@@ -608,6 +608,8 @@ func _process(delta: float) -> void:
         status_label.text="THE UNWRITTEN AUTHOR / J ATTACK / L SUPER / EVADE INK WAVES"
     elif _victory_notice>0:
         status_label.text="THE UNWRITTEN AUTHOR HAS BEEN ERASED! EXIT FAR RIGHT (E)"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     if player.shared_super_remaining>0.0 and player.morph_lock_remaining<=0.0:
         ability_label.text+=" / SUPER %.1fs" % player.shared_super_remaining
     if Input.is_key_pressed(KEY_T) and not _return_held:

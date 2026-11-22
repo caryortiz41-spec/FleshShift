@@ -343,6 +343,8 @@ func _process(delta: float) -> void:
         ability_label.text="BONE COLOSSUS / V SELECT / L GRAVE AWAKENING"
     else:
         ability_label.text="1-9/0/F/G/H/V HERO / K CYCLE / AVOID THE MARKED BONE RAIN"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="WALKING GRAVEYARD / T: SUGAR APOCALYPSE / WATCH THE TITANS WALK"
     if _unlock_notice>0:
         status_label.text="BONE COLOSSUS UNLOCKED! PRESS V / L GRAVE AWAKENING"

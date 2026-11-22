@@ -367,6 +367,8 @@ func _process(delta: float) -> void:
         ability_label.text="SPORE TITAN / L MYCELIUM UPRISING / IMMUNE TO SPORE CLOUDS"
     else:
         ability_label.text="FIND THE SPORE CORE / DODGE POISON CLOUDS"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="THE SPORE EMPIRE / T: OCEAN / E: EXIT AFTER QUEEN"
     if _unlock_notice>0:
         status_label.text="SPORE TITAN UNLOCKED! PRESS K TO MORPH / L MYCELIUM UPRISING"

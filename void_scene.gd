@@ -341,6 +341,8 @@ func _process(delta: float) -> void:
         ability_label.text="CHIMERA PRIME / M SELECT / L FLESHSHIFTOSIS"
     else:
         ability_label.text="1-9/0/F/G/H/V/N/M HERO / K CYCLE / DODGE REALITY RIPS"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="END OF EVERYTHING / T: FORGE OF GODS / WORLDS ARE UNRAVELING"
     if _unlock_notice>0:
         status_label.text="CHIMERA PRIME UNLOCKED! PRESS M / L FLESHSHIFTOSIS"

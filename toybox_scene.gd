@@ -362,6 +362,8 @@ func _process(_delta: float) -> void:
         _ability_label.text = "TOY TANTRUM - L SUPER / SPRING LEAP"
     else:
         _ability_label.text = "FIND THE GLOWING WIND-UP KEY"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        _ability_label.text=player.basic_attack_hint()
     clockwork_gate.enabled = bool(progress.get("dollmaker_defeated",false)) and not _boss_in_fight
     var nearby := player.global_position.distance_to(Vector2(4080,479)) < 120.0
     var key_now := Input.is_key_pressed(KEY_E)

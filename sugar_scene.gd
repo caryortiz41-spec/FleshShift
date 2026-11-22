@@ -354,6 +354,8 @@ func _process(delta: float) -> void:
         ability_label.text="GLUTTON BEAST / H SELECT / L SUGAR RUSH"
     else:
         ability_label.text="1-9/0/F/G/H HERO / K CYCLE / WATCH THE CANDY SWELL"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="SUGAR APOCALYPSE / T: MIRROR DIMENSION / GUMDROPS POP, CUPCAKES CHOMP"
     if _unlock_notice>0:
         status_label.text="GLUTTON BEAST UNLOCKED! PRESS H / L SUGAR RUSH"

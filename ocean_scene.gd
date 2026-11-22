@@ -303,6 +303,8 @@ func _process(_delta: float) -> void:
         _ability_label.text = "WATER POCKET: W / SPACE SWIM UP, S SWIM DOWN"
     else:
         _ability_label.text = "CLIMB THE RUINS TO REACH THE OCEAN ABOVE"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        _ability_label.text=player.basic_attack_hint()
     _notice.text = "THE OCEAN ABOVE  /  T: TOYBOX  /  WATER POCKETS ENABLE SWIMMING"
     if _checkpoint_index>0:
         _notice.text += "  /  CHECKPOINT " + str(_checkpoint_index)

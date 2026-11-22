@@ -327,17 +327,7 @@ func _process(delta: float) -> void:
 	var energy: float = float(player.get("charge"))
 	var hp: float = float(player.get("health"))
 	form_label.text = "FLESHSHIFT      /      " + form.to_upper()
-	match form:
-		"Wolf": ability_label.text = "PRIMAL FURY  /  Double jump and quick strike"
-		"Golem": ability_label.text = "EARTHSHATTER  /  Armored heavy attacks"
-		"Phoenix": ability_label.text = "INFERNO  /  Hold jump to glide"
-		"Wind-Up Warrior": ability_label.text = "TOY TANTRUM  /  Spring jump and clockwork blast"
-		"Parasite":
-			var stage: int = int(player.get("parasite_stage"))
-			var xp: int = int(player.get("parasite_xp"))
-			var required: String = "MAX" if stage == 3 else str(75 if stage == 1 else 200)
-			ability_label.text = "PARASITE %s  %d/%s XP  /  HEARTQUAKE" % [player.call("parasite_stage_name"), xp, required]
-		_: ability_label.text = "HUMAN / J CHAIN MORNING STAR / SHIFT DODGE / 1-9/0 HERO / K CYCLE"
+	ability_label.text=player.basic_attack_hint()
 	health_heart.call("set_health", hp, float(player.get("max_health")))
 	super_bar.value = energy
 	var remaining: int = get_tree().get_nodes_in_group("enemy").size()

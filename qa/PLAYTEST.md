@@ -224,3 +224,13 @@ Automated verification:
       triggering every 0.38 seconds.
 - [ ] Repeat in temporary slow effects to confirm recovery grows rather
       than allowing attacks to bypass the slow.
+
+## On-screen morph attack guidance
+- [ ] Run `godot4 --headless --path . --script res://tests/morph_attack_hud_guidance.gd`.
+- [ ] Enter a chapter, cycle through unlocked forms with K, and confirm the
+      ability line updates to the new J/basic attack and L/super reminder.
+- [ ] Switch to Parasite at each evolution and confirm the stage name.
+- [ ] Break into Human via Last Stand; the morph-lock warning should still
+      override the ordinary ability line.
+- [ ] Observe long hints near smaller window sizes, particularly Chimera,
+      to ensure they remain readable instead of clipping off the HUD.

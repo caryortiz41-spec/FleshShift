@@ -36,6 +36,31 @@ const BASIC_ATTACK_RECOVERY:Array[float]=[
 	.84, # Molten: heavy impact plus heat
 	.56  # Chimera: rotating cleave, fire, gravity
 ]
+# Short, consistent HUD guidance for every playable form. Keep the
+# important J/basic and L/super controls visible at every chapter.
+const BASIC_ATTACK_HINTS:=[
+	"HUMAN / J MORNING-STAR CHAIN / SHIFT DODGE",
+	"WOLF / J POUNCE / DOUBLE JUMP / L SUPER",
+	"GOLEM / J SHIELD-BREAKING HEAD / L SUPER",
+	"PHOENIX / J FIRE FEATHERS / GLIDE / L SUPER",
+	"PARASITE / J BRANCHING TENDRILS / L SUPER",
+	"WIND-UP / J RICOCHET GEAR / L SUPER",
+	"LEVIATHAN / J WATER LANCE / FAST SWIM / L SUPER",
+	"SPORE / J TOXIC POD / L SUPER",
+	"GRAVITY / J PULL-AND-FLING / L SUPER",
+	"INK / J BINDING FISSURE / L SUPER",
+	"CHRONO / J TIME ECHO / L SUPER",
+	"MIRROR / J TWO-SIDED CUT / L SUPER",
+	"GLUTTON / J DOUBLE BITE + HEAL / L SUPER",
+	"BONE / J RISING SPIKES / L SUPER",
+	"MOLTEN / J SMASH + EMBERS / L SUPER",
+	"CHIMERA / J CLEAVE > FIRE > GRAVITY / L SUPER"
+]
+func basic_attack_hint()->String:
+	if _form==4:
+		return BASIC_ATTACK_HINTS[_form]+" / "+parasite_stage_name()
+	return BASIC_ATTACK_HINTS[_form]
+
 func attack_recovery_duration()->float:
 	return BASIC_ATTACK_RECOVERY[_form]*(1.65 if temporal_slow_remaining>0 else 1.0)
 

@@ -231,3 +231,16 @@ delayed burns, and armored target resistance.
 - tests/morph_attack_recovery_balance.gd verifies recovery and slowed
   timing for all 16 forms; the 26-target combat and campaign regressions
   were run without reported script errors.
+
+### In-game transformation combat guidance (2026-11-21)
+- The shared player script now exposes BASIC_ATTACK_HINTS and
+  basic_attack_hint() for all 16 playable forms. It explains what J does
+  (and the charged L super) without relying on outdated generic labels.
+- Every one of the 12 chapter HUDs displays the currently selected form's
+  basic attack when not in Human form or locked by Last Stand. Human's
+  previous stage guidance, contextual status messages and super recovery
+  remain available.
+- Parasite's hint also shows its Awakening/Mutation/Ascension stage.
+- tests/morph_attack_hud_guidance.gd validates all 16 texts across all
+  12 campaign scenes. The targeted checkpoint, campaign and combat
+  regression checks complete without reported script errors.

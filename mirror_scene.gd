@@ -362,6 +362,8 @@ func _process(delta: float) -> void:
         ability_label.text="MIRROR WRAITH / G SELECT / L SHATTERSTORM"
     else:
         ability_label.text="1-9/0/F/G HERO / K CYCLE / MIRRORS COPY YOUR POSITION"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="MIRROR DIMENSION / T: CLOCKWORK WASTELAND"
     if _unlock_notice>0:
         status_label.text="MIRROR WRAITH UNLOCKED! PRESS G / L SHATTERSTORM"

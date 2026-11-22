@@ -385,6 +385,8 @@ func _process(delta: float) -> void:
         ability_label.text="CHRONO PHANTOM / L TIME FRACTURE / FRACTURED CLOCK ZONES"
     else:
         ability_label.text="HUMAN SHIFT DODGE / 1-9/0/F HERO / K CYCLE / SLOW TIME FIELDS"
+    if player.morph_lock_remaining<=0 and player.form_name!="Human":
+        ability_label.text=player.basic_attack_hint()
     status_label.text="CLOCKWORK WASTELAND / T: LIBRARY / E: EXIT AFTER CLOCKKEEPER"
     if _unlock_notice>0:
         status_label.text="CHRONO PHANTOM UNLOCKED! PRESS F / L TIME FRACTURE"
