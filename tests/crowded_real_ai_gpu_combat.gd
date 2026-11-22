@@ -102,7 +102,8 @@ func _run()->void:
     print("AI GPU FRAME PACING: mean %.2fms, median %.2fms, p95 %.2fms" % [
         sum_ms/spans.size(),spans[spans.size()/2],spans[int((spans.size()-1)*.95)]])
     assert(moved>=8)
-    assert(total_warning_frames>0)
+    assert(total_warning_frames>0 and max_simultaneous_warnings>=2)
+    assert(total_contacts>0 and hero.health<opening_health)
     assert(super_damage_hits>=3)
     assert(hero.health>0)
     print("REAL ENEMY AI, ACTUAL ATTACK WARNINGS AND SUPER HIT CONFIRMED: PASS")
