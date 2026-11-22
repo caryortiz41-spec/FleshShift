@@ -642,3 +642,8 @@ Automated verification:
 - [ ] Watch the original and reflected impact circles during its telegraph: both must remain anchored while the creature recoils.
 - [ ] Confirm the old post-attack shard recoil, cooldown and damage remain unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/mirror_enemy_hit_fracture.gd and DISPLAY=:0 godot4 --path . --script res://tests/mirror_enemy_hit_fracture_visual.gd.
+
+## Crowded hit effects and attack readability
+- [ ] In fights with several enemies, observe clusters of repeated light hits. The latest redundant sparks should recede rather than completely covering enemy attack warnings.
+- [ ] Heavy/crushing confirmed attacks should remain prominent, and distant hits should retain full-brightness cues.
+- [ ] Run godot4 --headless --path . --script res://tests/dense_impact_readability.gd. The existing 160-impact stress check should also continue to pass.

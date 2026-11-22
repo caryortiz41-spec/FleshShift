@@ -11,6 +11,11 @@ const HEAVY_THRESHOLD:float=32.0
 const CRUSHING_THRESHOLD:float=70.0
 var hit_tier:int=0
 var last_damage:float=0.0
+# Dense hit clusters soften redundant flashes, but never discard accepted
+# impacts or dim a crushing super below its readability floor.
+const DENSITY_RADIUS:float=96.0
+var nearby_impact_count:int=0
+var visual_alpha:float=1.0
 
 static func spawn(source:Node2D, damage:float, size:float=1.0, color:Color=Color("ffe9b2"))->Node2D:
     if not is_instance_valid(source) or not is_instance_valid(source.get_parent()):
@@ -24,6 +29,21 @@ static func spawn(source:Node2D, damage:float, size:float=1.0, color:Color=Color
     effect.accent=color
     effect.impact_seed=float(Time.get_ticks_msec()%2000)*.003
     effect.z_index=12
+    var nearby:int=0
+    # Check only live impact siblings once at spawn; avoids per-frame
+    # pairwise work even during a crowded multi-target super.
+    for child in source.get_parent().get_children():
+        if child is Node2D and child.get_script()==effect.get_script() and not child.is_queued_for_deletion():
+            if child.global_position.distance_squared_to(source.global_position)<=DENSITY_RADIUS*DENSITY_RADIUS:
+                nearby+=1
+                if nearby>=6:
+                    break
+    effect.nearby_impact_count=nearby
+    # First hit remains full-bright. Later small hits recede, while
+    # larger confirmed attacks stay prominent.
+    var floor_alpha:float=.82 if effect.hit_tier==2 else (.62 if effect.hit_tier==1 else .34)
+    effect.visual_alpha=maxf(floor_alpha,1.0-float(nearby)*.14)
+    effect.self_modulate.a=effect.visual_alpha
     source.get_parent().add_child(effect)
     effect.global_position=source.global_position
     return effect

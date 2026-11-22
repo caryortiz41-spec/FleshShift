@@ -689,3 +689,9 @@ delayed burns, and armored target resistance.
 ### Super reach GPU audio teardown fix (2026-11-22)
 - The full visual gate exposed a second existing test teardown issue: tests/super_visual_reach_smoke.gd released its scene while the final Chimera super WAV playback was still referenced by the audio server.
 - The test now explicitly stops and unloads its final clip, allows an audio/process frame, and then releases the stage. All fifteen super visual captures still pass, and Godot exits without leaked WAV playback resources. No production super audio or damage logic changed.
+
+### Crowded combat impact readability (2026-11-22)
+- Nearby accepted HitImpactFX effects now soften redundant overlapping flashes within 96px, evaluated only once at spawn to avoid expensive per-frame pairwise density scans. The first hit stays fully bright, and later light hits gently fade to a minimum 34% visual opacity.
+- Heavier confirmed hits retain a minimum 62% opacity; crushing hits retain at least 82%, so powerful strikes still stand out. Distant attacks remain 100% bright.
+- This changes only CanvasItem visual transparency: effects are still spawned, preserve their three damage tiers, do no damage of their own, have no colliders, and expire after the original 0.34 seconds. Godot's automatic duplicate node renaming is handled by identifying impact scripts rather than node names.
+- tests/dense_impact_readability.gd validates repeated clustered hits, heavy/crushing visibility floors, distant full-bright effects, queued-for-deletion exclusion, and complete effect cleanup. All five targeted impact and morph-combat regressions passed. The new check is in qa/run_playability_gate.sh.
