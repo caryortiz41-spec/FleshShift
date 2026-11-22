@@ -588,3 +588,9 @@ Automated verification:
 ## All super signature animation motion
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/super_signature_motion_audit.gd to verify all fifteen charged-super release effects change visibly between the early and mid animation frames.
 - [ ] Repeat after any gameplay VFX changes; actual playtesting still needs to assess clarity and perceived power.
+
+## Original super sound cues
+- [ ] Listen to all fifteen super releases in actual gameplay and verify each has a distinct short cue that suits its morph. Rebalance gain if sounds cover speech or environmental cues.
+- [ ] Confirm no audio plays when the super meter is empty or shared cooldown is still active, and that changing form after casting does not retrigger sound.
+- [ ] Generate/regenerate the deterministic assets with python3 tools/generate_super_audio.py. No paid service is required.
+- [ ] Headless tests: godot4 --headless --path . --script res://tests/all_super_audio_cues.gd. Muted live-device test: DISPLAY=:0 godot4 --path . --script res://tests/super_audio_display_smoke.gd.

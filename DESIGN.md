@@ -597,3 +597,10 @@ delayed burns, and armored target resistance.
 - tests/super_signature_motion_audit.gd captures two different points in each of all 15 charged-super animations with the actual Genesis display renderer, then samples the centered fight region for changed RGB pixels.
 - Every super produced substantial motion (74–517 distinct changed sample pixels), confirming the new signatures are animated rather than static overlays.
 - This diagnostic is wired into the optional qa/run_playability_gate.sh --visual mode. The 15-super animation and single-frame art checks are visual smoke checks, not a substitute for human judgment of readability or final animation polish.
+
+### Fifteen original generated super sound cues (2026-11-21)
+- tools/generate_super_audio.py deterministically synthesizes all fifteen short, original morph-release sounds using the Python standard library. The complete mono 22,050Hz/16-bit PCM sound pack is ~288KB, with form-specific pitches, sweeps and harmonic/noise envelopes. No music, voice replicas, copyrighted samples, internet services or paid APIs are used.
+- A single AudioStreamPlayer child on the player handles successful charged-super casts at a restrained -15dB. Sounds are tied to the original casting form; duplicate attacks blocked by shared cooldown do not replay the cue.
+- Headless/server tests do not initialize an audio device or hold unnecessary sound resources. Normal desktop sessions load WAVs on demand and the player stops/unloads the active stream when leaving the scene.
+- tests/all_super_audio_cues.gd confirms that every form maps to an imported WAV of the expected duration and records only a single successful cast; tests/super_audio_display_smoke.gd verifies all fifteen play through a real desktop AudioStreamPlayer while muted for QA.
+- The generated WAV pack was checked for valid mono PCM metadata, unique fingerprints, duration and safe signal levels. Both tests are included in the standard playability gate (desktop test only in --visual mode).

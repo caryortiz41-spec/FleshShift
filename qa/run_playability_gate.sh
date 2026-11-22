@@ -32,7 +32,7 @@ qa/run_boss_warning_audit.sh
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="
-for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt sugar_blast_warning_geometry super_visual_reach_accuracy super_visual_cast_persistence; do
+for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt sugar_blast_warning_geometry super_visual_reach_accuracy super_visual_cast_persistence all_super_audio_cues; do
   log="$tmp/$t.log"
   timeout 30 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1
   if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then
@@ -121,6 +121,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'SUPER ANIMATIONS HAVE VISIBLE TEMPORAL MOTION' "$tmp/super_motion_visual.log"
+  timeout 35 godot4 --path . --script res://tests/super_audio_display_smoke.gd >"$tmp/super_audio_display.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/super_audio_display.log"; then
+    tail -25 "$tmp/super_audio_display.log"
+    exit 1
+  fi
+  grep -c 'DISPLAY AUDIO SUPER.*PASS' "$tmp/super_audio_display.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

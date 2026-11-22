@@ -130,6 +130,28 @@ var _super_visual_omni:bool=true
 var _super_visual_facing:float=1.0
 var _super_visual_tint:Color=Color.WHITE
 var _super_visual_form:int=0
+# Procedurally synthesized original sound cues, one for each charged morph.
+# Kept short and quiet enough to sit under future music/voice.
+const SUPER_AUDIO_PATHS=[
+    "",
+    "res://audio/supers/super_01_wolf.wav",
+    "res://audio/supers/super_02_golem.wav",
+    "res://audio/supers/super_03_phoenix.wav",
+    "res://audio/supers/super_04_parasite.wav",
+    "res://audio/supers/super_05_windup.wav",
+    "res://audio/supers/super_06_leviathan.wav",
+    "res://audio/supers/super_07_spore.wav",
+    "res://audio/supers/super_08_gravity.wav",
+    "res://audio/supers/super_09_ink.wav",
+    "res://audio/supers/super_10_chrono.wav",
+    "res://audio/supers/super_11_mirror.wav",
+    "res://audio/supers/super_12_glutton.wav",
+    "res://audio/supers/super_13_bone.wav",
+    "res://audio/supers/super_14_molten.wav",
+    "res://audio/supers/super_15_chimera.wav",
+]
+var _super_sound_player:AudioStreamPlayer
+var _super_last_sound_form:int=0
 var shared_super_remaining: float = 0.0
 var _morph_time: float = 0.0
 var _hurt_time: float = 0.0
@@ -351,6 +373,28 @@ func parasite_stage_name() -> String:
 func _ready() -> void:
 	add_to_group("player")
 	_spawn = global_position
+	# Server/headless combat tests do not need a live device or streamed
+	# audio resources; normal display sessions create one quiet sound player.
+	if DisplayServer.get_name()!="headless":
+		_super_sound_player=AudioStreamPlayer.new()
+		_super_sound_player.name="MorphSuperAudio"
+		_super_sound_player.volume_db=-15.0
+		add_child(_super_sound_player)
+
+func _exit_tree()->void:
+	if is_instance_valid(_super_sound_player):
+		_super_sound_player.stop()
+		_super_sound_player.stream=null
+
+func _play_super_audio(form:int)->void:
+	if form<=0 or form>=SUPER_AUDIO_PATHS.size():
+		return
+	_super_last_sound_form=form
+	if not is_instance_valid(_super_sound_player):
+		return
+	_super_sound_player.stop()
+	_super_sound_player.stream=load(SUPER_AUDIO_PATHS[form])
+	_super_sound_player.play()
 
 func restore_parasite() -> void:
 	parasite_unlocked = true
@@ -669,6 +713,7 @@ func _physics_process(delta: float) -> void:
 		_super_visual_facing=_facing
 		_super_visual_tint=TINTS[_form]
 		_super_visual_form=_form
+		_play_super_audio(_form)
 		match _form:
 			1:
 				_strike(72.0, 230.0, false)
