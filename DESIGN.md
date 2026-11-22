@@ -592,3 +592,8 @@ delayed burns, and armored target resistance.
 - Every charged transformation now has a different 0.65-second, non-colliding super release signature bound to the casting form: Wolf claws; Golem cracked stone plates; Phoenix feathers; Parasite thorned veins; Wind-Up springs; Leviathan water crests; Spore mycelium; Gravity orbiting stones; Ink curling calligraphy; Chrono clock dial; Mirror glass facets; Glutton snapping teeth; Bone skeletal ribs; Molten fissures; Chimera three interlaced power trails.
 - These are visual-only draw calls. All fifteen super reach boundaries, existing immediate hitboxes, energy cost, cooldown, boss invulnerability rules and gameplay damage are preserved.
 - tests/super_visual_reach_smoke.gd now generates fifteen real AMD GPU frames and confirms each super's captured form and actual damage radius. All 15 1152x648 PNGs were verified for integrity and detail; all five focused gameplay regressions passed.
+
+### GPU temporal animation check for every super (2026-11-21)
+- tests/super_signature_motion_audit.gd captures two different points in each of all 15 charged-super animations with the actual Genesis display renderer, then samples the centered fight region for changed RGB pixels.
+- Every super produced substantial motion (74–517 distinct changed sample pixels), confirming the new signatures are animated rather than static overlays.
+- This diagnostic is wired into the optional qa/run_playability_gate.sh --visual mode. The 15-super animation and single-frame art checks are visual smoke checks, not a substitute for human judgment of readability or final animation polish.

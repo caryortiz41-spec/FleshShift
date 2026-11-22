@@ -115,6 +115,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'ACTUAL RENDER: PASS' "$tmp/super_reach_visual.log"
+  timeout 55 godot4 --path . --script res://tests/super_signature_motion_audit.gd >"$tmp/super_motion_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/super_motion_visual.log"; then
+    tail -25 "$tmp/super_motion_visual.log"
+    exit 1
+  fi
+  grep 'SUPER ANIMATIONS HAVE VISIBLE TEMPORAL MOTION' "$tmp/super_motion_visual.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

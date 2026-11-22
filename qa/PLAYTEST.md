@@ -584,3 +584,7 @@ Automated verification:
 - [ ] Compare the effect at early/mid/late frames; verify it fades within 0.65 seconds and does not promise ongoing damage after its initial strike.
 - [ ] Check actual hit reach, existing meter/cooldown, color persistence across immediate form changes, and effects clearing on respawn.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd for all fifteen GPU frames, and qa/run_playability_gate.sh for the gameplay regression suite.
+
+## All super signature animation motion
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/super_signature_motion_audit.gd to verify all fifteen charged-super release effects change visibly between the early and mid animation frames.
+- [ ] Repeat after any gameplay VFX changes; actual playtesting still needs to assess clarity and perceived power.
