@@ -8,6 +8,7 @@ var center:=Vector2.ZERO
 var elapsed:=0.0
 var cooldown:=1.0
 var warning:=0.0
+var ink_bound:float=0.0
 var target:CharacterBody2D
 var aim:=Vector2.RIGHT
 var shot_count:=0
@@ -20,6 +21,11 @@ func _ready()->void:
 func _process(delta:float)->void:
     elapsed+=delta
     flash=maxf(0,flash-delta)
+    if ink_bound>0:
+        ink_bound=maxf(0.0,ink_bound-delta)
+        warning=0.0
+        queue_redraw()
+        return
     position=center+Vector2(sin(elapsed*.9)*18,sin(elapsed*1.4)*20)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -35,6 +41,12 @@ func _process(delta:float)->void:
             var diff:Vector2=target.global_position-global_position
             aim=diff.normalized() if diff.length()>1 else Vector2.RIGHT
     queue_redraw()
+func apply_ink_bind(duration:float)->void:
+    ink_bound=maxf(ink_bound,duration)
+    warning=0.0
+    cooldown=maxf(cooldown,ink_bound)
+    queue_redraw()
+
 func _fire()->void:
     for angle in [-.18,.0,.18]:
         var shot:=Node2D.new()

@@ -139,3 +139,13 @@ Automated verification:
 - [ ] Test firing through two enemies and verify neither is damaged twice by
       the same wave.
 - [ ] Confirm bosses remain fixed in their intended arena positions.
+
+## Ink Demon living fissure
+- [ ] Morph into Ink Demon and press J to paint a long dark, shimmering
+      fissure in front of the character.
+- [ ] Watch enemies entering/leaving the ink; damage should pulse a
+      limited number of times rather than continuously every frame.
+- [ ] Interrupt a library ink wraith or gravity sentry preparing to fire.
+      Verify the enemy resumes its attack pattern after the bind expires.
+- [ ] Confirm the ink never hurts the player and it disappears quickly.
+- [ ] Renderer screenshot: godot4 --path . --script res://tests/ink_fissure_visual_smoke.gd

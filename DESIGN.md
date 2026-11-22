@@ -144,3 +144,16 @@ delayed burns, and armored target resistance.
 - tests/leviathan_pressure_combat.gd tests piercing, per-wave deduplication,
   aquatic boost, armored foe knockback and boss positioning.
 - Sixteen targeted gameplay regression scripts passed.
+
+### Ink Demon living fissure basic (2026-11-21)
+- The Ink Demon's J basic attack lays an animated 178-unit directional
+  cursed-ink strip ahead of the hero. It lasts 2.25 seconds and pulses
+  damage up to four times, allowing enemies to escape between pulses.
+- Ranged library ink wraiths and gravity sentries become temporarily ink-bound,
+  canceling their active attack telegraph and preventing immediate firing.
+  Other enemies continue their regular behavior, and the player is never
+  damaged by their own ink.
+- tests/ink_fissure_combat.gd validates directional casting, avoidance,
+  pulse limits, no friendly fire, and bounded attack interruption.
+  A real-rendered screenshot is produced by tests/ink_fissure_visual_smoke.gd.
+- Seventeen targeted gameplay regression scripts were checked.

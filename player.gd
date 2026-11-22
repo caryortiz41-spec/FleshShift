@@ -6,6 +6,7 @@ const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
 const SPORE_POD=preload("res://spore_pod.gd")
 const GRAVITY_WELL=preload("res://gravity_well.gd")
 const LEVIATHAN_PRESSURE_WAVE=preload("res://leviathan_pressure_wave.gd")
+const INK_FISSURE=preload("res://ink_fissure.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -569,6 +570,8 @@ func _physics_process(delta: float) -> void:
 			_throw_spore_pod()
 		elif _form==8:
 			_cast_gravity_well()
+		elif _form==9:
+			_cast_ink_fissure()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -811,6 +814,16 @@ func _launch_leviathan_pressure()->void:
 	get_parent().add_child(current)
 	current.global_position=global_position+Vector2(_facing*35,-12)
 	_impact_time=maxf(_impact_time,.15)
+
+# Ink Demon's lash leaves a lingering strip of cursed ink which damages
+# crossing enemies and temporarily silences compatible ranged foes.
+func _cast_ink_fissure()->void:
+	var fissure:Node2D=INK_FISSURE.new()
+	fissure.facing=_facing
+	fissure.shooter=self
+	get_parent().add_child(fissure)
+	fissure.global_position=global_position+Vector2(0,-18)
+	_impact_time=maxf(_impact_time,.14)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

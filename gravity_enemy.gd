@@ -11,6 +11,7 @@ var warning := 0.0
 var aim := Vector2.ZERO
 var direction := Vector2.LEFT
 var flash := 0.0
+var ink_bound:float=0.0
 var target: CharacterBody2D
 var orbit_clock:float=0.0
 var inversion_clock:float=0.0
@@ -28,6 +29,11 @@ func _process(delta: float) -> void:
     charging_clock+=delta*(14.0 if warning>0 else 5.0)
     position=center+Vector2(sin(clock)*24,sin(clock*1.8)*36)
     flash=maxf(0,flash-delta)
+    if ink_bound>0:
+        ink_bound=maxf(0.0,ink_bound-delta)
+        warning=0.0
+        queue_redraw()
+        return
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:
@@ -41,6 +47,12 @@ func _process(delta: float) -> void:
             warning=.95
             aim=target.global_position
     queue_redraw()
+func apply_ink_bind(duration:float)->void:
+    ink_bound=maxf(ink_bound,duration)
+    warning=0.0
+    cooldown=maxf(cooldown,ink_bound)
+    queue_redraw()
+
 func _fire() -> void:
     var disc := Node2D.new()
     disc.set_script(DISC)
