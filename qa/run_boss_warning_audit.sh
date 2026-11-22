@@ -25,6 +25,7 @@ tests=(
   unmaking_warning_geometry
   bone_cathedral_warning_geometry
   spore_queen_warning_geometry
+  spore_queen_dodge_damage_regression
   inverted_monarch_warning_geometry
   unwritten_author_warning_geometry
   clockkeeper_warning_geometry

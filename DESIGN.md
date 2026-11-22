@@ -744,3 +744,6 @@ delayed burns, and armored target resistance.
 
 ### Skywhale dodge and damage regression (2026-11-22)
 - `tests/skywhale_dodge_damage_regression.gd` checks actual Human dodge protection from both Skywhale attack resolvers in both phases, and unchanged 24/20 and 31/27 damage when protection expires. Included in the boss warning/campaign gate.
+
+### Spore Queen ground/dive dodge regression (2026-11-22)
+- `tests/spore_queen_dodge_damage_regression.gd` uses the actual Human dodge and Spore Queen attack handlers to verify phase-one ground patterns (24/20 damage) and the phase-two ceiling dive (35 damage). Each attack is blocked during dodge invulnerability and deals its original damage after protection expires. Added to the permanent boss/campaign gate.
