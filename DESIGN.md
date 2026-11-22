@@ -576,3 +576,8 @@ delayed burns, and armored target resistance.
 - Wolf's forward-only pounce super draws a forward half-disc respecting its facing; all other supers render a radial burst. Delayed aftershocks do not overwrite the initial super reach. Gameplay damage, super meter and recovery remain unchanged.
 - tests/super_visual_reach_accuracy.gd verifies all fifteen charged forms facing left and right (30 assertions of actual reach and attack shape). tests/super_visual_reach_smoke.gd renders Wolf 230px, Phoenix 265px and Chimera 550px using real GPU scenes. All three screenshots pass image-integrity checks and are visibly distinct.
 - The super immunity, recovery, stage-combat and attack effect lifetime tests passed. Both super-feedback tests are included in the unified playability gate.
+
+### Charged super afterimage remains associated with casting form (2026-11-21)
+- Captures a charged super's original form tint at cast time, so immediately switching into Human or another unlocked form does not recolor the still-visible attack.
+- Respawn and emergency Morph Break explicitly cancel the obsolete active super afterimage to prevent confusing effects surviving a death or forced transformation. Casting reach, meter cost, cooldown and actual damage remain unchanged.
+- tests/super_visual_cast_persistence.gd checks a left-facing Wolf super through a form change and verifies Phoenix effects clear on emergency Morph Break. Included in the full playability gate.

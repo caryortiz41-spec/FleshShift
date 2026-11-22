@@ -567,3 +567,8 @@ Automated verification:
 - [ ] Compare Phoenix's 265px super radius against Chimera's 550px arena-scale burst; the outer afterimage should accurately reflect initial attack reach, and fade quickly after the immediate hit.
 - [ ] Verify meter consumption, 2.4-second shared super cooldown and delayed secondary attacks remain unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/super_visual_reach_accuracy.gd and DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd.
+
+## Super effects through form changes
+- [ ] Cast Wolf's left-facing super and immediately switch to Human. The remaining attack effect must retain the original Wolf color and range, rather than borrowing Human's palette.
+- [ ] Enter a defeat or Morph Break transition while the super effect is still visible. Its stale afterimage should disappear cleanly.
+- [ ] Run godot4 --headless --path . --script res://tests/super_visual_cast_persistence.gd.

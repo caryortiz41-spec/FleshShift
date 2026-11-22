@@ -128,6 +128,7 @@ var _super_time: float = 0.0
 var _super_visual_reach:float=0.0
 var _super_visual_omni:bool=true
 var _super_visual_facing:float=1.0
+var _super_visual_tint:Color=Color.WHITE
 var shared_super_remaining: float = 0.0
 var _morph_time: float = 0.0
 var _hurt_time: float = 0.0
@@ -441,6 +442,8 @@ func last_stand_status() -> String:
 	return ""
 
 func _begin_morph_break() -> void:
+	_super_time=0.0
+	_super_visual_reach=0.0
 	last_stand_available=false
 	_form=0
 	form_name=FORMS[0]
@@ -459,6 +462,8 @@ func _begin_morph_break() -> void:
 	queue_redraw()
 
 func _respawn_after_defeat() -> void:
+	_super_time=0.0
+	_super_visual_reach=0.0
 	global_position=_spawn
 	velocity=Vector2.ZERO
 	health=max_health
@@ -661,6 +666,7 @@ func _physics_process(delta: float) -> void:
 		_super_time = 0.65
 		_super_visual_reach=0.0
 		_super_visual_facing=_facing
+		_super_visual_tint=TINTS[_form]
 		match _form:
 			1:
 				_strike(72.0, 230.0, false)
@@ -1139,18 +1145,18 @@ func _draw() -> void:
 		var fade:float=(1.0-progress)*(1.0-progress)
 		var angle_start:float=0.0 if _super_visual_omni else (-PI*.5 if _super_visual_facing>0 else PI*.5)
 		var angle_end:float=TAU if _super_visual_omni else (PI*.5 if _super_visual_facing>0 else PI*1.5)
-		# The outer rim is the real immediate strike reach. It fades after
-		# the instant hit; it is not a promise of damage during the animation.
+		# Keep the original casting form's tint even if the player morphs
+		# during the fade; the blast belongs to its origin form.
 		draw_arc(Vector2.ZERO,_super_visual_reach,
-			angle_start,angle_end,72,Color(tint,.48*fade),5,true)
+			angle_start,angle_end,72,Color(_super_visual_tint,.48*fade),5,true)
 		draw_arc(Vector2.ZERO,
 			28.0+progress*(_super_visual_reach-28.0),
-			angle_start,angle_end,72,Color(tint,.54*fade),7,true)
+			angle_start,angle_end,72,Color(_super_visual_tint,.54*fade),7,true)
 		if not _super_visual_omni:
 			for a in [angle_start,angle_end]:
 				draw_line(Vector2.ZERO,
 					Vector2.from_angle(a)*_super_visual_reach,
-					Color(tint,.16*fade),2,true)
+					Color(_super_visual_tint,.16*fade),2,true)
 	if _morph_time > 0.0:
 		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
 			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)
