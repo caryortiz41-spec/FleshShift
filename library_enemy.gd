@@ -13,6 +13,12 @@ var target:CharacterBody2D
 var aim:=Vector2.RIGHT
 var shot_count:=0
 var flash:=0.0
+# Organic counterplay: heavy hits during a spit warning cause coughing,
+# breaking the chant. A weak hit cannot silence the specter.
+const COUGH_THRESHOLD:=26.0
+const COUGH_DURATION:=.47
+var coughing:float=0.0
+var interrupted_spells:int=0
 func _ready()->void:
     center=position
     add_to_group("enemy")
@@ -21,6 +27,10 @@ func _ready()->void:
 func _process(delta:float)->void:
     elapsed+=delta
     flash=maxf(0,flash-delta)
+    if coughing>0.0:
+        coughing=maxf(0.0,coughing-delta)
+        queue_redraw()
+        return
     if ink_bound>0:
         ink_bound=maxf(0.0,ink_bound-delta)
         warning=0.0
@@ -57,6 +67,13 @@ func _fire()->void:
         shot.velocity=aim.rotated(angle)*290
         shot_count+=1
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
+    if warning>0.0 and amount>=COUGH_THRESHOLD:
+        warning=0.0
+        coughing=COUGH_DURATION
+        interrupted_spells+=1
+        cooldown=maxf(cooldown,1.1)
     health=maxf(0,health-amount)
     flash=.15
     IMPACT_FX.spawn(self,amount,0.92,Color(0.84,0.7,1))
@@ -69,7 +86,7 @@ func _draw()->void:
     var glow:=Color("f3ebff") if flash>0 else Color("a695d6")
     var inhale:float=sin(elapsed*3.2)*3.5
     var recoil:float=(1.0-warning/.85)*7.0 if warning>0 else 0.0
-    var gagging:bool=warning>0 and warning<.42
+    var gagging:bool=(warning>0 and warning<.42) or coughing>0
     # Floating ink specters swell like lungs, drag tentacles, and
     # contract their mouths before spitting three dark pages.
     for tendril in range(5):
@@ -84,6 +101,13 @@ func _draw()->void:
     draw_arc(Vector2(0,-recoil*.45),30+inhale,PI*.1,TAU-PI*.1,38,glow,6,true)
     if gagging:
         draw_circle(Vector2(0,11),7+4*sin(elapsed*20),Color("161024"))
+        if coughing>0:
+            var cough_strength:float=clampf(coughing/COUGH_DURATION,0,1)
+            for splash in range(6):
+                var vx:float=-21+float(splash)*9+sin(elapsed*15+splash)*5
+                var vy:float=22+float(splash%3)*9+(1.0-cough_strength)*22
+                draw_circle(Vector2(vx,vy),3+float(splash%2)*2,
+                    Color(.56,.40,.81,.75*cough_strength))
         for bubble in range(4):
             var t:float=fposmod(elapsed*1.7+bubble*.28,1.0)
             draw_circle(Vector2(-10+bubble*7,5-t*36),

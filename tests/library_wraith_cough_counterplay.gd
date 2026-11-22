@@ -1,0 +1,43 @@
+extends SceneTree
+const SPECTER=preload("res://library_enemy.gd")
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+    var arena:=Node2D.new()
+    root.add_child(arena)
+    var hero:=CharacterBody2D.new()
+    arena.add_child(hero)
+    hero.global_position=Vector2(0,0)
+    var specter:Node2D=SPECTER.new()
+    arena.add_child(specter)
+    specter.set_process(false)
+    specter.global_position=Vector2(200,0)
+    specter.center=specter.position
+    specter.target=hero
+    specter.cooldown=0
+    specter._process(.01)
+    assert(specter.warning>0)
+    specter.take_damage(11)
+    assert(specter.warning>0 and specter.coughing==0)
+    print("WEAK HIT DOES NOT CANCEL INK SPELL: PASS")
+    specter.take_damage(31)
+    assert(specter.warning==0 and specter.coughing>0)
+    assert(specter.interrupted_spells==1)
+    var shots_before:int=specter.shot_count
+    specter._process(.5)
+    assert(specter.shot_count==shots_before and specter.coughing==0)
+    print("HEAVY HIT FORCES COUGH, CANCELS INK VOLLEY: PASS")
+    specter._process(3.4)
+    assert(specter.warning>0)
+    specter._process(.86)
+    assert(specter.shot_count==shots_before+3)
+    print("COUGHED SPECTER EVENTUALLY FIRES FULL WARNED VOLLEY: PASS")
+    var second:=SPECTER.new()
+    arena.add_child(second)
+    second.set_process(false)
+    second.warning=.5
+    second.apply_ink_bind(.8)
+    assert(second.warning==0 and second.ink_bound>0)
+    second._process(.9)
+    assert(second.ink_bound==0 and second.coughing==0)
+    print("INK DEMON BIND IS PRESERVED: PASS")
+    quit(0)

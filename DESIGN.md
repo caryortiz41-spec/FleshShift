@@ -278,3 +278,8 @@ delayed burns, and armored target resistance.
 - Heavy damage cancels the active warning, briefly stalls their mechanical movement, produces golden gear sparks, and respects their normal cooldown before preparing another volley. Light damage still harms the foe but cannot spam-interrupt it. Existing Chrono stasis behavior is preserved.
 - tests/clockwork_sentry_stagger_counterplay.gd checks light-versus-heavy interrupts, no untelegraphed bolts, eventual two-bolt recovery, and numeral enemy consistency. tests/clockwork_stagger_visual_smoke.gd renders warning.png and misfire.png under qa/screenshots/clockwork_stagger/.
 - tests/three_world_animation.gd now places the Ocean test player near the Volt Jelly so its warning test no longer depends on saved checkpoint position. Ten targeted regressions passed.
+
+### Ink wraith organic cough counterplay (2026-11-21)
+- Library ink wraiths now respond to a heavy hit (26+ damage) during their visible three-shard spell windup with a short choking/coughing animation and spat violet droplets. This interrupts the current spell without harming their ability to recover and cast later.
+- Weak hits retain ordinary damage but cannot continuously cancel spells. Ink Demon's existing binding-fissure mechanic remains separate and functional.
+- tests/library_wraith_cough_counterplay.gd verifies weak-versus-heavy attack responses, no free untelegraphed shard volley, eventual recovery, and interaction with ink binding. Seven targeted regressions passed.

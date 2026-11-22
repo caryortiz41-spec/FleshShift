@@ -264,3 +264,10 @@ Automated verification:
 - [ ] Test the animated numeral enemies and confirm they share the same misfire language.
 - [ ] Confirm Chrono Phantom's slow still functions without permanently freezing the sentry.
 - [ ] Reproduce the tests with `godot4 --headless --path . --script res://tests/clockwork_sentry_stagger_counterplay.gd` and visual captures with `DISPLAY=:0 godot4 --path . --script res://tests/clockwork_stagger_visual_smoke.gd`.
+
+## Ink wraith heavy-hit cough
+- [ ] Enter Library, approach a floating ink wraith, and wait for its visible projectile windup.
+- [ ] A weak hit should not cancel the windup. A stronger strike (at least 26 damage) should make it cough violet ink droplets and interrupt the spell.
+- [ ] Wait for the specter to recover, then verify that it can still telegraph and launch its usual three shards.
+- [ ] Test Ink Demon's binding fissure as a separate interrupt method.
+- [ ] Automation: `godot4 --headless --path . --script res://tests/library_wraith_cough_counterplay.gd`.
