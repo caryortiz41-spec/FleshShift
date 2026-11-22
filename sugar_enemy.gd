@@ -10,6 +10,13 @@ var clock:=0.0
 var triggered:=false
 var warning:=0.0
 var tint:Color=Color("ff96c0")
+# A powerful, timed hit can pop the pressure valve instead of allowing
+# the bomb to detonate; the stunned candy re-arms after a short delay.
+const DEFUSE_THRESHOLD:=28.0
+const DEFUSE_RECOVERY:=1.25
+var defuse_remaining:float=0.0
+var defuse_count:int=0
+var sugar_fizz:float=0.0
 var target:CharacterBody2D
 func _ready()->void:
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -17,6 +24,11 @@ func _ready()->void:
     add_to_group("sugar_enemy")
 func _process(delta:float)->void:
     clock+=delta
+    sugar_fizz=maxf(0.0,sugar_fizz-delta)
+    if defuse_remaining>0.0:
+        defuse_remaining=maxf(0.0,defuse_remaining-delta)
+        queue_redraw()
+        return
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if triggered:
@@ -33,6 +45,14 @@ func _burst()->void:
     remove_from_group("enemy")
     queue_free()
 func take_damage(amount:float)->void:
+    if health<=0:
+        return
+    if triggered and warning>0 and amount>=DEFUSE_THRESHOLD:
+        triggered=false
+        warning=0.0
+        defuse_remaining=DEFUSE_RECOVERY
+        sugar_fizz=.62
+        defuse_count+=1
     health-=amount
     IMPACT_FX.spawn(self,amount,1.00,Color(1,.75,.87))
     if health<=0:
@@ -71,6 +91,14 @@ func _draw()->void:
     for i in range(5):
         draw_circle(Vector2(-27+i*13,0),4,Color("ffeee6"))
     _draw_sugar_details()
+    if sugar_fizz>0.0:
+        var sparkle:float=clampf(sugar_fizz/.62,0,1)
+        for puff in range(9):
+            var a:float=TAU*float(puff)/9.0+clock*2
+            var dir:Vector2=Vector2.from_angle(a)
+            var pos:Vector2=Vector2(0,-23)+dir*(30+24*(1-sparkle))
+            draw_circle(pos,3+float(puff%3),Color(1,.91,.63,sparkle*.9))
+            draw_line(pos,pos+dir*8,Color(.99,.55,.82,sparkle*.7),2,true)
     if triggered:
         draw_arc(Vector2(0,-24),48,0,TAU,40,Color("fff6af"),5,true)
         draw_string(ThemeDB.fallback_font,Vector2(-31,-88),"POP!",

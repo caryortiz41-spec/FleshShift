@@ -285,3 +285,10 @@ Automated verification:
 - [ ] Wait for the spitter to recover and verify it can charge and fire again.
 - [ ] Verify Capcrawler contact attacks remain unaffected.
 - [ ] Run godot4 --headless --path . --script res://tests/spore_spitter_cough_counterplay.gd and DISPLAY=:0 godot4 --path . --script res://tests/spore_spitter_visual_smoke.gd.
+
+## Sugar Bomb defuse counterplay
+- [ ] Approach a smiling Sugar Bomb and wait for its rapid wobble and explosion warning.
+- [ ] A weak attack should not cancel the blast. A stronger strike (28+ damage) during the warning should create a brief glittery fizzle and defuse the bomb.
+- [ ] Allow the stunned candy to recover; it should arm again if approached, retaining its original damage.
+- [ ] Approach a separate cupcake to confirm its cheerful Hi! greeting, delayed CHOMP warning and special defeat sequence remain unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/sugar_bomb_defuse_counterplay.gd.

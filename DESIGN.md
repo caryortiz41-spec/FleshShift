@@ -296,3 +296,9 @@ delayed burns, and armored target resistance.
 - After a short cough and attack cooldown, they can prepare and fire again. Small hits cannot stunlock the spitters and Capcrawlers are unaffected by this special reaction.
 - tests/spore_spitter_cough_counterplay.gd verifies interruption threshold, continued safe firing, and species separation. tests/spore_spitter_visual_smoke.gd captures windup/cough poses.
 - Nine gameplay regressions and two GPU visual captures pass.
+
+### Sugar Bomb heavy-hit pressure defuse (2026-11-21)
+- The common gumdrop-style Sugar Bomb now has an optional tactical counter: a substantial 28+ damage strike during its .85-second swelling warning vents its pressure, sprays frosting sparks, and cancels the impending explosion.
+- After a short 1.25-second recovery window the enemy can swell again. Light damage alone is insufficient to suppress a blast, and otherwise-uninterrupted bombs retain their ordinary proximity burst.
+- Cupcake Chomper greeting, instant defeat, chomp choreography and existing attack warning are unaffected.
+- tests/sugar_bomb_defuse_counterplay.gd verifies heavy-vs-light responses, a safe escape window, rearming and ordinary explosions. Seven related gameplay regressions passed, including cupcake animation.
