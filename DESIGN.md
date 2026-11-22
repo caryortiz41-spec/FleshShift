@@ -727,3 +727,8 @@ delayed burns, and armored target resistance.
 - Two successive Genesis GPU runs saw all twelve enemies move, eight peak overlapping telegraphs, four to five observed contact-damage events, and three enemies struck by a Human melee counterattack. The observed median frame interval was approximately 16.65-16.68ms, with p95 of 17.07-17.39ms; these are machine-specific diagnostics rather than guarantees.
 - A 1152x648 screenshot is written to qa/screenshots/crowded_dodge_ai_combat/dodge_counter_ai.png, excluded from Git as generated QA output.
 - The deterministic headless test runs in qa/run_playability_gate.sh; the moving real-AI GPU scenario runs only in --visual mode. Tests reinforce existing behavior and do not modify gameplay source files.
+
+### Heart Regent dodge and counterattack boss regression (2026-11-22)
+- tests/heart_regent_dodge_counterplay.gd directly exercises the real Heart Regent boss and Human's normal Shift dodge and morning-star input (not a boss dummy). The test verifies that the phase-one 160px slam and phase-two 250px pulse are blocked during dodge invulnerability, deal their unchanged 22/17 damage outside the window, and that an enraged slam still deals 29 damage.
+- After recovery, Human's first morning-star swing hits the real active boss at its correct 91px attack range. The test follows the boss's actual gravity-driven position so it does not mistake an out-of-range attack for a broken counterattack.
+- This adds defensive boss counterplay regression coverage without changing production damage, warning durations, boss AI or dodge balance. Included in qa/run_boss_warning_audit.sh and therefore the complete playability gate.

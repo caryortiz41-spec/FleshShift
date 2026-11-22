@@ -15,6 +15,7 @@ test ! -f "$save" || cp -p "$save" "$tmp/save"
 test ! -f "$controls" || cp -p "$controls" "$tmp/controls"
 tests=(
   heart_regent_warning_boundaries
+  heart_regent_dodge_counterplay
   dollmaker_warning_geometry
   skywhale_warning_geometry
   confectioner_warning_geometry

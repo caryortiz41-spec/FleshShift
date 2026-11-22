@@ -672,3 +672,8 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/human_dodge_counterattack_window.gd; verify immunity ends when the dodge ends and an immediate second dodge cannot bypass cooldown.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_human_dodge_gpu_combat.gd. Expect twelve moving enemies, simultaneous attack warnings, one real dodge, at least one accepted counterattack and valid frame pacing diagnostics.
 - [ ] Inspect qa/screenshots/crowded_dodge_ai_combat/dodge_counter_ai.png and manually test Shift dodges with the player actually controlling the encounter, especially when multiple Spore warnings overlap.
+
+## Heart Regent dodge/counterattack boss timing
+- [ ] Run godot4 --headless --path . --script res://tests/heart_regent_dodge_counterplay.gd.
+- [ ] Manually dodge the phase-one 160px red ground slam and phase-two 250px pink pulse; the same attacks must damage the player outside the dodge's brief protected period.
+- [ ] Counterattack with Human's first morning-star strike from within its real 91px reach; do not confuse a miss from excessive distance with boss immunity.
