@@ -292,3 +292,9 @@ Automated verification:
 - [ ] Allow the stunned candy to recover; it should arm again if approached, retaining its original damage.
 - [ ] Approach a separate cupcake to confirm its cheerful Hi! greeting, delayed CHOMP warning and special defeat sequence remain unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/sugar_bomb_defuse_counterplay.gd.
+
+## Forge sentry pressure vent
+- [ ] Wait for a Forge sentry to draw a glowing molten target marker.
+- [ ] Small attacks should not remove the warning. A strong 38+ damage blow should release steam and cancel the pending molten strike.
+- [ ] Wait until the furnace recovers. It should still mark and strike a fixed target after warning.
+- [ ] Run godot4 --headless --path . --script res://tests/forge_sentry_pressure_vent.gd.

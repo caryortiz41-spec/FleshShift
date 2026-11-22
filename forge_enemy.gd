@@ -16,6 +16,11 @@ var piston_clock:float=0.0
 var furnace_pulse:float=0.0
 var ember_clock:float=0.0
 var strike_recoil:float=0.0
+# High-impact hits during furnace buildup can vent its pressure.
+const PRESSURE_VENT_THRESHOLD:=38.0
+const PRESSURE_VENT_DURATION:=.65
+var vent_time:float=0.0
+var vent_count:int=0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -28,6 +33,10 @@ func _process(delta:float)->void:
     ember_clock+=delta*1.8
     strike_recoil=maxf(0.0,strike_recoil-delta)
     flash=maxf(0,flash-delta)
+    if vent_time>0.0:
+        vent_time=maxf(0.0,vent_time-delta)
+        queue_redraw()
+        return
     position=origin+Vector2(sin(clock*.9)*16,sin(clock*1.5)*10)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -45,6 +54,13 @@ func _process(delta:float)->void:
             marked=target.global_position
     queue_redraw()
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
+    if warning>0.0 and amount>=PRESSURE_VENT_THRESHOLD:
+        warning=0.0
+        vent_time=PRESSURE_VENT_DURATION
+        cooldown=maxf(cooldown,1.1)
+        vent_count+=1
     health=maxf(0,health-amount)
     flash=.14
     IMPACT_FX.spawn(self,amount,1.00,Color(1,0.58,0.37))
@@ -95,6 +111,15 @@ func _draw()->void:
             var angle:float=TAU*float(shard)/9+clock
             draw_circle(Vector2.from_angle(angle)*(20+(1-strike_recoil/.32)*35),
                 3,Color(1,.65,.32,strike_recoil/.32*.7))
+    if vent_time>0.0:
+        var pressure_drop:float=clampf(vent_time/PRESSURE_VENT_DURATION,0,1)
+        for steam in range(11):
+            var x:float=-27+float(steam)*5.4+sin(clock*11+steam)*8
+            var y:float=-48-(1.0-pressure_drop)*(30+steam%3*16)
+            draw_circle(Vector2(x,y),4+float(steam%3)*2,
+                Color(.78,.87,.91,.46*pressure_drop))
+            draw_line(Vector2(x,y+7),Vector2(x+sin(clock*5+steam)*4,y-5),
+                Color(.96,.79,.67,.53*pressure_drop),2,true)
     draw_circle(Vector2(-11,-25),7,Color("fff1d9"))
     draw_circle(Vector2(11,-25),7,Color("fff1d9"))
     draw_circle(Vector2(-11,-25),3,Color("4f2c37"))

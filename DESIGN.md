@@ -302,3 +302,8 @@ delayed burns, and armored target resistance.
 - After a short 1.25-second recovery window the enemy can swell again. Light damage alone is insufficient to suppress a blast, and otherwise-uninterrupted bombs retain their ordinary proximity burst.
 - Cupcake Chomper greeting, instant defeat, chomp choreography and existing attack warning are unaffected.
 - tests/sugar_bomb_defuse_counterplay.gd verifies heavy-vs-light responses, a safe escape window, rearming and ordinary explosions. Seven related gameplay regressions passed, including cupcake animation.
+
+### Forge sentry molten pressure vent (2026-11-21)
+- Forge sentries now have a counterattack opportunity during their visible fixed-position molten strike warning. A 38+ damage hit releases furnace pressure early, cancels that specific marked strike, and produces a short animated steam vent.
+- Light damage still leaves the warning and original fixed-target strike intact. After a finite cooling delay and ordinary cooldown the foe can warn and strike normally again.
+- tests/forge_sentry_pressure_vent.gd verifies light/heavy thresholds, no unexpected blast after venting and restored original marked attack. Eight relevant regressions passed.
