@@ -91,6 +91,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'GPU RENDER: PASS' "$tmp/organic_toy_clockwork_visual.log"
+  timeout 45 godot4 --path . --script res://tests/library_sugar_graveyard_forge_corridors_visual_smoke.gd >"$tmp/four_worlds_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/four_worlds_visual.log"; then
+    tail -25 "$tmp/four_worlds_visual.log"
+    exit 1
+  fi
+  grep 'GPU RENDER: PASS' "$tmp/four_worlds_visual.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

@@ -223,29 +223,110 @@ func _draw_biome_landmarks()->void:
                     draw_line(point,point+ray*(17+float(shard%3)*8.0),
                         Color(region_color,.38*fade),3.0,true)
             "library":
-                draw_rect(Rect2(x-27,407,54,124),ink)
-                for book in range(5):
-                    var by:float=416+book*22
-                    draw_line(Vector2(x-23,by),Vector2(x+24,by),pale,3)
-                    draw_rect(Rect2(x-17+book%2*10,by-15,7,13),region_color)
+                # Crowded bookcases with floating manuscript pages. The
+                # airborne paper cannot be mistaken for a solid platform.
+                var shelf:Rect2=Rect2(x-35,387,70,146)
+                draw_rect(shelf,ink)
+                draw_rect(shelf,Color(pale,.45),false,3.0)
+                for row in range(4):
+                    var base_y:float=405.0+row*32.0
+                    draw_line(Vector2(x-31,base_y+17),
+                        Vector2(x+31,base_y+17),Color(pale,.65),3.5,true)
+                    for book in range(5):
+                        var width:float=6.0+float((book+row)%3)*1.7
+                        var bh:float=17.0+float((row+book)%3)*4.0
+                        var bx:float=x-28.0+float(book)*12.0
+                        draw_rect(Rect2(bx,base_y+17.0-bh,width,bh),
+                            Color(region_color,.28+.10*((book+row)%3)))
+                        draw_line(Vector2(bx+2,base_y+16-bh),
+                            Vector2(bx+2,base_y+12-bh),Color(pale,.57),1.2,true)
+                for page in range(3):
+                    var drift:float=sin(elapsed*.8+i+page*2.0)*13.0
+                    var py:float=337.0+float(page)*25.0+sin(elapsed*.6+page)*9.0
+                    var px:float=x+47.0+float(page)*19.0+drift
+                    draw_colored_polygon(PackedVector2Array([
+                        Vector2(px,py),Vector2(px+12,py-5),
+                        Vector2(px+14,py+8),Vector2(px+3,py+12)
+                    ]),Color(pale,.26+.13*(.5+.5*pulse)))
+                    draw_line(Vector2(px+4,py+4),Vector2(px+11,py+2),
+                        Color(ink,.55),1.3,true)
             "sugar":
-                draw_circle(Vector2(x,468),34,ink)
-                draw_arc(Vector2(x,468),34,PI,TAU,24,pale,8)
-                draw_line(Vector2(x,500),Vector2(x,536),pale,7)
-                for candy in range(4):
-                    var angle:float=TAU*float(candy)/4.0+elapsed*.22
-                    draw_circle(Vector2(x,465)+Vector2.from_angle(angle)*19,5,region_color)
+                # Candy stems, coiled ribbon and bobbing frosting droplets
+                # establish a playful silhouette before the malicious sweets.
+                var sway:float=8.0*pulse
+                var candy_center:Vector2=Vector2(x+sway,443)
+                draw_line(Vector2(x,535),candy_center,
+                    Color(pale,.75),9.0,true)
+                draw_circle(candy_center,47.0,ink)
+                draw_arc(candy_center,44,0,TAU,48,Color(pale,.62),5,true)
+                for spiral in range(4):
+                    var arc_radius:float=10.0+spiral*9.0
+                    var start_angle:float=elapsed*.28+spiral*.81
+                    draw_arc(candy_center,arc_radius,start_angle,
+                        start_angle+PI*1.45,28,Color(region_color,.6),4.0,true)
+                for drop in range(4):
+                    var py:float=365.0+float(drop)*26.0
+                    var px:float=x+83.0+sin(elapsed*.95+drop*1.5)*12.0
+                    draw_circle(Vector2(px,py),4.5+float(drop%2)*2.0,
+                        Color(pale,.27+.10*absf(pulse)))
+                var bow:Vector2=Vector2(x,519)
+                draw_arc(bow+Vector2(-14,0),13,PI*.3,PI*1.7,16,
+                    Color(region_color,.66),3,true)
+                draw_arc(bow+Vector2(14,0),13,-PI*.7,PI*.7,16,
+                    Color(region_color,.66),3,true)
             "graveyard":
-                draw_rect(Rect2(x-15,462,30,70),ink)
-                draw_line(Vector2(x-5,466),Vector2(x-5,430),pale,7)
-                draw_line(Vector2(x-22,450),Vector2(x+12,450),pale,5)
-                draw_arc(Vector2(x,536),32,PI,TAU,20,ink,5)
-            "forge":
+                # Crooked memorial stones, a swinging censer, and a tiny
+                # spectral candle bring the dead architecture to life.
+                var crooked:float=8.0*pulse
                 draw_colored_polygon(PackedVector2Array([
-                    Vector2(x-27,532),Vector2(x-15,455+pulse*12),
-                    Vector2(x+6,487),Vector2(x+19,438-pulse*12),
-                    Vector2(x+29,532)]),region_color)
-                draw_circle(Vector2(x+6,472+pulse*8),8,pale)
+                    Vector2(x-34,533),Vector2(x-34+crooked,440),
+                    Vector2(x-18+crooked,412),Vector2(x+18+crooked,412),
+                    Vector2(x+34+crooked,440),Vector2(x+34,533)]),ink)
+                draw_arc(Vector2(x+crooked,438),27,PI,TAU,28,
+                    Color(pale,.48),3,true)
+                draw_line(Vector2(x-17+crooked,465),
+                    Vector2(x+17+crooked,465),Color(pale,.25),2,true)
+                draw_line(Vector2(x+crooked,449),
+                    Vector2(x+crooked,489),Color(pale,.31),4,true)
+                draw_line(Vector2(x-13+crooked,462),
+                    Vector2(x+13+crooked,462),Color(pale,.31),3,true)
+                var flame:Vector2=Vector2(x+58,455+5.0*sin(elapsed*1.7+i))
+                draw_circle(flame,12.0,Color(region_color,.13))
+                draw_colored_polygon(PackedVector2Array([
+                    flame+Vector2(0,-17),flame+Vector2(-8,1),
+                    flame+Vector2(0,10),flame+Vector2(8,1)]),
+                    Color(pale,.30+.20*absf(pulse)))
+                var chain_start:Vector2=Vector2(x-65,338)
+                var chain_end:Vector2=chain_start+Vector2(
+                    13.0*sin(elapsed*.65+i),113)
+                draw_line(chain_start,chain_end,Color(region_color,.42),2,true)
+                draw_arc(chain_end,16,0,TAU,24,Color(pale,.35),4,true)
+            "forge":
+                # Industrial crucible with rising embers, orange slag and
+                # mechanical venting instead of an anonymous triangular flame.
+                var furnace:Rect2=Rect2(x-44,428,88,105)
+                draw_rect(furnace,ink)
+                draw_rect(furnace,Color(pale,.42),false,5,true)
+                draw_rect(Rect2(x-27,458,54,65),
+                    Color(.12,.06,.09,.82))
+                var firelight:float=.45+.32*absf(pulse)
+                draw_colored_polygon(PackedVector2Array([
+                    Vector2(x-22,517),Vector2(x-10,486-10*pulse),
+                    Vector2(x+1,505),Vector2(x+15,474-13*pulse),
+                    Vector2(x+24,517)]),Color(region_color,firelight))
+                draw_circle(Vector2(x+3,502),11,
+                    Color(pale,.3+.2*absf(pulse)))
+                for rivet in range(6):
+                    var side:float=-1.0 if rivet%2==0 else 1.0
+                    var yy:float=437.0+float(rivet/2)*40.0
+                    draw_circle(Vector2(x+side*36,yy),3,Color(pale,.6))
+                for ember in range(8):
+                    var f:float=fposmod(elapsed*(.26+.02*(ember%3))+
+                        float(ember)*.17+i*.06,1.0)
+                    var ex:float=x-31+float((ember*23)%63)
+                    var ey:float=445.0-f*170.0
+                    draw_circle(Vector2(ex+sin(elapsed+ember)*8.0,ey),
+                        1.8+float(ember%2),Color(pale,(1.0-f)*.62))
             _:
                 draw_line(Vector2(x-24,535),Vector2(x,410),ink,10)
                 draw_line(Vector2(x,410),Vector2(x+24,535),pale,4)

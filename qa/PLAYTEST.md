@@ -528,3 +528,10 @@ Automated verification:
 - [ ] Traverse Toybox. Hanging articulated dolls should read as toys, not stationary enemies or platforms.
 - [ ] Traverse Clockwork. Rotating gear teeth and pendulum weights should be visibly mechanical and not obscure enemy attack warnings.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/organic_toy_clockwork_corridors_visual_smoke.gd. The full --visual playability gate also runs it.
+
+## Distinct Library, Sugar, Graveyard, and Forge backgrounds
+- [ ] Inspect the expanded Library for shelves and moving manuscript pages. They should not obstruct incoming ink volleys.
+- [ ] Inspect Sugar's candy coils and falling droplets; the environment should look playful while enemy candy attacks remain clearly visible.
+- [ ] Inspect Graveyard's engraved stones, spirits, and hanging censers. All are atmospheric, not jumping surfaces.
+- [ ] Inspect Forge's riveted furnaces and glowing embers. Keep the orange flame effects behind Smith/forge enemy telegraphs.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/library_sugar_graveyard_forge_corridors_visual_smoke.gd. This also runs in qa/run_playability_gate.sh --visual.

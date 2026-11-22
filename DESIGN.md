@@ -537,3 +537,10 @@ delayed burns, and armored target resistance.
 - All animations remain non-colliding background marks behind the actual terrain. The shared corridor pit outlines and their exact collision gaps remain unchanged.
 - tests/organic_toy_clockwork_corridors_visual_smoke.gd renders two animation states in the actual Spore, Toybox, and Clockwork chapters. All six GPU renders passed and each scene has measurable frame differences.
 - Four layout, pit, hazard and checkpoint regression scripts passed. The visual smoke test runs as part of the optional full playability gate.
+
+### Library, Sugar, Graveyard, and Forge expanded biome silhouettes (2026-11-21)
+- Extended Library gained layered bookshelves, detailed book spines, and individually drifting manuscript pages. Sugar now has oversized animated coiled candy, falling sugar droplets, and ribbon bows.
+- Graveyard gained crooked tombstones, cemetery engravings, low spectral flames, and gently swinging censers. Forge gained riveted crucibles, flickering molten furnaces, and rising ember trails.
+- All additions use Godot background draw calls; they do not add colliders, traps, platforms, checkpoint changes, or damage. They preserve the existing exact pit warning geometry and biome palettes.
+- tests/library_sugar_graveyard_forge_corridors_visual_smoke.gd captures two animation frames in each actual chapter scene. All eight GPU captures passed on Genesis, with independently measured changes in each world.
+- Five hazard, floor, layout, enemy spacing, and checkpoint regression scripts passed. The visual smoke test is added to the complete --visual playability gate.
