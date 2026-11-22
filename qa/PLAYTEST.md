@@ -449,3 +449,8 @@ Automated verification:
 - [ ] During an Author/Mirror teleport or Unmaking regeneration, cast a super and confirm no false damage or hit indicator against the protected boss.
 - [ ] After the boss returns, a charged super must damage it normally while spending its meter and entering shared cooldown.
 - [ ] The automated super test isolates immediate attack damage; inspect secondary trails/dashes by hand in actual play.
+
+## Full playability regression before major milestones
+- [ ] Headless: qa/run_playability_gate.sh. Must pass editor import, 20 boss checks and 22 combat checks; user progress and controls are restored afterward.
+- [ ] Full renderer: DISPLAY=:0 qa/run_playability_gate.sh --visual. Adds 12 boss GPU scripts with 31 validated screenshots and 16 playable morph visual captures.
+- [ ] Review captured screenshots manually and perform full campaign playtesting before describing the game as polished or release-ready.

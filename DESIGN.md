@@ -454,3 +454,8 @@ delayed burns, and armored target resistance.
 - Every form's super consumes its individual meter and starts the shared cooldown. Protected bosses receive no damage; ordinary enemies are damaged, and the returning boss receives exactly one damage event from the immediate strike. The test resets delayed super state between independent form trials.
 - No production super damage changes were required: the existing shared _strike vulnerability gate was already correct. This adds coverage so that future super revisions cannot accidentally bypass it.
 - The combined qa/run_boss_phase_combat_audit.sh now executes 22 scripts, including all 15 charged supers and the shared super cooldown progression. All 22 passed.
+
+### One-command complete playability QA gate (2026-11-21)
+- qa/run_playability_gate.sh performs a clean Godot editor import/compile, the 20 boss warning/phase/campaign scripts, and the 22 morph, super, combat and stress scripts. Both headless and visual modes protect saved progress and controls.
+- With DISPLAY=:0 and --visual, it also runs all 12 boss GPU warning scripts (31 PNG images validated) and captures all 16 morph action visuals using the actual AMD renderer.
+- The headless gate and the full visual gate both completed successfully on Genesis. This is an integration and renderer smoke test, not proof of artistic polish, framerate stability or end-to-end human playability.
