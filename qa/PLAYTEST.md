@@ -305,3 +305,10 @@ Automated verification:
 - [ ] Move away from a STAR HAMMER location while the warning is active. The marker must not follow the player.
 - [ ] Test both phases. Keep the scripted floor-collapse hammer cinematic intact.
 - [ ] Run godot4 --headless --path . --script res://tests/smith_attack_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/smith_warning_visual_smoke.gd.
+
+## Confectioner warning and dodge edges
+- [ ] During Sugar Apocalypse boss fight, read each warning: CANDY SWEEP, SUGAR SHOCK and SUGAR CRASH. Each must clearly mark the complete danger area and show a shrinking timer.
+- [ ] Test narrowly beyond each marked edge; taking damage should agree with the highlighted zone.
+- [ ] Run away from SUGAR CRASH after it locks a target position. The marker must stay put.
+- [ ] Confirm the cupcake greeting/chomp and sugar bomb defuse still work elsewhere in the level.
+- [ ] Run godot4 --headless --path . --script res://tests/confectioner_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/confectioner_warning_visual_smoke.gd.

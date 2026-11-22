@@ -64,15 +64,21 @@ func _process(delta:float)->void:
             pattern=(pattern+1)%3
             if is_instance_valid(target):marked=target.global_position
     queue_redraw()
+# Use one shared definition for the outlined warning and actual damage.
+func warned_attack_contains(point:Vector2)->bool:
+    var delta_pos:Vector2=point-global_position
+    match pattern:
+        0:return absf(delta_pos.x)<305.0 and absf(delta_pos.y)<175.0
+        1:return delta_pos.length()<255.0
+        2:return point.distance_to(marked)<77.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):return
-    var d:Vector2=target.global_position-global_position
-    if pattern==0 and absf(d.x)<305 and absf(d.y)<175:
-        target.take_damage(28 if phase==1 else 35)
-    elif pattern==1 and d.length()<255:
-        target.take_damage(25 if phase==1 else 34)
-    elif pattern==2 and target.global_position.distance_to(marked)<77:
-        target.take_damage(31 if phase==1 else 41)
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
+        return
+    match pattern:
+        0:target.take_damage(28 if phase==1 else 35)
+        1:target.take_damage(25 if phase==1 else 34)
+        2:target.take_damage(31 if phase==1 else 41)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active:return false
     var rel:Vector2=attacker-global_position
@@ -119,13 +125,30 @@ func _draw()->void:
         draw_line(Vector2(0,-316),Vector2(21,-280),Color("683355"),6,true)
     _draw_confectioner_anatomy()
     if warning>0:
-        if pattern==0:draw_rect(Rect2(-305,-170,610,340),Color(.98,.54,.65,.16))
-        elif pattern==1:draw_arc(Vector2.ZERO,255,0,TAU,60,Color(1,.87,.58,.74),5,true)
+        var duration:float=.95 if phase==1 else .7
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var ring:Color=Color(1,.87,.58,.46+.45*charge)
+        var label_color:Color=Color("ffefd5")
+        if pattern==0:
+            # The previous fill stopped 5px short of the actual vertical hitbox.
+            draw_rect(Rect2(-305,-175,610,350),Color(.98,.54,.65,.12+.12*charge))
+            draw_rect(Rect2(-305,-175,610,350),ring,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-165,-205),
+                "CANDY SWEEP / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label_color)
+        elif pattern==1:
+            draw_circle(Vector2.ZERO,255,Color(1,.68,.42,.10+.08*charge))
+            draw_arc(Vector2.ZERO,255,0,TAU,60,ring,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-144,-280),
+                "SUGAR SHOCK / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label_color)
         else:
             var aim:Vector2=marked-global_position
-            draw_arc(aim,77,0,TAU,55,Color(1,.82,.36,.83),5,true)
+            draw_circle(aim,77,Color(1,.65,.26,.10+.12*charge))
+            draw_arc(aim,77,0,TAU,55,ring,5,true)
             draw_string(ThemeDB.fallback_font,aim+Vector2(-72,-99),
-                "SUGAR CRASH",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffefd5"))
+                "SUGAR CRASH / MOVE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label_color)
+        var origin:Vector2=marked-global_position if pattern==2 else Vector2.ZERO
+        draw_arc(origin,19+24*(1.0-charge),0,TAU,32,
+            Color(1,.96,.75,.56+.38*charge),3,true)
     draw_rect(Rect2(-146,-353,292,13),Color("572b4a"))
     draw_rect(Rect2(-143,-348,286*health/MAX_HEALTH,7),tint)
 

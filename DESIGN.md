@@ -313,3 +313,9 @@ delayed burns, and armored target resistance.
 - Each attack has an individual readable warning label, clearer tinted damage zone, and a contracting countdown ring. Marked Star Hammer still targets the original location rather than tracking the player during the warning.
 - tests/smith_attack_warning_geometry.gd checks the safe exact boundary, dangerous interior, and moving away from a marked strike across all three patterns in both boss phases. tests/smith_warning_visual_smoke.gd captures three GPU-rendered Underforge warning patterns.
 - Seven targeted boss and campaign regressions passed.
+
+### Confectioner danger-zone and countdown fidelity (2026-11-21)
+- The Sugar boss's three attack patterns—Candy Sweep, Sugar Shock, and the fixed-target Sugar Crash—now share the same hit-geometry calculations between attack resolution and their warnings. The old Candy Sweep overlay missed five pixels of its real vertical damage band; warning now matches +/-175 exactly.
+- Patterns feature stronger outlines, readable escape prompts, tinted danger zones and a shrinking countdown ring. The fixed Sugar Crash still targets only the position locked at warning start.
+- tests/confectioner_warning_geometry.gd checks all three patterns in both phases, safe exact edges and stationary marker. tests/confectioner_warning_visual_smoke.gd captures three GPU-rendered warning poses.
+- Eight relevant boss and campaign regressions passed, including the Sugar cupcake encounter.
