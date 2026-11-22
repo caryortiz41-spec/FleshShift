@@ -421,3 +421,9 @@ delayed burns, and armored target resistance.
 - Leviathan's piercing pressure lance likewise ignores temporarily immune bosses without recording them as struck. Once a boss returns to a vulnerable state, a later collision can hit it normally.
 - Ordinary enemies still receive normal initial hits, burns and water pressure. The existing one-hit-per-projectile guarantee remains intact.
 - tests/projectile_boss_immunity.gd verifies protected/exposed boss phases, residual burn suppression, minion hits and piercing lance behavior. Nine relevant combat and campaign regression scripts produced clean results.
+
+### Persistent attack boss phase respect (2026-11-21)
+- Spore Titan's cloud pulses, Ink Demon's recurring fissure pulses, and Bone Colossus's advancing spike eruptions now consult a boss's vulnerability gate before dealing damage or recording a confirmed hit.
+- Unhittable bosses can still be damaged by later pulses after exiting their protected phase; the Ink fissure does not consume a target's four-hit allowance and the Bone wave does not mark the target as already struck while that target is invulnerable.
+- Ordinary enemies and shielded armored foes keep their prior damage/interaction rules.
+- tests/lingering_attack_boss_immunity.gd covers both protected and vulnerable phases for all three signatures. Nine combat, effect-lifecycle and campaign-impact regression scripts passed.

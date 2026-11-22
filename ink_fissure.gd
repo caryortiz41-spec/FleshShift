@@ -36,6 +36,9 @@ func _pulse()->void:
         var offset:Vector2=foe.global_position-global_position
         if offset.x*facing < 0 or offset.x*facing>RANGE or absf(offset.y)>BAND_HEIGHT:
             continue
+        if foe.has_method("can_receive_attack_at"):
+            if not bool(foe.can_receive_attack_at(global_position,RANGE,facing,false)):
+                continue
         var key:int=foe.get_instance_id()
         var count:int=int(touched.get(key,0))
         if count>=MAX_TICKS:continue

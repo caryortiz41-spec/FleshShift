@@ -83,6 +83,9 @@ func _cloud_pulse()->void:
         # Cover area on the ground as well as airborne targets.
         if foe.global_position.distance_to(global_position)>CLOUD_RADIUS:
             continue
+        if foe.has_method("can_receive_attack_at"):
+            if not bool(foe.can_receive_attack_at(global_position,CLOUD_RADIUS,1.0,true)):
+                continue
         foe.take_damage(CLOUD_DAMAGE)
         hits+=1
     if hits>0 and is_instance_valid(shooter):

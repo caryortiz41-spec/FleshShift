@@ -37,6 +37,9 @@ func _erupt(index:int)->void:
             continue
         if absf(enemy.global_position.y-impact.y)>GROUND_TOLERANCE:
             continue
+        if enemy.has_method("can_receive_attack_at"):
+            if not bool(enemy.can_receive_attack_at(impact,RADIUS,facing,true)):
+                continue
         struck.append(enemy)
         enemy.take_damage(DAMAGE)
         hits+=1

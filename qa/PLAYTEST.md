@@ -415,3 +415,9 @@ Automated verification:
 - [ ] Fire a Leviathan pressure lance during the same transition; the boss should not register a hit, but other exposed enemies should remain hittable.
 - [ ] After the boss becomes vulnerable, verify both forms can damage it normally.
 - [ ] Run godot4 --headless --path . --script res://tests/projectile_boss_immunity.gd.
+
+## Persistent attacks and boss invulnerability
+- [ ] Place a Spore cloud over a boss during a teleport warning and verify it deals no damage while the boss is protected; later cloud ticks may hit again when exposed.
+- [ ] Cast Ink fissure during an Author or Other Self teleport and confirm no false impact or consumed damage ticks while the boss is untouchable.
+- [ ] Cast Bone spikes during a protected transition, and verify new spikes can still hit when the boss returns.
+- [ ] Run godot4 --headless --path . --script res://tests/lingering_attack_boss_immunity.gd.
