@@ -352,3 +352,9 @@ delayed burns, and armored target resistance.
 - The phase-one scripted slam and Underforge floor collapse are immune to combat interrupts and still occur at the 50% health threshold, even if the player lands a powerful hit mid-warning.
 - tests/smith_hammer_stagger_counterplay.gd checks threshold, lockout, recoil expiration, phase transition and second-phase behavior; tests/smith_hammer_stagger_visual_smoke.gd captures a real GPU stagger frame.
 - Eight focused boss and campaign regressions passed.
+
+### Confectioner sugar-shell vulnerability (2026-11-21)
+- A powerful strike of at least 68 damage during an attack warning cracks the confectioner's candy shell, cancels that particular attack and sends transient sugar shards flying.
+- A 3.4-second lockout stops repeated strikes from permanently suppressing the boss; ordinary hits still deal full damage. Both boss phases and their existing attack warning shapes are unaffected.
+- tests/confectioner_shell_crack_counterplay.gd covers thresholds, cooldown, reaction expiry and phase-two continuation; tests/confectioner_shell_crack_visual_smoke.gd captures the GPU-rendered sugar shatter.
+- Eight boss, Sugar-world and campaign regressions passed.

@@ -345,3 +345,9 @@ Automated verification:
 - [ ] Cross 50% boss health while a hammer is warned; the scripted floor collapse and Underforge transition must still occur.
 - [ ] Repeat in phase two after the lockout expires.
 - [ ] Run godot4 --headless --path . --script res://tests/smith_hammer_stagger_counterplay.gd.
+
+## Confectioner sugar-shell reaction
+- [ ] During a Confectioner attack warning, strike for 68+ damage. Watch shell fragments and verify the current candy warning cancels.
+- [ ] Attempt a second heavy strike immediately: the shell should resist another interrupt until its 3.4-second recovery expires.
+- [ ] Damage the boss below half health during that recovery and verify phase two still begins.
+- [ ] Run godot4 --headless --path . --script res://tests/confectioner_shell_crack_counterplay.gd.

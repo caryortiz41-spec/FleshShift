@@ -18,6 +18,14 @@ var flash:=0.0
 var _home:=Vector2.ZERO
 var target:CharacterBody2D
 var marked:=Vector2.ZERO
+# Large blows break the confectioner's sugar glaze mid-cast, but only
+# occasionally: repeated hits cannot permanently silence a boss.
+const SHELL_CRACK_THRESHOLD:=68.0
+const SHELL_CRACK_LOCKOUT:=3.4
+const SHELL_CRACK_DURATION:=.52
+var shell_crack_lockout:float=0.0
+var shell_crack_time:float=0.0
+var shell_crack_count:int=0
 func _ready()->void:
     _home=position
     visible=false
@@ -34,6 +42,8 @@ func begin_entrance()->void:
 func _process(delta:float)->void:
     clock+=delta
     flash=maxf(0,flash-delta)
+    shell_crack_lockout=maxf(0.0,shell_crack_lockout-delta)
+    shell_crack_time=maxf(0.0,shell_crack_time-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
         var t:float=entrance_elapsed/ENTRANCE_DURATION
@@ -89,6 +99,14 @@ func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)-
     return diff.length()<=reach and (omni or diff.x*facing>=-12)
 func take_damage(amount:float)->void:
     if not active:return
+    # The shell fractures only during a genuine visible attack warning.
+    # Large hits still do full damage during the lockout, just no interrupt.
+    if warning>0.0 and amount>=SHELL_CRACK_THRESHOLD and shell_crack_lockout<=0.0:
+        warning=0.0
+        cooldown=-.65
+        shell_crack_lockout=SHELL_CRACK_LOCKOUT
+        shell_crack_time=SHELL_CRACK_DURATION
+        shell_crack_count+=1
     health=maxf(0,health-amount)
     flash=.15
     IMPACT_FX.spawn(self,amount,3.80,Color(1,0.74,0.83))
@@ -124,6 +142,18 @@ func _draw()->void:
     if phase==2:
         draw_line(Vector2(0,-316),Vector2(21,-280),Color("683355"),6,true)
     _draw_confectioner_anatomy()
+    if shell_crack_time>0.0:
+        var glaze:float=clampf(shell_crack_time/SHELL_CRACK_DURATION,0,1)
+        for shard in range(15):
+            var angle:float=TAU*float(shard)/15.0+clock*1.3
+            var spread:float=78+75*(1.0-glaze)+float(shard%3)*11
+            var pos:Vector2=Vector2(0,-176)+Vector2.from_angle(angle)*spread
+            draw_colored_polygon(PackedVector2Array([
+                pos+Vector2(-7,-9),pos+Vector2(8,-2),pos+Vector2(0,8)
+            ]),Color(1,.78,.9,.73*glaze))
+        draw_string(ThemeDB.fallback_font,Vector2(-105,-361),
+            "SUGAR SHELL CRACKED",HORIZONTAL_ALIGNMENT_LEFT,-1,18,
+            Color(1,.93,.78,glaze))
     if warning>0:
         var duration:float=.95 if phase==1 else .7
         var charge:float=clampf(1.0-warning/duration,0,1)
