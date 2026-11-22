@@ -519,3 +519,9 @@ delayed burns, and armored target resistance.
 - This reaction starts only when an actual electric pair is fired. It does not change the original volley count, range, warning duration, damage, or recovery cadence. The animation settles without triggering more shots.
 - tests/ocean_jelly_discharge_recovery.gd checks one reaction per pair, cooldown expiration, preserved bolt count and subsequent shots in the real Ocean scene.
 - tests/ocean_jelly_discharge_visual_smoke.gd renders the upper-Ocean warning and discharge at the real GPU resolution. Both PNGs pass and show a measurable pixel difference. Seven targeted regressions passed, and both tests are wired into the unified playability gate.
+
+### High-visibility biome pit rims (2026-11-21)
+- The nine expanded corridor art variants now outline their real pit boundaries with a brighter region-colored rim, soft descending depth bands, animated edge marks, and falling motes. The Forge keeps its unique shifted gap positions; no floor colliders, hazard damage, traversal widths, or checkpoint placements change.
+- Visual pulses help distinguish solid approach ground from the open pit without creating the impression of a bridge over the void.
+- tests/extended_pit_rim_visual_smoke.gd renders two animation poses each from real Spore and Forge scenes using Genesis's RX 9070. Four screenshots passed, and the two phases differ measurably.
+- Original nine-biome pixelwise pit-floor audit, world-layout, hazard and spawn-spacing regressions all passed. Optional visual captures are included in qa/run_playability_gate.sh --visual.

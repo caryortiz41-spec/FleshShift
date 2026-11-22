@@ -510,3 +510,9 @@ Automated verification:
 - [ ] Confirm the two electric bolts are unchanged in trajectory, count, damage and dodge timing; the cosmetic recoil must not trigger extra shots.
 - [ ] Inspect the upper-Ocean y<-3320 encounters and verify the new release effect remains visible.
 - [ ] Run godot4 --headless --path . --script res://tests/ocean_jelly_discharge_recovery.gd and DISPLAY=:0 godot4 --path . --script res://tests/ocean_jelly_discharge_visual_smoke.gd.
+
+## Clear expanded-chapter pit rims
+- [ ] Cross the two extended pitfalls in Spore and Forge. Confirm the colored ledge trims and descending lights make the exact drop edge easier to judge without making a false landing area.
+- [ ] Inspect alternate biome colors, especially dark Mirror and Void corridors, for sufficient contrast over their region-specific backgrounds.
+- [ ] Run godot4 --headless --path . --script res://tests/extended_corridor_gap_diagnostic.gd to verify the open pits still match the collision floor at every pixel.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/extended_pit_rim_visual_smoke.gd for Spore and Forge motion captures.

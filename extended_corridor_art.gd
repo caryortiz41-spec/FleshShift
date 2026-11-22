@@ -28,13 +28,55 @@ func _draw()->void:
     # Biome-specific landmarks vary the rhythm of each 1,700-unit section.
     # These never create hidden collision or block the jump routes.
     _draw_biome_landmarks()
-    # Make the extended floors' deliberate gaps unmistakable.
+    # Pit geometry is configured by each chapter, and must stay a precise
+    # visual match for the collision floor. Rim light communicates where the
+    # jump starts without introducing damage or invisible ledges.
     for i in range(gap_lefts.size()):
-        var start:float=gap_lefts[i]
-        var width:float=gap_widths[i]
-        draw_rect(Rect2(start,531,width,255),Color("#101222"))
-        draw_line(Vector2(start-3,531),Vector2(start-3,585),region_color,5)
-        draw_line(Vector2(start+width+3,531),Vector2(start+width+3,585),region_color,5)
+        _draw_pit(gap_lefts[i],gap_widths[i],i)
+
+func _draw_pit(left:float,width:float,index:int)->void:
+    var right:float=left+width
+    var pulse:float=.5+.5*sin(elapsed*2.15+float(index)*1.3)
+    var rim:Color=region_color.lightened(.32)
+    var deep:Color=region_color.darkened(.84)
+    # Faint depth bands are entirely within the open hole; they never paint
+    # fake floor at y=535 or hide a gap under the player's feet.
+    draw_rect(Rect2(left,531,width,255),Color("#101222"))
+    for band in range(6):
+        var depth_y:float=544.0+float(band)*38.0
+        var band_alpha:float=.16*(1.0-float(band)/6.0)
+        draw_rect(Rect2(left+3.0,depth_y,width-6.0,13.0),
+            Color(deep,band_alpha))
+        var offset:float=sin(elapsed*.9+float(band)*1.4+index)*6.0
+        draw_line(Vector2(left+8,depth_y+9),
+            Vector2(right-8,depth_y+offset+14),
+            Color(region_color,.12*(1.0-float(band)/6.0)),1.5,true)
+    # Solid ground is still unbroken up to the exact left/right boundaries.
+    draw_line(Vector2(left-44,535),Vector2(left,535),
+        Color(rim,.5+.25*pulse),5,true)
+    draw_line(Vector2(right,535),Vector2(right+44,535),
+        Color(rim,.5+.25*pulse),5,true)
+    for edge in [left,right]:
+        var side:float=-1.0 if edge==left else 1.0
+        draw_line(Vector2(edge,529),Vector2(edge,598),
+            Color(rim,.72+.26*pulse),5.0,true)
+        draw_line(Vector2(edge+side*6,535),Vector2(edge+side*6,572),
+            Color(region_color,.25+.25*pulse),2.5,true)
+        for mark in range(3):
+            var length:float=13.0+float(mark)*7.0
+            var y:float=544.0+float(mark)*16.0
+            draw_line(Vector2(edge+side*3.0,y),
+                Vector2(edge+side*(length+3.0),y+4.0),
+                Color(rim,.50-.12*mark+.16*pulse),2.0,true)
+    # A muted descending glimmer suggests depth rather than an invisible
+    # bridge. It never covers the safety-critical open top of the pit.
+    for mote in range(7):
+        var phase:float=fposmod(elapsed*.35+float(mote)*.19+index*.37,1.0)
+        var pos:Vector2=Vector2(
+            left+9.0+fposmod(float(mote)*37.0,width-18.0),
+            570.0+phase*175.0)
+        draw_circle(pos,1.5+float(mote%2),
+            Color(rim,(1.0-phase)*(.17+.13*pulse)))
 
 func _draw_biome_landmarks()->void:
     var ink:Color=region_color.darkened(.48)
