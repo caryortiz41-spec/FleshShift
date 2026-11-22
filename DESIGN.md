@@ -633,3 +633,7 @@ delayed burns, and armored target resistance.
 ### Ocean hit reactions (v14.7)
 - All four underwater creatures now squash/tilt with distinct damage-scaled artwork recoil, without shifting their gameplay nodes or attack timing.
 - Added a headless Ocean recoil regression and wired it into the playability gate.
+
+### Graveyard skull impact reaction
+- Damage-scaled loose-bone body recoil responds to light, heavy, and crushing strikes. Bone-rain aim warnings and health UI remain anchored; jaw interrupt behavior is unchanged.
+- Added regression coverage for recoil strength, recovery, direction, and invariant target marker.

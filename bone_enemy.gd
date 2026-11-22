@@ -17,6 +17,11 @@ var jaw_clock:=0.0
 var bone_rattle_clock:=0.0
 var lurch_clock:=0.0
 var impact_shiver:=0.0
+# Body-only recoil: telegraphed impact zone and life bar stay anchored.
+const BODY_RECOIL_DURATION:float=.30
+var body_recoil_time:float=0.0
+var body_recoil_strength:float=0.0
+var body_recoil_direction:float=1.0
 # A decisive hit can dislocate the skull's jaw before a bone-rain cast.
 # A short lockout preserves enemy pressure and prevents indefinite stuns.
 const JAW_BREAK_DAMAGE:=31.0
@@ -36,6 +41,7 @@ func _process(delta:float)->void:
     bone_rattle_clock+=delta*(19.0 if warning>0 else 7.2)
     lurch_clock+=delta*2.1
     impact_shiver=maxf(0.0,impact_shiver-delta)
+    body_recoil_time=maxf(0.0,body_recoil_time-delta)
     jaw_break_lockout=maxf(0.0,jaw_break_lockout-delta)
     flash=maxf(0,flash-delta)
     if jaw_break>0.0:
@@ -69,12 +75,23 @@ func take_damage(amount:float)->void:
         interrupted_rains+=1
     health=maxf(0,health-amount)
     flash=.13
+    body_recoil_time=BODY_RECOIL_DURATION
+    body_recoil_strength=.33 if amount<32.0 else (.65 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        body_recoil_direction=signf(global_position.x-target.global_position.x)
     IMPACT_FX.spawn(self,amount,1.00,Color(0.78,1,0.79))
     if health<=0:
         defeated.emit(60)
         remove_from_group("enemy")
         queue_free()
 func _draw()->void:
+    # A free-floating skull recoils like a loose collection of bones.
+    # Transform is canvas-only and reset before world-space warning cues.
+    if body_recoil_time>0.0:
+        var weight:float=pow(body_recoil_time/BODY_RECOIL_DURATION,2.0)*body_recoil_strength
+        draw_set_transform(Vector2(body_recoil_direction*12.0*weight,4.0*weight),
+            body_recoil_direction*.19*weight,
+            Vector2(1.0-.10*weight,1.0+.12*weight))
     var bone:Color=Color("ffffff") if flash>0 else Color("d2d8c4")
     var lurch:float=sin(lurch_clock)*5.0
     var rattle:float=sin(bone_rattle_clock)*3.0
@@ -126,6 +143,7 @@ func _draw()->void:
             Vector2(x+rattle+sin(jaw_clock+i)*2,27+jaw_open),
             Color("40534a"),3,true)
     _draw_bone_details()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         var marker:Vector2=aiming-global_position
         draw_arc(marker,69,0,TAU,50,Color(.6,.98,.76,.78),4,true)
