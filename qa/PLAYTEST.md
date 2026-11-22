@@ -499,3 +499,8 @@ Automated verification:
 - [ ] Check the painting seam around x=2880, and assess whether the transition is sufficiently subtle at normal camera speed.
 - [ ] Confirm all original platform footholds, checkpoints, enemy interactions and the Regent encounter are unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/living_backdrop_extension_audit.gd and DISPLAY=:0 godot4 --path . --script res://tests/living_backdrop_extension_visual_smoke.gd.
+
+## Extended-biome pit visibility
+- [ ] Run godot4 --headless --path . --script res://tests/extended_corridor_gap_diagnostic.gd.
+- [ ] All nine long chapters should report 1,700 aligned pixel columns and two painted gaps; a mismatch fails the test before the game is considered ready.
+- [ ] In gameplay, visually inspect the cliff edges at both extended gap locations for adequate contrast even if their collision geometry matches exactly.

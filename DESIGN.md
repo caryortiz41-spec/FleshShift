@@ -508,3 +508,8 @@ delayed burns, and armored target resistance.
 - tests/living_backdrop_extension_audit.gd checks that the rendering/world width covers all five checkpoints, keeps original platform geometry, and the animated scenery does not affect player positioning or colliders.
 - tests/living_backdrop_extension_visual_smoke.gd captures the painting seam, late membranes, and two phases of the final-boss approach on Genesis's AMD GPU. All four PNGs rendered; the late-region screenshots contain nontrivial color detail, and the two breathing frames differ.
 - Both tests are integrated into the playability gate, with GPU captures only in the optional --visual mode. The procedural continuation is an interim artistic improvement, not a finished hand-painted final background.
+
+### Nine-biome painted pit / real-floor coverage gate (2026-11-21)
+- Tests now compare every one of the 1,700 horizontal pixel columns in the long corridor art against real collision platforms for the Spore, Gravity, Library, Clockwork, Mirror, Sugar, Graveyard, Forge and Void stages.
+- tests/extended_corridor_gap_diagnostic.gd fails if a painted open pit conceals a solid platform or a painted solid floor conceals a dangerous gap. Every extended biome's two hazard gaps match perfectly, including Forge's shifted gap positions.
+- The unchanged, verified shared extension renderer covers the original art shortfalls in these nine worlds. This 9x1,700-column invariant is included in qa/run_playability_gate.sh.
