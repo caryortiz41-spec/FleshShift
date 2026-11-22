@@ -415,3 +415,9 @@ delayed burns, and armored target resistance.
 - This avoids false hit confirmation while major bosses are intentionally untouchable during teleports, regeneration, or other phase transitions. Vulnerable bosses remain hittable and ordinary enemies remain fully affected.
 - tests/area_attack_boss_immunity.gd uses a controllable boss-style target to verify protected and vulnerable phases for both attacks; tests/phase_protected_boss_dummy.gd provides the reusable fixture.
 - Eight combat, boss, campaign impact, and attack lifecycle regressions passed.
+
+### Projectile boss phase respect (2026-11-21)
+- Phoenix Feather's initial dart impact and subsequent burn ticks now respect boss-specific can_receive_attack_at gates. A pre-embedded feather does not deal invisible burn damage while a boss is protected by teleportation, a phase change or a similar transition.
+- Leviathan's piercing pressure lance likewise ignores temporarily immune bosses without recording them as struck. Once a boss returns to a vulnerable state, a later collision can hit it normally.
+- Ordinary enemies still receive normal initial hits, burns and water pressure. The existing one-hit-per-projectile guarantee remains intact.
+- tests/projectile_boss_immunity.gd verifies protected/exposed boss phases, residual burn suppression, minion hits and piercing lance behavior. Nine relevant combat and campaign regression scripts produced clean results.

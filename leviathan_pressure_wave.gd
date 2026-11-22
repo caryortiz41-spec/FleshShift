@@ -56,6 +56,9 @@ func _damage_segment(start:Vector2,finish:Vector2)->void:
         var near:Vector2=start+line*t
         if point.distance_to(near)>HIT_WIDTH:
             continue
+        if target.has_method("can_receive_attack_at"):
+            if not bool(target.can_receive_attack_at(near,HIT_WIDTH,direction,true)):
+                continue
         struck.append(target)
         target.take_damage(damage)
         if not is_instance_valid(target):

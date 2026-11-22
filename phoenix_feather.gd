@@ -56,6 +56,9 @@ func _hit_segment(from:Vector2,to:Vector2)->void:
         var nearest:Vector2=from+delta*fraction
         if offset.distance_to(nearest)>23:
             continue
+        if enemy.has_method("can_receive_attack_at"):
+            if not bool(enemy.can_receive_attack_at(nearest,23.0,direction.x,true)):
+                continue
         # A shielded target still reduces the initial feather damage.
         enemy.take_damage(base_damage)
         target=enemy
@@ -78,7 +81,13 @@ func _advance_burn(delta:float)->void:
             if not is_instance_valid(target):
                 queue_free()
                 return
-            target.take_damage(BURN_DAMAGE)
+            # Once a boss enters a protected phase, residual feathers
+            # burn out rather than dealing invisible transition damage.
+            var burn_allowed:bool=true
+            if target.has_method("can_receive_attack_at"):
+                burn_allowed=bool(target.can_receive_attack_at(global_position,24.0,direction.x,true))
+            if burn_allowed:
+                target.take_damage(BURN_DAMAGE)
             burn_ticks_left-=1
             burn_clock+=BURN_INTERVAL
     if burn_ticks_left<=0:

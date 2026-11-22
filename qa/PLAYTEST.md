@@ -409,3 +409,9 @@ Automated verification:
 - [ ] Repeat with Molten Juggernaut's hammer and delayed ember field. A protected boss should not trigger a hit confirmation; exposed enemies should still take damage.
 - [ ] During normal boss phases, confirm both attacks hit and the gravity collapse reduces damage against anchored bosses.
 - [ ] Run godot4 --headless --path . --script res://tests/area_attack_boss_immunity.gd.
+
+## Projectile damage during protected boss phases
+- [ ] Fire Phoenix feathers while a boss is entering a protected teleport or regeneration phase. No new feather hit or lingering burn tick should damage the protected boss.
+- [ ] Fire a Leviathan pressure lance during the same transition; the boss should not register a hit, but other exposed enemies should remain hittable.
+- [ ] After the boss becomes vulnerable, verify both forms can damage it normally.
+- [ ] Run godot4 --headless --path . --script res://tests/projectile_boss_immunity.gd.
