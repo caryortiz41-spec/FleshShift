@@ -437,3 +437,9 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/concurrent_morph_combat_stress.gd.
 - [ ] Five repeated waves should each free all eleven attack effects, leave the protected target undamaged, and still hit ordinary enemies.
 - [ ] This does not establish the game's real-time framerate; conduct a separate measured playthrough with effects and enemies on screen.
+
+## Wolf pounce through boss transitions
+- [ ] Pounce through a boss during a protected teleport or regeneration. No damage/hit marker should register against the boss.
+- [ ] Pounce into an exposed boss after its warning ends. It should count exactly one hit per pounce.
+- [ ] Check ordinary enemies in the same dash are still struck normally.
+- [ ] Run qa/run_boss_phase_combat_audit.sh, including the Wolf-specific boss immunity test.

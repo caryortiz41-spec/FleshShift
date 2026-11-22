@@ -443,3 +443,8 @@ delayed burns, and armored target resistance.
 - tests/concurrent_morph_combat_stress.gd creates five simultaneous combat waves using eleven distinct temporary basic-attack effects per wave, an ordinary target, and a boss-style temporarily protected target.
 - Each wave advances all effects through 5.5 simulated seconds, requires clean disposal of every attack node, at least one ordinary enemy hit, and zero hits against the immune boss. Five waves completed with 55 attack instances freed and 120 ordinary hits.
 - This is a deterministic stress and lifetime integrity test, not a GPU frame-rate benchmark. It complements the existing isolated attack scripts and protected-phase checks.
+
+### Wolf pounce boss-phase integrity (2026-11-21)
+- Wolf's rapid pounce now respects boss can_receive_attack_at checks before recording a hit or consuming that target in its one-hit-per-pounce list.
+- A protected boss does not take damage or claim a hit confirmation, while nearby ordinary enemies remain hittable. A boss becoming vulnerable during a continued dash may still take one hit from that same pounce.
+- tests/wolf_pounce_boss_immunity.gd covers protected/exposed transitions, nearby enemy hits, and once-per-pounce damage. The combined boss-phase combat audit has been expanded to 20 passing tests.

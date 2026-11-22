@@ -824,6 +824,11 @@ func _wolf_pounce_sweep(start:Vector2,finish:Vector2)->void:
 		var contact:Vector2=start+travel*factor
 		if target_pos.distance_to(contact)>48.0:
 			continue
+		# A phase-shifting boss cannot be hit or consume a pounce's
+		# once-per-target allowance until it becomes tangible again.
+		if foe.has_method("can_receive_attack_at"):
+			if not bool(foe.can_receive_attack_at(contact,48.0,_wolf_pounce_facing,true)):
+				continue
 		_wolf_pounce_hits.append(foe)
 		foe.take_damage(WOLF_POUNCE_DAMAGE)
 		hits+=1

@@ -18,6 +18,8 @@ tests=(
   area_attack_boss_immunity
   projectile_boss_immunity
   signature_projectile_boss_immunity
+  wolf_pounce_boss_immunity
+  wolf_pounce_combat
   signature_basic_attacks
   armored_signature_counterplay
   lingering_attack_boss_immunity
