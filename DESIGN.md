@@ -753,3 +753,6 @@ delayed burns, and armored target resistance.
 
 ### Unwritten Author dodge regression (2026-11-22)
 - `tests/unwritten_author_dodge_damage_regression.gd` confirms actual Human dodge immunity from both Unwritten Author attacks in two phases and intact 26/22 and 34/31 damage afterward. Included in the boss/campaign gate.
+
+### Clockkeeper dodge and temporal snare immunity (2026-11-22)
+- `tests/clockkeeper_dodge_damage_regression.gd` verifies Human dodge against all three Clockkeeper attacks in both phases, checking unchanged 27/23/9 and 34/32/13 damage outside dodge. The temporal snare now also respects Human dodge immunity and cannot slow a dodging Human; outside dodge, the slow still applies.

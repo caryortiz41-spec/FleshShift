@@ -175,6 +175,9 @@ var temporal_release_flash: float = 0.0
 const TEMPORAL_SLOW_FACTOR := 0.55
 
 func apply_temporal_slow(duration:float=2.3) -> void:
+	# Human dodge protects from the time snare, not just its impact damage.
+	if _form==0 and _dodge_remaining>0.0:
+		return
 	# Temporal armor gives the Chrono Phantom a modest resistance.
 	var duration_factor:float=.55 if _form==10 else 1.0
 	var effective_duration:float=duration*duration_factor

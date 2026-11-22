@@ -31,6 +31,7 @@ tests=(
   unwritten_author_warning_geometry
   unwritten_author_dodge_damage_regression
   clockkeeper_warning_geometry
+  clockkeeper_dodge_damage_regression
   other_self_warning_geometry
   smith_hammer_stagger_counterplay
   first_smith_dodge_damage_regression
