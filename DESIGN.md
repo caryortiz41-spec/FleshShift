@@ -368,3 +368,9 @@ delayed burns, and armored target resistance.
 ### Expanded boss combat regression gate (2026-11-21)
 - qa/run_boss_warning_audit.sh now checks six revised bosses (Heart Regent, Dollmaker, Skywhale, Confectioner, First Smith and Unmaking), plus the Smith hammer and Confectioner sugar-shell stagger counters, the Forge and Void cinematic/animation sequences, boss telegraphs and movement, and campaign flow/checkpoints.
 - The launcher continues to back up and restore the player's saved progress and control settings. All 14 checks passed together on Genesis.
+
+### Bone Cathedral warnings and fixed Bone Spire (2026-11-21)
+- The Bone Cathedral's Rib Sweep, Bone Shock and Bone Spire use one shared danger-area definition for both the visual telegraph and damage checks. The previously oversized and vertically undersized sweep rectangle now exactly matches +/-305 horizontal, +/-175 vertical.
+- The three attacks have distinct escape prompts, tinted danger zones, outlined boundaries and shrinking countdown rings. The Bone Spire remains locked to its original target.
+- tests/bone_cathedral_warning_geometry.gd verifies all three patterns in both phases and safe edges; tests/bone_cathedral_warning_visual_smoke.gd captures three GPU images.
+- The shared boss regression launcher now includes Bone Cathedral and all 15 checks passed together.

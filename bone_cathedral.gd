@@ -74,15 +74,22 @@ func _process(delta:float)->void:
             pattern=(pattern+1)%3
             if is_instance_valid(target):marked=target.global_position
     queue_redraw()
+# A shared geometry contract makes each green warning a trustworthy
+# representation of where the Bone Cathedral can actually hurt the player.
+func warned_attack_contains(point:Vector2)->bool:
+    var delta_pos:Vector2=point-global_position
+    match pattern:
+        0:return absf(delta_pos.x)<305.0 and absf(delta_pos.y)<175.0
+        1:return delta_pos.length()<270.0
+        2:return point.distance_to(marked)<83.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):return
-    var d:Vector2=target.global_position-global_position
-    if pattern==0 and absf(d.x)<305 and absf(d.y)<175:
-        target.take_damage(29 if phase==1 else 38)
-    elif pattern==1 and d.length()<270:
-        target.take_damage(27 if phase==1 else 36)
-    elif pattern==2 and target.global_position.distance_to(marked)<83:
-        target.take_damage(32 if phase==1 else 43)
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
+        return
+    match pattern:
+        0:target.take_damage(29 if phase==1 else 38)
+        1:target.take_damage(27 if phase==1 else 36)
+        2:target.take_damage(32 if phase==1 else 43)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active:return false
     var rel:Vector2=attacker-global_position
@@ -168,13 +175,30 @@ func _draw()->void:
                 Color(.59,1,.72,.32),3,true)
     _draw_cathedral_anatomy()
     if warning>0:
-        if pattern==0:draw_rect(Rect2(-310,-170,620,340),Color(.58,.94,.69,.14))
-        elif pattern==1:draw_arc(Vector2.ZERO,270,0,TAU,60,Color(.6,1,.76,.72),5,true)
+        var duration:float=1.05 if phase==1 else .78
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var ring:Color=Color(.7,1,.76,.52+.43*charge)
+        var caption_color:Color=Color("e1ffe5")
+        if pattern==0:
+            # +/-305 by +/-175, exactly matching the rib-sweep hit area.
+            draw_rect(Rect2(-305,-175,610,350),Color(.58,.94,.69,.09+.12*charge))
+            draw_rect(Rect2(-305,-175,610,350),ring,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-145,-201),
+                "RIB SWEEP / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,caption_color)
+        elif pattern==1:
+            draw_circle(Vector2.ZERO,270,Color(.48,.84,.61,.08+.11*charge))
+            draw_arc(Vector2.ZERO,270,0,TAU,60,ring,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-160,-299),
+                "BONE SHOCK / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,caption_color)
         else:
             var aim:Vector2=marked-global_position
-            draw_arc(aim,83,0,TAU,54,Color(.74,1,.7,.8),5,true)
-            draw_string(ThemeDB.fallback_font,aim+Vector2(-67,-99),"BONE SPIRE",
-                HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("e1ffe5"))
+            draw_circle(aim,83,Color(.52,.95,.5,.09+.12*charge))
+            draw_arc(aim,83,0,TAU,54,ring,5,true)
+            draw_string(ThemeDB.fallback_font,aim+Vector2(-95,-109),
+                "BONE SPIRE / MOVE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,caption_color)
+        var center:Vector2=marked-global_position if pattern==2 else Vector2.ZERO
+        draw_arc(center,21+26*(1.0-charge),0,TAU,36,
+            Color(.84,1,.8,.55+.41*charge),3,true)
     draw_rect(Rect2(-150,-391,300,14),Color("233a36"))
     draw_rect(Rect2(-147,-388,294*health/MAX_HEALTH,7),tint)
 

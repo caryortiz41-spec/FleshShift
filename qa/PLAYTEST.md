@@ -361,3 +361,9 @@ Automated verification:
 ## Extended boss regression command
 - [ ] Run qa/run_boss_warning_audit.sh to validate all six revised boss warning boundaries, two boss-stagger counterplays, Forge/Void phase cinematics, movement, and campaign flow/checkpoints.
 - [ ] GPU visual screenshots remain separate; this automated gate verifies gameplay behavior, not artistic quality.
+
+## Bone Cathedral warning clarity
+- [ ] In the Graveyard, identify RIB SWEEP, BONE SHOCK and BONE SPIRE from their separate warning labels.
+- [ ] Dodge just beyond the highlighted boundary: damage should match all three warning shapes.
+- [ ] Move away from Bone Spire's marked location during the windup; it should not track the hero.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/bone_cathedral_warning_visual_smoke.gd.
