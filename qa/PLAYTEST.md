@@ -367,3 +367,9 @@ Automated verification:
 - [ ] Dodge just beyond the highlighted boundary: damage should match all three warning shapes.
 - [ ] Move away from Bone Spire's marked location during the windup; it should not track the hero.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/bone_cathedral_warning_visual_smoke.gd.
+
+## Spore Queen ceiling-drop warning
+- [ ] Watch FUNGAL SWEEP and SPORE SHOCK warnings during the rooted phase; their colored danger zones should match the damage.
+- [ ] In ceiling phase, move sideways outside the rectangular QUEEN DROP warning. The boss should land at the marked x coordinate instead of tracking movement.
+- [ ] Compare narrowly safe landing edges at +/-82 horizontal and +/-125 vertical to the warning.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/spore_queen_warning_visual_smoke.gd.

@@ -374,3 +374,9 @@ delayed burns, and armored target resistance.
 - The three attacks have distinct escape prompts, tinted danger zones, outlined boundaries and shrinking countdown rings. The Bone Spire remains locked to its original target.
 - tests/bone_cathedral_warning_geometry.gd verifies all three patterns in both phases and safe edges; tests/bone_cathedral_warning_visual_smoke.gd captures three GPU images.
 - The shared boss regression launcher now includes Bone Cathedral and all 15 checks passed together.
+
+### Spore Queen ceiling-dive and fungal attacks (2026-11-21)
+- Spore Queen's Fungal Sweep and Spore Shock now display outlined, tinted, accurately bounded danger zones with readable countdowns.
+- In phase two her ceiling drop warning is a 164x250 rectangular collision zone rather than the misleading 84px circular mark. This uses the exact landing-damage check (+/-82 horizontal, +/-125 vertical) at the locked drop point.
+- tests/spore_queen_warning_geometry.gd validates both ordinary attack types, exact dive collision and safe boundaries; tests/spore_queen_warning_visual_smoke.gd captures all three rendered poses.
+- The combined boss audit includes Spore Queen; all 16 checks passed together.

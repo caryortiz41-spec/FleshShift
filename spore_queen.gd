@@ -122,7 +122,7 @@ func _ceiling_behavior(delta:float)->void:
             position.y=FLOOR_Y
             rotation=0.0
             floor_recovery=FLOOR_RECOVERY
-            if absf(target.global_position.x-position.x)<82 and absf(target.global_position.y-position.y)<125:
+            if dive_attack_contains(target.global_position):
                 target.take_damage(35.0)
         return
     if floor_recovery>0:
@@ -145,13 +145,21 @@ func _ceiling_behavior(delta:float)->void:
         position.x=drop_mark_x
         drop_warning=DROP_WARNING_TIME
 
+# The boss's dive warning is a floor collision lane, not a circular area.
+# Using one definition keeps the warning honest at the landing edge.
+func dive_attack_contains(point:Vector2)->bool:
+    return absf(point.x-drop_mark_x)<82.0 and absf(point.y-FLOOR_Y)<125.0
+func warned_attack_contains(point:Vector2)->bool:
+    var distance:Vector2=point-global_position
+    if pattern==0:
+        return absf(distance.x)<335.0 and absf(distance.y)<110.0
+    return distance.length()<280.0
 func _attack() -> void:
-    if not is_instance_valid(target):
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
         return
-    var distance := target.global_position-global_position
-    if pattern==0 and absf(distance.x)<335.0 and absf(distance.y)<110.0:
+    if pattern==0:
         target.take_damage(24.0 if phase==1 else 31.0)
-    elif pattern==1 and distance.length()<280.0:
+    else:
         target.take_damage(20.0 if phase==1 else 28.0)
 
 func can_receive_attack_at(attacker: Vector2, reach: float, facing: float, omnidirectional: bool) -> bool:
@@ -180,11 +188,18 @@ func take_damage(amount: float) -> void:
 func _draw() -> void:
     var glow := Color("fdffc4") if flash>0 else Color("abf570")
     if drop_warning>0:
-        var marker:Vector2=to_local(Vector2(drop_mark_x,FLOOR_Y))
-        draw_arc(marker,84,0,TAU,54,Color(1,.6,.83,.9),5,true)
-        draw_line(Vector2.ZERO,marker,Color(1,.7,.8,.55),4,true)
-        draw_string(ThemeDB.fallback_font,Vector2(-86,-355),"QUEEN DROP!",
-            HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("ffdded"))
+        var center:Vector2=to_local(Vector2(drop_mark_x,FLOOR_Y))
+        var charge:float=clampf(1.0-drop_warning/DROP_WARNING_TIME,0,1)
+        draw_rect(Rect2(center.x-82,center.y-125,164,250),
+            Color(1,.46,.78,.10+.13*charge))
+        draw_rect(Rect2(center.x-82,center.y-125,164,250),
+            Color(1,.6,.83,.57+.40*charge),false,4,true)
+        draw_arc(center,22+29*(1.0-charge),0,TAU,40,
+            Color(1,.93,.8,.6+.36*charge),4,true)
+        draw_line(Vector2.ZERO,center,Color(1,.7,.8,.55),3,true)
+        draw_string(ThemeDB.fallback_font,center+Vector2(-91,-153),
+            "QUEEN DROP! / MOVE SIDEWAYS",
+            HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("ffdded"))
     elif drop_time>0:
         draw_arc(Vector2.ZERO,110,0,TAU,52,Color(1,.75,.55,.65),6,true)
     elif floor_recovery>0:
@@ -229,12 +244,20 @@ func _draw() -> void:
             Color("7bab73"),6,true)
     _draw_queen_anatomy()
     if warning>0:
-        var intensity := .35+.3*sin(clock*17)
+        var charge:float=clampf(1.0-warning/.95,0,1)
+        var ring:Color=Color(.86,1,.60,.52+.45*charge)
         if pattern==0:
-            draw_rect(Rect2(-335,-110,670,220),Color(1,.47,.52,intensity*.24))
-            draw_line(Vector2(-335,-110),Vector2(335,-110),Color(1,.49,.55,intensity),4,true)
+            draw_rect(Rect2(-335,-110,670,220),Color(1,.47,.52,.10+.10*charge))
+            draw_rect(Rect2(-335,-110,670,220),ring,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-170,-138),
+                "FUNGAL SWEEP / MOVE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,ring)
         else:
-            draw_arc(Vector2.ZERO,280,0,TAU,70,Color(.82,1,.44,intensity),6,true)
+            draw_circle(Vector2.ZERO,280,Color(.78,1,.44,.09+.11*charge))
+            draw_arc(Vector2.ZERO,280,0,TAU,70,ring,6,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-165,-305),
+                "SPORE SHOCK / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,ring)
+        draw_arc(Vector2.ZERO,20+27*(1.0-charge),0,TAU,36,
+            Color(1,.96,.8,.56+.4*charge),3,true)
     draw_rect(Rect2(-145,-323,290,11),Color("14241a"))
     draw_rect(Rect2(-142,-320,284*health/MAX_HEALTH,5),glow)
 
