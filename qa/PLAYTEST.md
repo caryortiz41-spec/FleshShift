@@ -647,3 +647,8 @@ Automated verification:
 - [ ] In fights with several enemies, observe clusters of repeated light hits. The latest redundant sparks should recede rather than completely covering enemy attack warnings.
 - [ ] Heavy/crushing confirmed attacks should remain prominent, and distant hits should retain full-brightness cues.
 - [ ] Run godot4 --headless --path . --script res://tests/dense_impact_readability.gd. The existing 160-impact stress check should also continue to pass.
+
+## Live crowded-combat GPU frame pacing
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_live_gpu_combat.gd on Genesis; review actual mean, median, p95 intervals and peak simultaneous effects.
+- [ ] Inspect qa/screenshots/crowded_combat/mid_volley.png to judge overlapping hit FX against enemy silhouettes and chapter scenery.
+- [ ] Test with manual player input, real attack AI and lower-end GPU hardware too. The scripted diagnostic is a reproducible render-load baseline, not proof of flawless crowded gameplay.
