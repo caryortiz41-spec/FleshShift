@@ -179,6 +179,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'CROWDED GPU COMBAT EFFECTS RELEASE CLEANLY: PASS' "$tmp/crowded_live_gpu.log"
+  timeout 70 godot4 --path . --script res://tests/crowded_real_ai_gpu_combat.gd >"$tmp/crowded_real_ai_gpu.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed|ObjectDB instances were leaked' "$tmp/crowded_real_ai_gpu.log"; then
+    tail -30 "$tmp/crowded_real_ai_gpu.log"
+    exit 1
+  fi
+  grep 'REAL ENEMY AI, ACTUAL ATTACK WARNINGS AND SUPER HIT CONFIRMED: PASS' "$tmp/crowded_real_ai_gpu.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

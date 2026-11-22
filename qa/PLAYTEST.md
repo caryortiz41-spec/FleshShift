@@ -652,3 +652,8 @@ Automated verification:
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_live_gpu_combat.gd on Genesis; review actual mean, median, p95 intervals and peak simultaneous effects.
 - [ ] Inspect qa/screenshots/crowded_combat/mid_volley.png to judge overlapping hit FX against enemy silhouettes and chapter scenery.
 - [ ] Test with manual player input, real attack AI and lower-end GPU hardware too. The scripted diagnostic is a reproducible render-load baseline, not proof of flawless crowded gameplay.
+
+## Crowded actual-AI fight and attack-warning readability
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_real_ai_gpu_combat.gd on Genesis. Check for 12 moving foes, natural attack-warning states, accepted player damage, multi-enemy Phoenix super damage, and successful visual rendering.
+- [ ] Examine qa/screenshots/crowded_ai_combat/super_and_ai.png. In this stress scenario, eight warnings may overlap; manually assess whether danger zones remain distinguishable from the brighter super effects.
+- [ ] Exercise the same encounter with normal player movement and deliberate dodges. Performance and fairness during human-controlled combat can differ substantially from this fixed-hero test.
