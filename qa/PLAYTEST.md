@@ -561,3 +561,9 @@ Automated verification:
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/expanded_biome_frame_pacing.gd on Genesis to measure representative frame intervals in the real extended Spore, Toybox, Gravity, Forge, and Void scenes.
 - [ ] Compare median and p95 frame times after adding new lighting, particles, bosses or complex scenery.
 - [ ] Test real moving player combat, GPU resolution changes, and slower hardware separately; this script only measures a stationary camera-centered scene and is capped by display vsync.
+
+## Super feedback matches actual damage reach
+- [ ] Try Wolf's super facing left and right. Its effect should show a forward-only half-disc, never an omni-ring that suggests hits behind the player.
+- [ ] Compare Phoenix's 265px super radius against Chimera's 550px arena-scale burst; the outer afterimage should accurately reflect initial attack reach, and fade quickly after the immediate hit.
+- [ ] Verify meter consumption, 2.4-second shared super cooldown and delayed secondary attacks remain unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/super_visual_reach_accuracy.gd and DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd.

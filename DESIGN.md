@@ -570,3 +570,9 @@ delayed burns, and armored target resistance.
 - Added tests/expanded_biome_frame_pacing.gd, a display-backed diagnostic that loads real Spore, Toybox, Gravity, Forge and Void chapter scenes at their expanded corridor locations and measures 90 post-warmup displayed frames per world.
 - On Genesis with Godot 4.7.2 and Radeon RX 9070, observed median frame intervals were 16.70ms, 16.71ms, 16.67ms, 16.68ms and 16.68ms respectively (~59.8–60.0 FPS), consistent with the display's 60Hz synchronization.
 - This is a local render-pacing smoke measurement, not a scientific benchmark or proof that crowded full-gameplay scenarios sustain 60 FPS on lower-end hardware. The diagnostic intentionally does not fail on a fixed FPS threshold.
+
+### Supers now display their true range and facing (2026-11-21)
+- The previous 0.65-second super pulse was identical across forms and expanded to only ~210px, even when a super's actual immediate strike reached up to 550px. The player's super visual now records the precise reach, direction and omnidirectional flag of the instant strike and displays a fading outer rim at that real attack radius.
+- Wolf's forward-only pounce super draws a forward half-disc respecting its facing; all other supers render a radial burst. Delayed aftershocks do not overwrite the initial super reach. Gameplay damage, super meter and recovery remain unchanged.
+- tests/super_visual_reach_accuracy.gd verifies all fifteen charged forms facing left and right (30 assertions of actual reach and attack shape). tests/super_visual_reach_smoke.gd renders Wolf 230px, Phoenix 265px and Chimera 550px using real GPU scenes. All three screenshots pass image-integrity checks and are visibly distinct.
+- The super immunity, recovery, stage-combat and attack effect lifetime tests passed. Both super-feedback tests are included in the unified playability gate.
