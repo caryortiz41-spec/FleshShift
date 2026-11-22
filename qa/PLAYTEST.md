@@ -421,3 +421,8 @@ Automated verification:
 - [ ] Cast Ink fissure during an Author or Other Self teleport and confirm no false impact or consumed damage ticks while the boss is untouchable.
 - [ ] Cast Bone spikes during a protected transition, and verify new spikes can still hit when the boss returns.
 - [ ] Run godot4 --headless --path . --script res://tests/lingering_attack_boss_immunity.gd.
+
+## Full protected-phase combat integration
+- [ ] Run qa/run_boss_phase_combat_audit.sh to check all 16 attack entrypoints, projectiles, persistent hazards, attack cleanup and four actual campaign boss protected/exposed transitions.
+- [ ] Verify by hand that a Spore Queen ceiling attack, Ink Rewrite, Mirror Step or Unmaking regeneration visually communicate why a boss cannot be hit.
+- [ ] Run qa/run_boss_warning_audit.sh separately for telegraph geometry and phase progression.

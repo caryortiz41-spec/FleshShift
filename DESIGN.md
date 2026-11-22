@@ -427,3 +427,8 @@ delayed burns, and armored target resistance.
 - Unhittable bosses can still be damaged by later pulses after exiting their protected phase; the Ink fissure does not consume a target's four-hit allowance and the Bone wave does not mark the target as already struck while that target is invulnerable.
 - Ordinary enemies and shielded armored foes keep their prior damage/interaction rules.
 - tests/lingering_attack_boss_immunity.gd covers both protected and vulnerable phases for all three signatures. Nine combat, effect-lifecycle and campaign-impact regression scripts passed.
+
+### Real-boss protected-phase integration gate (2026-11-21)
+- tests/real_boss_phase_damage_audit.gd instantiates four actual campaign scenes, exercises their protected boss windows, then confirms the same gravity collapse damages each boss when exposed: Spore Queen ceiling hunt, Unwritten Author Ink Rewrite, Other Self Mirror Step, and Unmaking regeneration.
+- qa/run_boss_phase_combat_audit.sh combines all sixteen morph attack entrypoints, the four boss-phase immunity audits, individual area/projectile/persistent combat tests, effect lifetime and campaign impact. It runs headlessly, preserves the player's saved progress and controls, and fails on reported Godot script errors.
+- All 14 integrated combat test scripts passed on Genesis. The updated boss-protection rules do not disable ordinary combat or bypass any intended protected phase.
