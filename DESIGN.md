@@ -472,3 +472,9 @@ delayed burns, and armored target resistance.
 - Intentionally left remaining tight/complex placements unchanged where moving them risks a platform gap, boss approach or protected checkpoint route. The original trap timings and damage remain in place.
 - tests/encounter_spawn_spacing_regression.gd verifies the five placements, supported platforms and safe spawn distances. tests/encounter_spacing_audit.gd prints all chapter proximity information for future balancing decisions.
 - Nine targeted world, campaign, checkpoint, armor and hazard regressions passed. The full playability gate now includes a repeatable spawn-spacing check.
+
+### Expanded corridor enemy projectile range (2026-11-21)
+- Clockwork bolt pairs, Library ink shards, and drifting Gravity discs still had old chapter-width hardcoded x cutoffs (3760, 3660, 3600). When fired by enemies in the expanded ~5k-wide corridors, those projectiles vanished as soon as they moved, making the encounter artificially easy and undermining their warnings.
+- Removed the obsolete world-x bounds for these three projectile classes. Each retains a finite, independent age and/or travel distance limit (Clockwork 5 seconds, Library 2 seconds, Gravity 580px or 2.7 seconds), avoiding persistent offscreen entities while preserving legitimate shots.
+- tests/expanded_projectile_lifetime.gd verifies all three types spawn and hit at x4450+, and also expire harmlessly with no target; no other enemy attack timings or damage values were altered.
+- Eight targeted combat/world regressions passed. The unified playability gate now includes expanded projectile range coverage.

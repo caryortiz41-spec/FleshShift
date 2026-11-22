@@ -466,3 +466,9 @@ Automated verification:
 - [ ] Verify the five relocated traps are still recognizable, threatening and reachable from the main floor; check whether other enemy-and-trap pairings feel overly crowded in hands-on play.
 - [ ] Run godot4 --headless --path . --script res://tests/encounter_spawn_spacing_regression.gd to confirm five traps remain grounded and separated from enemy spawns and checkpoints.
 - [ ] Use tests/encounter_spacing_audit.gd to print all expanded encounter proximity observations before any further layout changes.
+
+## Expanded level projectile reliability
+- [ ] In the far-right extended corridors of Clockwork, Library, and Gravity, approach a ranged foe and verify its warned bolts, shards or disc travel normally instead of disappearing at the old level boundary.
+- [ ] Dodge shots normally and verify their damage and trajectory have not changed.
+- [ ] Move away: shots should expire naturally after their normal travel/time budget, rather than accumulating offscreen.
+- [ ] Run godot4 --headless --path . --script res://tests/expanded_projectile_lifetime.gd, now also included in qa/run_playability_gate.sh.

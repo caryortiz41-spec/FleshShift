@@ -17,7 +17,9 @@ func _process(delta:float)->void:
             target.take_damage(15)
             queue_free()
             return
-    if age>2.0 or global_position.x < -100 or global_position.x>3660:
+    # Lifetime and maximum travel—not the old chapter width—bound the
+    # projectile, so shots spawned in expanded corridors can still travel.
+    if age>2.0:
         queue_free()
         return
     queue_redraw()
