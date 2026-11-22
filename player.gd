@@ -5,6 +5,7 @@ const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
 const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
 const SPORE_POD=preload("res://spore_pod.gd")
 const GRAVITY_WELL=preload("res://gravity_well.gd")
+const LEVIATHAN_PRESSURE_WAVE=preload("res://leviathan_pressure_wave.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -562,6 +563,8 @@ func _physics_process(delta: float) -> void:
 			_launch_signature_basic()
 		elif _form==3:
 			_launch_phoenix_feathers()
+		elif _form==6:
+			_launch_leviathan_pressure()
 		elif _form==7:
 			_throw_spore_pod()
 		elif _form==8:
@@ -796,6 +799,17 @@ func _cast_gravity_well()->void:
 	well.direction=_facing
 	get_parent().add_child(well)
 	well.global_position=global_position+Vector2(_facing*132,-40)
+	_impact_time=maxf(_impact_time,.15)
+
+# Leviathan launches a piercing water-pressure current, with better
+# reach, force and damage while swimming.
+func _launch_leviathan_pressure()->void:
+	var current:Node2D=LEVIATHAN_PRESSURE_WAVE.new()
+	current.direction=_facing
+	current.underwater=water_swimming
+	current.shooter=self
+	get_parent().add_child(current)
+	current.global_position=global_position+Vector2(_facing*35,-12)
 	_impact_time=maxf(_impact_time,.15)
 
 func _launch_signature_basic()->void:

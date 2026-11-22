@@ -130,3 +130,12 @@ Automated verification:
       capped health recovery when enemies are struck.
 - [ ] Pounce as Wolf against an isolated enemy and verify no duplicate
       generic melee damage occurs.
+
+## Abyssal Leviathan pressure lance
+- [ ] Morph into Leviathan and press J on dry land. Observe a short, piercing
+      current that pushes enemies but stops at walls.
+- [ ] Swim into an aquatic section and press J again: the water attack should
+      travel farther and faster with stronger knockback.
+- [ ] Test firing through two enemies and verify neither is damaged twice by
+      the same wave.
+- [ ] Confirm bosses remain fixed in their intended arena positions.

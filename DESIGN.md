@@ -132,3 +132,15 @@ delayed burns, and armored target resistance.
   the swept pounce and no second generic slash.
 - tests/parasite_tendril_evolution.gd verifies stage-specific targeting,
   range, direction and recovery cap. Fifteen focused regression tests passed.
+
+### Abyssal Leviathan pressure lance (2026-11-21)
+- The Leviathan's J basic attack now sends a piercing, animated water-pressure
+  current horizontally through multiple enemies. Each enemy takes at most one
+  hit per wave, and ordinary foes are pushed by the current.
+- When swimming, the current travels faster and farther, deals 42 instead of
+  32 damage, and causes stronger knockback. On land, it is still usable but
+  weaker. Physics terrain blocks the projectile; major bosses stay anchored
+  and enemy-specific damage resistance remains active.
+- tests/leviathan_pressure_combat.gd tests piercing, per-wave deduplication,
+  aquatic boost, armored foe knockback and boss positioning.
+- Sixteen targeted gameplay regression scripts passed.

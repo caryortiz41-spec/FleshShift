@@ -1,0 +1,65 @@
+extends SceneTree
+const WAVE=preload("res://leviathan_pressure_wave.gd")
+const DUMMY=preload("res://tests/signature_target_dummy.gd")
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+    var stage:Node2D=(load("res://ocean.tscn") as PackedScene).instantiate()
+    root.add_child(stage)
+    current_scene=stage
+    await process_frame
+    stage.set_process(false)
+    var hero:CharacterBody2D=stage.player
+    hero.set_physics_process(false)
+    hero._form=6
+    hero._facing=1
+    hero.global_position=Vector2(800,250)
+    hero.water_swimming=false
+    hero._launch_leviathan_pressure()
+    var waves:Array=get_nodes_in_group("leviathan_pressure_wave")
+    assert(waves.size()==1)
+    var dry:Node2D=waves[0]
+    dry.set_physics_process(false)
+    assert(not dry.underwater and dry.speed==dry.DRY_SPEED)
+    assert(dry.damage==dry.DAMAGE)
+    print("LEVIATHAN DRY-LAND PRESSURE CURRENT: PASS")
+    var first:=DUMMY.new()
+    var second:=DUMMY.new()
+    var behind:=DUMMY.new()
+    stage.add_child(first)
+    stage.add_child(second)
+    stage.add_child(behind)
+    first.global_position=Vector2(885,250)
+    second.global_position=Vector2(950,250)
+    behind.global_position=Vector2(690,250)
+    dry._damage_segment(Vector2(840,250),Vector2(990,250))
+    assert(first.hits==1 and second.hits==1 and behind.hits==0)
+    dry._damage_segment(Vector2(840,250),Vector2(990,250))
+    assert(first.hits==1 and second.hits==1)
+    assert(is_equal_approx(first.received,32.0))
+    print("PIERCES MULTIPLE ENEMIES WITHOUT REPEATED DAMAGE: PASS")
+    hero.water_swimming=true
+    hero._facing=-1
+    hero._launch_leviathan_pressure()
+    var swim:Node2D=get_nodes_in_group("leviathan_pressure_wave")[1]
+    swim.set_physics_process(false)
+    assert(swim.underwater and swim.direction==-1)
+    assert(swim.speed>dry.speed and swim.lifetime>dry.lifetime)
+    assert(swim.damage>dry.damage)
+    print("UNDERWATER MODE BOOSTS SPEED, RANGE AND DAMAGE: PASS")
+    var armor=load("res://armored_reliquary.gd").new()
+    stage.add_child(armor)
+    armor.set_physics_process(false)
+    armor.global_position=Vector2(700,250)
+    swim._damage_segment(Vector2(820,250),Vector2(670,250))
+    assert(armor.health<armor.MAX_HEALTH)
+    assert(armor.shield_health==armor.SHIELD_HEALTH)
+    assert(armor.velocity.x<0)
+    print("WATER CURRENT PUSHES ARMORED FOES, RESPECTS DAMAGE REDUCTION: PASS")
+    var boss:=DUMMY.new()
+    stage.add_child(boss)
+    boss.add_to_group("boss")
+    boss.global_position=Vector2(740,250)
+    swim._damage_segment(Vector2(820,250),Vector2(670,250))
+    assert(boss.hits==1 and boss.global_position==Vector2(740,250))
+    print("PRESSURE WAVE HITS BOSSES WITHOUT REPOSITIONING THEM: PASS")
+    quit(0)
