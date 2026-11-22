@@ -325,3 +325,9 @@ Automated verification:
 - [ ] Check safe outer edges in both boss phases, including the larger phase-two Whirlpool.
 - [ ] Verify the whale's breach animation and original damage values remain unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/skywhale_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/skywhale_warning_visual_smoke.gd.
+
+## Dollmaker thread warning clarity
+- [ ] Observe THREAD LASH / DODGE BEHIND. Move behind the committed attack direction after the warning begins; the lash should not reverse.
+- [ ] Observe FALLING STRINGS / RETREAT. The rectangle covers all dangerous space and provides a shrinking countdown.
+- [ ] Test both attacks in phase two, and confirm the same safe edges.
+- [ ] Run godot4 --headless --path . --script res://tests/dollmaker_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/dollmaker_warning_visual_smoke.gd.

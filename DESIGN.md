@@ -331,3 +331,9 @@ delayed burns, and armored target resistance.
 - The warning boundaries exactly match the shared hit geometry: +/-490 horizontal and +/-88 vertical for Tidal Lance, and radius 230/295 for Whirlpool across the two boss phases.
 - tests/skywhale_warning_geometry.gd checks both attacks in both phases, safe exact edges and dangerous interior. tests/skywhale_warning_visual_smoke.gd captures both phase-two warnings in the actual vertical Ocean level.
 - Seven targeted boss, Ocean and campaign regressions and two GPU capture checks passed.
+
+### Dollmaker directional threads and falling strings warning fidelity (2026-11-21)
+- Dollmaker's forward thread lash and falling-string curtain now use shared damage tests and outlined warning rectangles. The lash covers -22 to +245 forward from its locked direction (including its tiny rear overlap) within +/-100 vertically, and the curtain covers +/-155 by +/-125.
+- Each attack has a separate readable label and shrinking countdown. The directional lash still locks its direction at warning start, so dodging behind remains reliable.
+- tests/dollmaker_warning_geometry.gd checks directional safety and attack boundaries in both phases. tests/dollmaker_warning_visual_smoke.gd captures both GPU warnings in Toybox.
+- Six boss and campaign regressions passed.

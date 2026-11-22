@@ -135,18 +135,18 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     queue_redraw()
 
-func _resolve_attack() -> void:
-    if not is_instance_valid(_target):
-        return
-    var offset := _target.global_position-global_position
+# Telegraph visuals and damage use exactly the same attack geometry.
+func warned_attack_contains(point:Vector2)->bool:
+    var offset:Vector2=point-global_position
     if _attack_kind==0:
-        # Thread lashes stretch forward. Dodge behind or jump away.
-        if offset.x*_locked_attack_facing>=-22.0 and absf(offset.x)<=245.0 and absf(offset.y)<100.0:
-            _target.take_damage(19.0 if phase==1 else 26.0)
-    else:
-        # Falling puppet strings create an ominous zone around the doll.
-        if absf(offset.x)<=155.0 and absf(offset.y)<125.0:
-            _target.take_damage(22.0 if phase==1 else 30.0)
+        return offset.x*_locked_attack_facing>=-22.0 and absf(offset.x)<=245.0 and absf(offset.y)<100.0
+    return absf(offset.x)<=155.0 and absf(offset.y)<125.0
+func _resolve_attack() -> void:
+    if not is_instance_valid(_target) or not warned_attack_contains(_target.global_position):
+        return
+    _target.take_damage(
+        (19.0 if phase==1 else 26.0) if _attack_kind==0
+        else (22.0 if phase==1 else 30.0))
 
 func take_damage(amount: float) -> void:
     if health<=0.0 or not encounter_active:
@@ -212,16 +212,28 @@ func _draw() -> void:
     if _phase_warning>0.0:
         draw_arc(Vector2(0,-44),100.0+sin(_clock*12.0)*12.0,0,TAU,44,Color(1,0.35,0.59,0.7),5,true)
     if _warning_timer>0.0:
+        var total:float=.95 if phase==1 else .72
+        var charge:float=clampf(1.0-_warning_timer/total,0,1)
+        var glow:Color=Color(1,.58,.84,.52+.4*charge)
         if _attack_kind==0:
-            draw_line(Vector2(0,-32),Vector2(_locked_attack_facing*245,-32),
-                Color(0.95,0.4,0.7,0.75),9,true)
-            draw_line(Vector2(0,18),Vector2(_locked_attack_facing*245,18),
-                Color(1,0.64,0.85,0.55),3,true)
+            var start_x:float=-22.0 if _locked_attack_facing>0 else -245.0
+            var rect:Rect2=Rect2(start_x,-100.0,267.0,200.0)
+            draw_rect(rect,Color(.96,.4,.7,.11+.13*charge))
+            draw_rect(rect,glow,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(start_x,-126),
+                "THREAD LASH / DODGE BEHIND",HORIZONTAL_ALIGNMENT_LEFT,-1,16,
+                Color("ffe3ef"))
         else:
-            draw_arc(Vector2.ZERO,155.0,0,TAU,44,Color(0.96,0.5,0.9,0.8),6,true)
+            draw_rect(Rect2(-155,-125,310,250),Color(.95,.4,.85,.10+.12*charge))
+            draw_rect(Rect2(-155,-125,310,250),glow,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-140,-154),
+                "FALLING STRINGS / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,16,
+                Color("ffe3ef"))
             for j in range(7):
-                var xx := float(j-3)*40.0
-                draw_line(Vector2(xx,-200),Vector2(xx,58),Color(0.92,0.5,0.94,0.5),2,true)
+                var xx:float=float(j-3)*40.0
+                draw_line(Vector2(xx,-125),Vector2(xx,125),Color(.92,.5,.94,.35+.3*charge),2,true)
+        draw_arc(Vector2.ZERO,21+24*(1.0-charge),0,TAU,32,
+            Color(1,.88,.96,.55+.4*charge),3,true)
     if _strike_flash>0.0:
         draw_arc(Vector2.ZERO,245.0 if _attack_kind==0 else 155.0,0,TAU,50,
             Color(1,0.85,0.96,_strike_flash/0.34),10,true)
