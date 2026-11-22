@@ -119,3 +119,16 @@ delayed burns, and armored target resistance.
   existing Wolf double jump and charged super are unchanged.
 - tests/wolf_pounce_combat.gd verifies facing, two-target sweeps,
   per-attack hit limits, repeat attack resets, and morph cancellation.
+
+### Parasite evolution tendril basics (2026-11-21)
+- The J attack now evolves mechanically rather than simply increasing damage:
+  Awakening lashes one close foe (130 range, 27 damage); Mutation branches
+  to two targets (168 range, 33 each); Ascension reaches three enemies
+  (208 range, 39 each) and siphons up to 12 HP per strike, never exceeding
+  maximum health.
+- Tendrils have distinct branching luminous animation and hit-confirm
+  feedback; bosses retain their own attack silhouette checks.
+- Wolf pounce combat routing also corrected: the Wolf now triggers only
+  the swept pounce and no second generic slash.
+- tests/parasite_tendril_evolution.gd verifies stage-specific targeting,
+  range, direction and recovery cap. Fifteen focused regression tests passed.

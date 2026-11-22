@@ -111,6 +111,10 @@ const WOLF_POUNCE_DAMAGE:=31.0
 var _wolf_pounce_time:float=0.0
 var _wolf_pounce_facing:float=1.0
 var _wolf_pounce_hits:Array[Node]=[]
+# Parasite basic grows from a single tendril to a branching life-siphon lash.
+var _parasite_lash_time:float=0.0
+var _parasite_lash_stage:int=1
+
 
 
 func restore_chimera() -> void:
@@ -427,6 +431,7 @@ func _physics_process(delta: float) -> void:
 	_wolf_pounce_time=maxf(0.0,_wolf_pounce_time-delta)
 	_dodge_cooldown=maxf(0.0,_dodge_cooldown-delta)
 	_attack_time = maxf(0.0, _attack_time - delta)
+	_parasite_lash_time=maxf(0.0,_parasite_lash_time-delta)
 	_super_time = maxf(0.0, _super_time - delta)
 	shared_super_remaining = maxf(0.0, shared_super_remaining - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
@@ -551,7 +556,7 @@ func _physics_process(delta: float) -> void:
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
 		if _form==1:
 			_start_wolf_pounce()
-		if _form==0:
+		elif _form==0:
 			_human_morning_star_attack()
 		elif _form==2 or _form==5:
 			_launch_signature_basic()
@@ -561,6 +566,8 @@ func _physics_process(delta: float) -> void:
 			_throw_spore_pod()
 		elif _form==8:
 			_cast_gravity_well()
+		elif _form==4:
+			_parasite_tendril_attack()
 		else:
 			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and can_cast_super():
@@ -679,6 +686,46 @@ func take_damage(amount: float) -> void:
 # extends further and ends in a heavy spiked-ball blow.
 # On J, Wolf leaps forward in one fast, committed attack. Every creature
 # intersected along the actual traveled path is struck once per pounce.
+# Awakening: one focused barb. Mutation: two-target branching tendril.
+# Ascension: three-target longer lash that siphons small amounts of health.
+# Distinct targeting and recovery create more than a linear damage increase.
+func _parasite_tendril_attack()->void:
+	var stage:int=clampi(parasite_stage,1,3)
+	_parasite_lash_stage=stage
+	_parasite_lash_time=.34
+	var range_by_stage:Array[float]=[130.0,168.0,208.0]
+	var damage_by_stage:Array[float]=[27.0,33.0,39.0]
+	var max_targets:int=stage
+	var candidates:Array[Node2D]=[]
+	for foe in get_tree().get_nodes_in_group("enemy"):
+		if not foe is Node2D or not foe.has_method("take_damage"):
+			continue
+		var offset:Vector2=foe.global_position-global_position
+		if offset.x*_facing < -12.0:
+			continue
+		if offset.length()>range_by_stage[stage-1] or absf(offset.y)>100:
+			continue
+		candidates.append(foe)
+	candidates.sort_custom(func(a:Node2D,b:Node2D)->bool:
+		return a.global_position.distance_squared_to(global_position)<b.global_position.distance_squared_to(global_position))
+	var hits:int=0
+	for foe in candidates:
+		if hits>=max_targets:
+			break
+		# Bosses can optionally reject hits outside their vulnerable silhouette.
+		if foe.has_method("can_receive_attack_at"):
+			if not bool(foe.can_receive_attack_at(global_position,range_by_stage[stage-1],_facing,false)):
+				continue
+		foe.take_damage(damage_by_stage[stage-1])
+		hits+=1
+	if stage==3 and hits>0:
+		health=minf(max_health,health+minf(12.0,float(hits)*4.0))
+	if hits>0:
+		_hit_confirm_remaining=.24
+		_hit_confirm_count=mini(hits,6)
+		_impact_time=.22
+		_shake_time=maxf(_shake_time,.12)
+
 func _start_wolf_pounce()->void:
 	_wolf_pounce_time=WOLF_POUNCE_DURATION
 	_wolf_pounce_facing=_facing
@@ -905,6 +952,14 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
 			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)
 	_draw_combat_fx(tint)
+	if _form==4 and _parasite_lash_time>0:
+		var fade:float=clampf(_parasite_lash_time/.34,0,1)
+		for barb in range(_parasite_lash_stage):
+			var tip:Vector2=Vector2(_facing*(125+barb*37),-33+(barb-1)*29)
+			var mid:Vector2=Vector2(_facing*(59+barb*15),-45+sin(_visual_clock*17+barb)*12)
+			draw_line(Vector2(_facing*16,-24),mid,Color(.39,.83,.42,.74*fade),7,true)
+			draw_line(mid,tip,Color(.75,1,.52,.85*fade),5,true)
+			draw_circle(tip,7,Color(.89,1,.64,.9*fade))
 	_draw_transformation_chrysalis(tint)
 	if _hit_confirm_remaining>0.0:
 		# Brief impact sparks confirm hits without obscuring the foe or HUD.

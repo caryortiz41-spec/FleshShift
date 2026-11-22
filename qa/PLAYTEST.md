@@ -121,3 +121,12 @@ Automated verification:
 - [ ] Attack toward a wall or pit and confirm collision and checkpoint
       recovery still behave normally.
 - [ ] Morph away during the pounce to confirm it ends immediately.
+
+## Parasite evolving tendril playtest
+- [ ] In Awakening, press J against a small enemy group. Only the closest
+      nearby target should be struck by the single tendril.
+- [ ] At Mutation, check that J branches into two targets at longer reach.
+- [ ] At Ascension, check three visible tendrils, longer reach, and small
+      capped health recovery when enemies are struck.
+- [ ] Pounce as Wolf against an isolated enemy and verify no duplicate
+      generic melee damage occurs.
