@@ -741,3 +741,6 @@ delayed burns, and armored target resistance.
 
 ### Dollmaker dodge and damage regression (2026-11-22)
 - `tests/dollmaker_dodge_damage_regression.gd` verifies Human's actual Shift dodge immunity against both Dollmaker attacks in both phases, and confirms original 19/22 and 26/30 damage after invulnerability expires. It runs in the permanent boss warning/campaign gate.
+
+### Skywhale dodge and damage regression (2026-11-22)
+- `tests/skywhale_dodge_damage_regression.gd` checks actual Human dodge protection from both Skywhale attack resolvers in both phases, and unchanged 24/20 and 31/27 damage when protection expires. Included in the boss warning/campaign gate.

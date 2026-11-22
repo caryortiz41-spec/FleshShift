@@ -19,6 +19,7 @@ tests=(
   dollmaker_warning_geometry
   dollmaker_dodge_damage_regression
   skywhale_warning_geometry
+  skywhale_dodge_damage_regression
   confectioner_warning_geometry
   smith_attack_warning_geometry
   unmaking_warning_geometry
