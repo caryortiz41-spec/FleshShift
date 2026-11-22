@@ -19,9 +19,10 @@ func _run()->void:
         stage.set_process(false)
         stage.player.set_physics_process(false)
         var targets:Array=get_nodes_in_group(spec[1])
+        var expected_script:Script=load("res://%s.gd" % ("enemy" if name=="main" else ("toybox_enemy" if name=="toybox" else "ocean_enemy")))
         var target:Node2D=null
         for candidate in targets:
-            if candidate.has_method("take_damage") and candidate.has_method("_draw_anatomical_details") == (name=="ocean"):
+            if candidate.get_script()==expected_script and candidate.has_method("take_damage"):
                 target=candidate
                 break
         assert(target!=null)
@@ -29,6 +30,11 @@ func _run()->void:
             target.set_physics_process(false)
         else:
             target.set_process(false)
+        # Stage startup may have already damaged or despawned a random foe.
+        # Reset the selected target to a known living state before checking
+        # the impact effect, rather than depending on frame-order luck.
+        target.health=100.0
+        target.max_health=maxf(target.max_health,100.0)
         var hp:float=target.health
         var px:Vector2=target.global_position
         target.take_damage(spec[3])
