@@ -373,3 +373,9 @@ Automated verification:
 - [ ] In ceiling phase, move sideways outside the rectangular QUEEN DROP warning. The boss should land at the marked x coordinate instead of tracking movement.
 - [ ] Compare narrowly safe landing edges at +/-82 horizontal and +/-125 vertical to the warning.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/spore_queen_warning_visual_smoke.gd.
+
+## Inverted Monarch attack warning clarity
+- [ ] Observe INVERSION WAVE / ESCAPE and ROYAL GRAVITY / RETREAT in phase one and phase two.
+- [ ] Dodge narrowly past the boundary of each warning; the highlighted regions must agree with damage.
+- [ ] Check that animation, crown fragments and existing phase progression are intact.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/inverted_monarch_warning_visual_smoke.gd.

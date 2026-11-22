@@ -83,14 +83,17 @@ func _process(delta: float)->void:
             warning=.95 if phase==1 else .7
             pattern=(pattern+1)%2
     queue_redraw()
+func warned_attack_contains(point:Vector2)->bool:
+    var offset:Vector2=point-global_position
+    if pattern==0:
+        return absf(offset.x)<330.0 and absf(offset.y)<140.0
+    return offset.length()<260.0
 func _attack()->void:
-    if not is_instance_valid(target):
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
         return
-    var offset:=target.global_position-global_position
-    if pattern==0 and absf(offset.x)<330 and absf(offset.y)<140:
-        target.take_damage(25.0 if phase==1 else 33.0)
-    elif pattern==1 and offset.length()<260:
-        target.take_damage(21.0 if phase==1 else 30.0)
+    target.take_damage(
+        (25.0 if phase==1 else 33.0) if pattern==0
+        else (21.0 if phase==1 else 30.0))
 func can_receive_attack_at(attacker: Vector2, reach: float, facing: float, omni: bool)->bool:
     if not active:
         return false
@@ -156,10 +159,21 @@ func _draw()->void:
     ]),Color("d9c3f5"))
     _draw_monarch_anatomy()
     if warning>0:
+        var duration:float=.95 if phase==1 else .7
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var halo:Color=Color(.85,.73,1,.53+.43*charge)
         if pattern==0:
-            draw_rect(Rect2(-330,-140,660,280),Color(.77,.51,1,.15))
+            draw_rect(Rect2(-330,-140,660,280),Color(.77,.51,1,.10+.12*charge))
+            draw_rect(Rect2(-330,-140,660,280),halo,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-168,-168),
+                "INVERSION WAVE / ESCAPE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,halo)
         else:
-            draw_arc(Vector2.ZERO,260,0,TAU,64,Color(.85,.73,1,.6),5,true)
+            draw_circle(Vector2.ZERO,260,Color(.73,.54,1,.10+.1*charge))
+            draw_arc(Vector2.ZERO,260,0,TAU,64,halo,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-152,-289),
+                "ROYAL GRAVITY / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,halo)
+        draw_arc(Vector2.ZERO,20+28*(1.0-charge),0,TAU,36,
+            Color(.94,.88,1,.58+.38*charge),3,true)
     draw_rect(Rect2(-142,-322,284,12),Color("241e37"))
     draw_rect(Rect2(-139,-319,278*health/MAX_HEALTH,6),Color("dbb9ff"))
 

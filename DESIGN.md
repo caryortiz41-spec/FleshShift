@@ -380,3 +380,9 @@ delayed burns, and armored target resistance.
 - In phase two her ceiling drop warning is a 164x250 rectangular collision zone rather than the misleading 84px circular mark. This uses the exact landing-damage check (+/-82 horizontal, +/-125 vertical) at the locked drop point.
 - tests/spore_queen_warning_geometry.gd validates both ordinary attack types, exact dive collision and safe boundaries; tests/spore_queen_warning_visual_smoke.gd captures all three rendered poses.
 - The combined boss audit includes Spore Queen; all 16 checks passed together.
+
+### Inverted Monarch gravity attack warning fidelity (2026-11-21)
+- Inverted Monarch's Inversion Wave and Royal Gravity burst use shared hit-zone geometry and outlined warnings with clear directional escape prompts and countdown.
+- The rectangular wave covers +/-330 by +/-140, and the circular burst covers radius 260. Warnings retain the same damage and recovery timing in both phases.
+- tests/inverted_monarch_warning_geometry.gd checks four phase/attack combinations and safe edges; tests/inverted_monarch_warning_visual_smoke.gd captures both rendered warning patterns.
+- Added Inverted Monarch to the combined boss audit; all 17 checks passed.
