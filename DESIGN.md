@@ -544,3 +544,7 @@ delayed burns, and armored target resistance.
 - All additions use Godot background draw calls; they do not add colliders, traps, platforms, checkpoint changes, or damage. They preserve the existing exact pit warning geometry and biome palettes.
 - tests/library_sugar_graveyard_forge_corridors_visual_smoke.gd captures two animation frames in each actual chapter scene. All eight GPU captures passed on Genesis, with independently measured changes in each world.
 - Five hazard, floor, layout, enemy spacing, and checkpoint regression scripts passed. The visual smoke test is added to the complete --visual playability gate.
+
+### Heart Regent telegraph test stability (2026-11-21)
+- Hardened the shared boss telegraph fairness test to reset the player's damage-invulnerability timer and health before measuring the phase-two Heart Regent slam. This avoids false negatives caused by saved checkpoint/entry state and makes the test focus on the intended 190px attack reach.
+- The complete headless playability gate now passes: project import, 20 boss/campaign checks, 22 morph/combat checks, and 13 corridor/animation tests. Boss damage, animation and attack timing are unchanged.

@@ -91,6 +91,12 @@ func _heart_test()->void:
     boss.take_damage(boss.max_health*.55)
     boss._physics_process(.03)
     assert(boss.phase==2)
+    # A persisted checkpoint or entry hit may leave brief damage immunity.
+    # Reset it so this test measures the boss's warned reach, not i-frames.
+    level.player._hurt_time=0.0
+    level.player.health=level.player.max_health
+    boss._pulse_warning=0.0
+    boss._pulse_timer=0.0
     boss._windup=.7
     level.player.global_position=boss.global_position+Vector2(180,0)
     var old_health:float=level.player.health

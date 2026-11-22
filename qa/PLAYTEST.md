@@ -535,3 +535,7 @@ Automated verification:
 - [ ] Inspect Graveyard's engraved stones, spirits, and hanging censers. All are atmospheric, not jumping surfaces.
 - [ ] Inspect Forge's riveted furnaces and glowing embers. Keep the orange flame effects behind Smith/forge enemy telegraphs.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/library_sugar_graveyard_forge_corridors_visual_smoke.gd. This also runs in qa/run_playability_gate.sh --visual.
+
+## Stable Heart Regent warning regression
+- [ ] Run qa/run_playability_gate.sh after any new art pass; the Heart Regent telegraph test explicitly clears any player damage immunity before testing the phase-two slam hitbox.
+- [ ] For a focused check run godot4 --headless --path . --script res://tests/boss_telegraph_fairness.gd.
