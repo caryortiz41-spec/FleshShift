@@ -548,3 +548,8 @@ delayed burns, and armored target resistance.
 ### Heart Regent telegraph test stability (2026-11-21)
 - Hardened the shared boss telegraph fairness test to reset the player's damage-invulnerability timer and health before measuring the phase-two Heart Regent slam. This avoids false negatives caused by saved checkpoint/entry state and makes the test focus on the intended 190px attack reach.
 - The complete headless playability gate now passes: project import, 20 boss/campaign checks, 22 morph/combat checks, and 13 corridor/animation tests. Boss damage, animation and attack timing are unchanged.
+
+### All eleven grounded chapter biome identity gate (2026-11-21)
+- tests/all_biome_identity_audit.gd loads every side-scrolling campaign scene except the vertically structured Ocean chapter and verifies that the expanded corridor scenery uses the correct biome art mode.
+- Each chapter must retain a distinctive region-color palette, two bounded pit definitions, a valid 1500px or 1700px extension span, and a negative background render layer. The art must not introduce child collision objects.
+- All eleven chapter identities passed. The audit is included in qa/run_playability_gate.sh.

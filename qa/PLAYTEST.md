@@ -539,3 +539,7 @@ Automated verification:
 ## Stable Heart Regent warning regression
 - [ ] Run qa/run_playability_gate.sh after any new art pass; the Heart Regent telegraph test explicitly clears any player damage immunity before testing the phase-two slam hitbox.
 - [ ] For a focused check run godot4 --headless --path . --script res://tests/boss_telegraph_fairness.gd.
+
+## All grounded chapter art identities
+- [ ] Run godot4 --headless --path . --script res://tests/all_biome_identity_audit.gd to verify all eleven grounded chapters retain their individual biome modes, colors and non-colliding extension geometry.
+- [ ] Ocean is a separate vertical scrolling level with its own distinct underwater art, not part of the horizontal corridor system.
