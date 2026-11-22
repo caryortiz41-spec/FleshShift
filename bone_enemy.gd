@@ -17,6 +17,14 @@ var jaw_clock:=0.0
 var bone_rattle_clock:=0.0
 var lurch_clock:=0.0
 var impact_shiver:=0.0
+# A decisive hit can dislocate the skull's jaw before a bone-rain cast.
+# A short lockout preserves enemy pressure and prevents indefinite stuns.
+const JAW_BREAK_DAMAGE:=31.0
+const JAW_BREAK_DURATION:=.43
+const JAW_BREAK_LOCKOUT:=1.55
+var jaw_break:float=0.0
+var jaw_break_lockout:float=0.0
+var interrupted_rains:int=0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -28,7 +36,12 @@ func _process(delta:float)->void:
     bone_rattle_clock+=delta*(19.0 if warning>0 else 7.2)
     lurch_clock+=delta*2.1
     impact_shiver=maxf(0.0,impact_shiver-delta)
+    jaw_break_lockout=maxf(0.0,jaw_break_lockout-delta)
     flash=maxf(0,flash-delta)
+    if jaw_break>0.0:
+        jaw_break=maxf(0.0,jaw_break-delta)
+        queue_redraw()
+        return
     position=origin+Vector2(sin(clock*.8)*17,sin(clock*1.4)*10)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -46,6 +59,14 @@ func _process(delta:float)->void:
             aiming=target.global_position
     queue_redraw()
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
+    if warning>0.0 and amount>=JAW_BREAK_DAMAGE and jaw_break_lockout<=0.0:
+        warning=0.0
+        jaw_break=JAW_BREAK_DURATION
+        jaw_break_lockout=JAW_BREAK_LOCKOUT
+        cooldown=maxf(cooldown,1.25)
+        interrupted_rains+=1
     health=maxf(0,health-amount)
     flash=.13
     IMPACT_FX.spawn(self,amount,1.00,Color(0.78,1,0.79))
@@ -58,6 +79,8 @@ func _draw()->void:
     var lurch:float=sin(lurch_clock)*5.0
     var rattle:float=sin(bone_rattle_clock)*3.0
     var jaw_open:float=(1.0-warning/.9)*12.0 if warning>0 else 2.5+absf(sin(jaw_clock))*4.0
+    if jaw_break>0.0:
+        jaw_open=20.0+8.0*sin((1.0-jaw_break/JAW_BREAK_DURATION)*PI)
     # Spine and arms hang loosely, never quite attached to the skull.
     for arm in [-1.0,1.0]:
         var loose:float=sin(jaw_clock+arm*1.8)*10.0
@@ -77,6 +100,17 @@ func _draw()->void:
     ]),bone)
     draw_circle(Vector2(-14+rattle*.5,-23+lurch),11,Color("273a38"))
     draw_circle(Vector2(14+rattle*.5,-23+lurch),11,Color("273a38"))
+    if jaw_break>0.0:
+        var recovery:float=jaw_break/JAW_BREAK_DURATION
+        for splinter in range(10):
+            var angle:float=TAU*float(splinter)/10.0+clock*.6
+            var ray:Vector2=Vector2.from_angle(angle)
+            var start:Vector2=Vector2(0,16)+ray*(26+19*(1.0-recovery))
+            draw_line(start,start+ray*(10+13*(1.0-recovery)),
+                Color(.87,.96,.79,.78*recovery),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-78,-106),
+            "JAW SHATTERED",HORIZONTAL_ALIGNMENT_LEFT,-1,15,
+            Color(.89,1,.82,recovery))
     if impact_shiver>0.0:
         for shard in range(8):
             var angle:float=TAU*shard/8+clock

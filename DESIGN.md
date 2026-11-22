@@ -553,3 +553,9 @@ delayed burns, and armored target resistance.
 - tests/all_biome_identity_audit.gd loads every side-scrolling campaign scene except the vertically structured Ocean chapter and verifies that the expanded corridor scenery uses the correct biome art mode.
 - Each chapter must retain a distinctive region-color palette, two bounded pit definitions, a valid 1500px or 1700px extension span, and a negative background render layer. The art must not introduce child collision objects.
 - All eleven chapter identities passed. The audit is included in qa/run_playability_gate.sh.
+
+### Bone Rain jaw-shatter counterplay (2026-11-21)
+- A Graveyard rattling skull can now have a warned Bone Rain attack interrupted by a hit of at least 31 damage. The skull briefly dislocates its jaw and scatters bright bone splinters as it recovers.
+- A finite 0.43-second reaction and 1.55-second interrupt lockout avoid repeated stun-locks; light hits never cancel the warning, and the ordinary Bone Rain damage, range and attack cycle are unchanged after recovery.
+- tests/bone_skull_jaw_interrupt.gd verifies weak versus heavy hits, real cancellation, post-recovery casts and lockout behavior. tests/bone_skull_jaw_visual_smoke.gd captures the real Graveyard warning/shatter poses on Genesis GPU.
+- Both GPU frames and five focused enemy and campaign regressions passed. The two QA scripts are added to the full playability gate.

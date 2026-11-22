@@ -543,3 +543,9 @@ Automated verification:
 ## All grounded chapter art identities
 - [ ] Run godot4 --headless --path . --script res://tests/all_biome_identity_audit.gd to verify all eleven grounded chapters retain their individual biome modes, colors and non-colliding extension geometry.
 - [ ] Ocean is a separate vertical scrolling level with its own distinct underwater art, not part of the horizontal corridor system.
+
+## Rattling skull Bone Rain counterplay
+- [ ] During a Graveyard skull's BONE RAIN telegraph, strike for 31+ damage. The jaw should separate with brief bone shards and the attack should be canceled.
+- [ ] Try repeating the strike immediately during its brief lockout. The second warned attack should not be canceled indefinitely.
+- [ ] After recovery, the skull must regain normal Bone Rain range and warning timing. Small attacks never cancel an attack.
+- [ ] Run godot4 --headless --path . --script res://tests/bone_skull_jaw_interrupt.gd. For real GPU visuals, use DISPLAY=:0 godot4 --path . --script res://tests/bone_skull_jaw_visual_smoke.gd.
