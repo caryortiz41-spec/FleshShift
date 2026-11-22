@@ -403,3 +403,9 @@ Automated verification:
 - [ ] It captures all 31 warning frames across 12 bosses, verifies each PNG and preserves the player's save files and keybindings.
 - [ ] For a quick check of previously captured files only, run python3 qa/verify_boss_warning_images.py.
 - [ ] Inspect the results in qa/screenshots/ by eye for overlapping HUD labels and visually confusing hazard shapes.
+
+## Area attacks during boss invulnerability
+- [ ] Trigger a Spore Queen ceiling hunt or Author/Mirror teleport and cast Gravity Beast's well. A protected boss must not register a hit until it becomes vulnerable.
+- [ ] Repeat with Molten Juggernaut's hammer and delayed ember field. A protected boss should not trigger a hit confirmation; exposed enemies should still take damage.
+- [ ] During normal boss phases, confirm both attacks hit and the gravity collapse reduces damage against anchored bosses.
+- [ ] Run godot4 --headless --path . --script res://tests/area_attack_boss_immunity.gd.

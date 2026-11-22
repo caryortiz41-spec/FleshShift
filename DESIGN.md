@@ -409,3 +409,9 @@ delayed burns, and armored target resistance.
 - qa/run_boss_visual_audit.sh runs all 12 authentic chapter boss GPU warning render scripts in sequence using the desktop Godot renderer, preserving the player's progress and custom controls.
 - qa/verify_boss_warning_images.py verifies all 31 expected PNG screenshots exist, are valid PNGs with adequate resolution, and show a nontrivial color distribution and contrast rather than a blank frame.
 - All 12 renderer scripts passed and all 31 images passed static validation. This checks renderer integrity and visible content, not final visual polish or human perception of fair play.
+
+### Area-attack boss phase respect (2026-11-21)
+- Gravity Beast's collapsing field and Molten Juggernaut's initial hammer impact and three ember pulses now consult a foe's can_receive_attack_at gate before applying damage or registering a successful hit.
+- This avoids false hit confirmation while major bosses are intentionally untouchable during teleports, regeneration, or other phase transitions. Vulnerable bosses remain hittable and ordinary enemies remain fully affected.
+- tests/area_attack_boss_immunity.gd uses a controllable boss-style target to verify protected and vulnerable phases for both attacks; tests/phase_protected_boss_dummy.gd provides the reusable fixture.
+- Eight combat, boss, campaign impact, and attack lifecycle regressions passed.

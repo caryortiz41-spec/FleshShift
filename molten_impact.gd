@@ -38,6 +38,8 @@ func _smash()->void:
         var diff:Vector2=foe.global_position-global_position
         if diff.x*facing<0 or diff.x*facing>SMASH_REACH or absf(diff.y)>94:
             continue
+        if not _can_damage(foe,SMASH_REACH):
+            continue
         impacted.append(foe)
         foe.take_damage(SMASH_DAMAGE)
         smash_hits+=1
@@ -51,10 +53,18 @@ func _ember_pulse()->void:
             continue
         if foe.global_position.distance_to(ember_center)>EMBER_RADIUS:
             continue
+        if not _can_damage(foe,EMBER_RADIUS,ember_center):
+            continue
         foe.take_damage(EMBER_DAMAGE)
         hits+=1
     ember_hits+=hits
     _confirm(hits)
+func _can_damage(foe:Node2D,reach:float,source:Vector2=Vector2.INF)->bool:
+    if not foe.has_method("can_receive_attack_at"):
+        return true
+    var origin:Vector2=global_position if source==Vector2.INF else source
+    # Molten embers cover a circle; the initial smash has a facing.
+    return bool(foe.can_receive_attack_at(origin,reach,facing,source!=Vector2.INF))
 func _confirm(hits:int)->void:
     if hits>0 and is_instance_valid(shooter):
         shooter.set("_hit_confirm_remaining",.24)

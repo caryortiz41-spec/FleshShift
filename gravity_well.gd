@@ -35,8 +35,14 @@ func _nearby_enemies()->Array[Node2D]:
     for foe in get_tree().get_nodes_in_group("enemy"):
         if not foe is Node2D or not foe.has_method("take_damage"):
             continue
-        if foe.global_position.distance_to(global_position)<=FIELD_RADIUS:
-            eligible.append(foe)
+        if foe.global_position.distance_to(global_position)>FIELD_RADIUS:
+            continue
+        # A boss in an untouchable cinematic/teleport phase is not a
+        # valid pull or collapse target. Don't announce a false hit.
+        if foe.has_method("can_receive_attack_at"):
+            if not bool(foe.can_receive_attack_at(global_position,FIELD_RADIUS,direction,true)):
+                continue
+        eligible.append(foe)
     return eligible
 func _is_anchored(foe:Node2D)->bool:
     # Do not reposition arena bosses or damage their encounter choreography.
