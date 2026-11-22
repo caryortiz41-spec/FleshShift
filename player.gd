@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
 const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
+const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -533,6 +534,8 @@ func _physics_process(delta: float) -> void:
 			_human_morning_star_attack()
 		elif _form==2 or _form==5:
 			_launch_signature_basic()
+		elif _form==3:
+			_launch_phoenix_feathers()
 		else:
 			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and can_cast_super():
@@ -657,6 +660,18 @@ func _human_morning_star_attack()->void:
 	if swing==2:
 		_impact_time=maxf(_impact_time,.25)
 		_shake_time=maxf(_shake_time,.13)
+
+# Phoenix exchanges the ordinary close-range swipe for three narrow
+# fire-feather trajectories. They favor airborne spacing and scorch targets.
+func _launch_phoenix_feathers()->void:
+	for spread in [-.21,0.0,.21]:
+		var feather:Node2D=PHOENIX_FEATHER.new()
+		feather.direction=Vector2(_facing,0).rotated(spread)
+		feather.shooter=self
+		feather.base_damage=12.0
+		get_parent().add_child(feather)
+		feather.global_position=global_position+Vector2(_facing*32,-18)+Vector2(0,spread*30.0)
+	_impact_time=maxf(_impact_time,.12)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

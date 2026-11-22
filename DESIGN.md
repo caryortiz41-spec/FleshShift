@@ -88,3 +88,13 @@ The Human uses a three-step spiked-ball-on-chain attack. Each press within a 0.9
 - Ordinary attacks deal reduced damage while the guard is intact. A frontal Wind-Up gear bounces harmlessly off the shield but can strike the exposed rear after a wall ricochet; a Golem bowling head shatters the guard and continues through the target.
 - Armor-breaking and successful rear hits use explicit projectile-to-enemy interaction, rather than treating every hit as identical. An armored enemy telegraphs a limited-range frontal thrust before damaging the player.
 - Godot tests check frontal blocking, rear hits, shield destruction, reduced generic damage, the attack warning, placements on safe platforms, and existing gameplay regressions.
+
+
+### Phoenix fire-feather basic combat (2026-11-21)
+Phoenix now launches three spread-angle fire-feather darts in place of a
+generic melee attack. Darts are aimed horizontally with slight high/low
+spread and can be fired in midair; each impacts one enemy, attaching two
+short delayed burn ticks. Terrain blocks feathers; burn damage respects
+the target's existing armor rules. The form keeps its existing aerial
+glide and charged super. Godot tests verify angles, single impact,
+delayed burns, and armored target resistance.

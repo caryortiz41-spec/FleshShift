@@ -88,3 +88,13 @@ Automated verification:
 - [ ] Throw a Wind-Up gear at its front: the gear should bounce off harmlessly. Try rebounding the gear off terrain into its unshielded back.
 - [ ] Bowl the Golem's head into the front guard: the shield should visibly shatter while the head continues forward.
 - [ ] Check that non-signature attacks still work (albeit less effectively while the guard remains), and that defeating the guard rewards normal mutation XP.
+
+
+## Phoenix fire-feather playtest
+- [ ] Morph into Phoenix, jump, and tap J to fire three angled feathers.
+- [ ] Confirm feathers hit only the first enemy in their flight path, glow
+      briefly on impact, and apply two separated burn ticks.
+- [ ] Try shooting into a wall; darts should disappear without passing
+      through collision.
+- [ ] Attack the Iron Reliquary with feathers and compare its armor
+      resistance against the Golem's shield-breaking bowling head.
