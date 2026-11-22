@@ -312,3 +312,9 @@ Automated verification:
 - [ ] Run away from SUGAR CRASH after it locks a target position. The marker must stay put.
 - [ ] Confirm the cupcake greeting/chomp and sugar bomb defuse still work elsewhere in the level.
 - [ ] Run godot4 --headless --path . --script res://tests/confectioner_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/confectioner_warning_visual_smoke.gd.
+
+## Heart Regent warning distinction
+- [ ] During Heart Regent's first phase, observe the RIB SLAM / EVADE warning and its shrinking countdown.
+- [ ] In phase two, look for the longer-range HEART PULSE / RETREAT warning and avoid the highlighted 250-pixel zone.
+- [ ] Stand just outside the edge of either warning to verify that the attack does not damage the player.
+- [ ] Run godot4 --headless --path . --script res://tests/heart_regent_warning_boundaries.gd and DISPLAY=:0 godot4 --path . --script res://tests/heart_regent_warning_visual_smoke.gd.

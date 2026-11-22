@@ -191,15 +191,32 @@ func _draw() -> void:
         draw_string(ThemeDB.fallback_font, Vector2(-62,-118), "PHASE II: ENRAGED", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffb3d7"))
     _draw_heart_beast_details()
     if _pulse_warning > 0.0:
-        draw_arc(Vector2.ZERO, 250.0, 0.0, TAU, 60, Color(1.0,0.42,0.77, 0.75), 5.0, true)
+        var pulse_charge:float=clampf(1.0-_pulse_warning/1.0,0,1)
+        draw_circle(Vector2.ZERO,250.0,Color(1,.42,.77,.07+.1*pulse_charge))
+        draw_arc(Vector2.ZERO,250.0,0.0,TAU,60,
+            Color(1.0,.42,.77,.56+.42*pulse_charge),5.0,true)
+        draw_arc(Vector2.ZERO,25.0+24.0*(1.0-pulse_charge),
+            0.0,TAU,36,Color(1,.83,.95,.55+.35*pulse_charge),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-105,-274),
+            "HEART PULSE / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,17,
+            Color("ffd7ee"))
     if _pulse_flash > 0.0:
         draw_arc(Vector2.ZERO, 250.0, 0.0, TAU, 60, Color(1.0,0.8,0.95, _pulse_flash / 0.35), 14.0, true)
     # Telegraph is intentionally visible before damage lands.
     if _windup > 0.0:
-        draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.25,0.28,0.75),5.0,true)
+        var slam_charge:float=clampf(1.0-_windup/.7,0,1)
         var slam_radius:float=190.0 if phase==2 else 160.0
+        draw_circle(Vector2.ZERO,slam_radius,
+            Color(1,.25,.28,.08+.11*slam_charge))
+        draw_arc(Vector2.ZERO,slam_radius,0.0,TAU,64,
+            Color(1,.25,.28,.59+.38*slam_charge),5.0,true)
         draw_line(Vector2(-slam_radius,48),Vector2(slam_radius,48),
-            Color(1.0,0.25,0.28,0.8),4.0)
+            Color(1,.25,.28,.8),4.0,true)
+        draw_arc(Vector2.ZERO,23+24*(1.0-slam_charge),0,TAU,36,
+            Color(1,.83,.68,.52+.43*slam_charge),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-95,-slam_radius-26),
+            "RIB SLAM / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,17,
+            Color("ffd7ce"))
     if _slam_flash > 0.0:
         draw_arc(Vector2.ZERO,190.0 if phase == 2 else 160.0,0.0,TAU,64,Color(1.0,0.58,0.32,_slam_flash/0.35),12.0,true)
     draw_rect(Rect2(-65,-92,130,10),Color("191923"))

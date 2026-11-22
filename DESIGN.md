@@ -319,3 +319,9 @@ delayed burns, and armored target resistance.
 - Patterns feature stronger outlines, readable escape prompts, tinted danger zones and a shrinking countdown ring. The fixed Sugar Crash still targets only the position locked at warning start.
 - tests/confectioner_warning_geometry.gd checks all three patterns in both phases, safe exact edges and stationary marker. tests/confectioner_warning_visual_smoke.gd captures three GPU-rendered warning poses.
 - Eight relevant boss and campaign regressions passed, including the Sugar cupcake encounter.
+
+### Heart Regent distinct Rib Slam and Heart Pulse warnings (2026-11-21)
+- The Heart Regent now clearly distinguishes its standard Rib Slam from the larger phase-two Heart Pulse using separate readable labels, tinted danger circles, and shrinking countdown indicators. Damage and timing are unchanged.
+- The slam covers 160 units in phase one and 190 in phase two; the phase-two pulse covers 250. The visual radius matches the underlying attack boundary.
+- tests/heart_regent_warning_boundaries.gd checks both slam phases and the pulse near/outside their damage edges, including boss spawning when the campaign scene has no active boss yet.
+- tests/heart_regent_warning_visual_smoke.gd captures the two distinct GPU warnings. Seven targeted regressions passed.
