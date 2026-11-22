@@ -18,6 +18,11 @@ var _spark_warning: float = 0.0
 var _bolt_direction: Vector2 = Vector2.LEFT
 var _bolt_count: int = 0
 var _flash: float = 0.0
+# Short-lived body squash/tilt only; patrol, projectile aim, and hit logic stay unchanged.
+const IMPACT_RECOIL_DURATION:float = 0.30
+var _impact_recoil_time:float = 0.0
+var _impact_recoil_strength:float = 0.0
+var _impact_recoil_direction:float = 1.0
 var _facing: float = -1.0
 var _motion: Vector2 = Vector2.ZERO
 var _active: bool = false
@@ -52,6 +57,7 @@ func _process(delta: float) -> void:
     current_clock += delta*1.5
     _contact_cooldown = maxf(0.0,_contact_cooldown-delta)
     _flash = maxf(0.0,_flash-delta)
+    _impact_recoil_time = maxf(0.0,_impact_recoil_time-delta)
     electric_release=maxf(0.0,electric_release-delta)
     _dart_cooldown = maxf(0.0,_dart_cooldown-delta)
     if not is_instance_valid(target):
@@ -170,6 +176,9 @@ func take_damage(amount: float) -> void:
         return
     health = maxf(0.0,health-amount)
     _flash = 0.18
+    _impact_recoil_time = IMPACT_RECOIL_DURATION
+    _impact_recoil_strength = .34 if amount<32.0 else (.66 if amount<70.0 else 1.0)
+    _impact_recoil_direction = signf(global_position.x-target.global_position.x) if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0 else -_facing
     IMPACT_FX.spawn(self,amount,1.1,Color("90f9eb"))
     if health<=0.0:
         defeated.emit([35,48,42,65][kind])
@@ -200,6 +209,18 @@ func _draw() -> void:
             draw_line(Vector2(-_facing*(65+40*t),-7+wake*7),
                 Vector2(-_facing*(82+40*t),-7+wake*7),
                 Color(.43,.89,.85,(1-t)*.42),2,true)
+    # The draw transform affects the creature's artwork only, not its Node2D
+    # transform, patrol center, projectiles or gameplay geometry.
+    if _impact_recoil_time>0.0:
+        var recoil:float=_impact_recoil_time/IMPACT_RECOIL_DURATION
+        var magnitude:float=_impact_recoil_strength*recoil
+        var squash:Vector2=Vector2(1.0-.13*magnitude,1.0+.10*magnitude)
+        if kind==Type.VOLT_JELLY:
+            squash=Vector2(1.0+.14*magnitude,1.0-.17*magnitude)
+        elif kind==Type.BONEFISH:
+            squash=Vector2(1.0-.08*magnitude,1.0+.06*magnitude)
+        draw_set_transform(Vector2(_impact_recoil_direction*12.0*magnitude,0.0),
+            _impact_recoil_direction*.11*magnitude,squash)
     var tint: Color = Color("edfffc") if _flash>0.0 else [Color("259aa9"),Color("a991d2"),Color("a9d7dd"),Color("428fa0")][kind]
     var glow := Color("92faff") if kind!=Type.VOLT_JELLY else Color("e8aeff")
     var sway := sin(elapsed*8.0)*6.0
@@ -298,6 +319,7 @@ func _draw() -> void:
     _draw_anatomical_details()
     draw_rect(Rect2(-34,-71,68,6),Color("102f3d"))
     draw_rect(Rect2(-33,-70,66.0*(health/max_health),4),glow)
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 
 
 # v13.4 additional readable anatomy layered over original ocean silhouettes.

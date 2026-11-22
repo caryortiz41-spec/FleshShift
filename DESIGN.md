@@ -629,3 +629,7 @@ delayed burns, and armored target resistance.
 - Only the visual drawing transform changes. Toybox creature collision bodies, attack clocks, spring-attack recoil, movement and health bars remain unaffected.
 - tests/toybox_enemy_hit_recoil.gd tests both creatures and all three strength tiers plus facing and recovery. tests/toybox_hit_recoil_visual.gd renders idle, heavy, and crushing poses for both enemy types in the real Toybox scene.
 - Six actual GPU captures passed with measurable visual differences. Four targeted gameplay, campaign and art regressions passed. Both tests are integrated into qa/run_playability_gate.sh.
+
+### Ocean hit reactions (v14.7)
+- All four underwater creatures now squash/tilt with distinct damage-scaled artwork recoil, without shifting their gameplay nodes or attack timing.
+- Added a headless Ocean recoil regression and wired it into the playability gate.
