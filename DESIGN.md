@@ -708,3 +708,9 @@ delayed burns, and armored target resistance.
 - The actual 1152x648 rendered encounter image lives at qa/screenshots/crowded_ai_combat/super_and_ai.png; the file is excluded from Git as a generated QA screenshot. A repeat run reproduced the behavior without parse, assertion, or resource-leak errors.
 - The test uses the actual game stage and genuine enemy patrol/attack physics rather than manually advancing enemies, but the hero is stationary and no human control is exercised. Eight overlapping telegraphs are a readability concern for hands-on QA, not grounds to silently reduce enemy difficulty.
 - The test runs in qa/run_playability_gate.sh --visual only and reports real mean/median/p95 frame pacing. It does not impose a hardware-specific FPS threshold.
+
+### Moving-player, native-AI crowded GPU combat test (2026-11-22)
+- tests/crowded_moving_ai_gpu_combat.gd complements the stationary real-AI baseline by letting the genuine player physics process movement inputs while twelve Living World enemies patrol, leap and cough normally. A Phoenix super is cast through the regular Input action mid-encounter.
+- Two consecutive Genesis GPU runs confirmed all twelve enemies moved, eight maximum simultaneous attack-warning states, four accepted player damage events (40 HP lost), and eleven enemies struck by the Phoenix super. The player's tracked horizontal span was ~65.6px; frame-time medians were 16.67ms, with p95 values of 17.43ms and 17.25ms.
+- The real frame is saved to qa/screenshots/crowded_moving_ai_combat/moving_super_and_ai.png (generated QA files ignored by Git). This scenario now runs as part of the optional visual playability gate.
+- These are automation-controlled movement inputs, not subjective human playtesting. Their acceptance checks require significant movement, genuine enemy warnings, accepted contact damage and a successful multi-target super; no production mechanics were modified.

@@ -657,3 +657,8 @@ Automated verification:
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_real_ai_gpu_combat.gd on Genesis. Check for 12 moving foes, natural attack-warning states, accepted player damage, multi-enemy Phoenix super damage, and successful visual rendering.
 - [ ] Examine qa/screenshots/crowded_ai_combat/super_and_ai.png. In this stress scenario, eight warnings may overlap; manually assess whether danger zones remain distinguishable from the brighter super effects.
 - [ ] Exercise the same encounter with normal player movement and deliberate dodges. Performance and fairness during human-controlled combat can differ substantially from this fixed-hero test.
+
+## Moving-player real-AI crowded GPU run
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_moving_ai_gpu_combat.gd. It should verify movement, active enemy AI, visible warning states, accepted player damage and multiple enemies struck by Phoenix.
+- [ ] Compare its p95 frame pacing to the stationary real-AI run; moving the camera and combat is a distinct load.
+- [ ] Check qa/screenshots/crowded_moving_ai_combat/moving_super_and_ai.png and manually judge attack-warning clarity while the player navigates moving creatures.
