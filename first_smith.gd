@@ -40,6 +40,15 @@ var stride_direction:float=1.0
 var bellows_clock:float=0.0
 var forge_piston_clock:float=0.0
 var exhaust_clock:float=0.0
+# Boss-scale counterplay: a sufficiently powerful strike can interrupt one
+# regular hammer windup, but the furnace must cool before another interrupt.
+# The scripted world-shattering phase transition is completely immune.
+const HAMMER_INTERRUPT_THRESHOLD:=75.0
+const HAMMER_INTERRUPT_LOCKOUT:=3.8
+const HAMMER_RECOIL_DURATION:=.44
+var hammer_interrupt_lockout:float=0.0
+var hammer_recoil_time:float=0.0
+var interrupted_hammer_count:int=0
 func _ready()->void:
     _home=position
     visible=false
@@ -59,6 +68,8 @@ func _process(delta:float)->void:
     forge_piston_clock+=delta*(9.0 if warning>0 or slam_playing else 4.0)
     exhaust_clock+=delta*(2.1 if phase==2 else 1.25)
     flash=maxf(0,flash-delta)
+    hammer_interrupt_lockout=maxf(0.0,hammer_interrupt_lockout-delta)
+    hammer_recoil_time=maxf(0.0,hammer_recoil_time-delta)
     if entrance_playing:
         entrance_elapsed=minf(ENTRANCE_DURATION,entrance_elapsed+delta)
         var t:float=entrance_elapsed/ENTRANCE_DURATION
@@ -148,6 +159,20 @@ func take_damage(amount:float)->void:
         health=maxf(MAX_HEALTH*.5,health-amount)
     else:
         health=maxf(0,health-amount)
+    # Trigger phase collapse first if this blow crossed its health gate.
+    # Never cancel the scripted slam that opens the underforge.
+    if warning>0.0 and amount>=HAMMER_INTERRUPT_THRESHOLD and hammer_interrupt_lockout<=0.0 and health>MAX_HEALTH*.5 and not slam_playing:
+        warning=0.0
+        cooldown=-.85
+        hammer_interrupt_lockout=HAMMER_INTERRUPT_LOCKOUT
+        hammer_recoil_time=HAMMER_RECOIL_DURATION
+        interrupted_hammer_count+=1
+    elif warning>0.0 and amount>=HAMMER_INTERRUPT_THRESHOLD and hammer_interrupt_lockout<=0.0 and phase==2 and not slam_playing:
+        warning=0.0
+        cooldown=-.55
+        hammer_interrupt_lockout=HAMMER_INTERRUPT_LOCKOUT
+        hammer_recoil_time=HAMMER_RECOIL_DURATION
+        interrupted_hammer_count+=1
     flash=.17
     IMPACT_FX.spawn(self,amount,4.40,Color(1,0.61,0.37))
     if phase==1 and health<=MAX_HEALTH*.5 and not phase_transition_requested:
@@ -238,7 +263,11 @@ func _draw()->void:
         draw_circle(Vector2(eye,-257),6,Color("4b3133"))
     # Animating the hammer separately means its strike visibly CAUSES the
     # arena break instead of the floor arbitrarily vanishing at half health.
-    var hammer_head:=Vector2(153+hammer_tremor,-270)
+    var recoil_offset:float=0.0
+    if hammer_recoil_time>0.0:
+        var strength:float=hammer_recoil_time/HAMMER_RECOIL_DURATION
+        recoil_offset=sin(clock*42)*13*strength
+    var hammer_head:=Vector2(153+hammer_tremor+recoil_offset,-270-absf(recoil_offset)*.7)
     var shaft_base:=Vector2(93,-96)
     if slam_playing:
         if slam_elapsed<SLAM_WINDUP:
@@ -284,6 +313,16 @@ func _draw()->void:
         for i in range(4):
             draw_line(Vector2(136+i*19,-260),Vector2(132+i*19,-329),
                 Color(.98,.56,.26,.8),4,true)
+    if hammer_recoil_time>0.0:
+        var recoil_glow:float=hammer_recoil_time/HAMMER_RECOIL_DURATION
+        for spark in range(12):
+            var angle:float=TAU*float(spark)/12+clock*2
+            var pos:Vector2=Vector2(90,-196)+Vector2.from_angle(angle)*(36+30*(1-recoil_glow))
+            draw_line(pos,pos+Vector2.from_angle(angle)*16,
+                Color(1,.7,.31,recoil_glow*.82),4,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-136,-422),
+            "HAMMER STAGGERED",HORIZONTAL_ALIGNMENT_LEFT,-1,18,
+            Color(1,.85,.59,recoil_glow))
     _draw_smith_anatomy()
     if warning>0:
         var duration:float=1.0 if phase==1 else .73

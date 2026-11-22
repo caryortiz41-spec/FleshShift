@@ -345,3 +345,10 @@ delayed burns, and armored target resistance.
 - The launcher preserves the player's existing progression and custom
   controls, fails on any Godot script error, and prints a concise result
   for each test. All nine scripts passed on Genesis.
+
+### First Smith guarded hammer interrupts (2026-11-21)
+- A heavy hit of at least 75 damage can interrupt the Smith's ordinary warned hammer attack, producing a dramatic mechanical recoil, sparks and brief opening before the next hammer.
+- The interrupt has a 3.8-second lockout to prevent repeated stunlocking; lighter attacks cannot cancel a warning. Both phases retain their original damage and timings outside this counter window.
+- The phase-one scripted slam and Underforge floor collapse are immune to combat interrupts and still occur at the 50% health threshold, even if the player lands a powerful hit mid-warning.
+- tests/smith_hammer_stagger_counterplay.gd checks threshold, lockout, recoil expiration, phase transition and second-phase behavior; tests/smith_hammer_stagger_visual_smoke.gd captures a real GPU stagger frame.
+- Eight focused boss and campaign regressions passed.

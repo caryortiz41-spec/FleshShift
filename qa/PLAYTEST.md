@@ -338,3 +338,10 @@ Automated verification:
       campaign progression in one repeatable command.
 - [ ] Use the individual GPU visual smoke tests for actual rendered
       warning poses; the headless audit does not judge visual legibility.
+
+## First Smith stagger without stun-lock
+- [ ] During an ordinary warned Smith hammer, land a strong 75+ damage hit. The warning should cancel with sparks and a hammer recoil.
+- [ ] Immediately repeat the same attack during the lockout; the second warning should not be canceled.
+- [ ] Cross 50% boss health while a hammer is warned; the scripted floor collapse and Underforge transition must still occur.
+- [ ] Repeat in phase two after the lockout expires.
+- [ ] Run godot4 --headless --path . --script res://tests/smith_hammer_stagger_counterplay.gd.
