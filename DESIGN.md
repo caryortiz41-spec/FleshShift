@@ -188,3 +188,15 @@ delayed burns, and armored target resistance.
 - The Juggernaut's J attack winds up a heavy forward hammer blow, then leaves a slowly dissipating pocket of molten heat.
 - A single initial smash inflicts 56 damage, followed by three spaced 9-point ember pulses in the impact area. Foes can retreat to avoid later pulses; self damage is disabled. The existing charged super remains intact.
 - tests/molten_impact_combat.gd checks windup, smash direction, lingering pulse limits and no friendly fire.
+
+### Chimera Prime three-style combat cycle (2026-11-21)
+- The final form's J basic attack now rotates through three mastered
+  styles: a heavy 72-point forward cleave, three stronger flaming feathers,
+  and a short gravity well. Every successful attack advances the rotation;
+  changing form resets it to the cleave.
+- A brief colored ring highlights the currently invoked style. Previously
+  implemented feather and gravity systems are reused, keeping familiar
+  counterplay and damage rules intact. The charged super is unchanged.
+- tests/chimera_triad_combat.gd validates the full loop, spawned projectiles,
+  cleave damage, gravity well, and reset on morph. All 23 targeted regressions
+  have clean output including checkpoint and campaign tests.

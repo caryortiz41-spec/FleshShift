@@ -180,3 +180,12 @@ Automated verification:
 - [ ] Press J while facing a group. Watch for the SMASH warning and heavy initial blow.
 - [ ] Check that the glowing ember puddle pulses three times, and enemies leaving it avoid subsequent damage.
 - [ ] Test on both left and right sides; the player must not take damage from the hot ground.
+
+## Chimera Prime rotating attack
+- [ ] Morph into Chimera Prime. Press J three times in separate attack windows:
+      heavy cleave, fire-feather volley, then gravity pull.
+- [ ] Watch the colored halo change with each style; fourth press returns
+      to the initial cleave.
+- [ ] Morph away and return to Chimera Prime: the attack cycle starts fresh.
+- [ ] Verify shielded enemies still interact with fire and gravity according
+      to their original armor rules.

@@ -121,6 +121,11 @@ var _wolf_pounce_hits:Array[Node]=[]
 # Parasite basic grows from a single tendril to a branching life-siphon lash.
 var _parasite_lash_time:float=0.0
 var _parasite_lash_stage:int=1
+# Final form's basic attack rotates between three mastered techniques.
+var _chimera_cycle_step:int=0
+var _chimera_last_style:int=0
+var _chimera_combo_flash:float=0.0
+
 
 
 
@@ -355,6 +360,7 @@ func select_hero(index: int, morph_duration:float=0.4) -> bool:
 		return true
 	_wolf_pounce_time=0.0
 	_wolf_pounce_hits.clear()
+	_chimera_cycle_step=0
 	_form=index
 	form_name=FORMS[_form]
 	_morph_time=morph_duration
@@ -439,6 +445,7 @@ func _physics_process(delta: float) -> void:
 	_dodge_cooldown=maxf(0.0,_dodge_cooldown-delta)
 	_attack_time = maxf(0.0, _attack_time - delta)
 	_parasite_lash_time=maxf(0.0,_parasite_lash_time-delta)
+	_chimera_combo_flash=maxf(0.0,_chimera_combo_flash-delta)
 	_super_time = maxf(0.0, _super_time - delta)
 	shared_super_remaining = maxf(0.0, shared_super_remaining - delta)
 	_morph_time = maxf(0.0, _morph_time - delta)
@@ -587,6 +594,8 @@ func _physics_process(delta: float) -> void:
 			_raise_bone_spikes()
 		elif _form==14:
 			_slam_molten_hammer()
+		elif _form==15:
+			_chimera_triad_attack()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -890,6 +899,28 @@ func _slam_molten_hammer()->void:
 	impact.global_position=global_position+Vector2(0,-17)
 	_impact_time=maxf(_impact_time,.17)
 
+# Chimera Prime combines a brutal cleave, fire feathers and a gravity
+# rupture in a three-hit rotation. An attack always advances its form style.
+func _chimera_triad_attack()->void:
+	var current:int=_chimera_cycle_step
+	_chimera_last_style=current
+	_chimera_cycle_step=(current+1)%3
+	_chimera_combo_flash=.42
+	match current:
+		0:
+			_strike(72.0,188.0,false)
+		1:
+			for angle in [-.13,0.0,.13]:
+				var feather:Node2D=PHOENIX_FEATHER.new()
+				feather.direction=Vector2(_facing,0).rotated(angle)
+				feather.shooter=self
+				feather.base_damage=22.0
+				get_parent().add_child(feather)
+				feather.global_position=global_position+Vector2(_facing*36,-22)
+		2:
+			_cast_gravity_well()
+	_impact_time=maxf(_impact_time,.16)
+
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.
 	# Neither attack uses the old short-range hit sweep.
@@ -1044,6 +1075,13 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
 			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)
 	_draw_combat_fx(tint)
+	if _form==15 and _chimera_combo_flash>0:
+		var glow:float=_chimera_combo_flash/.42
+		var hue:Color=[Color("ffc891"),Color("ff944c"),Color("d4acff")][_chimera_last_style]
+		draw_arc(Vector2(0,-15),54,0,TAU,40,Color(hue,glow*.72),5,true)
+		for i in range(3):
+			var angle:float=TAU*float(i)/3-PI*.5
+			draw_circle(Vector2(0,-15)+Vector2.from_angle(angle)*54,5 if i==_chimera_last_style else 3,Color(hue,glow))
 	if _form==4 and _parasite_lash_time>0:
 		var fade:float=clampf(_parasite_lash_time/.34,0,1)
 		for barb in range(_parasite_lash_stage):
