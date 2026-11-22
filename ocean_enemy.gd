@@ -30,6 +30,11 @@ var _dart_cooldown: float = 0.0
 var fin_clock:float=0.0
 var gill_clock:float=0.0
 var current_clock:float=0.0
+# Discharging a real two-bolt volley makes the jelly contract and spark.
+# This occurs only after a completed warning, never on a canceled cast.
+const ELECTRIC_RELEASE_DURATION:=.38
+var electric_release:float=0.0
+var electric_release_count:int=0
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -47,6 +52,7 @@ func _process(delta: float) -> void:
     current_clock += delta*1.5
     _contact_cooldown = maxf(0.0,_contact_cooldown-delta)
     _flash = maxf(0.0,_flash-delta)
+    electric_release=maxf(0.0,electric_release-delta)
     _dart_cooldown = maxf(0.0,_dart_cooldown-delta)
     if not is_instance_valid(target):
         target = get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -145,6 +151,8 @@ func _process(delta: float) -> void:
 func _fire_electric_pair() -> void:
     if not is_inside_tree():
         return
+    electric_release=ELECTRIC_RELEASE_DURATION
+    electric_release_count+=1
     # Small spread makes the pair feel electric rather than like a rifle shot,
     # while preserving a wide dodge lane between the two trajectories.
     for angle in [-0.19,0.19]:
@@ -221,6 +229,20 @@ func _draw() -> void:
             for x in [-13.0,13.0]:
                 draw_circle(Vector2(x,-22),6,glow)
                 draw_circle(Vector2(x,-22),2,Color("231739"))
+            if electric_release>0.0:
+                var strength:float=electric_release/ELECTRIC_RELEASE_DURATION
+                var muzzle:Vector2=_bolt_direction.normalized()
+                var origin:Vector2=muzzle*36.0
+                draw_circle(origin,24.0*strength,Color(.86,.65,1,.33*strength))
+                for spark in range(11):
+                    var angle:float=TAU*float(spark)/11.0+elapsed*2.4
+                    var ray:Vector2=Vector2.from_angle(angle)
+                    var inner:Vector2=origin+ray*(14+13*(1.0-strength))
+                    var outer:Vector2=origin+ray*(24+42*(1.0-strength))
+                    draw_line(inner,outer,Color(.88,.69,1,.85*strength),3.0,true)
+                # Spent bell contracts and recoils while sparks disperse.
+                draw_arc(Vector2(0,-8),32.0-7.0*strength,PI,TAU,32,
+                    Color(1,.86,1,.65*strength),6.0,true)
             if _spark_warning>0.0:
                 draw_arc(Vector2.ZERO,74.0+7.0*sin(elapsed*18.0),0,TAU,52,Color(0.89,0.54,1.0,0.78),5,true)
                 # A fixed aim ray and two pale spread guides let the player

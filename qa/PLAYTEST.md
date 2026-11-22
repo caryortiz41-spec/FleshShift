@@ -504,3 +504,9 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/extended_corridor_gap_diagnostic.gd.
 - [ ] All nine long chapters should report 1,700 aligned pixel columns and two painted gaps; a mismatch fails the test before the game is considered ready.
 - [ ] In gameplay, visually inspect the cliff edges at both extended gap locations for adequate contrast even if their collision geometry matches exactly.
+
+## Ocean Volt Jelly electric recoil
+- [ ] Watch a Volt Jelly finish its violet two-bolt warning. The jelly should contract, flash and send a brief arc of purple electrical sparks outward.
+- [ ] Confirm the two electric bolts are unchanged in trajectory, count, damage and dodge timing; the cosmetic recoil must not trigger extra shots.
+- [ ] Inspect the upper-Ocean y<-3320 encounters and verify the new release effect remains visible.
+- [ ] Run godot4 --headless --path . --script res://tests/ocean_jelly_discharge_recovery.gd and DISPLAY=:0 godot4 --path . --script res://tests/ocean_jelly_discharge_visual_smoke.gd.

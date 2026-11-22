@@ -513,3 +513,9 @@ delayed burns, and armored target resistance.
 - Tests now compare every one of the 1,700 horizontal pixel columns in the long corridor art against real collision platforms for the Spore, Gravity, Library, Clockwork, Mirror, Sugar, Graveyard, Forge and Void stages.
 - tests/extended_corridor_gap_diagnostic.gd fails if a painted open pit conceals a solid platform or a painted solid floor conceals a dangerous gap. Every extended biome's two hazard gaps match perfectly, including Forge's shifted gap positions.
 - The unchanged, verified shared extension renderer covers the original art shortfalls in these nine worlds. This 9x1,700-column invariant is included in qa/run_playability_gate.sh.
+
+### Volt Jelly post-discharge animation (2026-11-21)
+- Ocean Volt Jellies now visibly release their committed two-bolt volleys: a 0.38-second bell contraction, electric muzzle bloom, and radial lavender sparks follow the attack warning.
+- This reaction starts only when an actual electric pair is fired. It does not change the original volley count, range, warning duration, damage, or recovery cadence. The animation settles without triggering more shots.
+- tests/ocean_jelly_discharge_recovery.gd checks one reaction per pair, cooldown expiration, preserved bolt count and subsequent shots in the real Ocean scene.
+- tests/ocean_jelly_discharge_visual_smoke.gd renders the upper-Ocean warning and discharge at the real GPU resolution. Both PNGs pass and show a measurable pixel difference. Seven targeted regressions passed, and both tests are wired into the unified playability gate.
