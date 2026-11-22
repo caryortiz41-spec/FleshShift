@@ -244,3 +244,18 @@ delayed burns, and armored target resistance.
 - tests/morph_attack_hud_guidance.gd validates all 16 texts across all
   12 campaign scenes. The targeted checkpoint, campaign and combat
   regression checks complete without reported script errors.
+
+### Iron Reliquary living combat animation (2026-11-21)
+- The shielded Iron Reliquary now breathes and shifts its feet while idle,
+  winds up and thrusts an articulated spear, recoils after a successful
+  strike, flinches visibly when a gear bounces off its guard, and scatters
+  finite sparks and shield fragments when the Golem head shatters its shield.
+- Combat timing, guard facing, damage values and existing signature-hit
+  counterplay are preserved. Each animation cue tracks its own duration
+  rather than remaining on screen after combat.
+- tests/armored_guard_animation_audit.gd verifies warning, recoil, blocked
+  hit, shield shatter and effect expiration.
+- tests/armored_guard_visual_smoke.gd saves three GPU-rendered poses:
+  qa/screenshots/armored_guard/idle.png, warning.png and broken.png.
+- Existing armor, encounters, hazards, impact, HUD and form integration
+  regressions passed during this pass.

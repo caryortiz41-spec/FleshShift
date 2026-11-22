@@ -234,3 +234,16 @@ Automated verification:
       override the ordinary ability line.
 - [ ] Observe long hints near smaller window sizes, particularly Chimera,
       to ensure they remain readable instead of clipping off the HUD.
+
+## Iron Reliquary combat readability
+- [ ] Watch an idle guard inhale/exhale and shift weight from foot to foot.
+- [ ] Approach its shielded side. Confirm an obvious THRUST warning and
+      spear lift before the committed forward strike and recoil.
+- [ ] Fire a Wind-Up gear at the frontal shield and watch a short block
+      flinch with bright sparks. Ricochet behind for the counterhit.
+- [ ] Fire Golem's bowling head at the guard. The shield should vanish
+      into brief fragments while the exposed foe staggers.
+- [ ] Screenshots: `DISPLAY=:0 godot4 --path . --script
+      res://tests/armored_guard_visual_smoke.gd`.
+- [ ] Regression: `godot4 --headless --path . --script
+      res://tests/armored_guard_animation_audit.gd`.
