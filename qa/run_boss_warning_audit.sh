@@ -19,6 +19,11 @@ tests=(
   skywhale_warning_geometry
   confectioner_warning_geometry
   smith_attack_warning_geometry
+  unmaking_warning_geometry
+  smith_hammer_stagger_counterplay
+  confectioner_shell_crack_counterplay
+  void_creature_animation
+  forge_creature_animation
   boss_telegraph_fairness
   boss_movement
   campaign_flow
@@ -36,4 +41,4 @@ for t in "${tests[@]}"; do
   fi
   rm -f "$log"
 done
-echo "ALL ${#tests[@]} BOSS / CAMPAIGN WARNINGS PASS"
+echo "ALL ${#tests[@]} BOSS / CAMPAIGN COMBAT CHECKS PASS"

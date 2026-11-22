@@ -364,3 +364,7 @@ delayed burns, and armored target resistance.
 - Each move has a distinct name, warning fill, outlined danger zone, and shrinking countdown, while the one-time regeneration and warp immunity remain completely unchanged.
 - tests/unmaking_warning_geometry.gd verifies all three patterns across both boss phases, exact safe boundaries and one-time uninterrupted regeneration; tests/unmaking_warning_visual_smoke.gd captures three GPU warnings.
 - Seven Void, boss and campaign regressions passed.
+
+### Expanded boss combat regression gate (2026-11-21)
+- qa/run_boss_warning_audit.sh now checks six revised bosses (Heart Regent, Dollmaker, Skywhale, Confectioner, First Smith and Unmaking), plus the Smith hammer and Confectioner sugar-shell stagger counters, the Forge and Void cinematic/animation sequences, boss telegraphs and movement, and campaign flow/checkpoints.
+- The launcher continues to back up and restore the player's saved progress and control settings. All 14 checks passed together on Genesis.

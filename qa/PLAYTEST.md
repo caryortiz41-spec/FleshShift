@@ -357,3 +357,7 @@ Automated verification:
 - [ ] Check the boundary edges during each pattern. Dodging just outside each warning should be safe.
 - [ ] Cross 50% boss health and confirm that the one-time restoration to 75% cannot be canceled, phase two is permanent and teleport warnings remain visible.
 - [ ] Run godot4 --headless --path . --script res://tests/unmaking_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/unmaking_warning_visual_smoke.gd.
+
+## Extended boss regression command
+- [ ] Run qa/run_boss_warning_audit.sh to validate all six revised boss warning boundaries, two boss-stagger counterplays, Forge/Void phase cinematics, movement, and campaign flow/checkpoints.
+- [ ] GPU visual screenshots remain separate; this automated gate verifies gameplay behavior, not artistic quality.
