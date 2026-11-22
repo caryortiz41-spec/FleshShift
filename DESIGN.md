@@ -211,3 +211,10 @@ delayed burns, and armored target resistance.
   distant x coordinates used by horizontal chapters.
 - QA launchers preserve the player's saved progression and keybindings.
   Both 16-form audits completed successfully on Genesis.
+
+### Combat effect cleanup QA (2026-11-21)
+- tests/attack_effect_lifetime_audit.gd checks eleven distinct temporary
+  basic-attack node types across three successive waves. Each must free
+  itself within five seconds of simulated play.
+- All 33 effects correctly disappeared. This complements the 16-stage
+  integration and renderer audit to cover cleanup beyond the attack itself.

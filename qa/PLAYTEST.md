@@ -203,3 +203,11 @@ Automated verification:
 - Both wrappers back up and restore progress and custom control files.
 - These are render and integration smoke tests, not a substitute for a
   complete human playthrough evaluating movement, animation timing and fun.
+
+## Combat effect lifetime cleanup (2026-11-21)
+- Run `godot4 --headless --path . --script res://tests/attack_effect_lifetime_audit.gd`.
+- The audit creates three independent waves of 11 timed attack effects
+  (33 total), advances time through their expected lifetimes, and requires
+  every one to be freed before starting the next batch.
+- The audit prevents accidental scene buildup from lingering projectiles,
+  clouds, fissures and delayed effects. It does not measure GPU frame rate.
