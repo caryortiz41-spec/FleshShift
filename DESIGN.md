@@ -459,3 +459,9 @@ delayed burns, and armored target resistance.
 - qa/run_playability_gate.sh performs a clean Godot editor import/compile, the 20 boss warning/phase/campaign scripts, and the 22 morph, super, combat and stress scripts. Both headless and visual modes protect saved progress and controls.
 - With DISPLAY=:0 and --visual, it also runs all 12 boss GPU warning scripts (31 PNG images validated) and captures all 16 morph action visuals using the actual AMD renderer.
 - The headless gate and the full visual gate both completed successfully on Genesis. This is an integration and renderer smoke test, not proof of artistic polish, framerate stability or end-to-end human playability.
+
+### Corridor encounter hazard danger-zone fidelity (2026-11-21)
+- Extended corridor hazards previously displayed a narrow decorative arc even though damage covered a 132x210 collision rectangle. Their warning and active outlines now match the exact +/-66 horizontal and +/-105 vertical danger band, with a visible shrinking countdown.
+- extended_encounter_hazard.gd now uses danger_contains() as the single collision boundary; this preserves the existing 1.1-second warning, one-hit pulse, 0.52-second active phase, and 2.45-second rest. The same change serves all biome variants.
+- tests/encounter_hazard_warning_geometry.gd tests safe boundaries, warning timing, single-hit behavior and transport protection. tests/encounter_hazard_visual_smoke.gd captures warning and active poses on the Spore stage's actual GPU renderer.
+- Seven regression scripts passed, including the expanded 11-world hazard test, checkpoint balance, route traversal, campaign flow, and all-form stage combat. The playability gate now includes the new corridor checks.

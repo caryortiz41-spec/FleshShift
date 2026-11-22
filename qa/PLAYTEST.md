@@ -454,3 +454,9 @@ Automated verification:
 - [ ] Headless: qa/run_playability_gate.sh. Must pass editor import, 20 boss checks and 22 combat checks; user progress and controls are restored afterward.
 - [ ] Full renderer: DISPLAY=:0 qa/run_playability_gate.sh --visual. Adds 12 boss GPU scripts with 31 validated screenshots and 16 playable morph visual captures.
 - [ ] Review captured screenshots manually and perform full campaign playtesting before describing the game as polished or release-ready.
+
+## Corridor hazard warnings match hitboxes
+- [ ] Approach a corridor trap in each biome. The marked 132x210 rectangle is the full dangerous area, not merely the small countdown arc.
+- [ ] Move just beyond the left/right or vertical edge before the warning finishes. Escaped attacks must not inflict damage.
+- [ ] Verify each trap strikes only once per pulse and offers its normal recovery window.
+- [ ] Run Godot headless tests/encounter_hazard_warning_geometry.gd or the complete qa/run_playability_gate.sh. Use DISPLAY=:0 with --visual for warning/active GPU snapshots.

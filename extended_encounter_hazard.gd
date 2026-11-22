@@ -8,6 +8,11 @@ const ACTIVE_TIME:=.52
 const REST_TIME:=2.45
 const TRIGGER_REACH:=300.0
 const HIT_RADIUS:=66.0
+const HIT_HEIGHT:=105.0
+# The same rectangle is rendered during the warning and used for damage.
+func danger_contains(world_point:Vector2)->bool:
+    var local_point:Vector2=world_point-global_position
+    return absf(local_point.x)<HIT_RADIUS and absf(local_point.y)<HIT_HEIGHT
 var style:int=Style.SPORE
 var state:int=0 # 0 dormant, 1 warning, 2 active, 3 recovery
 var timer:float=0.0
@@ -38,7 +43,7 @@ func _process(delta:float)->void:
         elif state==3 and timer<=0:
             state=0
     if state==2 and not has_hit and is_instance_valid(player) and not player.transport_locked:
-        if absf(player.global_position.x-global_position.x)<HIT_RADIUS and absf(player.global_position.y-global_position.y)<105:
+        if danger_contains(player.global_position):
             player.take_damage(_damage())
             has_hit=true
     queue_redraw()
@@ -57,10 +62,17 @@ func _draw()->void:
     draw_rect(Rect2(-71,-3,142,9),Color(tint,.3))
     draw_line(Vector2(-67,-3),Vector2(67,-3),tint,4,true)
     if state==1:
-        draw_rect(Rect2(-67,-12,134*charge,7),Color("f6e99c"))
-        draw_arc(Vector2(0,-15),42,PI,TAU,25,Color("ffef9b"),4,true)
-        draw_string(ThemeDB.fallback_font,Vector2(-37,-91),"DODGE!",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("fff2b4"))
+        var bounds:Rect2=Rect2(-HIT_RADIUS,-HIT_HEIGHT,HIT_RADIUS*2,HIT_HEIGHT*2)
+        draw_rect(bounds,Color(1,.59,.23,.07+.11*charge))
+        draw_rect(bounds,Color(1,.9,.55,.46+.46*charge),false,3,true)
+        draw_rect(Rect2(-HIT_RADIUS,-HIT_HEIGHT-13,HIT_RADIUS*2*charge,7),Color("f6e99c"))
+        draw_arc(Vector2(0,-14),20+27*(1.0-charge),0,TAU,32,
+            Color("ffef9b",.56+.42*charge),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-45,-HIT_HEIGHT-22),
+            "DODGE!",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("fff2b4"))
     elif state==2:
+        draw_rect(Rect2(-HIT_RADIUS,-HIT_HEIGHT,HIT_RADIUS*2,HIT_HEIGHT*2),
+            Color(1,.53,.28,.32),false,3,true)
         var rise:float=86+8*sin(clock*25)
         match style:
             Style.GEAR:
