@@ -747,3 +747,9 @@ delayed burns, and armored target resistance.
 
 ### Spore Queen ground/dive dodge regression (2026-11-22)
 - `tests/spore_queen_dodge_damage_regression.gd` uses the actual Human dodge and Spore Queen attack handlers to verify phase-one ground patterns (24/20 damage) and the phase-two ceiling dive (35 damage). Each attack is blocked during dodge invulnerability and deals its original damage after protection expires. Added to the permanent boss/campaign gate.
+
+### Inverted Monarch dodge regression (2026-11-22)
+- `tests/inverted_monarch_dodge_damage_regression.gd` tests actual Human dodge against both Inverted Monarch attacks in phases one and two, verifying no damage inside the dodge window and original 25/21 and 33/30 damage afterward. Integrated into the boss/campaign gate.
+
+### Unwritten Author dodge regression (2026-11-22)
+- `tests/unwritten_author_dodge_damage_regression.gd` confirms actual Human dodge immunity from both Unwritten Author attacks in two phases and intact 26/22 and 34/31 damage afterward. Included in the boss/campaign gate.

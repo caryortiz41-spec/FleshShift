@@ -27,7 +27,9 @@ tests=(
   spore_queen_warning_geometry
   spore_queen_dodge_damage_regression
   inverted_monarch_warning_geometry
+  inverted_monarch_dodge_damage_regression
   unwritten_author_warning_geometry
+  unwritten_author_dodge_damage_regression
   clockkeeper_warning_geometry
   other_self_warning_geometry
   smith_hammer_stagger_counterplay
