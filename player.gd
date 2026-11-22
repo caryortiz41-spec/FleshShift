@@ -1057,6 +1057,62 @@ func _draw_super_signature(progress:float,fade:float)->void:
 					Color(accent,.51*fade))
 				draw_line(center-direction*13.0,center+direction*12.0,
 					Color(1,.97,.72,.56*fade),2.0,true)
+		2:
+			# Golem: stone shock plates crack outward in a stepped pattern.
+			for shard in range(10):
+				var theta:float=TAU*float(shard)/10.0
+				var vector:Vector2=Vector2.from_angle(theta)
+				var tangent:Vector2=vector.rotated(PI*.5)
+				var distance:float=reach*(.24+.7*progress)
+				var origin:Vector2=vector*distance
+				draw_colored_polygon(PackedVector2Array([
+					origin+vector*13,origin-tangent*10,
+					origin-vector*12,origin+tangent*8]),
+					Color(accent,.54*fade))
+		5:
+			# Wind-Up: spring loops uncoil around eight staggered copper teeth.
+			for coil in range(8):
+				var theta:float=TAU*float(coil)/8.0+progress*2.1
+				var vector:Vector2=Vector2.from_angle(theta)
+				var origin:Vector2=vector*(30+progress*(reach-35))
+				draw_arc(origin,8.0+3.0*sin(progress*TAU+coil),0,TAU,16,
+					Color(accent,.62*fade),2.6,true)
+				draw_line(origin,origin+vector*21,Color(1,.89,.63,.63*fade),3,true)
+		4:
+			# Parasite: pulsing split bio-veins and reaching thorn tips.
+			for tendril in range(9):
+				var theta:float=TAU*float(tendril)/9.0
+				var direction:Vector2=Vector2.from_angle(theta)
+				var bend:Vector2=direction.rotated(.24*sin(progress*TAU+tendril))
+				var mid:Vector2=bend*(reach*.42)
+				var end:Vector2=direction*(reach*(.43+.54*progress))
+				draw_line(Vector2.ZERO,mid,Color(accent,.39*fade),5,true)
+				draw_line(mid,end,Color(accent,.56*fade),3.5,true)
+				draw_circle(end,5.0,Color(.86,1,.67,.64*fade))
+		6:
+			# Leviathan: nested crest lines of a rolling water swell.
+			for crest in range(5):
+				var radius:float=reach*(.27+.15*crest)+progress*13.0
+				var start_angle:float=-PI*.7+crest*.15
+				draw_arc(Vector2.ZERO,radius,start_angle,
+					start_angle+PI*1.6,46,Color(accent,.48*fade),5.0-crest*.55,true)
+				for bubble in range(7):
+					var theta:float=TAU*float(bubble)/7.0+crest*.17
+					var pos:Vector2=Vector2.from_angle(theta)*radius
+					draw_circle(pos,2+float(bubble%3),Color(.86,1,1,.39*fade))
+		7:
+			# Spore: a radiating mycelial branching network with floating spores.
+			for root in range(10):
+				var theta:float=TAU*float(root)/10.0
+				var direction:Vector2=Vector2.from_angle(theta)
+				var mid:Vector2=direction*(reach*.51)
+				var tip:Vector2=direction*(reach*(.55+.42*progress))
+				draw_line(Vector2.ZERO,mid,Color(accent,.40*fade),4.5,true)
+				draw_line(mid,tip,Color(accent,.60*fade),2.8,true)
+				for branch in [-1.0,1.0]:
+					var off:Vector2=direction.rotated(branch*.42)*(reach*.21)
+					draw_line(mid,mid+off,Color(accent,.35*fade),2,true)
+				draw_circle(tip,3.4,Color(.85,1,.72,.63*fade))
 		8:
 			# Gravity: three rings of compressed distortion and orbiting debris.
 			for orbit in range(3):
@@ -1079,6 +1135,64 @@ func _draw_super_signature(progress:float,fade:float)->void:
 				var theta:float=-PI*.5+progress*(TAU if hand==0 else -TAU*.5)
 				draw_line(Vector2.ZERO,Vector2.from_angle(theta)*dial*(.67 if hand==0 else .45),
 					Color(accent,.59*fade),4.0,true)
+		9:
+			# Ink: curling calligraphy strokes ripple from a spilled seal.
+			for stroke in range(8):
+				var theta:float=TAU*float(stroke)/8.0+progress*.36
+				var radius:float=reach*(.22+.71*progress)
+				var origin:Vector2=Vector2.from_angle(theta)*radius
+				var curl:Vector2=Vector2.from_angle(theta+PI*.62)*26.0
+				draw_line(origin,origin+curl,Color(accent,.63*fade),6,true)
+				draw_arc(origin+curl,13,theta,theta+PI*1.52,19,
+					Color(accent,.42*fade),3,true)
+		11:
+			# Mirror: symmetrical reflected beams split around a glass axis.
+			for facet in range(6):
+				var theta:float=TAU*float(facet)/6.0+progress*.2
+				var vector:Vector2=Vector2.from_angle(theta)
+				var end:Vector2=vector*(reach*(.4+.56*progress))
+				draw_line(Vector2.ZERO,end,Color(accent,.44*fade),3.5,true)
+				draw_colored_polygon(PackedVector2Array([
+					end+vector*18,end+vector.rotated(PI*.5)*14,
+					end-vector*16,end-vector.rotated(PI*.5)*14]),
+					Color(accent,.37*fade))
+		12:
+			# Glutton: concentric snapping teeth radiate from a circular maw.
+			for tooth in range(16):
+				var theta:float=TAU*float(tooth)/16.0
+				var vector:Vector2=Vector2.from_angle(theta)
+				var tangent:Vector2=vector.rotated(PI*.5)
+				var radius:float=reach*(.6+.36*progress)
+				var point:Vector2=vector*radius
+				draw_colored_polygon(PackedVector2Array([
+					point+vector*19,point-tangent*9,point+tangent*9]),
+					Color(accent,.58*fade))
+		13:
+			# Bone: skeletal rib arcs fan outward and split into spikes.
+			for rib in range(10):
+				var theta:float=TAU*float(rib)/10.0
+				var vector:Vector2=Vector2.from_angle(theta)
+				var radius:float=reach*(.34+.6*progress)
+				var point:Vector2=vector*radius
+				draw_line(vector*35,point,Color(accent,.43*fade),5,true)
+				draw_line(point,point+vector*22,
+					Color(1,.96,.85,.57*fade),3,true)
+				for branch in [-1.0,1.0]:
+					draw_line(point-vector*19,
+						point+vector.rotated(branch*.62)*15,
+						Color(accent,.31*fade),2,true)
+		14:
+			# Molten: erupting radial fissures with sparks at each split.
+			for crack in range(12):
+				var theta:float=TAU*float(crack)/12.0
+				var vector:Vector2=Vector2.from_angle(theta)
+				var tangent:Vector2=vector.rotated(PI*.5)
+				var radius:float=reach*(.27+.67*progress)
+				var half:Vector2=vector*(radius*.55)+tangent*(9 if crack%2==0 else -9)
+				var tip:Vector2=vector*radius
+				draw_line(Vector2.ZERO,half,Color(accent,.53*fade),5,true)
+				draw_line(half,tip,Color(1,.72,.3,.64*fade),4,true)
+				draw_circle(tip,4+float(crack%3),Color(1,.96,.54,.72*fade))
 		15:
 			# Chimera: convergent triad of remembered morph energies.
 			for strand in range(3):

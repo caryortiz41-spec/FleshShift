@@ -587,3 +587,8 @@ delayed burns, and armored target resistance.
 - The effect records the originating form along with its tint, facing, and reach, so changing forms during the afterimage cannot recolor or change the attack signature.
 - Cosmetic-only draw calls preserve every super's damage, original immediate hitbox, meter cost and shared cooldown.
 - tests/super_visual_reach_accuracy.gd and tests/super_visual_cast_persistence.gd verify 30 form/facing combinations and cast-form persistence. tests/super_visual_reach_smoke.gd captures five real GPU examples (Wolf/Phoenix/Gravity/Chrono/Chimera); all 1152x648 PNG files passed resolution, size and color-contrast checks.
+
+### Complete fifteen-form unique charged super artwork (2026-11-21)
+- Every charged transformation now has a different 0.65-second, non-colliding super release signature bound to the casting form: Wolf claws; Golem cracked stone plates; Phoenix feathers; Parasite thorned veins; Wind-Up springs; Leviathan water crests; Spore mycelium; Gravity orbiting stones; Ink curling calligraphy; Chrono clock dial; Mirror glass facets; Glutton snapping teeth; Bone skeletal ribs; Molten fissures; Chimera three interlaced power trails.
+- These are visual-only draw calls. All fifteen super reach boundaries, existing immediate hitboxes, energy cost, cooldown, boss invulnerability rules and gameplay damage are preserved.
+- tests/super_visual_reach_smoke.gd now generates fifteen real AMD GPU frames and confirms each super's captured form and actual damage radius. All 15 1152x648 PNGs were verified for integrity and detail; all five focused gameplay regressions passed.

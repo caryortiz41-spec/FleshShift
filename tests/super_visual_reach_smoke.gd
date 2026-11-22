@@ -3,8 +3,18 @@ extends SceneTree
 const CASES=[
     {"form":1,"label":"wolf_forward","reach":230.0},
     {"form":3,"label":"phoenix_radial","reach":265.0},
+    {"form":2,"label":"golem_shards","reach":185.0},
+    {"form":4,"label":"parasite_veins","reach":245.0},
+    {"form":5,"label":"windup_springs","reach":235.0},
+    {"form":6,"label":"leviathan_waves","reach":375.0},
+    {"form":7,"label":"spore_mycelium","reach":340.0},
     {"form":8,"label":"gravity_orbits","reach":355.0},
     {"form":10,"label":"chrono_clock","reach":400.0},
+    {"form":9,"label":"ink_calligraphy","reach":375.0},
+    {"form":11,"label":"mirror_facets","reach":425.0},
+    {"form":12,"label":"glutton_teeth","reach":440.0},
+    {"form":13,"label":"bone_spines","reach":475.0},
+    {"form":14,"label":"molten_fissures","reach":490.0},
     {"form":15,"label":"chimera_arena","reach":550.0}]
 func _initialize()->void:call_deferred("_run")
 func _run()->void:

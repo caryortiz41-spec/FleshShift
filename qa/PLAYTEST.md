@@ -578,3 +578,9 @@ Automated verification:
 - [ ] Change forms immediately after casting and confirm the original signature remains visible without changing color or reach.
 - [ ] Confirm no additional damage, no new hitbox, no extra super charges and no change to shared cooldown.
 - [ ] Use DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd to capture all five signatures on Genesis.
+
+## Fifteen individually animated super releases
+- [ ] Cycle through all fifteen non-Human forms. Each charged super should read as its own signature: stone shards, feathers, springs, water, fungus, gravity, ink, time, mirrors, jaws, bone and fire rather than one generic ring.
+- [ ] Compare the effect at early/mid/late frames; verify it fades within 0.65 seconds and does not promise ongoing damage after its initial strike.
+- [ ] Check actual hit reach, existing meter/cooldown, color persistence across immediate form changes, and effects clearing on respawn.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd for all fifteen GPU frames, and qa/run_playability_gate.sh for the gameplay regression suite.
