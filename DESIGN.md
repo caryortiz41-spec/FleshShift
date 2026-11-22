@@ -283,3 +283,10 @@ delayed burns, and armored target resistance.
 - Library ink wraiths now respond to a heavy hit (26+ damage) during their visible three-shard spell windup with a short choking/coughing animation and spat violet droplets. This interrupts the current spell without harming their ability to recover and cast later.
 - Weak hits retain ordinary damage but cannot continuously cancel spells. Ink Demon's existing binding-fissure mechanic remains separate and functional.
 - tests/library_wraith_cough_counterplay.gd verifies weak-versus-heavy attack responses, no free untelegraphed shard volley, eventual recovery, and interaction with ink binding. Seven targeted regressions passed.
+
+### Gravity sentry heavy-hit orbital disruption (2026-11-21)
+- A strong attack (32+ damage) against a floating gravity sentry during its visible disc-charge warning now cancels the charge, briefly suspends the sentry, and shatters its orbiting crystal energy into animated violet fragments.
+- Light hits retain damage without permanently suppressing its attack. Ink Demon's existing binding fissure remains a separate form of disruption.
+- After the interruption and normal cooldown, the sentry can telegraph and fire again. No unannounced disc fires when its charge is broken.
+- tests/gravity_sentry_disruption_counterplay.gd verifies threshold, cancel, recovery, safe firing, and Ink bind; tests/gravity_sentry_visual_smoke.gd captures charging and disrupted poses.
+- Eight relevant regressions passed, including three-world animations, impact effects, and stage combat integration.

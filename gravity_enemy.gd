@@ -16,6 +16,14 @@ var target: CharacterBody2D
 var orbit_clock:float=0.0
 var inversion_clock:float=0.0
 var charging_clock:float=0.0
+# An intense impact destabilizes the hovering sentry's charged gravity disc.
+# Small hits never cancel a warning; a disruption needs actual force.
+const DISRUPT_THRESHOLD:=32.0
+const DISRUPT_DURATION:=.43
+var disrupt_time:float=0.0
+var disruption_count:int=0
+var orbital_shards:float=0.0
+
 const DISC = preload("res://gravity_disc.gd")
 func _ready() -> void:
     center=position
@@ -29,6 +37,11 @@ func _process(delta: float) -> void:
     charging_clock+=delta*(14.0 if warning>0 else 5.0)
     position=center+Vector2(sin(clock)*24,sin(clock*1.8)*36)
     flash=maxf(0,flash-delta)
+    orbital_shards=maxf(0.0,orbital_shards-delta)
+    if disrupt_time>0.0:
+        disrupt_time=maxf(0.0,disrupt_time-delta)
+        queue_redraw()
+        return
     if ink_bound>0:
         ink_bound=maxf(0.0,ink_bound-delta)
         warning=0.0
@@ -62,6 +75,14 @@ func _fire() -> void:
     var diff: Vector2=aim-global_position
     disc.direction=diff.normalized() if diff.length()>1 else Vector2.LEFT
 func take_damage(amount: float) -> void:
+    if health<=0.0:
+        return
+    if warning>0.0 and amount>=DISRUPT_THRESHOLD:
+        warning=0.0
+        disrupt_time=DISRUPT_DURATION
+        cooldown=maxf(cooldown,1.1)
+        orbital_shards=.62
+        disruption_count+=1
     health=maxf(0,health-amount)
     flash=.15
     IMPACT_FX.spawn(self,amount,0.92,Color(0.83,0.72,1))
@@ -99,6 +120,15 @@ func _draw() -> void:
         var angle := clock*1.1+TAU*a/4.0
         draw_circle(Vector2.from_angle(angle)*35,5,Color("e5d9ff"))
     _draw_royal_anatomy()
+    if orbital_shards>0.0:
+        var glow:float=clampf(orbital_shards/.62,0.0,1.0)
+        for shard in range(9):
+            var angle:float=TAU*float(shard)/9.0+clock*2.4
+            var vec:Vector2=Vector2.from_angle(angle)
+            var near:Vector2=vec*(30+24*(1-glow))
+            var far:Vector2=vec*(54+34*(1-glow))
+            draw_line(near,far,Color(.9,.78,1.0,glow*.87),4,true)
+            draw_circle(far,3,Color(1,.93,1,glow))
     if warning>0:
         draw_line(Vector2.ZERO,to_local(aim),Color(.96,.8,1,.55),3,true)
         draw_arc(Vector2.ZERO,54,0,TAU,46,Color(.95,.69,1,.5),4,true)

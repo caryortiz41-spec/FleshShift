@@ -271,3 +271,10 @@ Automated verification:
 - [ ] Wait for the specter to recover, then verify that it can still telegraph and launch its usual three shards.
 - [ ] Test Ink Demon's binding fissure as a separate interrupt method.
 - [ ] Automation: `godot4 --headless --path . --script res://tests/library_wraith_cough_counterplay.gd`.
+
+## Gravity sentry orbital disruption
+- [ ] Approach a Gravity sentry and wait for the violet aiming ring.
+- [ ] A light hit should not cancel its charged disc. A stronger strike (32+ damage) should break the ring with flying crystals and cancel that particular shot.
+- [ ] Confirm it returns to its orbit and eventually telegraphs a new disc after recovery.
+- [ ] Test an Ink Demon fissure nearby to verify its separate binding behavior.
+- [ ] Run godot4 --headless --path . --script res://tests/gravity_sentry_disruption_counterplay.gd and the GPU capture DISPLAY=:0 godot4 --path . --script res://tests/gravity_sentry_visual_smoke.gd.
