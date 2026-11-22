@@ -23,6 +23,11 @@ const DISRUPT_DURATION:=.43
 var disrupt_time:float=0.0
 var disruption_count:int=0
 var orbital_shards:float=0.0
+# Visual-only impact wobble, independent of the 32-damage cast disruption.
+const HIT_WOBBLE_DURATION:float=.34
+var hit_wobble_time:float=0.0
+var hit_wobble_strength:float=0.0
+var hit_wobble_direction:float=1.0
 
 const DISC = preload("res://gravity_disc.gd")
 func _ready() -> void:
@@ -38,6 +43,7 @@ func _process(delta: float) -> void:
     position=center+Vector2(sin(clock)*24,sin(clock*1.8)*36)
     flash=maxf(0,flash-delta)
     orbital_shards=maxf(0.0,orbital_shards-delta)
+    hit_wobble_time=maxf(0.0,hit_wobble_time-delta)
     if disrupt_time>0.0:
         disrupt_time=maxf(0.0,disrupt_time-delta)
         queue_redraw()
@@ -84,6 +90,10 @@ func take_damage(amount: float) -> void:
         orbital_shards=.62
         disruption_count+=1
     health=maxf(0,health-amount)
+    hit_wobble_time=HIT_WOBBLE_DURATION
+    hit_wobble_strength=.34 if amount<32.0 else (.68 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        hit_wobble_direction=signf(global_position.x-target.global_position.x)
     flash=.15
     IMPACT_FX.spawn(self,amount,0.92,Color(0.83,0.72,1))
     if health<=0:
@@ -92,6 +102,13 @@ func take_damage(amount: float) -> void:
         remove_from_group("gravity_enemy")
         queue_free()
 func _draw() -> void:
+    # Warp only the hovering creature's art. The aiming reticle, HP bar,
+    # hover center and projectile spawn remain in unshifted world space.
+    var reaction:float=pow(clampf(hit_wobble_time/HIT_WOBBLE_DURATION,0.0,1.0),2.0)*hit_wobble_strength
+    var wobble:float=sin((1.0-hit_wobble_time/HIT_WOBBLE_DURATION)*PI*3.0)*reaction
+    draw_set_transform(Vector2(hit_wobble_direction*12.0*reaction,4.0*reaction),
+        hit_wobble_direction*.21*wobble,
+        Vector2(1.0+.11*reaction,1.0-.16*reaction))
     var tint := Color("e9f1ff") if flash>0 else Color("867fd0")
     var inverse:float=sin(inversion_clock)*7
     var compression:float=sin(charging_clock)*4
@@ -129,6 +146,7 @@ func _draw() -> void:
             var far:Vector2=vec*(54+34*(1-glow))
             draw_line(near,far,Color(.9,.78,1.0,glow*.87),4,true)
             draw_circle(far,3,Color(1,.93,1,glow))
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         draw_line(Vector2.ZERO,to_local(aim),Color(.96,.8,1,.55),3,true)
         draw_arc(Vector2.ZERO,54,0,TAU,46,Color(.95,.69,1,.5),4,true)

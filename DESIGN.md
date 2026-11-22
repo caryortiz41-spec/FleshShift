@@ -650,3 +650,9 @@ delayed burns, and armored target resistance.
 - Capcrawlers wobble elastically while spitters hunch under light, heavy, and crushing hits; transforms affect creature artwork only.
 - Moved spore aim warnings and flying projectile visuals outside the recoil transform, preserving accurate telegraphs and projectile motion.
 - Added focused headless recoil regression to the playability gate.
+
+### Gravity sentry visual hit wobble (2026-11-22)
+- Floating royal sentries now recoil with a brief angular body distortion and directional squash for light, heavy and crushing hits. The animation fades over 0.34 seconds.
+- The effect is sprite-only: floating patrol center, aiming line, HP bar, disc projectile spawn and 32-damage cast disruption threshold remain unchanged.
+- tests/gravity_sentry_hit_wobble.gd verifies tier strength, facing, finite recovery, unchanged hit damage and aim, and the original heavy-hit disruption. tests/gravity_sentry_hit_wobble_visual.gd renders idle, heavy and crushing sentry poses in a real Gravity chapter GPU scene.
+- All three GPU frames are distinct, and five targeted Gravity/combat regressions passed. The tests are included in qa/run_playability_gate.sh.

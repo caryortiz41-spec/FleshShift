@@ -616,3 +616,8 @@ Automated verification:
 - [ ] Hit the stitched doll at the same strengths; its cloth body should flop and swing more noticeably than the soldier.
 - [ ] Confirm their old jump, attack and patrol timings are unchanged and health bars remain stationary.
 - [ ] Run godot4 --headless --path . --script res://tests/toybox_enemy_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/toybox_hit_recoil_visual.gd.
+
+## Gravity sentry physical hit reaction
+- [ ] Strike a floating royal sentry lightly and heavily. Its body should recoil and distort briefly while the aim line and health bar remain stationary.
+- [ ] A 32+ damage hit during its disc warning must still disrupt the cast; small hits must not.
+- [ ] Run godot4 --headless --path . --script res://tests/gravity_sentry_hit_wobble.gd and DISPLAY=:0 godot4 --path . --script res://tests/gravity_sentry_hit_wobble_visual.gd.
