@@ -200,3 +200,14 @@ delayed burns, and armored target resistance.
 - tests/chimera_triad_combat.gd validates the full loop, spawned projectiles,
   cleave damage, gravity well, and reset on morph. All 23 targeted regressions
   have clean output including checkpoint and campaign tests.
+
+### All-morph stage and renderer integration audit (2026-11-21)
+- tests/all_morphs_stage_combat_smoke.gd instantiates all 16 forms in
+  representative real campaign scenes and verifies their exact basic
+  attack entrypoints, spawned groups or active state.
+- tests/all_morphs_visual_smoke.gd uses Godot's live GPU renderer to
+  capture and sanity-check 16 stage-specific combat screenshots.
+  Vertical Ocean is captured in its actual world bounds, not on the
+  distant x coordinates used by horizontal chapters.
+- QA launchers preserve the player's saved progression and keybindings.
+  Both 16-form audits completed successfully on Genesis.

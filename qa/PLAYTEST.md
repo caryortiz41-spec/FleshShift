@@ -189,3 +189,17 @@ Automated verification:
 - [ ] Morph away and return to Chimera Prime: the attack cycle starts fresh.
 - [ ] Verify shielded enemies still interact with fire and gravity according
       to their original armor rules.
+
+## Full transformation integration audit (2026-11-21)
+- Run `qa/run_all_morph_combat_smoke.sh` to instantiate authentic stage
+  scenes and exercise all 16 hero attack entrypoints. This checks that
+  character-specific projectiles and timed attacks spawn correctly in
+  their campaign chapters.
+- Run `DISPLAY=:0 qa/run_all_morph_visual_smoke.sh` while the Genesis
+  X11 desktop session is available. It captures 16 renderer screenshots
+  under `qa/screenshots/morph_combat/` and rejects empty/flat frames.
+- Ocean uses its own vertical-stage checkpoint/camera coordinates rather
+  than the horizontal chapter's stage coordinates.
+- Both wrappers back up and restore progress and custom control files.
+- These are render and integration smoke tests, not a substitute for a
+  complete human playthrough evaluating movement, animation timing and fun.
