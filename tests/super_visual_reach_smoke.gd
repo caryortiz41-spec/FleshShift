@@ -61,4 +61,14 @@ func _run()->void:
         var path:String=folder+"/"+String(item["label"])+".png"
         assert(image.save_png(ProjectSettings.globalize_path(path))==OK)
         print("SUPER %s %.0fPX ACTUAL RENDER: PASS" % [String(item["label"]).to_upper(),hero._super_visual_reach])
+    # End the final sound stream before freeing the hero. Audio playback
+    # resources may otherwise remain live until the audio server's next tick.
+    if is_instance_valid(hero._super_sound_player):
+        hero._super_sound_player.stop()
+        hero._super_sound_player.stream=null
+    await process_frame
+    current_scene=null
+    stage.queue_free()
+    await process_frame
+    await process_frame
     quit(0)

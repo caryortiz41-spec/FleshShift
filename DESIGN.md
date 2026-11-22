@@ -685,3 +685,7 @@ delayed burns, and armored target resistance.
 ### Super motion QA teardown fix (2026-11-22)
 - The visual-mode playability run exposed residual Godot object/resource references when tests/super_signature_motion_audit.gd quit immediately after sampling all fifteen super animations.
 - The test now releases its real campaign scene and yields one frame before exiting. All fifteen motion checks still pass, and the audit no longer emits resource leaks. Actual combat/super mechanics are unchanged.
+
+### Super reach GPU audio teardown fix (2026-11-22)
+- The full visual gate exposed a second existing test teardown issue: tests/super_visual_reach_smoke.gd released its scene while the final Chimera super WAV playback was still referenced by the audio server.
+- The test now explicitly stops and unloads its final clip, allows an audio/process frame, and then releases the stage. All fifteen super visual captures still pass, and Godot exits without leaked WAV playback resources. No production super audio or damage logic changed.
