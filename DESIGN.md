@@ -173,3 +173,8 @@ delayed burns, and armored target resistance.
 - The Mirror Wraith's J basic attack now slashes forward through a luminous glass prism, then strikes behind its original position 0.38 seconds later.
 - The reflection direction is determined at cast time, not by the hero's later movement. The two attacks independently track hits, with a bright REFLECT timer.
 - tests/mirror_prism_combat.gd checks forward/rear separation, fixed timing, no repeats, and both attack orientations.
+
+### Glutton Beast staged chomp basic (2026-11-21)
+- Glutton Beast's J basic attack now uses a readable YUM! feint followed by two directionally aimed maw bites. The delayed follow-up can punish enemies that approach after the first bite.
+- Every bite deals a single hit per target and siphons a modest 5 HP per landed bite, capped at maximum health. The two bites track hits independently. Its existing charged super is unchanged.
+- tests/glutton_chomp_combat.gd verifies the warning, bite timing, separate hit windows, target direction and health cap.

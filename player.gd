@@ -9,6 +9,7 @@ const LEVIATHAN_PRESSURE_WAVE=preload("res://leviathan_pressure_wave.gd")
 const INK_FISSURE=preload("res://ink_fissure.gd")
 const CHRONO_ECHO=preload("res://chrono_echo.gd")
 const MIRROR_PRISM=preload("res://mirror_prism.gd")
+const GLUTTON_CHOMP=preload("res://glutton_chomp.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -578,6 +579,8 @@ func _physics_process(delta: float) -> void:
 			_cast_chrono_echo()
 		elif _form==11:
 			_cast_mirror_prism()
+		elif _form==12:
+			_start_glutton_chomp()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -850,6 +853,16 @@ func _cast_mirror_prism()->void:
 	get_parent().add_child(prism)
 	prism.global_position=global_position+Vector2(0,-14)
 	_impact_time=maxf(_impact_time,.15)
+
+# Glutton Beast's staged maw opens deceptively, then bites twice.
+# Landing a bite grants modest HP without exceeding the normal health cap.
+func _start_glutton_chomp()->void:
+	var chomp:Node2D=GLUTTON_CHOMP.new()
+	chomp.facing=_facing
+	chomp.shooter=self
+	get_parent().add_child(chomp)
+	chomp.global_position=global_position+Vector2(0,-14)
+	_impact_time=maxf(_impact_time,.14)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

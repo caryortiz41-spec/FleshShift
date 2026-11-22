@@ -163,3 +163,9 @@ Automated verification:
 - [ ] Press J against an enemy in front; watch for the initial prism cut.
 - [ ] Watch the REFLECT countdown and verify a second cut strikes behind the original cast point.
 - [ ] Test from both directions and move between attacks to confirm the reflection stays in place.
+
+## Glutton Beast double chomp
+- [ ] Morph into Glutton Beast, approach a foe and press J. Watch for the deceptive YUM! opening, first bite and second bite.
+- [ ] Check that enemies positioned behind the maw avoid a forward bite.
+- [ ] Land both bites and verify small health recovery without exceeding the health cap.
+- [ ] Confirm the stronger second bite reaches foes that move into range after the first.
