@@ -29,7 +29,10 @@ func _process(delta: float) -> void:
             queue_free()
             return
     lifetime -= delta
-    if lifetime<=0 or traveled>490.0 or global_position.x< -85.0 or global_position.x>1365.0 or global_position.y< -3320.0 or global_position.y>740.0:
+    # Vertical Ocean extends well above the original upper cutoff.
+    # Travel distance and finite lifetime already bound every electric arc,
+    # including shots spawned near the final upper-water checkpoint.
+    if lifetime<=0 or traveled>490.0:
         queue_free()
         return
     queue_redraw()

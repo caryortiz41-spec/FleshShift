@@ -32,7 +32,7 @@ qa/run_boss_warning_audit.sh
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="
-for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation; do
+for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration; do
   log="$tmp/$t.log"
   timeout 30 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1
   if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then

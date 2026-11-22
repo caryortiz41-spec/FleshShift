@@ -483,3 +483,8 @@ Automated verification:
 - [ ] Watch Library ink wraiths cast. Their three shards should be followed by a short body contraction and ink-exhale droplets without extra damage.
 - [ ] Heavy interrupt during a warning should still cancel the original attack without triggering its successful-firing recoil.
 - [ ] Run qa/run_playability_gate.sh; the GPU command DISPLAY=:0 qa/run_playability_gate.sh --visual also captures the new release poses.
+
+## Upper Ocean Volt Jelly shots
+- [ ] At the highest Ocean checkpoints, especially above y=-3320, approach a Volt Jelly and ensure its two electric arcs travel normally and can be dodged.
+- [ ] Verify the bolts still expire when they miss after their original range or lifetime.
+- [ ] Run godot4 --headless --path . --script res://tests/upper_ocean_electric_bolts.gd and tests/upper_ocean_jelly_integration.gd. Both are now included in qa/run_playability_gate.sh.

@@ -489,3 +489,9 @@ delayed burns, and armored target resistance.
 - After Library ink wraiths release their three manuscript shards, a 0.38-second organic body recoil and ink-exhale droplets now visibly signal the end of the cast. Neither effect changes volley damage, cooldown or interrupt windows.
 - tests/ranged_enemy_release_animation.gd validates exact volley counts, finite recoil states and no duplicate firing. tests/ranged_enemy_release_visual_smoke.gd captures both attack releases using the real chapter scenes and GPU.
 - Seven targeted shooting, animation and campaign-impact regressions plus two GPU renders passed. These checks are included in the unified playability gate.
+
+### Upper-Ocean Volt Jelly projectile range (2026-11-21)
+- Ocean electric bolts had a hardcoded y<-3320 cleanup cutoff retained from the shorter original underwater chapter, even though the upper ascent now reaches y=-4350 and the final Ocean checkpoint lies near y=-3650. This caused real upper-world Volt Jelly attacks to vanish before reaching players.
+- Replaced the obsolete fixed Ocean x/y bounds with existing finite time/range cleanup (1.45 seconds or 490px). Warnings, electric bolt velocity, damage, and committed trajectories remain unchanged.
+- tests/upper_ocean_electric_bolts.gd verifies hits at y=-3680 and -4130 and finite off-target lifetime. tests/upper_ocean_jelly_integration.gd instantiates the actual Ocean stage and confirms an upper-area jelly fires two functioning bolts.
+- Eight Ocean, boss, campaign and morph attack regressions passed. Both new tests are included in the unified playability gate.
