@@ -113,3 +113,11 @@ Automated verification:
 - [ ] Test against an armored Iron Reliquary, then a major boss: the guard can be knocked back but the boss remains anchored.
 - [ ] Ensure a gravity well does not damage a distant enemy, and the effect clears shortly after collapsing.
 - [ ] For screenshot capture: godot4 --path . --script res://tests/gravity_well_visual_smoke.gd
+
+## Wolf Revenant pounce test
+- [ ] Morph into Wolf and press J; verify a real short dash with blue
+      motion streaks, not a stationary bite animation.
+- [ ] Pounce through two small foes; both should take damage exactly once.
+- [ ] Attack toward a wall or pit and confirm collision and checkpoint
+      recovery still behave normally.
+- [ ] Morph away during the pounce to confirm it ends immediately.

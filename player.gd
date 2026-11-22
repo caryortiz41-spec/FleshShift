@@ -104,6 +104,14 @@ var _golem_head_flight_time:float=0.0
 var _human_combo_step:int=0
 var _human_last_swing:int=0
 var _human_combo_window:float=0.0
+# Wolf pounce is a real short dash with swept enemy hit detection.
+const WOLF_POUNCE_DURATION:=.23
+const WOLF_POUNCE_SPEED:=675.0
+const WOLF_POUNCE_DAMAGE:=31.0
+var _wolf_pounce_time:float=0.0
+var _wolf_pounce_facing:float=1.0
+var _wolf_pounce_hits:Array[Node]=[]
+
 
 func restore_chimera() -> void:
 	chimera_unlocked=true
@@ -334,6 +342,8 @@ func select_hero(index: int, morph_duration:float=0.4) -> bool:
 		return false
 	if _form==index:
 		return true
+	_wolf_pounce_time=0.0
+	_wolf_pounce_hits.clear()
 	_form=index
 	form_name=FORMS[_form]
 	_morph_time=morph_duration
@@ -369,6 +379,8 @@ func _begin_morph_break() -> void:
 	morph_break_flash=1.4
 	_hurt_time=1.8
 	_dodge_remaining=0.0
+	_wolf_pounce_time=0.0
+	_wolf_pounce_hits.clear()
 	_human_combo_step=0
 	_human_combo_window=0.0
 	velocity=Vector2(0,-190)
@@ -383,6 +395,8 @@ func _respawn_after_defeat() -> void:
 	morph_lock_remaining=0.0
 	morph_break_flash=0.0
 	_dodge_remaining=0.0
+	_wolf_pounce_time=0.0
+	_wolf_pounce_hits.clear()
 	_dodge_cooldown=0.0
 	shared_super_remaining=0.0
 	last_stand_available=true
@@ -410,6 +424,7 @@ func _physics_process(delta: float) -> void:
 	morph_lock_remaining=maxf(0.0,morph_lock_remaining-delta)
 	morph_break_flash=maxf(0.0,morph_break_flash-delta)
 	_dodge_remaining=maxf(0.0,_dodge_remaining-delta)
+	_wolf_pounce_time=maxf(0.0,_wolf_pounce_time-delta)
 	_dodge_cooldown=maxf(0.0,_dodge_cooldown-delta)
 	_attack_time = maxf(0.0, _attack_time - delta)
 	_super_time = maxf(0.0, _super_time - delta)
@@ -500,6 +515,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * float(SPEEDS[_form]) * aquatic_boost*slow_factor, delta * 2300.0 * aquatic_boost*slow_factor)
 	if _dodge_remaining>0.0:
 		velocity.x=_dodge_direction*640.0*slow_factor
+	if _form==1 and _wolf_pounce_time>0.0:
+		velocity.x=_wolf_pounce_facing*WOLF_POUNCE_SPEED*slow_factor
 	if water_swimming:
 		# Water pockets allow full vertical movement and buoyancy, without
 		# holding jump down as repeated jump events.
@@ -532,6 +549,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
 		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
+		if _form==1:
+			_start_wolf_pounce()
 		if _form==0:
 			_human_morning_star_attack()
 		elif _form==2 or _form==5:
@@ -615,7 +634,10 @@ func _physics_process(delta: float) -> void:
 					# Ascension adds a second delayed shockwave, rewarding timing.
 					_aftershock_time = 0.6
 					_aftershock_fired = false
+	var wolf_before_move:Vector2=global_position
 	move_and_slide()
+	if _form==1 and _wolf_pounce_time>0.0:
+		_wolf_pounce_sweep(wolf_before_move,global_position)
 	# Falls always return to the checkpoint; Last Stand only rescues
 	# actual combat damage, never bottomless pits.
 	if health<=0.0 or global_position.y>fall_limit_y:
@@ -655,6 +677,36 @@ func take_damage(amount: float) -> void:
 # Morning-star Human is a controlled, three-stroke melee weapon rather than
 # the generic short-reach slash. Each next swing within the combo window
 # extends further and ends in a heavy spiked-ball blow.
+# On J, Wolf leaps forward in one fast, committed attack. Every creature
+# intersected along the actual traveled path is struck once per pounce.
+func _start_wolf_pounce()->void:
+	_wolf_pounce_time=WOLF_POUNCE_DURATION
+	_wolf_pounce_facing=_facing
+	_wolf_pounce_hits.clear()
+	velocity.x=_wolf_pounce_facing*WOLF_POUNCE_SPEED
+	velocity.y=minf(velocity.y,-110.0)
+	_impact_time=maxf(_impact_time,.13)
+
+func _wolf_pounce_sweep(start:Vector2,finish:Vector2)->void:
+	var travel:Vector2=finish-start
+	var hits:int=0
+	for foe in get_tree().get_nodes_in_group("enemy"):
+		if not foe is Node2D or not foe.has_method("take_damage") or foe in _wolf_pounce_hits:
+			continue
+		var target_pos:Vector2=foe.global_position+Vector2(0,-10)
+		var factor:float=clampf((target_pos-start).dot(travel)/maxf(travel.length_squared(),.001),0,1)
+		var contact:Vector2=start+travel*factor
+		if target_pos.distance_to(contact)>48.0:
+			continue
+		_wolf_pounce_hits.append(foe)
+		foe.take_damage(WOLF_POUNCE_DAMAGE)
+		hits+=1
+	if hits>0:
+		_hit_confirm_remaining=.24
+		_hit_confirm_count=mini(_wolf_pounce_hits.size(),6)
+		_impact_time=.22
+		_shake_time=maxf(_shake_time,.12)
+
 func _human_morning_star_attack()->void:
 	if _human_combo_window<=0.0:
 		_human_combo_step=0
@@ -735,6 +787,15 @@ func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 		_shake_time = minf(0.28, _shake_time + 0.1 + float(hits) * 0.045)
 
 func _draw() -> void:
+	# Wolf pounce streaks remain visible throughout the committed dash.
+	if _form==1 and _wolf_pounce_time>0.0:
+		var fade:float=clampf(_wolf_pounce_time/WOLF_POUNCE_DURATION,0,1)
+		for i in range(4):
+			var tail_x:float=-_wolf_pounce_facing*(25+i*18)
+			var tail_y:float=-18+float(i%3)*16
+			draw_line(Vector2(tail_x,tail_y),
+				Vector2(tail_x-_wolf_pounce_facing*(35+i*5),tail_y+4),
+				Color(.65,.84,1.0,.35*fade),4,true)
 	# Visible local feedback: trapped clock hands wind down around the hero,
 	# then a short golden burst signals that normal movement has returned.
 	if temporal_slow_remaining>0.0:

@@ -1,0 +1,50 @@
+extends SceneTree
+const DUMMY=preload("res://tests/signature_target_dummy.gd")
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+    var stage:Node2D=(load("res://main.tscn") as PackedScene).instantiate()
+    root.add_child(stage)
+    current_scene=stage
+    await process_frame
+    stage.set_process(false)
+    var hero:CharacterBody2D=stage.player
+    hero.set_physics_process(false)
+    hero._form=1
+    hero._facing=1
+    hero.global_position=Vector2(300,490)
+    var a:=DUMMY.new()
+    var b:=DUMMY.new()
+    var behind:=DUMMY.new()
+    stage.add_child(a)
+    stage.add_child(b)
+    stage.add_child(behind)
+    a.global_position=Vector2(385,490)
+    b.global_position=Vector2(465,490)
+    behind.global_position=Vector2(230,490)
+    hero._start_wolf_pounce()
+    assert(hero._wolf_pounce_time==hero.WOLF_POUNCE_DURATION)
+    assert(hero.velocity.x==hero.WOLF_POUNCE_SPEED)
+    assert(hero.velocity.y<0)
+    hero._wolf_pounce_sweep(Vector2(300,490),Vector2(490,490))
+    assert(a.hits==1 and b.hits==1 and behind.hits==0)
+    assert(a.received==31 and b.received==31)
+    hero._wolf_pounce_sweep(Vector2(385,490),Vector2(490,490))
+    assert(a.hits==1 and b.hits==1)
+    print("WOLF POUNCE HITS TWO FORWARD TARGETS ONCE EACH: PASS")
+    hero._start_wolf_pounce()
+    assert(hero._wolf_pounce_hits.is_empty())
+    hero._wolf_pounce_sweep(Vector2(300,490),Vector2(405,490))
+    assert(a.hits==2 and b.hits==1)
+    print("NEW POUNCE RESETS ITS HIT LIST: PASS")
+    hero._facing=-1
+    hero._start_wolf_pounce()
+    assert(hero.velocity.x==-hero.WOLF_POUNCE_SPEED)
+    hero._wolf_pounce_sweep(Vector2(300,490),Vector2(215,490))
+    assert(behind.hits==1 and a.hits==2)
+    print("WOLF POUNCE RESPECTS FACING: PASS")
+    hero._wolf_pounce_time=.2
+    hero.select_hero(0)
+    assert(hero._wolf_pounce_time==0)
+    assert(hero._wolf_pounce_hits.is_empty())
+    print("MORPHING OUT CANCELS POUNCE: PASS")
+    quit(0)

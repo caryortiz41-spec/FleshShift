@@ -109,3 +109,13 @@ delayed burns, and armored target resistance.
 - Press J as Gravity Beast to project a temporary 175-unit-radius field in front of the hero. For 0.46 seconds it pulls ordinary nearby enemies inward, respecting terrain; collapse damages and flings enemies outward.
 - Anchored bosses resist positional movement and take reduced collapse damage. Shielded Iron Reliquaries retain their armor resistance but can be knocked away. Distant enemies are not affected.
 - Automated combat test validates targeting range, pull displacement, single collapse hit, armored knockback, and boss immunity to forced relocation. Actual rendered screenshots gravity_well.png and gravity_collapse.png are saved under qa/screenshots/expanded/ by tests/gravity_well_visual_smoke.gd.
+
+### Wolf Revenant pounce (2026-11-21)
+- Wolf's J attack is now a fast, short, committed forward pounce rather
+  than a static hit sweep. Its real traveled path determines the enemies
+  hit; a single pounce can clip multiple foes without damaging one twice.
+- A subtle blue motion trail reinforces velocity and direction. Pounce
+  cancels when morphing away, respawning or triggering Last Stand; the
+  existing Wolf double jump and charged super are unchanged.
+- tests/wolf_pounce_combat.gd verifies facing, two-target sweeps,
+  per-attack hit limits, repeat attack resets, and morph cancellation.
