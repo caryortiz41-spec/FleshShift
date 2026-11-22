@@ -493,3 +493,9 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/expanded_vein_projectile_lifetime.gd to verify expanded positions, lifetime, and a three-beat volley.
 - [ ] Run godot4 --headless --path . --script res://tests/living_art_audit.gd to verify the backdrop remains behind the geometry and every original platform still exists.
 - [ ] Both checks are included in qa/run_playability_gate.sh. The visual backdrop's illustration width remains the original 2880px and still warrants an art pass for the extended chapter.
+
+## Living World late-area illustrated continuation
+- [ ] In Living World, walk east beyond x=2880 toward the Heart Regent. The atmosphere should continue with breathing ribs, faint arterial loops and a dark violet tissue horizon rather than an empty black background.
+- [ ] Check the painting seam around x=2880, and assess whether the transition is sufficiently subtle at normal camera speed.
+- [ ] Confirm all original platform footholds, checkpoints, enemy interactions and the Regent encounter are unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/living_backdrop_extension_audit.gd and DISPLAY=:0 godot4 --path . --script res://tests/living_backdrop_extension_visual_smoke.gd.

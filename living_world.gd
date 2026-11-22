@@ -60,10 +60,85 @@ func _process(delta: float) -> void:
     activation_flash = maxf(0.0, activation_flash - delta)
     queue_redraw()
 
+# Original background painting ends at x=2880; continue its palette and
+# anatomy across the final world and boss approach without stretching pixels
+# or changing playable geometry.
+func _draw_extended_backdrop() -> void:
+    var seam_x:float=float(ILLUSTRATED_BACKDROP.get_width())
+    var extension_width:float=WORLD_WIDTH-seam_x
+    if extension_width<=0.0:
+        return
+    var top:float=-200.0
+    var bottom:float=790.0
+    # Vertical colors are sampled from the painting's rightmost palette:
+    # deep midnight above, wine-purple tissue near the lower world.
+    var stops:Array[Color]=[
+        Color8(17,13,28),Color8(25,16,34),
+        Color8(30,17,38),Color8(68,40,57),Color8(67,40,57)
+    ]
+    var fractions:Array[float]=[0.0,.25,.45,.71,1.0]
+    for strip in range(50):
+        var fraction:float=float(strip)/50.0
+        var next_fraction:float=float(strip+1)/50.0
+        var stop:int=0
+        while stop<3 and fraction>fractions[stop+1]:
+            stop+=1
+        var within:float=clampf(
+            (fraction-fractions[stop])/(fractions[stop+1]-fractions[stop]),0.0,1.0)
+        var tissue:Color=stops[stop].lerp(stops[stop+1],within)
+        var fade:float=.07*clampf((seam_x+extension_width*.5-2900.0)/1600.0,0,1)
+        tissue=tissue.darkened(fade)
+        draw_rect(Rect2(seam_x,top+(bottom-top)*fraction,extension_width,
+            (bottom-top)*(next_fraction-fraction)+1.0),tissue)
+    var inhale:float=sin(_t*.52)
+    # Three towering, interwoven internal ribs give the extended corridors
+    # landmarks. Individual sine phases suggest a single breathing organism.
+    for rib in range(5):
+        var base_x:float=3020.0+float(rib)*316.0
+        var sway:float=sin(_t*.48+rib*.83)*12.0
+        var crest:Vector2=Vector2(base_x+sway,-158.0)
+        var root:Vector2=Vector2(base_x+25.0,625.0)
+        draw_line(root,crest,Color(.22,.10,.19,.83),67.0,true)
+        draw_line(root+Vector2(-13,0),crest+Vector2(-11,0),
+            Color(.41,.20,.32,.49),24.0,true)
+        for branch in range(5):
+            var height:float=32.0+float(branch)*111.0
+            var joint:Vector2=Vector2(base_x+12.0+sway*(.2+branch*.15),height)
+            var side:float=-1.0 if branch%2==0 else 1.0
+            var horn:Vector2=joint+Vector2(side*(95.0+branch*13.0),
+                -54.0+7.0*sin(_t*.64+branch+rib))
+            draw_line(joint,horn,Color(.29,.12,.23,.48),21.0,true)
+            draw_line(joint+Vector2(0,-4),horn,
+                Color(.59,.29,.42,.20),4.0,true)
+    # Distant arterial knots animate independently and brighten during
+    # morphing, boss presence, and the world's heartbeat.
+    for heart in range(4):
+        var center:Vector2=Vector2(3085.0+heart*380.0,255.0+
+            sin(heart*2.3)*65.0)
+        var pulse:float=.5+.5*sin(_beat_clock-heart*.55)
+        var radius:float=58.0+inhale*7.0+heart*4.0
+        draw_circle(center,radius*1.6,Color(.42,.12,.30,.11+.07*pulse))
+        draw_circle(center,radius,Color(.29,.11,.24,.55))
+        draw_arc(center,radius*.72,PI*.18,PI*1.82,46,
+            Color(.81,.34,.50,.29+.22*pulse),4.0,true)
+        for vein in range(5):
+            var angle:float=TAU*float(vein)/5.0+heart*.5
+            var tip:Vector2=center+Vector2.from_angle(angle)*(95.0+heart*15.0)
+            draw_line(center+Vector2.from_angle(angle)*35.0,tip,
+                Color(.58,.20,.36,.16+.10*pulse),5.0,true)
+    # An atmospheric violet veil softens the procedural transition at
+    # the final rooms; it has no foreground collision or interaction.
+    for panel in range(6):
+        var x:float=seam_x+panel*extension_width/6.0
+        var glow:float=.055+.025*sin(_t*.31+panel)
+        draw_rect(Rect2(x,-200,extension_width/6.0+1.0,990),
+            Color(.25,.09,.24,glow))
+
 func _draw() -> void:
-    # Original painted 2880px illustrated backdrop; gameplay and collision
-    # geometry are still drawn on top by the existing Living World logic.
+    # Painted opening plus animated procedural continuation throughout the
+    # expanded Living World. All foreground gameplay remains unchanged.
     draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-200))
+    _draw_extended_backdrop()
     # Distant breathing membranes: translucent curved folds that move behind
     # landmarks and gameplay. They are intentionally faint and non-colliding.
     var breath: float=sin(_t*.58)

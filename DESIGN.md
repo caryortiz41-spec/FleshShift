@@ -501,3 +501,10 @@ delayed burns, and armored target resistance.
 - Vein pulses now expire by their original finite 2.15-second age budget alone. Their hit detection, 305px/s speed, visual wobble, damage, and the three-beat launcher cadence are unchanged.
 - tests/expanded_vein_projectile_lifetime.gd verifies that a bolt can hit at x2850, x3500 and x4080, missed bolts expire, and a launcher can still deliver exactly three heartbeat shots.
 - The original Living World painting test was outdated after the level extension: it demanded that the entire platform arrays match. It now verifies every original illustrated platform persists in the larger level while permitting additional terrain. All eight targeted regression scripts pass with this corrected expectation.
+
+### Living World extended biome illustration (2026-11-21)
+- The original Living World painting covers only x0..2880, while the playable map extends to x4380. Added an animated, procedural backdrop continuation inside living_world.gd using the painting's right-edge color palette, layered breathing ribs, tendrils, arterial knots and heartbeat lighting to avoid an empty late-chapter horizon.
+- This is a visual-only background extension; original painting pixels, platforms, enemies, checkpoint logic, boss attack telegraphs, and collision remain unchanged. The new geometry is drawn behind gameplay in the existing scenery Node2D and creates no new Nodes or physics bodies.
+- tests/living_backdrop_extension_audit.gd checks that the rendering/world width covers all five checkpoints, keeps original platform geometry, and the animated scenery does not affect player positioning or colliders.
+- tests/living_backdrop_extension_visual_smoke.gd captures the painting seam, late membranes, and two phases of the final-boss approach on Genesis's AMD GPU. All four PNGs rendered; the late-region screenshots contain nontrivial color detail, and the two breathing frames differ.
+- Both tests are integrated into the playability gate, with GPU captures only in the optional --visual mode. The procedural continuation is an interim artistic improvement, not a finished hand-painted final background.
