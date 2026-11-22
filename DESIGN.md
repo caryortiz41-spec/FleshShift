@@ -565,3 +565,8 @@ delayed burns, and armored target resistance.
 - sugar_enemy.gd shares blast_contains() between explosion damage and visual warning geometry. Trigger distance (125px), blast radius (195px), 0.85-second charge, normal damage and heavy-hit defuse mechanism remain unchanged.
 - tests/sugar_blast_warning_geometry.gd confirms precise inside/outside explosion edges and damage; tests/sugar_blast_warning_visual_smoke.gd captures early/late charge states on the real Sugar stage.
 - Five relevant combat, boss and cupcake-animation regressions and two real GPU warning renders passed. Both tests are integrated into the full playability gate.
+
+### Five-biome actual GPU frame-pacing baseline (2026-11-21)
+- Added tests/expanded_biome_frame_pacing.gd, a display-backed diagnostic that loads real Spore, Toybox, Gravity, Forge and Void chapter scenes at their expanded corridor locations and measures 90 post-warmup displayed frames per world.
+- On Genesis with Godot 4.7.2 and Radeon RX 9070, observed median frame intervals were 16.70ms, 16.71ms, 16.67ms, 16.68ms and 16.68ms respectively (~59.8–60.0 FPS), consistent with the display's 60Hz synchronization.
+- This is a local render-pacing smoke measurement, not a scientific benchmark or proof that crowded full-gameplay scenarios sustain 60 FPS on lower-end hardware. The diagnostic intentionally does not fail on a fixed FPS threshold.

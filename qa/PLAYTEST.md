@@ -556,3 +556,8 @@ Automated verification:
 - [ ] Heavy attacks of 28+ damage during the charge must still defuse and delay the bomb, without disabling its later rearm.
 - [ ] Confirm the rarer cupcake's cheerful HI! voice, deceptive approach and special devouring sequence remain unchanged.
 - [ ] Run godot4 --headless --path . --script res://tests/sugar_blast_warning_geometry.gd. A real GPU capture is available through tests/sugar_blast_warning_visual_smoke.gd.
+
+## GPU performance baseline after background refinement
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/expanded_biome_frame_pacing.gd on Genesis to measure representative frame intervals in the real extended Spore, Toybox, Gravity, Forge, and Void scenes.
+- [ ] Compare median and p95 frame times after adding new lighting, particles, bosses or complex scenery.
+- [ ] Test real moving player combat, GPU resolution changes, and slower hardware separately; this script only measures a stationary camera-centered scene and is capped by display vsync.
