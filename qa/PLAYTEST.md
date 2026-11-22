@@ -158,3 +158,8 @@ Automated verification:
 - [ ] Test against Clockwork sentries and verify their movement and attacks
       slow briefly, then recover at normal speed.
 - [ ] Check that bosses retain their scripted arena behaviors.
+
+## Mirror Wraith glass reflection
+- [ ] Press J against an enemy in front; watch for the initial prism cut.
+- [ ] Watch the REFLECT countdown and verify a second cut strikes behind the original cast point.
+- [ ] Test from both directions and move between attacks to confirm the reflection stays in place.

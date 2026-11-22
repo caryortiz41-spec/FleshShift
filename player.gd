@@ -8,6 +8,7 @@ const GRAVITY_WELL=preload("res://gravity_well.gd")
 const LEVIATHAN_PRESSURE_WAVE=preload("res://leviathan_pressure_wave.gd")
 const INK_FISSURE=preload("res://ink_fissure.gd")
 const CHRONO_ECHO=preload("res://chrono_echo.gd")
+const MIRROR_PRISM=preload("res://mirror_prism.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -575,6 +576,8 @@ func _physics_process(delta: float) -> void:
 			_cast_ink_fissure()
 		elif _form==10:
 			_cast_chrono_echo()
+		elif _form==11:
+			_cast_mirror_prism()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -837,6 +840,16 @@ func _cast_chrono_echo()->void:
 	get_parent().add_child(echo)
 	echo.global_position=global_position+Vector2(0,-13)
 	_impact_time=maxf(_impact_time,.14)
+
+# Mirror Wraith throws a cut forward, then attacks behind its original
+# position via a delayed reflection. The player can change sides freely.
+func _cast_mirror_prism()->void:
+	var prism:Node2D=MIRROR_PRISM.new()
+	prism.facing=_facing
+	prism.shooter=self
+	get_parent().add_child(prism)
+	prism.global_position=global_position+Vector2(0,-14)
+	_impact_time=maxf(_impact_time,.15)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

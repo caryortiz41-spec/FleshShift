@@ -168,3 +168,8 @@ delayed burns, and armored target resistance.
   choreography is unchanged; other enemies still receive the two hits.
 - tests/chrono_echo_combat.gd covers attack timing, avoiding the echo, and
   temporary clockwork slow/recovery; the other targeted regressions pass.
+
+### Mirror Wraith two-sided prism basic (2026-11-21)
+- The Mirror Wraith's J basic attack now slashes forward through a luminous glass prism, then strikes behind its original position 0.38 seconds later.
+- The reflection direction is determined at cast time, not by the hero's later movement. The two attacks independently track hits, with a bright REFLECT timer.
+- tests/mirror_prism_combat.gd checks forward/rear separation, fixed timing, no repeats, and both attack orientations.
