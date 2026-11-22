@@ -337,3 +337,11 @@ delayed burns, and armored target resistance.
 - Each attack has a separate readable label and shrinking countdown. The directional lash still locks its direction at warning start, so dodging behind remains reliable.
 - tests/dollmaker_warning_geometry.gd checks directional safety and attack boundaries in both phases. tests/dollmaker_warning_visual_smoke.gd captures both GPU warnings in Toybox.
 - Six boss and campaign regressions passed.
+
+### Unified five-boss warning QA (2026-11-21)
+- qa/run_boss_warning_audit.sh runs the new Heart Regent, Dollmaker,
+  Skywhale, Confectioner and First Smith warning-boundary checks plus
+  shared boss telegraph, movement and campaign progression regressions.
+- The launcher preserves the player's existing progression and custom
+  controls, fails on any Godot script error, and prints a concise result
+  for each test. All nine scripts passed on Genesis.

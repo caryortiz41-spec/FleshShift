@@ -331,3 +331,10 @@ Automated verification:
 - [ ] Observe FALLING STRINGS / RETREAT. The rectangle covers all dangerous space and provides a shrinking countdown.
 - [ ] Test both attacks in phase two, and confirm the same safe edges.
 - [ ] Run godot4 --headless --path . --script res://tests/dollmaker_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/dollmaker_warning_visual_smoke.gd.
+
+## Five-boss warning integration
+- [ ] Run qa/run_boss_warning_audit.sh to check all five revised boss
+      warning geometries, movement, general telegraph fairness, and
+      campaign progression in one repeatable command.
+- [ ] Use the individual GPU visual smoke tests for actual rendered
+      warning poses; the headless audit does not judge visual legibility.
