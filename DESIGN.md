@@ -404,3 +404,8 @@ delayed burns, and armored target resistance.
 - All three warnings feature clearer contrasting fills and outlines, descriptive escape prompts and a shrinking countdown. Echo Strike remains locked to the original recorded target and Mirror Step retains its brief invulnerability.
 - tests/other_self_warning_geometry.gd verifies all attack patterns in both phases and the locked targeting/immunity rules; tests/other_self_warning_visual_smoke.gd captures three GPU warning poses.
 - All 20 shared boss/campaign checks passed; every one of the 12 chapter bosses now has dedicated warning geometry coverage.
+
+### Full 12-boss GPU warning audit (2026-11-21)
+- qa/run_boss_visual_audit.sh runs all 12 authentic chapter boss GPU warning render scripts in sequence using the desktop Godot renderer, preserving the player's progress and custom controls.
+- qa/verify_boss_warning_images.py verifies all 31 expected PNG screenshots exist, are valid PNGs with adequate resolution, and show a nontrivial color distribution and contrast rather than a blank frame.
+- All 12 renderer scripts passed and all 31 images passed static validation. This checks renderer integrity and visible content, not final visual polish or human perception of fair play.

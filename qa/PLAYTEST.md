@@ -397,3 +397,9 @@ Automated verification:
 - [ ] Leave the fixed Echo Strike marker while it counts down. It must not chase the player.
 - [ ] Verify Mirror Step still makes the boss temporarily unattackable as the destination is shown.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/other_self_warning_visual_smoke.gd.
+
+## All-boss visual smoke automation
+- [ ] Run DISPLAY=:0 qa/run_boss_visual_audit.sh from the project root with Genesis's X11 session available.
+- [ ] It captures all 31 warning frames across 12 bosses, verifies each PNG and preserves the player's save files and keybindings.
+- [ ] For a quick check of previously captured files only, run python3 qa/verify_boss_warning_images.py.
+- [ ] Inspect the results in qa/screenshots/ by eye for overlapping HUD labels and visually confusing hazard shapes.
