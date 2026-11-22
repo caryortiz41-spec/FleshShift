@@ -656,3 +656,10 @@ delayed burns, and armored target resistance.
 - The effect is sprite-only: floating patrol center, aiming line, HP bar, disc projectile spawn and 32-damage cast disruption threshold remain unchanged.
 - tests/gravity_sentry_hit_wobble.gd verifies tier strength, facing, finite recovery, unchanged hit damage and aim, and the original heavy-hit disruption. tests/gravity_sentry_hit_wobble_visual.gd renders idle, heavy and crushing sentry poses in a real Gravity chapter GPU scene.
 - All three GPU frames are distinct, and five targeted Gravity/combat regressions passed. The tests are included in qa/run_playability_gate.sh.
+
+### Forge furnace sentry weighted hit recoil (2026-11-22)
+- Added visual shell compression, lateral recoil and short 0.36-second mechanical recovery for light, heavy and crushing accepted hits. This visually distinguishes furnace sentries from Gravity's unstable floating distortion and Spore's organic impacts.
+- Forge molten strike aim markers, the original patrol origin, attack clock, physical position, and existing 38-damage pressure vent counterplay remain unchanged.
+- tests/forge_furnace_hit_recoil.gd verifies the three damage tiers, recoil recovery, unchanged aim/origin, and original warning interrupt logic.
+- tests/forge_furnace_hit_recoil_visual.gd renders three actual Forge GPU frames. All poses visibly differ, and the original pressure vent, creature animation and morph stage-combat tests pass.
+- Both Forge and Gravity recoil tests and their renderer captures now run through the combined playability gate.

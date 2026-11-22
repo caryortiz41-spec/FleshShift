@@ -621,3 +621,8 @@ Automated verification:
 - [ ] Strike a floating royal sentry lightly and heavily. Its body should recoil and distort briefly while the aim line and health bar remain stationary.
 - [ ] A 32+ damage hit during its disc warning must still disrupt the cast; small hits must not.
 - [ ] Run godot4 --headless --path . --script res://tests/gravity_sentry_hit_wobble.gd and DISPLAY=:0 godot4 --path . --script res://tests/gravity_sentry_hit_wobble_visual.gd.
+
+## Forge furnace weighted hit recoil
+- [ ] Hit the furnace sentry lightly, heavily and with a super; its shell should compress and lurch while the marked MOLTEN STRIKE warning remains fixed.
+- [ ] A 38+ damage hit during the molten warning must still vent the furnace; a weaker hit must not cancel its strike.
+- [ ] Run godot4 --headless --path . --script res://tests/forge_furnace_hit_recoil.gd. For three real GPU poses use DISPLAY=:0 godot4 --path . --script res://tests/forge_furnace_hit_recoil_visual.gd.

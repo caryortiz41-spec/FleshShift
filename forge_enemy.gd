@@ -21,6 +21,11 @@ const PRESSURE_VENT_THRESHOLD:=38.0
 const PRESSURE_VENT_DURATION:=.65
 var vent_time:float=0.0
 var vent_count:int=0
+# Furnace-shell recoil is purely visual, separate from the pressure vent.
+const FURNACE_HIT_DURATION:float=.36
+var furnace_hit_time:float=0.0
+var furnace_hit_strength:float=0.0
+var furnace_hit_direction:float=1.0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -33,6 +38,7 @@ func _process(delta:float)->void:
     ember_clock+=delta*1.8
     strike_recoil=maxf(0.0,strike_recoil-delta)
     flash=maxf(0,flash-delta)
+    furnace_hit_time=maxf(0.0,furnace_hit_time-delta)
     if vent_time>0.0:
         vent_time=maxf(0.0,vent_time-delta)
         queue_redraw()
@@ -62,6 +68,10 @@ func take_damage(amount:float)->void:
         cooldown=maxf(cooldown,1.1)
         vent_count+=1
     health=maxf(0,health-amount)
+    furnace_hit_time=FURNACE_HIT_DURATION
+    furnace_hit_strength=.32 if amount<32.0 else (.66 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        furnace_hit_direction=signf(global_position.x-target.global_position.x)
     flash=.14
     IMPACT_FX.spawn(self,amount,1.00,Color(1,0.58,0.37))
     if health<=0:
@@ -69,6 +79,11 @@ func take_damage(amount:float)->void:
         remove_from_group("enemy")
         queue_free()
 func _draw()->void:
+    # Crunch the mechanical body, not the targeting reticle or the HP bar.
+    var hit:float=pow(clampf(furnace_hit_time/FURNACE_HIT_DURATION,0.0,1.0),2.0)*furnace_hit_strength
+    draw_set_transform(Vector2(furnace_hit_direction*10.0*hit,5.0*hit),
+        furnace_hit_direction*.11*hit,
+        Vector2(1.0+.16*hit,1.0-.23*hit))
     var metal:Color=Color("fff1c9") if flash>0 else Color("ad7466")
     var pressure:float=sin(furnace_pulse)*4.5
     var lurch:float=sin(piston_clock)*5.0
@@ -125,6 +140,7 @@ func _draw()->void:
     draw_circle(Vector2(-11,-25),3,Color("4f2c37"))
     draw_circle(Vector2(11,-25),3,Color("4f2c37"))
     _draw_forge_details()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         var marker:Vector2=marked-global_position
         draw_arc(marker,72,0,TAU,50,Color(1,.6,.29,.85),4,true)
