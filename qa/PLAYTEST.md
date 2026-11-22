@@ -667,3 +667,8 @@ Automated verification:
 - [ ] Strike a Leaper or Spore enemy while its attack warning is active. Its body should recoil without shifting the warning ring away from the collision and actual impact position.
 - [ ] Observe the strengthened final warning pulse: Spore's outer ring must still show the entire 120px danger radius even if multiple foes overlap.
 - [ ] Run godot4 --headless --path . --script res://tests/living_warning_recoil_anchor.gd; GPU: DISPLAY=:0 godot4 --path . --script res://tests/living_warning_recoil_visual.gd.
+
+## Human dodge-and-counter against crowded Living World AI
+- [ ] Run godot4 --headless --path . --script res://tests/human_dodge_counterattack_window.gd; verify immunity ends when the dodge ends and an immediate second dodge cannot bypass cooldown.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/crowded_human_dodge_gpu_combat.gd. Expect twelve moving enemies, simultaneous attack warnings, one real dodge, at least one accepted counterattack and valid frame pacing diagnostics.
+- [ ] Inspect qa/screenshots/crowded_dodge_ai_combat/dodge_counter_ai.png and manually test Shift dodges with the player actually controlling the encounter, especially when multiple Spore warnings overlap.
