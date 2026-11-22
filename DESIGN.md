@@ -438,3 +438,8 @@ delayed burns, and armored target resistance.
 - Once a boss returns to a vulnerable state, those same projectiles can connect normally. The Wind-Up gear still rebounds off solid enemies and terrain, and the Golem head still pierces and breaks the Iron Reliquary's forward shield.
 - tests/signature_projectile_boss_immunity.gd verifies protected and exposed targets, correct ricochet, piercing, and no repeated impact. Seven targeted regressions passed, including the armored guard behavior.
 - Added this test and the signature armor regressions to the shared boss phase combat audit.
+
+### Mixed morph combat stress (2026-11-21)
+- tests/concurrent_morph_combat_stress.gd creates five simultaneous combat waves using eleven distinct temporary basic-attack effects per wave, an ordinary target, and a boss-style temporarily protected target.
+- Each wave advances all effects through 5.5 simulated seconds, requires clean disposal of every attack node, at least one ordinary enemy hit, and zero hits against the immune boss. Five waves completed with 55 attack instances freed and 120 ordinary hits.
+- This is a deterministic stress and lifetime integrity test, not a GPU frame-rate benchmark. It complements the existing isolated attack scripts and protected-phase checks.

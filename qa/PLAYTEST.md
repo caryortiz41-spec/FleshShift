@@ -432,3 +432,8 @@ Automated verification:
 - [ ] Roll the Golem head through a temporarily protected boss. It should be able to hit that boss after vulnerability returns without counting a previous false impact.
 - [ ] Test the Golem head against an Iron Reliquary to confirm its shield break still works.
 - [ ] Run godot4 --headless --path . --script res://tests/signature_projectile_boss_immunity.gd.
+
+## Simultaneous morph attack lifecycle stress
+- [ ] Run godot4 --headless --path . --script res://tests/concurrent_morph_combat_stress.gd.
+- [ ] Five repeated waves should each free all eleven attack effects, leave the protected target undamaged, and still hit ordinary enemies.
+- [ ] This does not establish the game's real-time framerate; conduct a separate measured playthrough with effects and enemies on screen.

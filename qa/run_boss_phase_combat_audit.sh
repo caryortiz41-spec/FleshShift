@@ -30,6 +30,7 @@ tests=(
   ink_fissure_combat
   bone_spike_wave_combat
   attack_effect_lifetime_audit
+  concurrent_morph_combat_stress
   campaign_combat_impact_audit
 )
 for t in "${tests[@]}"; do
