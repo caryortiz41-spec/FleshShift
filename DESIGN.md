@@ -663,3 +663,9 @@ delayed burns, and armored target resistance.
 - tests/forge_furnace_hit_recoil.gd verifies the three damage tiers, recoil recovery, unchanged aim/origin, and original warning interrupt logic.
 - tests/forge_furnace_hit_recoil_visual.gd renders three actual Forge GPU frames. All poses visibly differ, and the original pressure vent, creature animation and morph stage-combat tests pass.
 - Both Forge and Gravity recoil tests and their renderer captures now run through the combined playability gate.
+
+### Library ink wraith hit recoil (2026-11-22)
+- Library ink wraiths now visually deform, lean, and recoil away from the attacker for light/heavy/crushing accepted hits, recovering over 0.32 seconds. Their floating manuscript mantle participates in the motion.
+- The hover center, projectile direction, three-shard warning lines, HP bar and existing 26-damage cough-interrupt mechanic are unchanged. The effect uses a drawing transform only and adds no damage or physical movement.
+- tests/library_wraith_hit_recoil.gd verifies the three reaction tiers, recovery, aim stability, and preservation of cough counterplay. tests/library_wraith_hit_recoil_visual.gd captures idle/heavy/crushing frames from the real Library stage.
+- All three GPU poses and five Library/combat regressions passed. Integrated into the playability gate and its optional visual mode.

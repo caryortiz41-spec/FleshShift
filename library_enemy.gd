@@ -22,6 +22,11 @@ var interrupted_spells:int=0
 # Wraith briefly recoils and exhales ink after finishing a real three-shard cast.
 const SPIT_RECOVERY_DURATION:=.38
 var spit_recovery:float=0.0
+# Ink-body rebound only: no changes to hover, aim or shard spawn.
+const HIT_INK_RECOIL_DURATION:float=.32
+var hit_ink_recoil_time:float=0.0
+var hit_ink_recoil_strength:float=0.0
+var hit_ink_recoil_direction:float=1.0
 func _ready()->void:
     center=position
     add_to_group("enemy")
@@ -31,6 +36,7 @@ func _process(delta:float)->void:
     elapsed+=delta
     flash=maxf(0,flash-delta)
     spit_recovery=maxf(0.0,spit_recovery-delta)
+    hit_ink_recoil_time=maxf(0.0,hit_ink_recoil_time-delta)
     if coughing>0.0:
         coughing=maxf(0.0,coughing-delta)
         queue_redraw()
@@ -80,6 +86,10 @@ func take_damage(amount:float)->void:
         interrupted_spells+=1
         cooldown=maxf(cooldown,1.1)
     health=maxf(0,health-amount)
+    hit_ink_recoil_time=HIT_INK_RECOIL_DURATION
+    hit_ink_recoil_strength=.35 if amount<32.0 else (.68 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        hit_ink_recoil_direction=signf(global_position.x-target.global_position.x)
     flash=.15
     IMPACT_FX.spawn(self,amount,0.92,Color(0.84,0.7,1))
     if health<=0:
@@ -88,6 +98,12 @@ func take_damage(amount:float)->void:
         remove_from_group("library_enemy")
         queue_free()
 func _draw()->void:
+    # Distort only the wraith and its loose paper mantle. The targeting
+    # guides and health bar are drawn after restoring the base transform.
+    var recoil_weight:float=pow(clampf(hit_ink_recoil_time/HIT_INK_RECOIL_DURATION,0.0,1.0),2.0)*hit_ink_recoil_strength
+    draw_set_transform(Vector2(hit_ink_recoil_direction*11.0*recoil_weight,4.0*recoil_weight),
+        hit_ink_recoil_direction*.23*recoil_weight,
+        Vector2(1.0+.13*recoil_weight,1.0-.15*recoil_weight))
     var glow:=Color("f3ebff") if flash>0 else Color("a695d6")
     var inhale:float=sin(elapsed*3.2)*3.5
     var recoil:float=(1.0-warning/.85)*7.0 if warning>0 else 0.0
@@ -132,6 +148,7 @@ func _draw()->void:
         draw_line(Vector2(-30+i*20,26),Vector2(-37+i*22,50+sin(elapsed*3+i)*8),
             glow,3,true)
     _draw_manuscript_anatomy()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         draw_line(Vector2.ZERO,aim*420,Color(.75,.61,1,.4),2.5,true)
         for angle in [-.18,.18]:

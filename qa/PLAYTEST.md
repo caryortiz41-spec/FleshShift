@@ -626,3 +626,8 @@ Automated verification:
 - [ ] Hit the furnace sentry lightly, heavily and with a super; its shell should compress and lurch while the marked MOLTEN STRIKE warning remains fixed.
 - [ ] A 38+ damage hit during the molten warning must still vent the furnace; a weaker hit must not cancel its strike.
 - [ ] Run godot4 --headless --path . --script res://tests/forge_furnace_hit_recoil.gd. For three real GPU poses use DISPLAY=:0 godot4 --path . --script res://tests/forge_furnace_hit_recoil_visual.gd.
+
+## Library wraith hit-recoil QA
+- [ ] Hit ink wraiths with light, heavy, and crushing attacks. They should briefly lean and deform while the attack warning lines stay anchored.
+- [ ] Attacks under 26 damage must not cancel an ink volley warning; a hit of 26+ during windup should still trigger coughing.
+- [ ] Run godot4 --headless --path . --script res://tests/library_wraith_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/library_wraith_hit_recoil_visual.gd.
