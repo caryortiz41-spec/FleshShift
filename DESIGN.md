@@ -398,3 +398,9 @@ delayed burns, and armored target resistance.
 - Ordinary attack patterns have descriptive labels, stronger danger outlines, tinted fills, and countdowns. Clock Snare retains its distinct 365px temporal-slow warning, longer timing and impact flash.
 - tests/clockkeeper_warning_geometry.gd covers all three patterns in both phases, exact safe edges and whether Clock Snare actually applies temporal slow.
 - tests/clockkeeper_warning_visual_smoke.gd captures all three GPU warnings; the combined 19-check boss suite passes.
+
+### Other Self mirror attack warning fidelity (2026-11-21)
+- Other Self's Mirror Slash, Reflection Burst, and fixed-position Echo Strike now use one hit-zone definition for both telegraph and damage. The previous Mirror Slash warning missed five vertical pixels; the corrected +/-160 boundary matches damage exactly.
+- All three warnings feature clearer contrasting fills and outlines, descriptive escape prompts and a shrinking countdown. Echo Strike remains locked to the original recorded target and Mirror Step retains its brief invulnerability.
+- tests/other_self_warning_geometry.gd verifies all attack patterns in both phases and the locked targeting/immunity rules; tests/other_self_warning_visual_smoke.gd captures three GPU warning poses.
+- All 20 shared boss/campaign checks passed; every one of the 12 chapter bosses now has dedicated warning geometry coverage.

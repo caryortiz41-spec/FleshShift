@@ -25,6 +25,7 @@ tests=(
   inverted_monarch_warning_geometry
   unwritten_author_warning_geometry
   clockkeeper_warning_geometry
+  other_self_warning_geometry
   smith_hammer_stagger_counterplay
   confectioner_shell_crack_counterplay
   void_creature_animation

@@ -391,3 +391,9 @@ Automated verification:
 - [ ] Confirm Clock Snare slows the player only inside its clearly marked radius, and escaping the ring avoids the effect.
 - [ ] Test precise borders in both boss phases. No invisible damage outside the warning zone.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/clockkeeper_warning_visual_smoke.gd.
+
+## Other Self mirror warnings
+- [ ] Read MIRROR SLASH, REFLECTION BURST and ECHO STRIKE warnings in both phases; check precise safe boundaries.
+- [ ] Leave the fixed Echo Strike marker while it counts down. It must not chase the player.
+- [ ] Verify Mirror Step still makes the boss temporarily unattackable as the destination is shown.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/other_self_warning_visual_smoke.gd.

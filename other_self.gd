@@ -111,16 +111,20 @@ func _begin_mirror_step()->void:
     step_warning=STEP_WINDUP
     cooldown=0.0
 
+func warned_attack_contains(point:Vector2)->bool:
+    var difference:Vector2=point-global_position
+    match pattern:
+        0:return absf(difference.x)<300.0 and absf(difference.y)<160.0
+        1:return difference.length()<245.0
+        2:return point.distance_to(frozen_target)<70.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
         return
-    var difference:Vector2=target.global_position-global_position
-    if pattern==0 and absf(difference.x)<300 and absf(difference.y)<160:
-        target.take_damage(28 if phase==1 else 36)
-    elif pattern==1 and difference.length()<245:
-        target.take_damage(24 if phase==1 else 31)
-    elif pattern==2 and target.global_position.distance_to(frozen_target)<70:
-        target.take_damage(32 if phase==1 else 39)
+    match pattern:
+        0:target.take_damage(28 if phase==1 else 36)
+        1:target.take_damage(24 if phase==1 else 31)
+        2:target.take_damage(32 if phase==1 else 39)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active or step_warning>0:
         return false
@@ -203,19 +207,32 @@ func _draw()->void:
             Color(.57,.84,1,.6),4,true)
     _draw_other_self_anatomy()
     if warning>0:
+        var duration:float=.95 if phase==1 else .7
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var edge:Color=Color(.75,.95,1,.54+.42*charge)
         if pattern==0:
-            draw_rect(Rect2(-300,-155,600,315),Color(.4,.8,1,.13))
+            # Exact +/-300 by +/-160 area (previous warning missed 5px).
+            draw_rect(Rect2(-300,-160,600,320),Color(.4,.8,1,.09+.12*charge))
+            draw_rect(Rect2(-300,-160,600,320),edge,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-165,-188),
+                "MIRROR SLASH / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
         elif pattern==1:
-            draw_arc(Vector2.ZERO,245,0,TAU,60,Color(.7,.94,1,.63),5,true)
+            draw_circle(Vector2.ZERO,245,Color(.52,.85,1,.09+.12*charge))
+            draw_arc(Vector2.ZERO,245,0,TAU,60,edge,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-135,-271),
+                "REFLECTION BURST / OUT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
         else:
             var marker:Vector2=frozen_target-global_position
-            draw_arc(marker,70,0,TAU,50,Color(.87,.97,1,.86),5,true)
+            draw_circle(marker,70,Color(.66,.92,1,.08+.13*charge))
+            draw_arc(marker,70,0,TAU,50,edge,5,true)
             for a in range(4):
                 draw_line(marker+Vector2.from_angle(a*TAU/4)*38,
-                    marker+Vector2.from_angle(a*TAU/4)*65,
-                    Color(.84,.95,1,.8),4,true)
-            draw_string(ThemeDB.fallback_font,marker+Vector2(-63,-92),
-                "ECHO STRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("d8f8ff"))
+                    marker+Vector2.from_angle(a*TAU/4)*65,edge,4,true)
+            draw_string(ThemeDB.fallback_font,marker+Vector2(-99,-98),
+                "ECHO STRIKE / MOVE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
+        var timer_center:Vector2=frozen_target-global_position if pattern==2 else Vector2.ZERO
+        draw_arc(timer_center,21+26*(1.0-charge),0,TAU,36,
+            Color(.91,.99,1,.56+.4*charge),3,true)
     draw_rect(Rect2(-143,-318,286,12),Color("203449"))
     draw_rect(Rect2(-139,-314,279*health/MAX_HEALTH,6),tint)
 
