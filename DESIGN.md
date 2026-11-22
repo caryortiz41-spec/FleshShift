@@ -465,3 +465,10 @@ delayed burns, and armored target resistance.
 - extended_encounter_hazard.gd now uses danger_contains() as the single collision boundary; this preserves the existing 1.1-second warning, one-hit pulse, 0.52-second active phase, and 2.45-second rest. The same change serves all biome variants.
 - tests/encounter_hazard_warning_geometry.gd tests safe boundaries, warning timing, single-hit behavior and transport protection. tests/encounter_hazard_visual_smoke.gd captures warning and active poses on the Spore stage's actual GPU renderer.
 - Seven regression scripts passed, including the expanded 11-world hazard test, checkpoint balance, route traversal, campaign flow, and all-form stage combat. The playability gate now includes the new corridor checks.
+
+### Safer high-pressure corridor encounter spacing (2026-11-21)
+- Surveyed two expanded hazards in each of eleven on-foot chapters against their nearest enemy, standing-floor platforms and healing checkpoints. Several first-world and Forge combinations put a trap nearly on top of an enemy spawn, reducing reaction time when combat begins.
+- Repositioned five existing traps without removing enemies or checkpoints: Living World's first/second, Toybox's first, Spore's first, and Forge's first. Each altered trap remains on solid floor, at least 100px from the nearest enemy and over 165px from any checkpoint.
+- Intentionally left remaining tight/complex placements unchanged where moving them risks a platform gap, boss approach or protected checkpoint route. The original trap timings and damage remain in place.
+- tests/encounter_spawn_spacing_regression.gd verifies the five placements, supported platforms and safe spawn distances. tests/encounter_spacing_audit.gd prints all chapter proximity information for future balancing decisions.
+- Nine targeted world, campaign, checkpoint, armor and hazard regressions passed. The full playability gate now includes a repeatable spawn-spacing check.

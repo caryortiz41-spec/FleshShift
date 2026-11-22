@@ -89,7 +89,7 @@ func _ready() -> void:
     var hazard_0:Node2D=Node2D.new()
     hazard_0.set_script(preload("res://extended_encounter_hazard.gd"))
     hazard_0.style=1
-    hazard_0.position=Vector2(2865,530)
+    hazard_0.position=Vector2(2755,530)
     hazard_0.name="ExtendedHazard1"
     add_child(hazard_0)
     var hazard_1:Node2D=Node2D.new()

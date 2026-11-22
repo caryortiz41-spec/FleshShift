@@ -88,13 +88,13 @@ func _ready() -> void:
 	var hazard_0:Node2D=Node2D.new()
 	hazard_0.set_script(preload("res://extended_encounter_hazard.gd"))
 	hazard_0.style=0
-	hazard_0.position=Vector2(3045,530)
+	hazard_0.position=Vector2(2950,530)
 	hazard_0.name="ExtendedHazard1"
 	add_child(hazard_0)
 	var hazard_1:Node2D=Node2D.new()
 	hazard_1.set_script(preload("res://extended_encounter_hazard.gd"))
 	hazard_1.style=4
-	hazard_1.position=Vector2(3635,530)
+	hazard_1.position=Vector2(3690,530)
 	hazard_1.name="ExtendedHazard2"
 	add_child(hazard_1)
 	_spawn_player()

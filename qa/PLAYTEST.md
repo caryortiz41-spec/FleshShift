@@ -460,3 +460,9 @@ Automated verification:
 - [ ] Move just beyond the left/right or vertical edge before the warning finishes. Escaped attacks must not inflict damage.
 - [ ] Verify each trap strikes only once per pulse and offers its normal recovery window.
 - [ ] Run Godot headless tests/encounter_hazard_warning_geometry.gd or the complete qa/run_playability_gate.sh. Use DISPLAY=:0 with --visual for warning/active GPU snapshots.
+
+## Expanded corridor spawn spacing
+- [ ] Walk through late Living World, Toybox, Spore and Forge corridors. Confirm the adjusted traps no longer appear directly under the nearby stationary enemy spawns.
+- [ ] Verify the five relocated traps are still recognizable, threatening and reachable from the main floor; check whether other enemy-and-trap pairings feel overly crowded in hands-on play.
+- [ ] Run godot4 --headless --path . --script res://tests/encounter_spawn_spacing_regression.gd to confirm five traps remain grounded and separated from enemy spawns and checkpoints.
+- [ ] Use tests/encounter_spacing_audit.gd to print all expanded encounter proximity observations before any further layout changes.
