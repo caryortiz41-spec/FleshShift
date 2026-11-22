@@ -278,3 +278,10 @@ Automated verification:
 - [ ] Confirm it returns to its orbit and eventually telegraphs a new disc after recovery.
 - [ ] Test an Ink Demon fissure nearby to verify its separate binding behavior.
 - [ ] Run godot4 --headless --path . --script res://tests/gravity_sentry_disruption_counterplay.gd and the GPU capture DISPLAY=:0 godot4 --path . --script res://tests/gravity_sentry_visual_smoke.gd.
+
+## Spore Spitter charge interruption
+- [ ] Approach a Spore Spitter while it swells its throat and marks a target before firing.
+- [ ] A light hit should allow the projectile to fire. A heavy hit (25+ damage) should trigger a larger cough with drifting green spores and cancel the pending shot.
+- [ ] Wait for the spitter to recover and verify it can charge and fire again.
+- [ ] Verify Capcrawler contact attacks remain unaffected.
+- [ ] Run godot4 --headless --path . --script res://tests/spore_spitter_cough_counterplay.gd and DISPLAY=:0 godot4 --path . --script res://tests/spore_spitter_visual_smoke.gd.

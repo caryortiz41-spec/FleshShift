@@ -21,6 +21,13 @@ var cough_clock:float=0.0
 var breathing_phase:float=0.0
 const SPORE_SPEED := 365.0
 const SPORE_DAMAGE := 14.0
+# Spitters heave and cough when a sufficiently strong blow bursts their
+# swollen throat mid-windup. Crawlers keep their simpler contact behavior.
+const SPITTER_INTERRUPT_THRESHOLD:=25.0
+const SPITTER_COUGH_DURATION:=.48
+var forced_cough_time:float=0.0
+var interrupted_spits:int=0
+
 
 func _ready() -> void:
     add_to_group("enemy")
@@ -41,6 +48,7 @@ func _physics_process(delta: float) -> void:
     breathing_phase += delta*(7.5 if warning>0 else 3.5)
     cooldown = maxf(0.0,cooldown-delta)
     flash = maxf(0.0,flash-delta)
+    forced_cough_time=maxf(0.0,forced_cough_time-delta)
     if not is_instance_valid(target):
         target = get_tree().get_first_node_in_group("player") as CharacterBody2D
     if absf(global_position.x-home)>125.0:
@@ -52,6 +60,11 @@ func _physics_process(delta: float) -> void:
         facing *= -1.0
     if kind==1:
         _advance_spore_projectile(delta)
+    if forced_cough_time>0.0:
+        # Existing airborne spores still travel normally, but this
+        # spitter cannot release its interrupted charged projectile.
+        queue_redraw()
+        return
     if is_instance_valid(target):
         var distance := global_position.distance_to(target.global_position)
         if kind==1:
@@ -104,6 +117,11 @@ func _advance_spore_projectile(delta: float) -> void:
 func take_damage(amount: float) -> void:
     if health<=0:
         return
+    if kind==1 and warning>0.0 and amount>=SPITTER_INTERRUPT_THRESHOLD:
+        warning=0.0
+        forced_cough_time=SPITTER_COUGH_DURATION
+        cooldown=maxf(cooldown,1.0)
+        interrupted_spits+=1
     health=maxf(0.0,health-amount)
     flash=.2
     IMPACT_FX.spawn(self,amount,0.90,Color(0.78,1,0.57))
@@ -120,7 +138,7 @@ func _draw() -> void:
     var bob := sin(clock*6.0)*2.0
     var inhale:float=sin(breathing_phase)*3.0
     var stance:float=sin(clock*(8.0 if kind==0 else 4.0))*5.0
-    var coughing:bool=kind==1 and fposmod(cough_clock,5.8)>5.15
+    var coughing:bool=kind==1 and (fposmod(cough_clock,5.8)>5.15 or forced_cough_time>0.0)
     for side in [-1.0,1.0]:
         # Crawlers drag cap-legs; spitters brace with a staggered step.
         var drag:float=sin(clock*(9 if kind==0 else 4)+side*PI*.5)*5
@@ -149,6 +167,13 @@ func _draw() -> void:
                 var drift:float=17+cough_t*(22+puff*7)
                 draw_circle(Vector2.from_angle(a)*drift+Vector2(0,-24),
                     (5-puff*.45)*(1-cough_t*.35),Color(.78,1,.53,.45))
+            if forced_cough_time>0.0:
+                var burst:float=clampf(forced_cough_time/SPITTER_COUGH_DURATION,0,1)
+                for drop in range(8):
+                    var angle:float=PI*(.12+.76*float(drop)/7)
+                    var offset:Vector2=Vector2.from_angle(angle)*(24+28*(1-burst))
+                    draw_circle(offset+Vector2(0,-22),2+float(drop%3),
+                        Color(.78,1.0,.4,burst*.82))
         for i in range(5):
             var a := float(i)*TAU/5.0+clock
             draw_circle(Vector2.from_angle(a)*24+Vector2(0,-23),4,Color("d0f9aa"))

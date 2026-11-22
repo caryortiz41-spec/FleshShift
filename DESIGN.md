@@ -290,3 +290,9 @@ delayed burns, and armored target resistance.
 - After the interruption and normal cooldown, the sentry can telegraph and fire again. No unannounced disc fires when its charge is broken.
 - tests/gravity_sentry_disruption_counterplay.gd verifies threshold, cancel, recovery, safe firing, and Ink bind; tests/gravity_sentry_visual_smoke.gd captures charging and disrupted poses.
 - Eight relevant regressions passed, including three-world animations, impact effects, and stage combat integration.
+
+### Spore Spitter disrupted throat and coughing burst (2026-11-21)
+- Spore Spitters now react to a substantial hit (25+ damage) during their visible charged spore warning by choking, coughing extra luminous spores, and losing that pending projectile. Their normal movement, previously released projectile, health and attacks remain active.
+- After a short cough and attack cooldown, they can prepare and fire again. Small hits cannot stunlock the spitters and Capcrawlers are unaffected by this special reaction.
+- tests/spore_spitter_cough_counterplay.gd verifies interruption threshold, continued safe firing, and species separation. tests/spore_spitter_visual_smoke.gd captures windup/cough poses.
+- Nine gameplay regressions and two GPU visual captures pass.
