@@ -40,6 +40,7 @@ tests=(
   first_smith_dodge_damage_regression
   confectioner_shell_crack_counterplay
   confectioner_dodge_damage_regression
+  boss_death_dissolve_regression
   void_creature_animation
   forge_creature_animation
   boss_telegraph_fairness

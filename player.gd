@@ -191,6 +191,7 @@ var _spring_time: float = 0.0
 var _golem_head_flight_time:float=0.0
 var _human_combo_step:int=0
 var _human_last_swing:int=0
+var _human_swing_duration:float=.30
 var _human_combo_window:float=0.0
 # Wolf pounce is a real short dash with swept enemy hit detection.
 const WOLF_POUNCE_DURATION:=.23
@@ -902,6 +903,7 @@ func _wolf_pounce_sweep(start:Vector2,finish:Vector2)->void:
 		_shake_time=maxf(_shake_time,.12)
 
 func _human_morning_star_attack()->void:
+	_human_swing_duration=maxf(.001,_attack_time)
 	if _human_combo_window<=0.0:
 		_human_combo_step=0
 	var swing:int=_human_combo_step
@@ -1292,6 +1294,17 @@ func _draw() -> void:
 		for i in range(4):
 			var pos := Vector2(-_dodge_direction*(18.0+float(i)*20.0),-6)
 			draw_circle(pos,13.0-float(i)*2.0,Color(.4,.8,1.0,strength*(.29-float(i)*.04)))
+	if _form==0 and _dodge_remaining>0.0:
+		var evasion:float=clampf(_dodge_remaining/DODGE_DURATION,0.0,1.0)
+		var travel:float=1.0-evasion
+		for echo in range(3):
+			var x:float=-_dodge_direction*(20.0+float(echo)*17.0+travel*11.0)
+			draw_arc(Vector2(x,-12),22.0+float(echo)*3.0,
+				-PI*.54,PI*.54,22,Color(.61,.9,1.0,evasion*(.5-float(echo)*.11)),3.0,true)
+		# The ending spark helps distinguish immunity from the cooldown.
+		if evasion<.35:
+			draw_arc(Vector2(0,-12),40.0+(1.0-evasion)*8.0,0,TAU,38,
+				Color(.69,1.0,.97,(.35-evasion)*1.45),2.6,true)
 	if morph_break_flash>0.0:
 		var burst := 1.0-morph_break_flash/1.4
 		for ring in range(3):
@@ -1365,7 +1378,14 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-8,12),Vector2(0,28),Vector2(8,12)]), Color("fff0a0"))
 	draw_circle(Vector2(_facing * 4,-14), 2.5, Color("152031"))
 	if _attack_time > 0.0:
-		draw_arc(Vector2.ZERO, float(REACH[_form]) * 0.72, -0.8 if _facing > 0 else PI - 0.8, 0.8 if _facing > 0 else PI + 0.8, 18, tint.lightened(0.35), 5.0, true)
+		var recovery:float=maxf(.001,_human_swing_duration if _form==0 else attack_recovery_duration())
+		var attack_fraction:float=clampf(1.0-_attack_time/recovery,0.0,1.0)
+		var trail_alpha:float=sin(PI*attack_fraction)
+		var sweep_center:float=lerpf(-.72,.68,attack_fraction)
+		var start_angle:float=sweep_center-.32 if _facing>0 else PI-sweep_center-.32
+		var end_angle:float=sweep_center+.32 if _facing>0 else PI-sweep_center+.32
+		draw_arc(Vector2.ZERO,float(REACH[_form])*.72,start_angle,end_angle,
+			18,Color(tint.lightened(.35),.14+.72*trail_alpha),3.0+3.0*trail_alpha,true)
 	if _super_time > 0.0 and _super_visual_reach>0.0:
 		var progress:float=clampf(1.0-_super_time/.65,0,1)
 		var fade:float=(1.0-progress)*(1.0-progress)
@@ -2182,16 +2202,32 @@ func _human_sprite_frame()->int:
 
 # Visible spiked iron ball and individual chain links. The chain hangs from
 # the off-hand when idle; three distinct arcs communicate combo timing.
+# Normalize the visible chain arc to actual recovery, including temporal slow.
+# This keeps the final strike from freezing at an incomplete angle.
+func _human_swing_progress()->float:
+	return clampf(1.0-_attack_time/maxf(.001,_human_swing_duration),0.0,1.0)
+
 func _draw_human_morning_star()->void:
 	var hand:=Vector2(_facing*13.0,-23.0)
 	var head:=hand+Vector2(_facing*12.0,31.0)
 	if _attack_time>0.0:
-		var progress:float=clampf(1.0-_attack_time/.38,0.0,1.0)
+		var progress:float=_human_swing_progress()
 		var swing_start:Array[float]=[-1.8,-1.35,-2.7]
 		var swing_end:Array[float]=[.55,.05,.9]
-		var angle:float=lerpf(swing_start[_human_last_swing],swing_end[_human_last_swing],progress)
+		var eased:float=progress*progress*(3.0-2.0*progress)
+		var angle:float=lerpf(swing_start[_human_last_swing],swing_end[_human_last_swing],eased)
 		var distance:float=[66.0,83.0,99.0][_human_last_swing]
 		head=hand+Vector2(cos(angle)*distance*_facing,sin(angle)*distance)
+		# Three trailing positions show the direction of the iron ball without
+		# misleading players about the damaging reach of the strike.
+		for echo in range(3,0,-1):
+			var earlier:float=maxf(0.0,progress-float(echo)*.085)
+			var eased_echo:float=earlier*earlier*(3.0-2.0*earlier)
+			var previous:float=lerpf(swing_start[_human_last_swing],swing_end[_human_last_swing],eased_echo)
+			var point:Vector2=hand+Vector2(cos(previous)*distance*_facing,sin(previous)*distance)
+			var alpha:float=(1.0-float(echo)*.22)*(.35+.65*sin(PI*progress))
+			draw_circle(point,9.0,Color(.66,.83,1.0,alpha*.28))
+			draw_arc(point,13.0,-.5,PI+.5,18,Color(.9,.95,1.0,alpha*.34),2.5,true)
 	for link in range(10):
 		var a:Vector2=hand.lerp(head,float(link)/10.0)
 		var b:Vector2=hand.lerp(head,float(link+1)/10.0)

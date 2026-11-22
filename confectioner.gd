@@ -1,5 +1,6 @@
 extends Node2D
 const IMPACT_FX=preload("res://combat_impact_fx.gd")
+const DEATH_FX=preload("res://combat_death_fx.gd")
 signal defeated(xp:int)
 signal entrance_finished
 const MAX_HEALTH:=790.0
@@ -114,6 +115,7 @@ func take_damage(amount:float)->void:
         active=false
         remove_from_group("enemy")
         remove_from_group("sugar_boss")
+        DEATH_FX.spawn(self,Color("ffb0d4"),1.7)
         defeated.emit(330)
         queue_free()
 func _draw()->void:

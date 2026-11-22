@@ -1,5 +1,6 @@
 extends CharacterBody2D
 const IMPACT_FX=preload("res://combat_impact_fx.gd")
+const DEATH_FX=preload("res://combat_death_fx.gd")
 ## World II boss: a porcelain doll puppeteer with readable attack telegraphs.
 signal defeated(xp: int)
 signal entrance_finished
@@ -158,6 +159,7 @@ func take_damage(amount: float) -> void:
         remove_from_group("toybox_boss")
         remove_from_group("boss")
         remove_from_group("enemy")
+        DEATH_FX.spawn(self,Color("f8bedc"),1.35)
         defeated.emit(180)
         queue_free()
     else:

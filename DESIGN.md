@@ -762,3 +762,14 @@ delayed burns, and armored target resistance.
 - `tests/bone_cathedral_dodge_damage_regression.gd` exercises all three Bone Cathedral attacks across both phases, checking dodge immunity and unchanged 29/27/32 and 38/36/43 damage outside dodge.
 - `tests/unmaking_dodge_damage_regression.gd` exercises all three Unmaking attacks across both phases, confirming dodge immunity and unchanged 32/30/38 and 42/41/48 damage outside dodge. Existing boss-warning geometry tests continue to cover Unmaking's scripted regeneration.
 - Dedicated dodge-and-damage regression scripts now cover all twelve bosses in `qa/run_boss_warning_audit.sh`.
+
+### Human combat animation timing and dodge polish (2026-11-22)
+- Human morning-star chain animation now uses the actual .30s attack recovery (or longer when temporally slowed) rather than an unrelated .38s visual timer. Each strike has three fading iron-ball echoes, smooth angular swing easing and matching chain movement.
+- Human dodge now has blue directional afterimage arcs and an ending immunity spark; generic attack trails sweep with attack progress instead of showing a stationary slash for the entire recovery. This is visual-only: hitboxes, damage, cooldowns, reach and invulnerability are unchanged.
+- `tests/human_combat_animation_polish.gd` checks timing of all three Human chain stages under normal and temporal-slow conditions; this test is integrated into the permanent playability gate.
+- `tests/human_combat_animation_visual.gd` verifies early/mid/late morning-star poses and the active/ending dodge in actual GPU frames; wired into the optional `--visual` gate.
+
+### Color-coded boss defeat dissolution (2026-11-22)
+- All 12 arena bosses now spawn a detached, palette-matched 0.82-second defeat dissolve: an expanding two-ring shockwave, drifting angled fragments, and a collapsing core. The effect spawns immediately before the existing defeat signal so it survives the boss node being freed, contains no colliders, and leaves rewards/phase logic unchanged.
+- `tests/boss_death_dissolve_regression.gd` defeats all twelve actual boss scripts and checks each dissolve spawns once, contains no children, and frees itself after its duration. Integrated into the boss/campaign regression suite.
+- `tests/boss_death_dissolve_visual.gd` compares real GPU frames at early, middle and late dissolve times; integrated into the optional `--visual` playability gate.

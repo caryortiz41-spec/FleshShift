@@ -1,5 +1,6 @@
 extends Node2D
 const IMPACT_FX=preload("res://combat_impact_fx.gd")
+const DEATH_FX=preload("res://combat_death_fx.gd")
 ## Oversized rooted fungal boss with two telegraphed shock patterns.
 signal defeated(xp: int)
 signal entrance_finished
@@ -182,6 +183,7 @@ func take_damage(amount: float) -> void:
         active=false
         remove_from_group("enemy")
         remove_from_group("spore_boss")
+        DEATH_FX.spawn(self,Color("beff87"),1.85)
         defeated.emit(210)
         queue_free()
 

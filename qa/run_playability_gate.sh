@@ -32,7 +32,7 @@ qa/run_boss_warning_audit.sh
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="
-for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt bone_enemy_hit_recoil sugar_blast_warning_geometry sugar_enemy_hit_recoil clockwork_enemy_hit_recoil spore_enemy_hit_recoil super_visual_reach_accuracy super_visual_cast_persistence all_super_audio_cues impact_tier_feedback crowded_impact_fx_stress dense_impact_readability living_warning_recoil_anchor human_dodge_counterattack_window living_enemy_hit_recoil toybox_enemy_hit_recoil ocean_enemy_hit_recoil gravity_sentry_hit_wobble forge_furnace_hit_recoil library_wraith_hit_recoil void_fragment_hit_recoil mirror_enemy_hit_fracture; do
+for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt bone_enemy_hit_recoil sugar_blast_warning_geometry sugar_enemy_hit_recoil clockwork_enemy_hit_recoil spore_enemy_hit_recoil super_visual_reach_accuracy super_visual_cast_persistence all_super_audio_cues impact_tier_feedback crowded_impact_fx_stress dense_impact_readability living_warning_recoil_anchor human_dodge_counterattack_window human_combat_animation_polish living_enemy_hit_recoil toybox_enemy_hit_recoil ocean_enemy_hit_recoil gravity_sentry_hit_wobble forge_furnace_hit_recoil library_wraith_hit_recoil void_fragment_hit_recoil mirror_enemy_hit_fracture; do
   log="$tmp/$t.log"
   timeout 30 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1
   if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then
@@ -47,6 +47,19 @@ if $show_visual; then
     echo "DISPLAY must be set for --visual (e.g., DISPLAY=:0)." >&2
     exit 2
   fi
+  timeout 40 godot4 --path . --script res://tests/human_combat_animation_visual.gd >"$tmp/human_combat_animation_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/human_combat_animation_visual.log"; then
+    tail -25 "$tmp/human_combat_animation_visual.log"
+    exit 1
+  fi
+  grep 'GPU HUMAN MORNING-STAR EARLY/MID/LATE POSES: PASS' "$tmp/human_combat_animation_visual.log"
+  grep 'GPU HUMAN DODGE TRAIL AND IMMUNITY END: PASS' "$tmp/human_combat_animation_visual.log"
+  timeout 40 godot4 --path . --script res://tests/boss_death_dissolve_visual.gd >"$tmp/boss_death_dissolve_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/boss_death_dissolve_visual.log"; then
+    tail -25 "$tmp/boss_death_dissolve_visual.log"
+    exit 1
+  fi
+  grep 'BOSS DEATH DISSOLUTION GPU EARLY/MID/LATE MOTION: PASS' "$tmp/boss_death_dissolve_visual.log"
   qa/run_boss_visual_audit.sh
   qa/run_all_morph_visual_smoke.sh
   timeout 35 godot4 --path . --script res://tests/encounter_hazard_visual_smoke.gd >"$tmp/corridor_visual.log" 2>&1
