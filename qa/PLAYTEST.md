@@ -351,3 +351,9 @@ Automated verification:
 - [ ] Attempt a second heavy strike immediately: the shell should resist another interrupt until its 3.4-second recovery expires.
 - [ ] Damage the boss below half health during that recovery and verify phase two still begins.
 - [ ] Run godot4 --headless --path . --script res://tests/confectioner_shell_crack_counterplay.gd.
+
+## Unmaking warnings and protected regeneration
+- [ ] In Void, watch Reality Rip, Void Shock and Erase. Verify the full danger zone and countdown are visible.
+- [ ] Check the boundary edges during each pattern. Dodging just outside each warning should be safe.
+- [ ] Cross 50% boss health and confirm that the one-time restoration to 75% cannot be canceled, phase two is permanent and teleport warnings remain visible.
+- [ ] Run godot4 --headless --path . --script res://tests/unmaking_warning_geometry.gd and DISPLAY=:0 godot4 --path . --script res://tests/unmaking_warning_visual_smoke.gd.

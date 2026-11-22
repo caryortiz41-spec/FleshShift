@@ -127,15 +127,21 @@ func _begin_warp()->void:
     warp_warning=WARP_WINDUP
     cooldown=0
 
+# Warning and impact use one geometry definition, including safe edges.
+func warned_attack_contains(point:Vector2)->bool:
+    var d:Vector2=point-global_position
+    match pattern:
+        0:return absf(d.x)<330.0 and absf(d.y)<195.0
+        1:return d.length()<285.0
+        2:return point.distance_to(marked)<91.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):return
-    var d:Vector2=target.global_position-global_position
-    if pattern==0 and absf(d.x)<330 and absf(d.y)<195:
-        target.take_damage(32 if phase==1 else 42)
-    elif pattern==1 and d.length()<285:
-        target.take_damage(30 if phase==1 else 41)
-    elif pattern==2 and target.global_position.distance_to(marked)<91:
-        target.take_damage(38 if phase==1 else 48)
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
+        return
+    match pattern:
+        0:target.take_damage(32 if phase==1 else 42)
+        1:target.take_damage(30 if phase==1 else 41)
+        2:target.take_damage(38 if phase==1 else 48)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active or regeneration_casting or warp_warning>0:return false
     var rel:Vector2=attacker-global_position
@@ -303,13 +309,30 @@ func _draw()->void:
             var pos:=Vector2(0,-190)+Vector2.from_angle(a)*160
             draw_circle(pos,7,Color(.95,.58,1,.75))
     if warning>0:
-        if pattern==0:draw_rect(Rect2(-330,-184,660,380),Color(.7,.4,1,.14))
-        elif pattern==1:draw_arc(Vector2.ZERO,285,0,TAU,65,Color(.82,.51,1,.73),5,true)
+        var duration:float=1.05 if phase==1 else .7
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var ring:Color=Color(.85,.57,1,.55+.4*charge)
+        var label:Color=Color("f8ddff")
+        if pattern==0:
+            # Full +/-195 vertical reach, not the old asymmetric -184..196.
+            draw_rect(Rect2(-330,-195,660,390),Color(.7,.4,1,.1+.11*charge))
+            draw_rect(Rect2(-330,-195,660,390),ring,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-155,-224),
+                "REALITY RIP / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label)
+        elif pattern==1:
+            draw_circle(Vector2.ZERO,285,Color(.6,.36,.9,.09+.10*charge))
+            draw_arc(Vector2.ZERO,285,0,TAU,65,ring,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-130,-307),
+                "VOID SHOCK / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label)
         else:
             var aim:Vector2=marked-global_position
-            draw_arc(aim,91,0,TAU,60,Color(.92,.65,1,.87),5,true)
-            draw_string(ThemeDB.fallback_font,aim+Vector2(-75,-105),
-                "ERASE",HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("f8ddff"))
+            draw_circle(aim,91,Color(.78,.4,1,.10+.1*charge))
+            draw_arc(aim,91,0,TAU,60,ring,5,true)
+            draw_string(ThemeDB.fallback_font,aim+Vector2(-92,-116),
+                "ERASE / MOVE NOW",HORIZONTAL_ALIGNMENT_LEFT,-1,18,label)
+        var origin:Vector2=marked-global_position if pattern==2 else Vector2.ZERO
+        draw_arc(origin,24+27*(1.0-charge),0,TAU,36,
+            Color(.98,.9,1,.55+.4*charge),4,true)
     draw_rect(Rect2(-154,-387,308,13),Color("2d223d"))
     draw_rect(Rect2(-150,-383,300*health/MAX_HEALTH,7),aura)
 

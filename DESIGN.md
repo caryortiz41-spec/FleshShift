@@ -358,3 +358,9 @@ delayed burns, and armored target resistance.
 - A 3.4-second lockout stops repeated strikes from permanently suppressing the boss; ordinary hits still deal full damage. Both boss phases and their existing attack warning shapes are unaffected.
 - tests/confectioner_shell_crack_counterplay.gd covers thresholds, cooldown, reaction expiry and phase-two continuation; tests/confectioner_shell_crack_visual_smoke.gd captures the GPU-rendered sugar shatter.
 - Eight boss, Sugar-world and campaign regressions passed.
+
+### Unmaking Void attack warning fidelity (2026-11-21)
+- The final boss's ordinary Reality Rip, Void Shock and Erase attacks now share their geometric hit tests with their warnings. Reality Rip's old asymmetric warning (-184..196) was replaced with the correct +/-195 vertical bounds.
+- Each move has a distinct name, warning fill, outlined danger zone, and shrinking countdown, while the one-time regeneration and warp immunity remain completely unchanged.
+- tests/unmaking_warning_geometry.gd verifies all three patterns across both boss phases, exact safe boundaries and one-time uninterrupted regeneration; tests/unmaking_warning_visual_smoke.gd captures three GPU warnings.
+- Seven Void, boss and campaign regressions passed.
