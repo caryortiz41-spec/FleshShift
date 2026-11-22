@@ -604,3 +604,10 @@ delayed burns, and armored target resistance.
 - Headless/server tests do not initialize an audio device or hold unnecessary sound resources. Normal desktop sessions load WAVs on demand and the player stops/unloads the active stream when leaving the scene.
 - tests/all_super_audio_cues.gd confirms that every form maps to an imported WAV of the expected duration and records only a single successful cast; tests/super_audio_display_smoke.gd verifies all fifteen play through a real desktop AudioStreamPlayer while muted for QA.
 - The generated WAV pack was checked for valid mono PCM metadata, unique fingerprints, duration and safe signal levels. Both tests are included in the standard playability gate (desktop test only in --visual mode).
+
+### Scaled visual impact reactions for heavy and crushing hits (2026-11-21)
+- The shared non-colliding CombatImpactFX now distinguishes accepted light (<32 damage), heavy (32–69.99 damage), and crushing (70+ damage) hits with angular shock fractures and a second radiant crush wave.
+- Existing target scripts still own damage and interrupt logic. This is purely cosmetic: no added stun, hitbox, extra damage or duration, and protected bosses still reject hits before generating any impact visual.
+- tests/impact_tier_feedback.gd verifies threshold boundaries, world placement, clean removal, and absence of collision nodes for all tiers.
+- tests/impact_tier_visual_smoke.gd captures light/heavy/crushing effects on the real AMD GPU. All three renders passed, with clear pixel differences between tiers.
+- Five existing impact, boss immunity, stage combat and effect-lifetime regression scripts passed. Both checks now run through qa/run_playability_gate.sh (visual captures only with --visual).

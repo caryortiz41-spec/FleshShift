@@ -594,3 +594,9 @@ Automated verification:
 - [ ] Confirm no audio plays when the super meter is empty or shared cooldown is still active, and that changing form after casting does not retrigger sound.
 - [ ] Generate/regenerate the deterministic assets with python3 tools/generate_super_audio.py. No paid service is required.
 - [ ] Headless tests: godot4 --headless --path . --script res://tests/all_super_audio_cues.gd. Muted live-device test: DISPLAY=:0 godot4 --path . --script res://tests/super_audio_display_smoke.gd.
+
+## Light, heavy, and crushing hit confirmation
+- [ ] Strike an ordinary enemy with weak, strong and arena-scale super attacks. The visible impact should graduate from a single flash to an angular fracture burst and then a second crush ring.
+- [ ] Confirm these effects do not modify actual damage, interrupt rules, cooldown or attack range.
+- [ ] Hit a boss during an invulnerable phase and confirm no false impact appears.
+- [ ] Run godot4 --headless --path . --script res://tests/impact_tier_feedback.gd and DISPLAY=:0 godot4 --path . --script res://tests/impact_tier_visual_smoke.gd.
