@@ -604,3 +604,9 @@ Automated verification:
 ## Crowded hit impact cleanup
 - [ ] Run godot4 --headless --path . --script res://tests/crowded_impact_fx_stress.gd and confirm all four waves dispose their forty impact nodes cleanly.
 - [ ] Check real crowded fights and lower-end GPUs separately; deterministic node cleanup does not establish sustained framerate.
+
+## Living World hit recoil
+- [ ] Hit Stalker, Leaper, and Spore creatures with weak, heavy and crushing blows. Bodies should recoil and lean away briefly, with noticeably stronger recoil for higher damage.
+- [ ] Confirm the health bars remain readable and stationary, collisions stay aligned with the terrain, and leaper jump/spore cough gameplay remains unchanged.
+- [ ] Verify bosses still use their existing distinct phase, stagger and hit-reaction rules.
+- [ ] Run godot4 --headless --path . --script res://tests/living_enemy_hit_recoil.gd. GPU visual capture: DISPLAY=:0 godot4 --path . --script res://tests/living_enemy_hit_recoil_visual.gd.

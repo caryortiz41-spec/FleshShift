@@ -616,3 +616,10 @@ delayed burns, and armored target resistance.
 - tests/crowded_impact_fx_stress.gd spawns four sequential sets of 40 light/heavy/crushing impacts with real Godot processing, a total of 160 effect instances.
 - All 160 effects expired after their existing 0.34-second lifespan, and zero impact nodes remained after each wave. No hitboxes or damage are introduced.
 - The test now runs in qa/run_playability_gate.sh and helps catch retained effects after wide supers or tightly clustered enemy encounters.
+
+### Living World creature sprite recoil by accepted hit strength (2026-11-21)
+- Stalkers, winged Leapers, and crouched Spore creatures now briefly shove and lean away from the player's accepted hit. Light, heavy, and crushing hits use three separate recoil strengths, fading over 0.32 seconds.
+- Recoil is applied only to the creatures' draw transform, never to their physics/collision body, patrol origin, velocity, health bar or existing attack-warning timer. Defeated creatures still despawn normally.
+- tests/living_enemy_hit_recoil.gd verifies hit-strength thresholds, left/right reaction direction, finite recovery, original movement speed, unchanged attack warning and damage for each of three kinds.
+- tests/living_enemy_hit_recoil_visual.gd captures idle, heavy, and crushing poses for all three kinds in the Living World, nine actual AMD GPU frames. All renders passed, and each kind's idle/heavy and heavy/crushing images differ measurably.
+- Six targeted combat and art regressions passed. Both tests are included in qa/run_playability_gate.sh, with GPU captures only during --visual mode.

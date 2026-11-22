@@ -23,6 +23,12 @@ var _breath_clock: float = 0.0
 var _limb_clock: float = 0.0
 var _cough_clock: float = 0.0
 var _lunge_shiver: float = 0.0
+# Short physical-looking sprite recoil, without moving the collision body.
+# Light blows twitch; heavy blows fold limbs; crushing blows lean further.
+const RECOIL_DURATION:float=.32
+var _recoil_time:float=0.0
+var _recoil_strength:float=0.0
+var _recoil_direction:float=1.0
 
 
 func _ready() -> void:
@@ -57,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	_limb_clock += delta * (11.0 if kind==1 else 5.5)
 	_cough_clock += delta
 	_lunge_shiver = maxf(0.0,_lunge_shiver-delta)
+	_recoil_time=maxf(0.0,_recoil_time-delta)
 	_hit_flash = maxf(0.0, _hit_flash - delta)
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_special_clock += delta
@@ -102,6 +109,13 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
+	# Visual recoil only. Existing movement, collision and attack windups
+	# remain authoritative, and a lethal hit still despawns normally.
+	var source:Node2D=get_tree().get_first_node_in_group("player") as Node2D
+	if is_instance_valid(source):
+		_recoil_direction=1.0 if global_position.x>=source.global_position.x else -1.0
+	_recoil_strength=0.36 if amount<32.0 else (0.67 if amount<70.0 else 1.0)
+	_recoil_time=RECOIL_DURATION
 	_hit_flash = 0.18
 	IMPACT_FX.spawn(self,amount,.84,Color("ffb49f"))
 	if health <= 0.0:
@@ -113,6 +127,12 @@ func take_damage(amount: float) -> void:
 
 # v13.3: expressive World I enemy silhouettes. Visuals only, no hitbox edits.
 func _draw() -> void:
+	# Transform only sprite drawing, not the physics body or its health bar.
+	var weight:float=clampf(_recoil_time/RECOIL_DURATION,0.0,1.0)
+	var settle:float=weight*weight
+	var shove:float=_recoil_direction*_recoil_strength*13.0*settle
+	var lean:float=_recoil_direction*_recoil_strength*.17*settle
+	draw_set_transform(Vector2(shove,-_recoil_strength*7.0*settle),lean,Vector2.ONE)
 	match kind:
 		0:
 			_draw_stalker()
@@ -120,6 +140,7 @@ func _draw() -> void:
 			_draw_leaper()
 		2:
 			_draw_spore()
+	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 	_draw_health()
 
 func _draw_health() -> void:
