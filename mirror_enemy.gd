@@ -17,6 +17,11 @@ var flash:=0.0
 var fracture_clock:=0.0
 var stutter_clock:=0.0
 var recoil_clock:=0.0
+# Separate received-hit glass fracture from post-attack recoil.
+const HIT_SHATTER_DURATION:float=.34
+var hit_shatter_time:float=0.0
+var hit_shatter_strength:float=0.0
+var hit_shatter_direction:float=1.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -27,6 +32,7 @@ func _process(delta:float)->void:
     fracture_clock+=delta*3.9
     stutter_clock+=delta*11.0
     recoil_clock=maxf(0.0,recoil_clock-delta)
+    hit_shatter_time=maxf(0.0,hit_shatter_time-delta)
     flash=maxf(0,flash-delta)
     position=center+Vector2(sin(clock*1.1)*19,sin(clock*1.8)*12)
     if not is_instance_valid(target):
@@ -47,7 +53,13 @@ func _process(delta:float)->void:
             mirror_aim=target.global_position
     queue_redraw()
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
     health=maxf(0,health-amount)
+    hit_shatter_time=HIT_SHATTER_DURATION
+    hit_shatter_strength=.35 if amount<32.0 else (.7 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        hit_shatter_direction=signf(global_position.x-target.global_position.x)
     flash=.15
     IMPACT_FX.spawn(self,amount,1.00,Color(0.61,0.94,1))
     if health<=0:
@@ -55,6 +67,12 @@ func take_damage(amount:float)->void:
         remove_from_group("enemy")
         queue_free()
 func _draw()->void:
+    # Fracture only the reflected creature silhouette. Both real/echo
+    # impact markers and the HP bar remain anchored to world coordinates.
+    var shatter:float=pow(clampf(hit_shatter_time/HIT_SHATTER_DURATION,0.0,1.0),2.0)*hit_shatter_strength
+    draw_set_transform(Vector2(hit_shatter_direction*12.0*shatter,4.0*shatter),
+        hit_shatter_direction*.24*shatter,
+        Vector2(1.0+.12*shatter,1.0-.17*shatter))
     var tint:Color=Color("f2feff") if flash>0 else Color("8ac4e5")
     var stutter:float=roundf(sin(stutter_clock)*2.0)*2.5
     var fracture:float=sin(fracture_clock)*4.0
@@ -106,6 +124,7 @@ func _draw()->void:
         draw_line(Vector2(-22+i*11,24),Vector2(-34+i*13,46+sin(clock*3+i)*8),
             Color(.55,.84,.96,.7),3,true)
     _draw_mirror_details()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         var marker:=mirror_aim-global_position
         draw_arc(marker,64,0,TAU,42,Color(.7,.96,1,.66),3,true)

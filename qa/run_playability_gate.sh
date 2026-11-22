@@ -32,7 +32,7 @@ qa/run_boss_warning_audit.sh
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="
-for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt bone_enemy_hit_recoil sugar_blast_warning_geometry sugar_enemy_hit_recoil clockwork_enemy_hit_recoil spore_enemy_hit_recoil super_visual_reach_accuracy super_visual_cast_persistence all_super_audio_cues impact_tier_feedback crowded_impact_fx_stress living_enemy_hit_recoil toybox_enemy_hit_recoil ocean_enemy_hit_recoil gravity_sentry_hit_wobble forge_furnace_hit_recoil library_wraith_hit_recoil void_fragment_hit_recoil; do
+for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation upper_ocean_electric_bolts upper_ocean_jelly_integration expanded_vein_projectile_lifetime living_art_audit living_backdrop_extension_audit extended_corridor_gap_diagnostic all_biome_identity_audit ocean_jelly_discharge_recovery bone_skull_jaw_interrupt bone_enemy_hit_recoil sugar_blast_warning_geometry sugar_enemy_hit_recoil clockwork_enemy_hit_recoil spore_enemy_hit_recoil super_visual_reach_accuracy super_visual_cast_persistence all_super_audio_cues impact_tier_feedback crowded_impact_fx_stress living_enemy_hit_recoil toybox_enemy_hit_recoil ocean_enemy_hit_recoil gravity_sentry_hit_wobble forge_furnace_hit_recoil library_wraith_hit_recoil void_fragment_hit_recoil mirror_enemy_hit_fracture; do
   log="$tmp/$t.log"
   timeout 30 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1
   if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then
@@ -167,6 +167,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'HIT POSE GPU RENDER: PASS' "$tmp/void-hit-visual.log"
+  timeout 40 godot4 --path . --script res://tests/mirror_enemy_hit_fracture_visual.gd >"$tmp/mirror-hit-visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/mirror-hit-visual.log"; then
+    tail -25 "$tmp/mirror-hit-visual.log"
+    exit 1
+  fi
+  grep 'HIT POSE GPU RENDER: PASS' "$tmp/mirror-hit-visual.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

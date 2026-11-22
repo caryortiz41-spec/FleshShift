@@ -675,3 +675,9 @@ delayed burns, and armored target resistance.
 - The original hovering origin, fixed Reality Rip marker, damage radius and attack warning remain unchanged. A crushing hit does not incorrectly cancel the attack or move the warning.
 - tests/void_fragment_hit_recoil.gd verifies tier strengths, finite recovery and unaltered fixed-target attack. tests/void_fragment_hit_recoil_visual.gd renders idle, heavy and crushing states from the actual Void chapter.
 - Three GPU frames and five related combat/animation checks passed. Headless and GPU checks have been added to the combined playability gate.
+
+### Mirror reflection creature hit fracture (2026-11-22)
+- Mirror enemies now visually shift, shear and briefly fracture in response to accepted light, heavy and crushing hits. The recoil lasts 0.34 seconds and follows the direction of the attacker.
+- The existing post-cast shard recoil is separate; the real/echo attack targeting markers, attack warning time, hover center, damage and health bar stay in their original positions.
+- tests/mirror_enemy_hit_fracture.gd validates three impact tiers, recovery, both attacker directions and unchanged twin strike markers. tests/mirror_enemy_hit_fracture_visual.gd captures idle/heavy/crushing reactions from a real Mirror chapter scene.
+- Three actual GPU renders and focused Mirror/combat regressions pass. Both checks are integrated into the full playability gate.

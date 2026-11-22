@@ -636,3 +636,9 @@ Automated verification:
 - [ ] Hit a Void enemy with light, heavy and crushing attacks; fragments should recoil while the Reality Rip marker remains anchored.
 - [ ] Confirm strong hits do not bypass the original Reality Rip windup or introduce extra damage.
 - [ ] Run godot4 --headless --path . --script res://tests/void_fragment_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/void_fragment_hit_recoil_visual.gd.
+
+## Mirror enemy physical hit fracture
+- [ ] Hit the Mirror reflection creature with light, heavy and crushing attacks. Its mirrored body should shear and recoil, with stronger hits causing a more dramatic fracture.
+- [ ] Watch the original and reflected impact circles during its telegraph: both must remain anchored while the creature recoils.
+- [ ] Confirm the old post-attack shard recoil, cooldown and damage remain unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/mirror_enemy_hit_fracture.gd and DISPLAY=:0 godot4 --path . --script res://tests/mirror_enemy_hit_fracture_visual.gd.
