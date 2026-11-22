@@ -211,3 +211,16 @@ Automated verification:
   every one to be freed before starting the next batch.
 - The audit prevents accidental scene buildup from lingering projectiles,
   clouds, fissures and delayed effects. It does not measure GPU frame rate.
+
+## Attack recovery / combat pace
+- [ ] Run `godot4 --headless --path . --script res://tests/morph_attack_recovery_balance.gd`
+      to verify all sixteen recovery values and their slowed equivalents.
+- [ ] As Human, tap J three times at a reasonable pace; the full
+      morning-star combo should fit its existing chain window.
+- [ ] As Wolf, verify the short pounce remains responsive without
+      launching another pounce before the previous dash finishes.
+- [ ] As Molten, Glutton, Ink, Spore and Gravity, rapidly tap attack.
+      Heavier, multi-phase abilities should feel committed instead of
+      triggering every 0.38 seconds.
+- [ ] Repeat in temporary slow effects to confirm recovery grows rather
+      than allowing attacks to bypass the slow.

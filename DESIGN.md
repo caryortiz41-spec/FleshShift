@@ -218,3 +218,16 @@ delayed burns, and armored target resistance.
   itself within five seconds of simulated play.
 - All 33 effects correctly disappeared. This complements the 16-stage
   integration and renderer audit to cover cleanup beyond the attack itself.
+
+### Per-transformation basic attack recovery balance (2026-11-21)
+- All 16 form basics have individual attack recovery intervals rather
+  than sharing the earlier 0.38-second interval. Fast Human combo and Wolf
+  pounce retain responsive timing; slow, persistent attacks (Spore,
+  Gravity, Ink, Glutton, Bone and Molten) require more commitment.
+- Timing remains 1.65x longer during temporal slow effects. Human's three
+  basic strikes still fit inside the established 0.95-second combo window.
+- The configuration lives in player.gd BASIC_ATTACK_RECOVERY so later
+  balancing is data-driven instead of scattered across attack scripts.
+- tests/morph_attack_recovery_balance.gd verifies recovery and slowed
+  timing for all 16 forms; the 26-target combat and campaign regressions
+  were run without reported script errors.

@@ -15,6 +15,30 @@ const MOLTEN_IMPACT=preload("res://molten_impact.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
+# Attack recovery is an intentional tradeoff, not a universal .38-second
+# cadence. Heavy fields and multi-phase strikes have longer commitment.
+# Keep Human's combo inside its .95s chain window; Wolf stays responsive.
+const BASIC_ATTACK_RECOVERY:Array[float]=[
+	.30, # Human: chain morning star
+	.28, # Wolf: quick pounce (longer than its .23s dash)
+	.55, # Golem: armor-breaking rolling head
+	.45, # Phoenix: three airborne feathers
+	.42, # Parasite: branching tendrils
+	.50, # Wind-Up: returning gear
+	.49, # Leviathan: piercing pressure
+	.65, # Spore: lingering cloud
+	.68, # Gravity: pull, fling and collapse
+	.72, # Ink: binding fissure
+	.58, # Chrono: delayed time echo
+	.54, # Mirror: two-sided prism
+	.70, # Glutton: two bites finish by .35s
+	.69, # Bone: three ground spikes
+	.84, # Molten: heavy impact plus heat
+	.56  # Chimera: rotating cleave, fire, gravity
+]
+func attack_recovery_duration()->float:
+	return BASIC_ATTACK_RECOVERY[_form]*(1.65 if temporal_slow_remaining>0 else 1.0)
+
 const GRAVITY_PIXEL_ATLAS:Texture2D=preload("res://assets/hero/gravity_beast_atlas.png")
 const GRAVITY_FRAME_SIZE:=Vector2(128,132)
 const GRAVITY_FRAME_COUNT:=10
@@ -566,7 +590,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = -float(JUMPS[_form]) * 0.82
 			_extra_jump = false
 	if Input.is_action_just_pressed("attack") and _attack_time <= 0.0:
-		_attack_time = (0.25 if _form == 1 else 0.38)*(1.65 if temporal_slow_remaining>0 else 1.0)
+		_attack_time=attack_recovery_duration()
 		var multiplier := 1.0 + float(parasite_stage - 1) * 0.3 if _form == 4 else 1.0
 		if _form==1:
 			_start_wolf_pounce()
