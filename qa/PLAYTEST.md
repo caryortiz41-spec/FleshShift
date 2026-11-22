@@ -549,3 +549,10 @@ Automated verification:
 - [ ] Try repeating the strike immediately during its brief lockout. The second warned attack should not be canceled indefinitely.
 - [ ] After recovery, the skull must regain normal Bone Rain range and warning timing. Small attacks never cancel an attack.
 - [ ] Run godot4 --headless --path . --script res://tests/bone_skull_jaw_interrupt.gd. For real GPU visuals, use DISPLAY=:0 godot4 --path . --script res://tests/bone_skull_jaw_visual_smoke.gd.
+
+## Gumdrop sugar burst warning accuracy
+- [ ] Approach a smiling gumdrop until it charges. The entire 195px explosion region should be marked, not just a tiny halo over the candy.
+- [ ] Step immediately outside the outer circular warning to escape all damage; stepping inside it before the warning ends should be dangerous.
+- [ ] Heavy attacks of 28+ damage during the charge must still defuse and delay the bomb, without disabling its later rearm.
+- [ ] Confirm the rarer cupcake's cheerful HI! voice, deceptive approach and special devouring sequence remain unchanged.
+- [ ] Run godot4 --headless --path . --script res://tests/sugar_blast_warning_geometry.gd. A real GPU capture is available through tests/sugar_blast_warning_visual_smoke.gd.

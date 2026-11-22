@@ -559,3 +559,9 @@ delayed burns, and armored target resistance.
 - A finite 0.43-second reaction and 1.55-second interrupt lockout avoid repeated stun-locks; light hits never cancel the warning, and the ordinary Bone Rain damage, range and attack cycle are unchanged after recovery.
 - tests/bone_skull_jaw_interrupt.gd verifies weak versus heavy hits, real cancellation, post-recovery casts and lockout behavior. tests/bone_skull_jaw_visual_smoke.gd captures the real Graveyard warning/shatter poses on Genesis GPU.
 - Both GPU frames and five focused enemy and campaign regressions passed. The two QA scripts are added to the full playability gate.
+
+### Gumdrop bomb true-radius warning (2026-11-21)
+- Sugar gumdrop bombs previously displayed a 48px decorative charge halo despite dealing 22 damage across a 195px radius. Their new warning now outlines the entire blast radius with a restrained translucent fill, a bright countdown ring, and the explicit CANDY BURST / ESCAPE prompt.
+- sugar_enemy.gd shares blast_contains() between explosion damage and visual warning geometry. Trigger distance (125px), blast radius (195px), 0.85-second charge, normal damage and heavy-hit defuse mechanism remain unchanged.
+- tests/sugar_blast_warning_geometry.gd confirms precise inside/outside explosion edges and damage; tests/sugar_blast_warning_visual_smoke.gd captures early/late charge states on the real Sugar stage.
+- Five relevant combat, boss and cupcake-animation regressions and two real GPU warning renders passed. Both tests are integrated into the full playability gate.

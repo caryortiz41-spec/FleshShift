@@ -39,8 +39,11 @@ func _process(delta:float)->void:
         triggered=true
         warning=.85
     queue_redraw()
+# Explosion and danger-circle warning share the same full 195px reach.
+func blast_contains(point:Vector2)->bool:
+    return point.distance_to(global_position)<BLAST_RADIUS
 func _burst()->void:
-    if is_instance_valid(target) and target.global_position.distance_to(global_position)<BLAST_RADIUS:
+    if is_instance_valid(target) and blast_contains(target.global_position):
         target.take_damage(22)
     remove_from_group("enemy")
     queue_free()
@@ -100,9 +103,17 @@ func _draw()->void:
             draw_circle(pos,3+float(puff%3),Color(1,.91,.63,sparkle*.9))
             draw_line(pos,pos+dir*8,Color(.99,.55,.82,sparkle*.7),2,true)
     if triggered:
-        draw_arc(Vector2(0,-24),48,0,TAU,40,Color("fff6af"),5,true)
-        draw_string(ThemeDB.fallback_font,Vector2(-31,-88),"POP!",
-            HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("fff5de"))
+        # The old 48px decorative ring badly understated the real 195px
+        # explosion. Show the actual radius as a subtle, timed danger field.
+        var charge:float=clampf(1.0-warning/.85,0,1)
+        var edge:Color=Color(1,.92,.56,.53+.42*charge)
+        draw_circle(Vector2.ZERO,BLAST_RADIUS,
+            Color(1,.42,.67,.055+.11*charge))
+        draw_arc(Vector2.ZERO,BLAST_RADIUS,0,TAU,76,edge,4,true)
+        draw_arc(Vector2.ZERO,35.0+45.0*(1.0-charge),
+            0,TAU,48,Color(1,.96,.65,.6+.35*charge),3,true)
+        draw_string(ThemeDB.fallback_font,Vector2(-107,-BLAST_RADIUS-15),
+            "CANDY BURST / ESCAPE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
 
 # v13.6: frosting drips, colorful sprinkles and visible sinister dentures.
 func _draw_sugar_details()->void:
