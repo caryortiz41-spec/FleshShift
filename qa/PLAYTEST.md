@@ -175,3 +175,8 @@ Automated verification:
 - [ ] Test against a line of grounded foes; all three sites should be able to hit enemies once.
 - [ ] Try it against high flying enemies and confirm they can avoid the ground-spike attack.
 - [ ] Test both facing directions, especially near platform edges.
+
+## Molten Juggernaut smash
+- [ ] Press J while facing a group. Watch for the SMASH warning and heavy initial blow.
+- [ ] Check that the glowing ember puddle pulses three times, and enemies leaving it avoid subsequent damage.
+- [ ] Test on both left and right sides; the player must not take damage from the hot ground.

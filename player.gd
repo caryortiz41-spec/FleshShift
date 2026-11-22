@@ -11,6 +11,7 @@ const CHRONO_ECHO=preload("res://chrono_echo.gd")
 const MIRROR_PRISM=preload("res://mirror_prism.gd")
 const GLUTTON_CHOMP=preload("res://glutton_chomp.gd")
 const BONE_SPIKE_WAVE=preload("res://bone_spike_wave.gd")
+const MOLTEN_IMPACT=preload("res://molten_impact.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -584,6 +585,8 @@ func _physics_process(delta: float) -> void:
 			_start_glutton_chomp()
 		elif _form==13:
 			_raise_bone_spikes()
+		elif _form==14:
+			_slam_molten_hammer()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -876,6 +879,16 @@ func _raise_bone_spikes()->void:
 	get_parent().add_child(spikes)
 	spikes.global_position=global_position+Vector2(0,-12)
 	_impact_time=maxf(_impact_time,.18)
+
+# Molten Juggernaut uses one delayed crushing strike followed by a
+# series of lingering ember pulses around the impact zone.
+func _slam_molten_hammer()->void:
+	var impact:Node2D=MOLTEN_IMPACT.new()
+	impact.facing=_facing
+	impact.shooter=self
+	get_parent().add_child(impact)
+	impact.global_position=global_position+Vector2(0,-17)
+	_impact_time=maxf(_impact_time,.17)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

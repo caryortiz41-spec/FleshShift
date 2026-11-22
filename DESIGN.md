@@ -183,3 +183,8 @@ delayed burns, and armored target resistance.
 - J raises three animated bone-spike eruptions at successive points on the ground, separated by 0.20 seconds. Each location has a short warning. Ground enemies can be caught by the advancing sequence while high flying enemies avoid it.
 - Each enemy can take only one strike per sequence; direction is fixed when cast. The charged super and existing form movement remain unchanged.
 - tests/bone_spike_wave_combat.gd validates timing, three progressive targets, one-hit policy, aerial avoidance and both directions.
+
+### Molten Juggernaut smash and ember wake (2026-11-21)
+- The Juggernaut's J attack winds up a heavy forward hammer blow, then leaves a slowly dissipating pocket of molten heat.
+- A single initial smash inflicts 56 damage, followed by three spaced 9-point ember pulses in the impact area. Foes can retreat to avoid later pulses; self damage is disabled. The existing charged super remains intact.
+- tests/molten_impact_combat.gd checks windup, smash direction, lingering pulse limits and no friendly fire.
