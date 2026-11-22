@@ -448,3 +448,9 @@ delayed burns, and armored target resistance.
 - Wolf's rapid pounce now respects boss can_receive_attack_at checks before recording a hit or consuming that target in its one-hit-per-pounce list.
 - A protected boss does not take damage or claim a hit confirmation, while nearby ordinary enemies remain hittable. A boss becoming vulnerable during a continued dash may still take one hit from that same pounce.
 - tests/wolf_pounce_boss_immunity.gd covers protected/exposed transitions, nearby enemy hits, and once-per-pounce damage. The combined boss-phase combat audit has been expanded to 20 passing tests.
+
+### All fifteen charged supers against protected boss phases (2026-11-21)
+- tests/all_form_super_boss_immunity.gd invokes the actual charged-super input path for each of the fifteen non-Human forms, once while the boss is protected and again while that same boss is exposed.
+- Every form's super consumes its individual meter and starts the shared cooldown. Protected bosses receive no damage; ordinary enemies are damaged, and the returning boss receives exactly one damage event from the immediate strike. The test resets delayed super state between independent form trials.
+- No production super damage changes were required: the existing shared _strike vulnerability gate was already correct. This adds coverage so that future super revisions cannot accidentally bypass it.
+- The combined qa/run_boss_phase_combat_audit.sh now executes 22 scripts, including all 15 charged supers and the shared super cooldown progression. All 22 passed.

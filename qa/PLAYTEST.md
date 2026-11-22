@@ -443,3 +443,9 @@ Automated verification:
 - [ ] Pounce into an exposed boss after its warning ends. It should count exactly one hit per pounce.
 - [ ] Check ordinary enemies in the same dash are still struck normally.
 - [ ] Run qa/run_boss_phase_combat_audit.sh, including the Wolf-specific boss immunity test.
+
+## Fifteen charged supers and boss phase protection
+- [ ] Run qa/run_boss_phase_combat_audit.sh to verify all 15 super attacks, shared cooldown, wolf pounce, projectile and area interactions, and actual protected boss phases.
+- [ ] During an Author/Mirror teleport or Unmaking regeneration, cast a super and confirm no false damage or hit indicator against the protected boss.
+- [ ] After the boss returns, a charged super must damage it normally while spending its meter and entering shared cooldown.
+- [ ] The automated super test isolates immediate attack damage; inspect secondary trails/dashes by hand in actual play.

@@ -20,6 +20,8 @@ tests=(
   signature_projectile_boss_immunity
   wolf_pounce_boss_immunity
   wolf_pounce_combat
+  all_form_super_boss_immunity
+  combat_super_recovery
   signature_basic_attacks
   armored_signature_counterplay
   lingering_attack_boss_immunity
