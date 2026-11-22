@@ -4,6 +4,7 @@ extends CharacterBody2D
 const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
 const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
 const SPORE_POD=preload("res://spore_pod.gd")
+const GRAVITY_WELL=preload("res://gravity_well.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -539,6 +540,8 @@ func _physics_process(delta: float) -> void:
 			_launch_phoenix_feathers()
 		elif _form==7:
 			_throw_spore_pod()
+		elif _form==8:
+			_cast_gravity_well()
 		else:
 			_strike(float(DAMAGE[_form]) * multiplier, float(REACH[_form]) + (float(parasite_stage - 1) * 15.0 if _form == 4 else 0.0), false)
 	if Input.is_action_just_pressed("super") and can_cast_super():
@@ -685,6 +688,16 @@ func _throw_spore_pod()->void:
 	get_parent().add_child(pod)
 	pod.global_position=global_position+Vector2(_facing*40,-19)
 	_impact_time=maxf(_impact_time,.13)
+
+# Gravity Beast traps small enemies briefly in a localized gravity well,
+# then flings them away; large arena bosses remain anchored.
+func _cast_gravity_well()->void:
+	var well:Node2D=GRAVITY_WELL.new()
+	well.shooter=self
+	well.direction=_facing
+	get_parent().add_child(well)
+	well.global_position=global_position+Vector2(_facing*132,-40)
+	_impact_time=maxf(_impact_time,.15)
 
 func _launch_signature_basic()->void:
 	# Golem head bowls through a crowd; Wind-Up gears ricochet off level walls.

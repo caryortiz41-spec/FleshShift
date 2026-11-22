@@ -104,3 +104,8 @@ delayed burns, and armored target resistance.
 - Enemies inside take up to four spaced 9-point damage pulses; leaving the cloud avoids later ticks. Clouds do not hurt the player, and enemy-specific armor damage reduction still applies. This differentiates Spore Titan's zone control from Phoenix feather volleys, Human chain strikes, Golem head pierce, and Wind-Up ricochet.
 - Godot unit tests validate launch, burst timer, multi-target coverage, moving out of range, maximum tick count, no player-friendly fire, and armored damage reduction.
 - Actual renderer captures spore_pod.png and spore_cloud.png under qa/screenshots/expanded/ using tests/spore_pod_visual_smoke.gd.
+
+### Gravity Beast pull-and-fling basic attack (2026-11-21)
+- Press J as Gravity Beast to project a temporary 175-unit-radius field in front of the hero. For 0.46 seconds it pulls ordinary nearby enemies inward, respecting terrain; collapse damages and flings enemies outward.
+- Anchored bosses resist positional movement and take reduced collapse damage. Shielded Iron Reliquaries retain their armor resistance but can be knocked away. Distant enemies are not affected.
+- Automated combat test validates targeting range, pull displacement, single collapse hit, armored knockback, and boss immunity to forced relocation. Actual rendered screenshots gravity_well.png and gravity_collapse.png are saved under qa/screenshots/expanded/ by tests/gravity_well_visual_smoke.gd.

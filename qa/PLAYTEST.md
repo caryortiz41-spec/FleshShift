@@ -105,3 +105,11 @@ Automated verification:
 - [ ] Test a shielded Iron Reliquary inside a spore cloud and compare damage against a Golem head strike.
 - [ ] Verify the player never takes damage from their own pod, and several consecutive pods don't freeze or stutter the stage.
 - [ ] For actual rendering snapshots use: godot4 --path . --script res://tests/spore_pod_visual_smoke.gd
+
+## Gravity Beast field and debris playtest
+- [ ] Morph into Gravity Beast, face a group of enemies, and press J to summon a gravity well ahead.
+- [ ] Watch enemies pull inward before the glowing well collapses; grounded targets should launch outward.
+- [ ] Try the well near walls and platforms to check for collision-breaking movement.
+- [ ] Test against an armored Iron Reliquary, then a major boss: the guard can be knocked back but the boss remains anchored.
+- [ ] Ensure a gravity well does not damage a distant enemy, and the effect clears shortly after collapsing.
+- [ ] For screenshot capture: godot4 --path . --script res://tests/gravity_well_visual_smoke.gd
