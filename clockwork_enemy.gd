@@ -31,6 +31,9 @@ const STAGGER_RECOVERY:=.95
 var stagger_remaining:float=0.0
 var stagger_count:int=0
 var misfire_sparks:float=0.0
+# A committed shot pops the mechanical muzzle, then settles visibly.
+const MUZZLE_RECOIL_DURATION:=.32
+var muzzle_recoil:float=0.0
 func _ready()->void:
     center=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -52,6 +55,7 @@ func _process(delta:float)->void:
     spring_compression=maxf(0.0,spring_compression-delta*2.0)
     flash=maxf(0,flash-delta)
     misfire_sparks=maxf(0.0,misfire_sparks-delta)
+    muzzle_recoil=maxf(0.0,muzzle_recoil-delta)
     if stagger_remaining>0.0:
         stagger_remaining=maxf(0.0,stagger_remaining-delta)
         # Even when stagger finishes this frame, resume the regular
@@ -75,6 +79,8 @@ func _process(delta:float)->void:
             aim=d.normalized() if d.length()>1 else Vector2.RIGHT
     queue_redraw()
 func _fire()->void:
+    muzzle_recoil=MUZZLE_RECOIL_DURATION
+    spring_compression=1.0
     for angle in [-.23,.23]:
         var bolt:=Node2D.new()
         bolt.set_script(BOLT)
@@ -102,6 +108,15 @@ func take_damage(amount:float)->void:
         queue_free()
 func _draw()->void:
     var tint:Color=Color("ffedcb") if flash>0 else Color("b68d58")
+    if muzzle_recoil>0.0:
+        var strength:float=muzzle_recoil/MUZZLE_RECOIL_DURATION
+        var nozzle:Vector2=aim.normalized()*48
+        for spark in range(7):
+            var spread:float=(float(spark)-3.0)*.16
+            var ray:Vector2=aim.rotated(spread).normalized()
+            draw_line(nozzle+ray*6,nozzle+ray*(12+20*(1-strength)),
+                Color(1,.92,.6,.8*strength),3,true)
+        draw_circle(nozzle,10*strength,Color(1,.83,.4,.55*strength))
     var tick:float=sin(floorf(clock*6.0)*.92)*3.5
     var windup:float=1.0-warning/.85 if warning>0 else 0.0
     if misfire_sparks>0.0:

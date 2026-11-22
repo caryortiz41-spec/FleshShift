@@ -483,3 +483,9 @@ delayed burns, and armored target resistance.
 - Added tests/expanded_ranged_enemy_integration.gd, which loads the actual Clockwork, Library, and Gravity scenes, positions their respective shooter and player beyond the obsolete world-width cutoffs, completes the true attack warning, and advances the created projectiles.
 - The real enemies successfully spawned two clockwork bolts, three manuscript shards, and one gravity disc respectively, with none disappearing immediately due to chapter x-position.
 - Added this real-scene test to the full playability gate alongside the projectile lifetime test.
+
+### Ranged enemy shot-release animation (2026-11-21)
+- After Clockwork shooters fire their two-bolt volley, a 0.32-second golden muzzle spark and mechanical arm recoil now make the release readable instead of instantly ending the attack tell.
+- After Library ink wraiths release their three manuscript shards, a 0.38-second organic body recoil and ink-exhale droplets now visibly signal the end of the cast. Neither effect changes volley damage, cooldown or interrupt windows.
+- tests/ranged_enemy_release_animation.gd validates exact volley counts, finite recoil states and no duplicate firing. tests/ranged_enemy_release_visual_smoke.gd captures both attack releases using the real chapter scenes and GPU.
+- Seven targeted shooting, animation and campaign-impact regressions plus two GPU renders passed. These checks are included in the unified playability gate.

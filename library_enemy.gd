@@ -19,6 +19,9 @@ const COUGH_THRESHOLD:=26.0
 const COUGH_DURATION:=.47
 var coughing:float=0.0
 var interrupted_spells:int=0
+# Wraith briefly recoils and exhales ink after finishing a real three-shard cast.
+const SPIT_RECOVERY_DURATION:=.38
+var spit_recovery:float=0.0
 func _ready()->void:
     center=position
     add_to_group("enemy")
@@ -27,6 +30,7 @@ func _ready()->void:
 func _process(delta:float)->void:
     elapsed+=delta
     flash=maxf(0,flash-delta)
+    spit_recovery=maxf(0.0,spit_recovery-delta)
     if coughing>0.0:
         coughing=maxf(0.0,coughing-delta)
         queue_redraw()
@@ -58,6 +62,7 @@ func apply_ink_bind(duration:float)->void:
     queue_redraw()
 
 func _fire()->void:
+    spit_recovery=SPIT_RECOVERY_DURATION
     for angle in [-.18,.0,.18]:
         var shot:=Node2D.new()
         shot.set_script(BOLT)
@@ -86,6 +91,8 @@ func _draw()->void:
     var glow:=Color("f3ebff") if flash>0 else Color("a695d6")
     var inhale:float=sin(elapsed*3.2)*3.5
     var recoil:float=(1.0-warning/.85)*7.0 if warning>0 else 0.0
+    if spit_recovery>0.0:
+        recoil-=9.0*spit_recovery/SPIT_RECOVERY_DURATION
     var gagging:bool=(warning>0 and warning<.42) or coughing>0
     # Floating ink specters swell like lungs, drag tentacles, and
     # contract their mouths before spitting three dark pages.
@@ -99,6 +106,13 @@ func _draw()->void:
         Vector2(30+inhale*.25,-22-recoil),Vector2(23,26),Vector2(-16,34)
     ]),Color("2f294b"))
     draw_arc(Vector2(0,-recoil*.45),30+inhale,PI*.1,TAU-PI*.1,38,glow,6,true)
+    if spit_recovery>0.0:
+        var exhale:float=spit_recovery/SPIT_RECOVERY_DURATION
+        for ink in range(7):
+            var angle:float=-.5+float(ink)*.17
+            var drip:Vector2=aim.rotated(angle)*(26+26*(1-exhale))
+            draw_circle(drip+Vector2(0,6),2+float(ink%3),
+                Color(.71,.57,.95,.57*exhale))
     if gagging:
         draw_circle(Vector2(0,11),7+4*sin(elapsed*20),Color("161024"))
         if coughing>0:

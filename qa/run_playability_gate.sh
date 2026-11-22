@@ -32,7 +32,7 @@ qa/run_boss_warning_audit.sh
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="
-for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration; do
+for t in encounter_hazard_warning_geometry expanded_encounter_hazards encounter_spawn_spacing_regression expanded_projectile_lifetime expanded_ranged_enemy_integration ranged_enemy_release_animation; do
   log="$tmp/$t.log"
   timeout 30 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1
   if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then
@@ -55,6 +55,12 @@ if $show_visual; then
     exit 1
   fi
   grep 'GPU RENDER: PASS' "$tmp/corridor_visual.log"
+  timeout 35 godot4 --path . --script res://tests/ranged_enemy_release_visual_smoke.gd >"$tmp/ranged_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/ranged_visual.log"; then
+    tail -25 "$tmp/ranged_visual.log"
+    exit 1
+  fi
+  grep 'GPU RENDER: PASS' "$tmp/ranged_visual.log"
 else
   echo "GPU renders skipped. Run with DISPLAY=:0 and --visual to include."
 fi

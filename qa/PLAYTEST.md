@@ -477,3 +477,9 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/expanded_ranged_enemy_integration.gd.
 - [ ] Three real scenes should create 2 clockwork bolts, 3 Library ink shards, and 1 Gravity disc in a far-right encounter, with projectiles remaining active after their first movement step.
 - [ ] This now runs as part of qa/run_playability_gate.sh.
+
+## Clockwork and Library projectile release reactions
+- [ ] Watch Clockwork shooters and living numeral enemies fire. A brief golden muzzle flash and recoiling mechanism should follow the two bolts, then settle normally.
+- [ ] Watch Library ink wraiths cast. Their three shards should be followed by a short body contraction and ink-exhale droplets without extra damage.
+- [ ] Heavy interrupt during a warning should still cancel the original attack without triggering its successful-firing recoil.
+- [ ] Run qa/run_playability_gate.sh; the GPU command DISPLAY=:0 qa/run_playability_gate.sh --visual also captures the new release poses.
