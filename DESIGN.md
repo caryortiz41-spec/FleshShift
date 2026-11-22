@@ -756,3 +756,9 @@ delayed burns, and armored target resistance.
 
 ### Clockkeeper dodge and temporal snare immunity (2026-11-22)
 - `tests/clockkeeper_dodge_damage_regression.gd` verifies Human dodge against all three Clockkeeper attacks in both phases, checking unchanged 27/23/9 and 34/32/13 damage outside dodge. The temporal snare now also respects Human dodge immunity and cannot slow a dodging Human; outside dodge, the slow still applies.
+
+### Final remaining boss dodge regression coverage (2026-11-22)
+- `tests/other_self_dodge_damage_regression.gd` exercises all three Other Self mirror attacks in both phases, checking dodge immunity and original 28/24/32 and 36/31/39 damage after dodge.
+- `tests/bone_cathedral_dodge_damage_regression.gd` exercises all three Bone Cathedral attacks across both phases, checking dodge immunity and unchanged 29/27/32 and 38/36/43 damage outside dodge.
+- `tests/unmaking_dodge_damage_regression.gd` exercises all three Unmaking attacks across both phases, confirming dodge immunity and unchanged 32/30/38 and 42/41/48 damage outside dodge. Existing boss-warning geometry tests continue to cover Unmaking's scripted regeneration.
+- Dedicated dodge-and-damage regression scripts now cover all twelve bosses in `qa/run_boss_warning_audit.sh`.

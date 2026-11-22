@@ -23,7 +23,9 @@ tests=(
   confectioner_warning_geometry
   smith_attack_warning_geometry
   unmaking_warning_geometry
+  unmaking_dodge_damage_regression
   bone_cathedral_warning_geometry
+  bone_cathedral_dodge_damage_regression
   spore_queen_warning_geometry
   spore_queen_dodge_damage_regression
   inverted_monarch_warning_geometry
@@ -33,6 +35,7 @@ tests=(
   clockkeeper_warning_geometry
   clockkeeper_dodge_damage_regression
   other_self_warning_geometry
+  other_self_dodge_damage_regression
   smith_hammer_stagger_counterplay
   first_smith_dodge_damage_regression
   confectioner_shell_crack_counterplay
