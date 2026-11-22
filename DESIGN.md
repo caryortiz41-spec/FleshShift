@@ -669,3 +669,9 @@ delayed burns, and armored target resistance.
 - The hover center, projectile direction, three-shard warning lines, HP bar and existing 26-damage cough-interrupt mechanic are unchanged. The effect uses a drawing transform only and adds no damage or physical movement.
 - tests/library_wraith_hit_recoil.gd verifies the three reaction tiers, recovery, aim stability, and preservation of cough counterplay. tests/library_wraith_hit_recoil_visual.gd captures idle/heavy/crushing frames from the real Library stage.
 - All three GPU poses and five Library/combat regressions passed. Integrated into the playability gate and its optional visual mode.
+
+### Void fragmented recoil and anchored Reality Rip (2026-11-22)
+- Void enemies now visibly shear and lean into light, heavy and crushing recoil for 0.36 seconds after taking damage. Body fragments move via draw transforms only.
+- The original hovering origin, fixed Reality Rip marker, damage radius and attack warning remain unchanged. A crushing hit does not incorrectly cancel the attack or move the warning.
+- tests/void_fragment_hit_recoil.gd verifies tier strengths, finite recovery and unaltered fixed-target attack. tests/void_fragment_hit_recoil_visual.gd renders idle, heavy and crushing states from the actual Void chapter.
+- Three GPU frames and five related combat/animation checks passed. Headless and GPU checks have been added to the combined playability gate.

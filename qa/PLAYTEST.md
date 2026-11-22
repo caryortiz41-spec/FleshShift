@@ -631,3 +631,8 @@ Automated verification:
 - [ ] Hit ink wraiths with light, heavy, and crushing attacks. They should briefly lean and deform while the attack warning lines stay anchored.
 - [ ] Attacks under 26 damage must not cancel an ink volley warning; a hit of 26+ during windup should still trigger coughing.
 - [ ] Run godot4 --headless --path . --script res://tests/library_wraith_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/library_wraith_hit_recoil_visual.gd.
+
+## Void fractured-body recoil
+- [ ] Hit a Void enemy with light, heavy and crushing attacks; fragments should recoil while the Reality Rip marker remains anchored.
+- [ ] Confirm strong hits do not bypass the original Reality Rip windup or introduce extra damage.
+- [ ] Run godot4 --headless --path . --script res://tests/void_fragment_hit_recoil.gd and DISPLAY=:0 godot4 --path . --script res://tests/void_fragment_hit_recoil_visual.gd.

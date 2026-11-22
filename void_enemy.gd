@@ -15,6 +15,11 @@ var fracture_clock:float=0.0
 var dissolve_clock:float=0.0
 var shiver_clock:float=0.0
 var rip_afterglow:float=0.0
+# Fragmented body recoils without shifting the stored reality-rip target.
+const VOID_HIT_DURATION:float=.36
+var void_hit_time:float=0.0
+var void_hit_strength:float=0.0
+var void_hit_direction:float=1.0
 func _ready()->void:
     origin=position
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -26,6 +31,7 @@ func _process(delta:float)->void:
     dissolve_clock+=delta*.8
     shiver_clock+=delta*(19.0 if warning>0 else 7.5)
     rip_afterglow=maxf(0.0,rip_afterglow-delta)
+    void_hit_time=maxf(0.0,void_hit_time-delta)
     flash=maxf(0,flash-delta)
     position=origin+Vector2(sin(clock*.85)*20,sin(clock*1.7)*14)
     if not is_instance_valid(target):
@@ -44,7 +50,13 @@ func _process(delta:float)->void:
             marked=target.global_position
     queue_redraw()
 func take_damage(amount:float)->void:
+    if health<=0.0:
+        return
     health=maxf(0,health-amount)
+    void_hit_time=VOID_HIT_DURATION
+    void_hit_strength=.34 if amount<32.0 else (.69 if amount<70.0 else 1.0)
+    if is_instance_valid(target) and absf(global_position.x-target.global_position.x)>1.0:
+        void_hit_direction=signf(global_position.x-target.global_position.x)
     flash=.15
     IMPACT_FX.spawn(self,amount,1.00,Color(0.79,0.53,1))
     if health<=0:
@@ -52,6 +64,12 @@ func take_damage(amount:float)->void:
         remove_from_group("enemy")
         queue_free()
 func _draw()->void:
+    # Pull the fading body apart, leaving the attack ring and HP anchored.
+    var hit_fraction:float=clampf(void_hit_time/VOID_HIT_DURATION,0.0,1.0)
+    var hit_weight:float=hit_fraction*hit_fraction*void_hit_strength
+    draw_set_transform(Vector2(void_hit_direction*13.0*hit_weight,-5.0*hit_weight),
+        void_hit_direction*.25*hit_weight,
+        Vector2(1.0+.14*hit_weight,1.0-.19*hit_weight))
     var tint:Color=Color("ffffff") if flash>0 else Color("c49ae7")
     var breath:float=sin(fracture_clock)*5
     var stutter:float=roundf(sin(shiver_clock)*2.0)*2.5
@@ -90,6 +108,7 @@ func _draw()->void:
             draw_circle(Vector2.from_angle(a)*(26+(1-rip_afterglow/.35)*32),
                 3,Color(.86,.57,1,rip_afterglow/.35*.7))
     _draw_void_details()
+    draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
     if warning>0:
         var marker:Vector2=marked-global_position
         draw_arc(marker,70,0,TAU,50,Color(.85,.64,1,.77),4,true)
