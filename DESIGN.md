@@ -178,3 +178,8 @@ delayed burns, and armored target resistance.
 - Glutton Beast's J basic attack now uses a readable YUM! feint followed by two directionally aimed maw bites. The delayed follow-up can punish enemies that approach after the first bite.
 - Every bite deals a single hit per target and siphons a modest 5 HP per landed bite, capped at maximum health. The two bites track hits independently. Its existing charged super is unchanged.
 - tests/glutton_chomp_combat.gd verifies the warning, bite timing, separate hit windows, target direction and health cap.
+
+### Bone Colossus sequential ground spikes (2026-11-21)
+- J raises three animated bone-spike eruptions at successive points on the ground, separated by 0.20 seconds. Each location has a short warning. Ground enemies can be caught by the advancing sequence while high flying enemies avoid it.
+- Each enemy can take only one strike per sequence; direction is fixed when cast. The charged super and existing form movement remain unchanged.
+- tests/bone_spike_wave_combat.gd validates timing, three progressive targets, one-hit policy, aerial avoidance and both directions.

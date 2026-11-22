@@ -169,3 +169,9 @@ Automated verification:
 - [ ] Check that enemies positioned behind the maw avoid a forward bite.
 - [ ] Land both bites and verify small health recovery without exceeding the health cap.
 - [ ] Confirm the stronger second bite reaches foes that move into range after the first.
+
+## Bone Colossus ground eruption
+- [ ] Morph into Bone Colossus and press J to watch three bone spires erupt consecutively in front.
+- [ ] Test against a line of grounded foes; all three sites should be able to hit enemies once.
+- [ ] Try it against high flying enemies and confirm they can avoid the ground-spike attack.
+- [ ] Test both facing directions, especially near platform edges.
