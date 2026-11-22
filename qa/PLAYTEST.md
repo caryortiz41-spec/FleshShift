@@ -572,3 +572,9 @@ Automated verification:
 - [ ] Cast Wolf's left-facing super and immediately switch to Human. The remaining attack effect must retain the original Wolf color and range, rather than borrowing Human's palette.
 - [ ] Enter a defeat or Morph Break transition while the super effect is still visible. Its stale afterimage should disappear cleanly.
 - [ ] Run godot4 --headless --path . --script res://tests/super_visual_cast_persistence.gd.
+
+## Signature charged super release animations
+- [ ] Verify Wolf's forward claw release, Phoenix's feather burst, Gravity's orbiting rocks, Chrono's clock dial and Chimera's intertwined triad are distinguishable during the short effect window.
+- [ ] Change forms immediately after casting and confirm the original signature remains visible without changing color or reach.
+- [ ] Confirm no additional damage, no new hitbox, no extra super charges and no change to shared cooldown.
+- [ ] Use DISPLAY=:0 godot4 --path . --script res://tests/super_visual_reach_smoke.gd to capture all five signatures on Genesis.

@@ -129,6 +129,7 @@ var _super_visual_reach:float=0.0
 var _super_visual_omni:bool=true
 var _super_visual_facing:float=1.0
 var _super_visual_tint:Color=Color.WHITE
+var _super_visual_form:int=0
 var shared_super_remaining: float = 0.0
 var _morph_time: float = 0.0
 var _hurt_time: float = 0.0
@@ -667,6 +668,7 @@ func _physics_process(delta: float) -> void:
 		_super_visual_reach=0.0
 		_super_visual_facing=_facing
 		_super_visual_tint=TINTS[_form]
+		_super_visual_form=_form
 		match _form:
 			1:
 				_strike(72.0, 230.0, false)
@@ -1028,6 +1030,68 @@ func _strike(amount: float, reach: float, omnidirectional: bool) -> void:
 		_impact_time = 0.22
 		_shake_time = minf(0.28, _shake_time + 0.1 + float(hits) * 0.045)
 
+# Cosmetic super identities. These shapes are tied to the casting form,
+# not the currently selected morph, and have no collision or extra damage.
+func _draw_super_signature(progress:float,fade:float)->void:
+	var reach:float=_super_visual_reach
+	var accent:Color=_super_visual_tint
+	match _super_visual_form:
+		1:
+			# Wolf: converging slash streaks chase the forward shock front.
+			for claw in range(4):
+				var yy:float=(float(claw)-1.5)*33.0
+				var head:float=_super_visual_facing*(45.0+progress*(reach-49.0))
+				draw_line(Vector2(head-_super_visual_facing*85.0,yy+21),
+					Vector2(head,yy-19),Color(accent,.66*fade),5.0,true)
+				draw_circle(Vector2(head,yy-19),4.0,Color(.92,.98,1,.77*fade))
+		3:
+			# Phoenix: expanding feathers arc outward from an ember core.
+			for feather in range(12):
+				var theta:float=TAU*float(feather)/12.0+progress*.28
+				var direction:Vector2=Vector2.from_angle(theta)
+				var center:Vector2=direction*(39.0+progress*(reach-53.0))
+				var wing:Vector2=direction.rotated(PI*.5)
+				draw_colored_polygon(PackedVector2Array([
+					center+direction*17.0,center-wing*9.0,
+					center-direction*21.0,center+wing*9.0]),
+					Color(accent,.51*fade))
+				draw_line(center-direction*13.0,center+direction*12.0,
+					Color(1,.97,.72,.56*fade),2.0,true)
+		8:
+			# Gravity: three rings of compressed distortion and orbiting debris.
+			for orbit in range(3):
+				var orbit_radius:float=reach*(.31+.19*orbit)+progress*18.0
+				draw_arc(Vector2.ZERO,orbit_radius,PI*.15+orbit*.5,
+					TAU-PI*.2+orbit*.5,52,Color(accent,.31*fade),2.5,true)
+				for rock in range(4):
+					var theta:float=TAU*float(rock)/4.0+orbit*.5-progress*2.1
+					var point:Vector2=Vector2.from_angle(theta)*orbit_radius
+					draw_circle(point,4.0+float(orbit),Color(accent,.62*fade))
+		10:
+			# Chrono: converging clock hands and dial tick marks.
+			var dial:float=reach*(.24+.64*progress)
+			for tick in range(12):
+				var theta:float=TAU*float(tick)/12.0
+				var vector:Vector2=Vector2.from_angle(theta)
+				draw_line(vector*(dial-13),vector*dial,
+					Color(accent,.61*fade),3.0,true)
+			for hand in range(2):
+				var theta:float=-PI*.5+progress*(TAU if hand==0 else -TAU*.5)
+				draw_line(Vector2.ZERO,Vector2.from_angle(theta)*dial*(.67 if hand==0 else .45),
+					Color(accent,.59*fade),4.0,true)
+		15:
+			# Chimera: convergent triad of remembered morph energies.
+			for strand in range(3):
+				var theta:float=TAU*float(strand)/3.0-progress*.48
+				var strand_color:Color=[
+					Color("ffae78"),Color("9cedc5"),Color("cfadff")][strand]
+				for step in range(5):
+					var fraction:float=float(step)/5.0
+					var radius:float=reach*(.28+fraction*.65)
+					var a:Vector2=Vector2.from_angle(theta+fraction*.56)*radius
+					var b:Vector2=Vector2.from_angle(theta+(fraction+.2)*.56)*(radius+reach*.12)
+					draw_line(a,b,Color(strand_color,.52*fade),6.0-0.5*step,true)
+
 func _draw() -> void:
 	# Wolf pounce streaks remain visible throughout the committed dash.
 	if _form==1 and _wolf_pounce_time>0.0:
@@ -1157,6 +1221,7 @@ func _draw() -> void:
 				draw_line(Vector2.ZERO,
 					Vector2.from_angle(a)*_super_visual_reach,
 					Color(_super_visual_tint,.16*fade),2,true)
+		_draw_super_signature(progress,fade)
 	if _morph_time > 0.0:
 		draw_arc(Vector2.ZERO,35.0+clampf(1.0-_morph_time/.5,0,1)*38.0,
 			0.0,TAU,36,Color(tint,clampf(_morph_time/.4,0,1)),5.0,true)

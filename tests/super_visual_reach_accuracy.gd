@@ -38,6 +38,7 @@ func _run()->void:
             assert(is_equal_approx(hero._super_visual_reach,EXPECTED_REACH[form]))
             assert(hero._super_visual_omni==(form!=1))
             assert(hero._super_visual_facing==facing)
+            assert(hero._super_visual_form==form)
             assert(hero._super_time>0 and hero._meters[form]==0)
             print("FORM %02d FACING %+d REACH %.0f SHAPE CORRECT: PASS" % [form,int(facing),hero._super_visual_reach])
     quit(0)

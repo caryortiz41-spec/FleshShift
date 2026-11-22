@@ -581,3 +581,9 @@ delayed burns, and armored target resistance.
 - Captures a charged super's original form tint at cast time, so immediately switching into Human or another unlocked form does not recolor the still-visible attack.
 - Respawn and emergency Morph Break explicitly cancel the obsolete active super afterimage to prevent confusing effects surviving a death or forced transformation. Casting reach, meter cost, cooldown and actual damage remain unchanged.
 - tests/super_visual_cast_persistence.gd checks a left-facing Wolf super through a form change and verifies Phoenix effects clear on emergency Morph Break. Included in the full playability gate.
+
+### Five signature super identities (2026-11-21)
+- Wolf, Phoenix, Gravity Beast, Chrono Phantom and Chimera Prime now have distinct non-colliding 0.65-second super release art layered over their accurate damage radius: forward claw streaks, radial glowing feathers, orbiting gravitational debris, a moving clock dial and three interwoven inherited energies.
+- The effect records the originating form along with its tint, facing, and reach, so changing forms during the afterimage cannot recolor or change the attack signature.
+- Cosmetic-only draw calls preserve every super's damage, original immediate hitbox, meter cost and shared cooldown.
+- tests/super_visual_reach_accuracy.gd and tests/super_visual_cast_persistence.gd verify 30 form/facing combinations and cast-form persistence. tests/super_visual_reach_smoke.gd captures five real GPU examples (Wolf/Phoenix/Gravity/Chrono/Chimera); all 1152x648 PNG files passed resolution, size and color-contrast checks.

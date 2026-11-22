@@ -3,6 +3,8 @@ extends SceneTree
 const CASES=[
     {"form":1,"label":"wolf_forward","reach":230.0},
     {"form":3,"label":"phoenix_radial","reach":265.0},
+    {"form":8,"label":"gravity_orbits","reach":355.0},
+    {"form":10,"label":"chrono_clock","reach":400.0},
     {"form":15,"label":"chimera_arena","reach":550.0}]
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
@@ -39,6 +41,7 @@ func _run()->void:
         hero._physics_process(.016)
         Input.action_release("super")
         assert(is_equal_approx(hero._super_visual_reach,float(item["reach"])))
+        assert(hero._super_visual_form==int(item["form"]))
         hero._super_time=.51
         hero.queue_redraw()
         camera.reset_smoothing()
