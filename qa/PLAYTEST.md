@@ -522,3 +522,9 @@ Automated verification:
 - [ ] The motifs must remain behind enemy telegraphs and never read as collidable platforms.
 - [ ] Verify the two actual pit boundaries per extended world remain visually obvious and unchanged.
 - [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/distinct_corridor_silhouettes_visual_smoke.gd and qa/run_playability_gate.sh.
+
+## Spore, Toybox and Clockwork distinct atmosphere
+- [ ] Traverse the expanded Spore corridor. Mushroom gills, floating spores and moving stalks should read distinctly from the Living World's organic artery theme.
+- [ ] Traverse Toybox. Hanging articulated dolls should read as toys, not stationary enemies or platforms.
+- [ ] Traverse Clockwork. Rotating gear teeth and pendulum weights should be visibly mechanical and not obscure enemy attack warnings.
+- [ ] Run DISPLAY=:0 godot4 --path . --script res://tests/organic_toy_clockwork_corridors_visual_smoke.gd. The full --visual playability gate also runs it.

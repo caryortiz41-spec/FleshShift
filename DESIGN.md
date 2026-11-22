@@ -531,3 +531,9 @@ delayed burns, and armored target resistance.
 - Each motif has subtle independent animation and uses the biome palette. Existing platforms, boss attacks, enemy placement, checkpoint saves and real painted gap zones are unchanged.
 - tests/distinct_corridor_silhouettes_visual_smoke.gd captures two GPU frames per biome using the real stages. All six renders passed on Genesis, with measurable differences between animation frames.
 - Shared pit geometry, expanded stage layouts, hazards and boss warning fairness passed regression checks. The new GPU visual check runs in optional full playability --visual mode.
+
+### Individual silhouettes for Spore, Toybox and Clockwork (2026-11-21)
+- The extended corridor renderer formerly reused a living stalk for Spore Empire and the same rotating gear for Toybox and Clockwork. Each now has unique atmospheric props: crowned mushroom caps with gills and drifting spores, suspended articulated toy dolls with striped torsos, and heavy mechanical clock gears with independent pendulum weights.
+- All animations remain non-colliding background marks behind the actual terrain. The shared corridor pit outlines and their exact collision gaps remain unchanged.
+- tests/organic_toy_clockwork_corridors_visual_smoke.gd renders two animation states in the actual Spore, Toybox, and Clockwork chapters. All six GPU renders passed and each scene has measurable frame differences.
+- Four layout, pit, hazard and checkpoint regression scripts passed. The visual smoke test runs as part of the optional full playability gate.
