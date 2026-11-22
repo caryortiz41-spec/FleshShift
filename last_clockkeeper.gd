@@ -77,19 +77,23 @@ func _process(delta:float)->void:
             warning_duration=(1.2 if phase==1 else 1.05) if pattern==2 else (.85 if phase==1 else .62)
             warning=warning_duration
     queue_redraw()
+func warned_attack_contains(point:Vector2)->bool:
+    var difference:Vector2=point-global_position
+    match pattern:
+        0:return absf(difference.x)<310.0 and absf(difference.y)<165.0
+        1:return difference.length()<245.0
+        2:return difference.length()<365.0
+    return false
 func _attack()->void:
-    if not is_instance_valid(target):
-        return
-    var d:Vector2=target.global_position-global_position
-    if pattern==0 and absf(d.x)<310 and absf(d.y)<165:
-        target.take_damage(27 if phase==1 else 34)
-    elif pattern==1 and d.length()<245:
-        target.take_damage(23 if phase==1 else 32)
-    elif pattern==2:
-        # Golden impact ring fires even if the player escapes. Snare only
-        # applies to those still inside the accurately telegraphed radius.
+    if pattern==2:
+        # The snare ring still flashes even when the target escapes.
         snare_impact_flash=.42
-        if d.length()<365:
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
+        return
+    match pattern:
+        0:target.take_damage(27 if phase==1 else 34)
+        1:target.take_damage(23 if phase==1 else 32)
+        2:
             target.apply_temporal_slow(2.3 if phase==1 else 2.7)
             target.take_damage(9 if phase==1 else 13)
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
@@ -165,10 +169,18 @@ func _draw()->void:
             var spark_pos:Vector2=Vector2.from_angle(spark_angle)*(120+24*lunge)
             draw_circle(spark_pos,3,Color(1,.81,.37,.65))
     if warning>0:
+        var charge:float=clampf(1.0-warning/maxf(warning_duration,.01),0,1)
+        var edge:Color=Color(1,.82,.47,.53+.42*charge)
         if pattern==0:
-            draw_rect(Rect2(-310,-150,620,310),Color(.99,.7,.32,.14))
+            draw_rect(Rect2(-310,-165,620,330),Color(.99,.7,.32,.09+.12*charge))
+            draw_rect(Rect2(-310,-165,620,330),edge,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-155,-191),
+                "GEAR CRUSH / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
         elif pattern==1:
-            draw_arc(Vector2.ZERO,245,0,TAU,60,Color(.99,.75,.4,.62),5,true)
+            draw_circle(Vector2.ZERO,245,Color(.93,.66,.27,.08+.12*charge))
+            draw_arc(Vector2.ZERO,245,0,TAU,60,edge,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-157,-272),
+                "CLOCK SHOCK / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,edge)
         else:
             # The full 365px boundary remains fixed. Clock hands sweep
             # towards zero, telling the player when the snare will fire.
@@ -196,6 +208,10 @@ func _draw()->void:
         var fade:float=snare_impact_flash/.42
         draw_arc(Vector2.ZERO,365+(1-fade)*55,0,TAU,80,
             Color(.99,.85,.47,.80*fade),12,true)
+    if warning>0 and pattern!=2:
+        var charge:float=clampf(1.0-warning/maxf(warning_duration,.01),0,1)
+        draw_arc(Vector2.ZERO,20+28*(1.0-charge),0,TAU,36,
+            Color(1,.95,.75,.56+.39*charge),3,true)
     draw_rect(Rect2(-144,-317,288,12),Color("302b2c"))
     draw_rect(Rect2(-141,-313,282*health/MAX_HEALTH,6),tint)
 

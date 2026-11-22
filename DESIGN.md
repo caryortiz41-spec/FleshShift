@@ -392,3 +392,9 @@ delayed burns, and armored target resistance.
 - Exact safe edges are +/-345 horizontal and +/-135 vertical for the rectangular attack, radius 270 for the circular attack. The Ink Rewrite repositioning and temporary immunity are unchanged.
 - tests/unwritten_author_warning_geometry.gd validates both attacks in both phases and Ink Rewrite immunity; tests/unwritten_author_warning_visual_smoke.gd captures two GPU warnings.
 - The combined boss audit now includes the Author; all 18 checks passed.
+
+### Last Clockkeeper timed danger zones (2026-11-21)
+- The Last Clockkeeper's Gear Crush, Clock Shock and Clock Snare now use shared hitbox definitions for both telegraph and resolution. Gear Crush's former asymmetric warning missed part of its actual +/-165 vertical range.
+- Ordinary attack patterns have descriptive labels, stronger danger outlines, tinted fills, and countdowns. Clock Snare retains its distinct 365px temporal-slow warning, longer timing and impact flash.
+- tests/clockkeeper_warning_geometry.gd covers all three patterns in both phases, exact safe edges and whether Clock Snare actually applies temporal slow.
+- tests/clockkeeper_warning_visual_smoke.gd captures all three GPU warnings; the combined 19-check boss suite passes.

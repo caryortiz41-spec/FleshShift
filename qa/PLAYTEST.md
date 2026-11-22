@@ -385,3 +385,9 @@ Automated verification:
 - [ ] Verify attack damage stays inside the precisely highlighted areas in both phases.
 - [ ] Confirm the Author still cannot be hit during its visible Ink Rewrite teleportation.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/unwritten_author_warning_visual_smoke.gd.
+
+## Last Clockkeeper temporal attack clarity
+- [ ] Identify GEAR CRUSH, CLOCK SHOCK and CLOCK SNARE and watch their warning countdowns.
+- [ ] Confirm Clock Snare slows the player only inside its clearly marked radius, and escaping the ring avoids the effect.
+- [ ] Test precise borders in both boss phases. No invisible damage outside the warning zone.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/clockkeeper_warning_visual_smoke.gd.
