@@ -735,3 +735,6 @@ delayed burns, and armored target resistance.
 
 ### First Smith dodge vs. hammer patterns (2026-11-22)
 - `tests/first_smith_dodge_damage_regression.gd` uses the real Human dodge state and First Smith attack resolver to verify all three hammer patterns in both phases: dodge immunity, warning overlap, and unchanged 31/29/35 and 39/38/45 damage after invulnerability. Wired into the boss/campaign gate.
+
+### Confectioner dodge vs. candy attacks (2026-11-22)
+- `tests/confectioner_dodge_damage_regression.gd` exercises real Human dodge against all three Confectioner attack patterns in both phases, checking warning overlap, invulnerability, and original 28/25/31 and 35/34/41 damage after dodge expires. Included in the permanent boss gate.
