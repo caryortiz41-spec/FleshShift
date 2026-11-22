@@ -379,3 +379,9 @@ Automated verification:
 - [ ] Dodge narrowly past the boundary of each warning; the highlighted regions must agree with damage.
 - [ ] Check that animation, crown fragments and existing phase progression are intact.
 - [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/inverted_monarch_warning_visual_smoke.gd.
+
+## Unwritten Author danger-zone clarity
+- [ ] Observe INK REVISION / EVADE and ERASURE WAVE / RETREAT while exploring the Great Library boss arena.
+- [ ] Verify attack damage stays inside the precisely highlighted areas in both phases.
+- [ ] Confirm the Author still cannot be hit during its visible Ink Rewrite teleportation.
+- [ ] Run qa/run_boss_warning_audit.sh and DISPLAY=:0 godot4 --path . --script res://tests/unwritten_author_warning_visual_smoke.gd.

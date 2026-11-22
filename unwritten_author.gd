@@ -102,14 +102,17 @@ func _begin_ink_shift()->void:
     ink_shift_warning=INK_SHIFT_WINDUP
     cooldown=0.0
 
+func warned_attack_contains(point:Vector2)->bool:
+    var offset:Vector2=point-global_position
+    if pattern==0:
+        return absf(offset.x)<345.0 and absf(offset.y)<135.0
+    return offset.length()<270.0
 func _attack()->void:
-    if not is_instance_valid(target):
+    if not is_instance_valid(target) or not warned_attack_contains(target.global_position):
         return
-    var offset:Vector2=target.global_position-global_position
-    if pattern==0 and absf(offset.x)<345 and absf(offset.y)<135:
-        target.take_damage(26 if phase==1 else 34)
-    elif pattern==1 and offset.length()<270:
-        target.take_damage(22 if phase==1 else 31)
+    target.take_damage(
+        (26 if phase==1 else 34) if pattern==0
+        else (22 if phase==1 else 31))
 func can_receive_attack_at(attacker:Vector2,reach:float,facing:float,omni:bool)->bool:
     if not active or ink_shift_warning>0:
         return false
@@ -195,10 +198,21 @@ func _draw()->void:
             Color(.75,.65,.95,.65),3,true)
     _draw_author_anatomy()
     if warning>0:
+        var duration:float=.9 if phase==1 else .65
+        var charge:float=clampf(1.0-warning/duration,0,1)
+        var border:Color=Color(.85,.75,1,.54+.42*charge)
         if pattern==0:
-            draw_rect(Rect2(-345,-135,690,270),Color(.63,.41,1,.17))
+            draw_rect(Rect2(-345,-135,690,270),Color(.63,.41,1,.10+.13*charge))
+            draw_rect(Rect2(-345,-135,690,270),border,false,4,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-158,-163),
+                "INK REVISION / EVADE",HORIZONTAL_ALIGNMENT_LEFT,-1,18,border)
         else:
-            draw_arc(Vector2.ZERO,270,0,TAU,62,Color(.83,.75,1,.62),5,true)
+            draw_circle(Vector2.ZERO,270,Color(.68,.50,1,.09+.11*charge))
+            draw_arc(Vector2.ZERO,270,0,TAU,62,border,5,true)
+            draw_string(ThemeDB.fallback_font,Vector2(-158,-298),
+                "ERASURE WAVE / RETREAT",HORIZONTAL_ALIGNMENT_LEFT,-1,18,border)
+        draw_arc(Vector2.ZERO,22+28*(1.0-charge),0,TAU,38,
+            Color(.96,.89,1,.55+.4*charge),3,true)
     draw_rect(Rect2(-145,-320,290,12),Color("201a36"))
     draw_rect(Rect2(-141,-316,282*health/MAX_HEALTH,6),Color("d4baf7"))
 

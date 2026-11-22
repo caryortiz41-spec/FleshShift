@@ -386,3 +386,9 @@ delayed burns, and armored target resistance.
 - The rectangular wave covers +/-330 by +/-140, and the circular burst covers radius 260. Warnings retain the same damage and recovery timing in both phases.
 - tests/inverted_monarch_warning_geometry.gd checks four phase/attack combinations and safe edges; tests/inverted_monarch_warning_visual_smoke.gd captures both rendered warning patterns.
 - Added Inverted Monarch to the combined boss audit; all 17 checks passed.
+
+### Unwritten Author living ink warnings (2026-11-21)
+- The Unwritten Author's Ink Revision rectangle and Erasure Wave circle now use a shared hitbox test with both warning renderers. Each displays a contrasting outline, descriptive dodge label and shrinking countdown.
+- Exact safe edges are +/-345 horizontal and +/-135 vertical for the rectangular attack, radius 270 for the circular attack. The Ink Rewrite repositioning and temporary immunity are unchanged.
+- tests/unwritten_author_warning_geometry.gd validates both attacks in both phases and Ink Rewrite immunity; tests/unwritten_author_warning_visual_smoke.gd captures two GPU warnings.
+- The combined boss audit now includes the Author; all 18 checks passed.
