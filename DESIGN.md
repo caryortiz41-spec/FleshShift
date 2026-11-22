@@ -732,3 +732,6 @@ delayed burns, and armored target resistance.
 - tests/heart_regent_dodge_counterplay.gd directly exercises the real Heart Regent boss and Human's normal Shift dodge and morning-star input (not a boss dummy). The test verifies that the phase-one 160px slam and phase-two 250px pulse are blocked during dodge invulnerability, deal their unchanged 22/17 damage outside the window, and that an enraged slam still deals 29 damage.
 - After recovery, Human's first morning-star swing hits the real active boss at its correct 91px attack range. The test follows the boss's actual gravity-driven position so it does not mistake an out-of-range attack for a broken counterattack.
 - This adds defensive boss counterplay regression coverage without changing production damage, warning durations, boss AI or dodge balance. Included in qa/run_boss_warning_audit.sh and therefore the complete playability gate.
+
+### First Smith dodge vs. hammer patterns (2026-11-22)
+- `tests/first_smith_dodge_damage_regression.gd` uses the real Human dodge state and First Smith attack resolver to verify all three hammer patterns in both phases: dodge immunity, warning overlap, and unchanged 31/29/35 and 39/38/45 damage after invulnerability. Wired into the boss/campaign gate.
