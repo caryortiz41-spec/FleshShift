@@ -611,3 +611,8 @@ delayed burns, and armored target resistance.
 - tests/impact_tier_feedback.gd verifies threshold boundaries, world placement, clean removal, and absence of collision nodes for all tiers.
 - tests/impact_tier_visual_smoke.gd captures light/heavy/crushing effects on the real AMD GPU. All three renders passed, with clear pixel differences between tiers.
 - Five existing impact, boss immunity, stage combat and effect-lifetime regression scripts passed. Both checks now run through qa/run_playability_gate.sh (visual captures only with --visual).
+
+### Crowded impact burst lifetime stress (2026-11-21)
+- tests/crowded_impact_fx_stress.gd spawns four sequential sets of 40 light/heavy/crushing impacts with real Godot processing, a total of 160 effect instances.
+- All 160 effects expired after their existing 0.34-second lifespan, and zero impact nodes remained after each wave. No hitboxes or damage are introduced.
+- The test now runs in qa/run_playability_gate.sh and helps catch retained effects after wide supers or tightly clustered enemy encounters.

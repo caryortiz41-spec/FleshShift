@@ -600,3 +600,7 @@ Automated verification:
 - [ ] Confirm these effects do not modify actual damage, interrupt rules, cooldown or attack range.
 - [ ] Hit a boss during an invulnerable phase and confirm no false impact appears.
 - [ ] Run godot4 --headless --path . --script res://tests/impact_tier_feedback.gd and DISPLAY=:0 godot4 --path . --script res://tests/impact_tier_visual_smoke.gd.
+
+## Crowded hit impact cleanup
+- [ ] Run godot4 --headless --path . --script res://tests/crowded_impact_fx_stress.gd and confirm all four waves dispose their forty impact nodes cleanly.
+- [ ] Check real crowded fights and lower-end GPUs separately; deterministic node cleanup does not establish sustained framerate.
