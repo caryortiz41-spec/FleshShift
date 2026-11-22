@@ -9,6 +9,11 @@ var clock:=0.0
 var cooldown:=.9
 var warning:=0.0
 var time_slow_factor:=1.0
+var chrono_stasis_time:float=0.0
+func apply_chrono_stasis(duration:float,factor:float=.40)->void:
+    chrono_stasis_time=maxf(chrono_stasis_time,duration)
+    time_slow_factor=minf(time_slow_factor,factor)
+
 var target:CharacterBody2D
 var aim:=Vector2.RIGHT
 var flash:=0.0
@@ -28,6 +33,10 @@ func _ready()->void:
     add_to_group("clockwork_timed")
     add_to_group("clockwork_enemy")
 func _process(delta:float)->void:
+    if chrono_stasis_time>0.0:
+        chrono_stasis_time=maxf(0.0,chrono_stasis_time-delta)
+        if chrono_stasis_time==0.0:
+            time_slow_factor=1.0
     var step:float=delta*time_slow_factor
     clock+=step
     jitter_clock+=step*11.0

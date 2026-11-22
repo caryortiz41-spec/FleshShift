@@ -7,6 +7,7 @@ const SPORE_POD=preload("res://spore_pod.gd")
 const GRAVITY_WELL=preload("res://gravity_well.gd")
 const LEVIATHAN_PRESSURE_WAVE=preload("res://leviathan_pressure_wave.gd")
 const INK_FISSURE=preload("res://ink_fissure.gd")
+const CHRONO_ECHO=preload("res://chrono_echo.gd")
 const HUMAN_CHAIN_REACH:Array[float]=[91.0,117.0,145.0]
 const HUMAN_CHAIN_DAMAGE:Array[float]=[18.0,23.0,31.0]
 const HUMAN_CHAIN_COMBO_WINDOW:=.95
@@ -572,6 +573,8 @@ func _physics_process(delta: float) -> void:
 			_cast_gravity_well()
 		elif _form==9:
 			_cast_ink_fissure()
+		elif _form==10:
+			_cast_chrono_echo()
 		elif _form==4:
 			_parasite_tendril_attack()
 		else:
@@ -823,6 +826,16 @@ func _cast_ink_fissure()->void:
 	fissure.shooter=self
 	get_parent().add_child(fissure)
 	fissure.global_position=global_position+Vector2(0,-18)
+	_impact_time=maxf(_impact_time,.14)
+
+# Chrono Phantom stamps an attack at a fixed location and rewrites it
+# after a short delay; moving enemies may escape the echo.
+func _cast_chrono_echo()->void:
+	var echo:Node2D=CHRONO_ECHO.new()
+	echo.facing=_facing
+	echo.shooter=self
+	get_parent().add_child(echo)
+	echo.global_position=global_position+Vector2(0,-13)
 	_impact_time=maxf(_impact_time,.14)
 
 func _launch_signature_basic()->void:

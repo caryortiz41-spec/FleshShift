@@ -157,3 +157,14 @@ delayed burns, and armored target resistance.
   pulse limits, no friendly fire, and bounded attack interruption.
   A real-rendered screenshot is produced by tests/ink_fissure_visual_smoke.gd.
 - Seventeen targeted gameplay regression scripts were checked.
+
+### Chrono Phantom delayed echo basic (2026-11-21)
+- Press J as Chrono Phantom to stamp an immediate directional time strike,
+  with a stronger second strike 0.62 seconds later at the original position.
+  An enemy escaping the area between strikes avoids the echo. The animated
+  rotating clock dial telegraphs the impending second hit.
+- Clockwork foes struck by either blow have their simulated movement and
+  attack timers briefly slowed, returning to normal afterward. Boss attack
+  choreography is unchanged; other enemies still receive the two hits.
+- tests/chrono_echo_combat.gd covers attack timing, avoiding the echo, and
+  temporary clockwork slow/recovery; the other targeted regressions pass.

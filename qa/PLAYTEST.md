@@ -149,3 +149,12 @@ Automated verification:
       Verify the enemy resumes its attack pattern after the bind expires.
 - [ ] Confirm the ink never hurts the player and it disappears quickly.
 - [ ] Renderer screenshot: godot4 --path . --script res://tests/ink_fissure_visual_smoke.gd
+
+## Chrono Phantom time echo
+- [ ] Morph into Chrono Phantom and press J near two enemies. Observe the
+      first hit and a visible clock dial before the delayed second strike.
+- [ ] Allow an enemy to move out of the area before the echo; it should
+      avoid the second hit, while one that remains should be struck twice.
+- [ ] Test against Clockwork sentries and verify their movement and attacks
+      slow briefly, then recover at normal speed.
+- [ ] Check that bosses retain their scripted arena behaviors.
