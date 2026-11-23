@@ -103,6 +103,7 @@ func _ready() -> void:
         var marker:=Node2D.new()
         marker.set_script(TOYBOX_CHECKPOINT_VISUAL)
         marker.position=TOYBOX_CHECKPOINTS[i]+Vector2(0,23)
+        marker.biome=0
         marker.activated=i<=_checkpoint_index
         marker.name="ToyboxCheckpoint%d" % i
         add_child(marker)

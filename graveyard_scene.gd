@@ -94,6 +94,7 @@ func _ready() -> void:
         marker.set_script(CHECKPOINT_VISUAL)
         marker.position=CHECKPOINTS[i]+Vector2(0,23)
         marker.name="GraveyardCheckpoint%d" % i
+        marker.biome=6
         marker.activated=i<=_checkpoint
         add_child(marker)
         _checkpoint_lanterns.append(marker)

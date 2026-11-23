@@ -797,3 +797,8 @@ delayed burns, and armored target resistance.
 - The original Living World completion screen now reuses the shared cosmetic `chapter_completion_art.gd` overlay (chapter zero), giving its Heart Regent victory screen the same corner filigree, animated crest, and chapter markers as the remaining eleven chapters. The existing World I custom completion typography, close signal, save and Toybox navigation remain unchanged.
 - Replaced the outdated "NEXT WORLD PLAYABLE PROTOTYPE" victory subtitle with "THE NEXT TRANSFORMATION AWAITS". The actual project remains a development build; this is in-game presentation text only.
 - `tests/chapter_completion_art_regression.gd` now tests all twelve chapter end screens including World I's real Toybox transition.
+
+### Biome-themed checkpoint markers (2026-11-22)
+- All nine chapters previously reusing Gravity's purple checkpoint now use separate palettes and readable symbols: Toybox doll face, Gravity crown, Library book, Clockwork dial, Mirror fracture, Sugar swirl, Graveyard cross, Forge hammer and Void broken ring. Existing Spore and other chapter-specific checkpoints remain unchanged.
+- `gravity_checkpoint.gd` remains the shared visual script, now with a configurable `biome` index and palette. Existing `activated` flags, checkpoint positions, persistence and healing logic are unchanged. The marker adds no collision or input interaction.
+- `tests/biome_checkpoint_identity.gd` verifies all nine actual chapter scenes attach the correct visual identifiers and no extra colliders; `tests/biome_checkpoint_visual.gd` validates all nine dormant-versus-activated GPU renders and saves reference screenshots under untracked `qa/screenshots/checkpoint_identity/`. Integrated into standard and optional GPU regression gates.

@@ -706,3 +706,8 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 ## World I completion screen consistency
 - [ ] After defeating Heart Regent, verify the Living World completion interlude shows the same subtle chapter framing as the later worlds and that the new subtitle fits cleanly.
 - [ ] Press Enter / Escape / Space to confirm the existing Toybox progression is unchanged and the paused animation does not consume keyboard input.
+
+## Biome checkpoint visual review
+- [ ] Visit an inactive then activated checkpoint in Toybox, Gravity, Library, Clockwork, Mirror, Sugar, Graveyard, Forge and Void. Verify its emblem matches the world and the save indicator is readable.
+- [ ] Ensure the marker remains distinct from enemy attack warnings and does not block movement.
+- [ ] The nine reference images can be regenerated with `DISPLAY=:0 godot4 --path . --script res://tests/biome_checkpoint_visual.gd` and inspected under `qa/screenshots/checkpoint_identity/`.
