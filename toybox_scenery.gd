@@ -51,8 +51,49 @@ func _process(delta: float) -> void:
             ghost_train_active = true
     queue_redraw()
 
+# The painting ends before the later Toybox corridors. Continue its actual
+# edge colors into those rooms without stretching the authored nursery art.
+func _draw_extended_backdrop()->void:
+    var edge:float=float(ILLUSTRATED_BACKDROP.get_width())
+    var finish:float=4200.0
+    if edge>=finish:return
+    var height:float=float(ILLUSTRATED_BACKDROP.get_height())
+    # A one-pixel source strip preserves the real painted gradient at x=2700.
+    draw_texture_rect_region(ILLUSTRATED_BACKDROP,
+        Rect2(edge,-210,finish-edge,height),Rect2(edge-1,0,1,height))
+    var swish:float=sin(clock*.35)
+    # Huge hanging nursery curtains mask the join without becoming platforms.
+    for panel in range(5):
+        var x:float=edge+110+panel*290.0
+        var wave:float=swish*(8.0+float(panel%3)*5.0)
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x-115,-175),Vector2(x+114,-175),
+            Vector2(x+100+wave,365),Vector2(x-125+wave,365)
+        ]),Color(.27,.16,.30,.24))
+        draw_line(Vector2(x-105,-175),Vector2(x-115+wave,350),
+            Color(.74,.46,.64,.19),6,true)
+        draw_line(Vector2(x+102,-175),Vector2(x+96+wave,354),
+            Color(.81,.57,.73,.16),4,true)
+    # An imperfect line of hanging porcelain moons; echoes the painted dolls.
+    for mobile in range(4):
+        var x:float=edge+205+mobile*370.0
+        var swing:float=sin(clock*.53+mobile)*15.0
+        draw_line(Vector2(x,-175),Vector2(x+swing,103),
+            Color(.84,.67,.79,.30),3,true)
+        draw_circle(Vector2(x+swing,120),44,Color(.27,.19,.31,.62))
+        draw_arc(Vector2(x+swing,120),31,PI*.3,PI*1.76,32,
+            Color(.90,.72,.85,.42),5,true)
+        draw_circle(Vector2(x+swing-12,109),5,Color(.11,.08,.18,.76))
+        draw_line(Vector2(x+swing+7,131),Vector2(x+swing+22,142),
+            Color(.83,.59,.72,.45),3,true)
+    # Soft patterned wallpaper rhythm behind late-world hazards.
+    for seam in range(2700,4200,185):
+        draw_line(Vector2(seam,-160),Vector2(seam,475),
+            Color(.74,.45,.64,.18),2,true)
+
 func _draw() -> void:
     draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,-210))
+    _draw_extended_backdrop()
     # Giant dusty nursery wallpaper with glowing stitched seams.
     for x in range(0,2700,190):
         draw_line(Vector2(x,-160),Vector2(x,530),Color("815a6a"),4)

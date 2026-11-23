@@ -693,3 +693,8 @@ Run `DISPLAY=:0 godot4 --path . --script res://tests/environment_presentation_gp
 to regenerate twelve screenshot references in `qa/screenshots/environment_presentation/`.
 Review how each subtle chapter motif appears at actual game scale, especially Ocean's
 vertical ascent, and ensure foreground threats remain readable over the art.
+
+## Toybox and Ocean backdrop continuity
+- [ ] Cross Toybox x=2700 and the final boss approach at approximately x=3900. Inspect whether the painted-to-extended wallpaper feels seamless and whether hanging props remain behind attacks.
+- [ ] Swim in Ocean past y=-320 toward the bottom route y=580. Check sediment colors and drowned ruins against the painted section while avoiding water-pocket hazards.
+- [ ] For reference GPU captures run `DISPLAY=:0 godot4 --path . --script res://tests/toybox_ocean_backdrop_visual.gd` and inspect `qa/screenshots/backdrop_continuations/`.

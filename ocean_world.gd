@@ -114,8 +114,39 @@ func _spawn_monster() -> void:
     monster_height = clampf(center_y+_rng.randf_range(-255.0,245.0),TOP+120.0,BOTTOM-200.0)
     monster_active = true
 
+# The vertical painting finishes above the ocean's last traversable pocket.
+# Extend its true bottom-edge palette to the seabed, never the water hitboxes.
+func _draw_deep_seabed_extension()->void:
+    var edge_y:float=TOP+float(ILLUSTRATED_BACKDROP.get_height())
+    if edge_y>=BOTTOM:return
+    var remaining:float=BOTTOM-edge_y
+    draw_texture_rect_region(ILLUSTRATED_BACKDROP,
+        Rect2(0,edge_y,WIDTH,remaining),
+        Rect2(0,ILLUSTRATED_BACKDROP.get_height()-1,WIDTH,1))
+    # Sediment bands and eroded shadow columns continue the drowned ruins.
+    for depth in range(5):
+        var y:float=edge_y+depth*remaining/5.0
+        var alpha:float=.045+.012*depth
+        draw_rect(Rect2(0,y,WIDTH,remaining/5.0+1),Color(.04,.18,.27,alpha))
+    for ruin in range(7):
+        var x:float=50+ruin*191.0
+        var column_height:float=170+float(ruin%3)*65.0
+        var y:float=BOTTOM-column_height
+        draw_rect(Rect2(x,y,54,column_height),Color(.07,.20,.27,.31))
+        draw_rect(Rect2(x-12,y-18,78,20),Color(.19,.43,.49,.30))
+        for fissure in range(3):
+            draw_line(Vector2(x+8+fissure*14,y+22),
+                Vector2(x+16+fissure*11,y+column_height*.62),
+                Color(.41,.68,.72,.14),2,true)
+    for bubble in range(36):
+        var x:float=fposmod(39.0+bubble*83.0+elapsed*(3+bubble%4),WIDTH)
+        var y:float=edge_y+fposmod(float(bubble)*51.0-elapsed*(10+bubble%5*3),remaining)
+        draw_arc(Vector2(x,y),2+float(bubble%3),0,TAU,16,
+            Color(.70,.95,1,.22),1.5,true)
+
 func _draw() -> void:
     draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,TOP))
+    _draw_deep_seabed_extension()
     # Moving aurora layers sit behind the ruins and passing sea giants.
     _draw_aurora()
     for i in range(64):
