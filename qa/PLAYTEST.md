@@ -687,3 +687,9 @@ Automated verification:
 - [ ] Move across chapter transitions and both long corridor gaps. Confirm edges remain clear and no atmospheric speck looks like a platform or hitbox.
 - [ ] Inspect Ocean at multiple vertical heights, and compare Forge's rising cinders with Graveyard's slower falling ash. Check that animated glints in Mirror remain subtle.
 - [ ] For repeatable checks run `qa/run_playability_gate.sh` and use `DISPLAY=:0 qa/run_playability_gate.sh --visual` for GPU validation.
+
+## Environment motif review captures
+Run `DISPLAY=:0 godot4 --path . --script res://tests/environment_presentation_gpu.gd`
+to regenerate twelve screenshot references in `qa/screenshots/environment_presentation/`.
+Review how each subtle chapter motif appears at actual game scale, especially Ocean's
+vertical ascent, and ensure foreground threats remain readable over the art.

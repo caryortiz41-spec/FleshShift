@@ -89,3 +89,79 @@ func _draw()->void:
         else: # restrained candle and dust halos in quieter biomes
             draw_arc(center,38.0,PI*.12,PI*.92,32,
                 Color(accent,.055*pulse),2.2,true)
+        _draw_biome_motif(center+Vector2(0,-8),accent,pulse)
+    # The Ocean route runs vertically for several screens. Place quiet bubble
+    # halos throughout the climb, not only near the bottom of the map.
+    if biome==2:
+        for tier in range(maxi(1,int(vertical/480.0))):
+            var y:float=top+225.0+float(tier)*480.0
+            var x:float=235.0+float(tier%3)*310.0
+            var float_offset:float=sin(_clock*.36+float(tier)*.8)*13.0
+            _draw_biome_motif(Vector2(x+float_offset,y),accent,
+                .72+.28*sin(_clock*.4+float(tier)))
+
+# Each biome gets a quiet, recognisable visual motif behind its characters.
+# These outlines carry no collision and are deliberately lower contrast than
+# hazard telegraphs or foreground platform rims.
+func _draw_biome_motif(center:Vector2,accent:Color,pulse:float)->void:
+    var ink:Color=Color(accent,.12*pulse)
+    var dim:Color=Color(accent,.065*pulse)
+    match biome:
+        0: # Pulsing organic capillaries with branching veins.
+            for vein in range(3):
+                var origin:Vector2=center+Vector2(-45+vein*35,27)
+                draw_line(origin,origin+Vector2(sin(_clock*.5+vein)*9,-68),ink,2.0,true)
+                draw_line(origin+Vector2(0,-30),origin+Vector2(18,-52),dim,1.4,true)
+        1: # Suspended, stitched nursery mobiles.
+            draw_line(center+Vector2(0,-84),center+Vector2(0,-18),dim,1.8,true)
+            draw_arc(center+Vector2(0,-11),26,PI*.1,PI*.9,24,ink,2.5,true)
+            for j in range(3):
+                var x:float=-19+float(j)*19
+                draw_line(center+Vector2(x,-1),center+Vector2(x,16+j%2*9),dim,1.4,true)
+        2: # Floating translucent water-ring silhouettes.
+            draw_arc(center,34,0,TAU,36,dim,2.1,true)
+            draw_arc(center+Vector2(16,-31),13,PI*.18,PI*1.65,22,ink,2.0,true)
+        3: # Fungal gills and thin curling stalks.
+            draw_line(center+Vector2(0,32),center+Vector2(4,-10),dim,3.0,true)
+            draw_arc(center+Vector2(4,-10),43,PI*1.05,PI*1.95,30,ink,2.4,true)
+            for j in range(4):
+                draw_line(center+Vector2(-21+j*14,-22),center+Vector2(-16+j*12,-10),dim,1.8,true)
+        4: # Inverted royal crown floating upward.
+            draw_colored_polygon(PackedVector2Array([
+                center+Vector2(-28,-24),center+Vector2(-18,-52),
+                center+Vector2(0,-30),center+Vector2(17,-55),
+                center+Vector2(29,-22)
+            ]),Color(accent,.055*pulse))
+            draw_line(center+Vector2(-25,-20),center+Vector2(25,-20),ink,2.2,true)
+        5: # Thin open books shedding illuminated glyph-dust.
+            draw_line(center+Vector2(-29,10),center+Vector2(0,-2),ink,2.4,true)
+            draw_line(center+Vector2(0,-2),center+Vector2(28,10),ink,2.4,true)
+            draw_line(center+Vector2(0,-2),center+Vector2(0,21),dim,1.8,true)
+            for j in range(3):
+                draw_circle(center+Vector2(-13+j*13,-33-sin(_clock*.5+j)*10),2.2,ink)
+        6: # Delicate clock dial with drifting mechanical hands.
+            draw_arc(center,29,0,TAU,34,dim,2.3,true)
+            var hand:Vector2=Vector2.from_angle(_clock*.2)*22
+            draw_line(center,center+hand,ink,2.0,true)
+            draw_circle(center,3.0,ink)
+        7: # Fractured reflections with dislocated counterparts.
+            for side in [-1.0,1.0]:
+                draw_line(center+Vector2(side*12,-40),center+Vector2(side*28,31),ink,2.1,true)
+                draw_line(center+Vector2(side*28,31),center+Vector2(side*13,6),dim,1.7,true)
+        8: # Sweet-looking swirls with a subtly sharp core.
+            draw_arc(center,27,-PI*.25,PI*1.4,32,ink,3.0,true)
+            draw_circle(center+Vector2(4,-6),7.0,dim)
+            draw_line(center+Vector2(-6,12),center+Vector2(11,23),dim,1.8,true)
+        9: # Dim crooked crosses and weathered memorial halos.
+            draw_line(center+Vector2(2,-39),center+Vector2(-3,21),ink,2.4,true)
+            draw_line(center+Vector2(-19,-21),center+Vector2(22,-26),ink,2.4,true)
+            draw_arc(center+Vector2(0,-13),36,PI*1.05,PI*1.9,26,dim,1.8,true)
+        10: # Foundry sparks and hanging crucible silhouettes.
+            draw_line(center+Vector2(-22,-51),center+Vector2(-16,2),dim,2.0,true)
+            draw_line(center+Vector2(22,-51),center+Vector2(16,2),dim,2.0,true)
+            draw_arc(center+Vector2(0,2),19,0,PI,25,ink,3.0,true)
+        11: # Broken rings of reality with a missing segment.
+            for section in range(3):
+                var start:float=PI*.12+float(section)*PI*.56+_clock*.025
+                draw_arc(center,25.0+section*7.0,start,start+PI*.43,18,ink,2.5,true)
+            draw_line(center+Vector2(-23,-22),center+Vector2(17,15),dim,1.5,true)

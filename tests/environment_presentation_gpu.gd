@@ -30,6 +30,11 @@ func _run()->void:
         var shifted:Image=await _frame(world,effect)
         var motion:int=_difference(lit,shifted)
         assert(motion>12)
+        # Reviewable snapshots stay on Genesis, out of source control.
+        var directory:String="res://qa/screenshots/environment_presentation"
+        DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+        var destination:String=ProjectSettings.globalize_path("%s/%s.png" % [directory,item[0]])
+        assert(lit.save_png(destination)==OK)
         print("%s GPU DEPTH %d PIXELS / ATMOSPHERIC MOTION %d PIXELS: PASS" % [item[0],delta,motion])
         world.queue_free()
         await process_frame
