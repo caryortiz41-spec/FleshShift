@@ -1,10 +1,16 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/spore_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 ## World IV original procedural background: spores, luminous mycelium, mushrooms.
 const WIDTH := 3400.0
 var elapsed := 0.0
 
 const GAP_RECTS := [Vector2(1020, 1100), Vector2(2340, 2440)]
+func _ready()->void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(3,WIDTH,-180.0,485.0)
+    add_child(layer)
+
 func _process(delta: float) -> void:
     elapsed += delta
     queue_redraw()

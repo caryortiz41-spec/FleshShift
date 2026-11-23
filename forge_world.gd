@@ -1,9 +1,15 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/forge_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 ## Blackened celestial foundry, immense chains and ever-burning crucibles.
 const WIDTH:=3900.0
 var clock:=0.0
 const GAP_RECTS := [Vector2(1060, 1140), Vector2(2400, 2480)]
+func _ready()->void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(10,WIDTH,-245.0,485.0)
+    add_child(layer)
+
 func _process(delta:float)->void:
     clock+=delta
     queue_redraw()

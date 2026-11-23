@@ -2,6 +2,7 @@ extends Node2D
 ## Living World visual prototype. Original procedural drawing; no external assets.
 const WORLD_WIDTH := 4380.0
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/living_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 const PLATFORMS := [
     Rect2(0, 530, 575, 140), Rect2(655, 530, 690, 140),
     Rect2(1435, 530, 1445, 140),
@@ -44,6 +45,9 @@ func set_active_checkpoint(index: int) -> void:
 var _font: Font
 
 func _ready() -> void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(0,WORLD_WIDTH,-200.0,490.0)
+    add_child(layer)
     _font = ThemeDB.fallback_font
 
 func _process(delta: float) -> void:

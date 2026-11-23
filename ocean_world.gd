@@ -1,5 +1,6 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/ocean_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 ## World III: a surreal vertical ocean at the ceiling of the sky.
 const WIDTH := 1280.0
 const TOP := -4400.0
@@ -83,6 +84,9 @@ func _draw_aurora() -> void:
 
 
 func _ready() -> void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(2,WIDTH,TOP,BOTTOM)
+    add_child(layer)
     _rng.randomize()
     _player = get_tree().get_first_node_in_group("player") as Node2D
 

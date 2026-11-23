@@ -1,9 +1,15 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/sugar_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 ## A candy-colored paradise whose sweets conceal teeth and bruised flesh.
 const WIDTH:=3750.0
 var clock:=0.0
 const GAP_RECTS := [Vector2(1060, 1140), Vector2(2400, 2480)]
+func _ready()->void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(8,WIDTH,-250.0,485.0)
+    add_child(layer)
+
 func _process(delta:float)->void:
     clock+=delta
     queue_redraw()

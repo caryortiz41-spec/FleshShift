@@ -677,3 +677,9 @@ Automated verification:
 - [ ] Run godot4 --headless --path . --script res://tests/heart_regent_dodge_counterplay.gd.
 - [ ] Manually dodge the phase-one 160px red ground slam and phase-two 250px pink pulse; the same attacks must damage the player outside the dodge's brief protected period.
 - [ ] Counterattack with Human's first morning-star strike from within its real 91px reach; do not confuse a miss from excessive distance with boss immunity.
+
+## Twelve-world environmental presentation pass
+- [ ] Walk through the Living, Toybox, Ocean, Spore, Gravity, Library, Clockwork, Mirror, Sugar, Graveyard, Forge and Void chapters and verify that atmospheric shafts and drifting particles add depth without reducing attack-warning legibility.
+- [ ] Move across chapter transitions and both long corridor gaps. Confirm edges remain clear and no atmospheric speck looks like a platform or hitbox.
+- [ ] Inspect Ocean at multiple vertical heights, and compare Forge's rising cinders with Graveyard's slower falling ash. Check that animated glints in Mirror remain subtle.
+- [ ] For repeatable checks run `qa/run_playability_gate.sh` and use `DISPLAY=:0 qa/run_playability_gate.sh --visual` for GPU validation.

@@ -1,5 +1,6 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/toybox_backdrop.png")
+const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 ## Prototype procedural art: a colossal haunted nursery.
 const FLOOR_RECTS = [
     Rect2(0,530,690,160), Rect2(780,530,740,160),
@@ -24,6 +25,9 @@ const GHOST_TRAIN_HEIGHTS := [110.0, 240.0, 370.0]
 const GHOST_TRAIN_SPEED: float = 610.0
 
 func _ready() -> void:
+    var layer:Node2D=ATMOSPHERE_SCRIPT.new()
+    layer.configure(1,4200.0,-210.0,485.0)
+    add_child(layer)
     _ghost_rng.randomize()
 
 func _process(delta: float) -> void:
