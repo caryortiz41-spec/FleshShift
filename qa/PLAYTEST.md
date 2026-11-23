@@ -10,9 +10,10 @@ their named stage for testing.
 The shortcuts are development/test entry points; normal progress uses the
 chapter exits inside the game.
 
-The current game is a Godot 4 development build. Graphics are procedural
-placeholders and a successful automated test is not proof that pacing,
-difficulty or the final art is ready.
+The current game is a Godot 4 development build with illustrated backdrops,
+authored hero frames and procedural art/effects still being polished.
+A successful automated test is not proof that pacing, difficulty or the
+final art is ready.
 
 ## Controls
 - A/D or arrows: move; Space/W/Up: jump or swim upward.
@@ -20,6 +21,9 @@ difficulty or the final art is ready.
 - 1–9, 0, F, G, H, V, N, M: select a specific available form.
 - Shift: human dodge; Escape: controls/pause menu.
 - R: restart stage; other stage-specific controls are displayed in-game.
+
+The latest automated campaign screenshot and regression review is recorded
+in `qa/CAMPAIGN_REVIEW_2026-11-22.md`. It does not replace the checklist below.
 
 ## Human playtest checklist
 - [ ] On the title screen, try Continue, How to Play and Play World I.
