@@ -792,3 +792,8 @@ delayed burns, and armored target resistance.
 - A shared visual-only `chapter_completion_art.gd` decorates the Toybox through Void completion screens with restrained animated corner filigree, a rotating central chapter crest, floating edge fragments, a twelve-chapter progress constellation, and a distinctive biome palette. It draws behind existing completion text without changing button bindings, chapter destinations, save data, or pause rules.
 - `tests/chapter_completion_art_regression.gd` instantiates all eleven actual completion screens to verify art identity, draw order, mouse transparency and paused updates; integrated into the standard playability gate.
 - `tests/chapter_completion_art_visual.gd` checks visibility, motion and palette changes using real GPU captures; integrated into the optional `--visual` gate. World I retains its existing dedicated completion screen.
+
+### World I chapter-completion presentation parity (2026-11-22)
+- The original Living World completion screen now reuses the shared cosmetic `chapter_completion_art.gd` overlay (chapter zero), giving its Heart Regent victory screen the same corner filigree, animated crest, and chapter markers as the remaining eleven chapters. The existing World I custom completion typography, close signal, save and Toybox navigation remain unchanged.
+- Replaced the outdated "NEXT WORLD PLAYABLE PROTOTYPE" victory subtitle with "THE NEXT TRANSFORMATION AWAITS". The actual project remains a development build; this is in-game presentation text only.
+- `tests/chapter_completion_art_regression.gd` now tests all twelve chapter end screens including World I's real Toybox transition.

@@ -702,3 +702,7 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 ## Chapter completion presentation
 - [ ] After each world victory, inspect the colored chapter-end ornamental frame, typography and keyboard prompts. Confirm Enter/Return/Escape still navigates as described and the frame cannot block interaction.
 - [ ] Verify the subtle chapter progress dots and animated crest are visible without overpowering text. World I retains a separate existing victory UI.
+
+## World I completion screen consistency
+- [ ] After defeating Heart Regent, verify the Living World completion interlude shows the same subtle chapter framing as the later worlds and that the new subtitle fits cleanly.
+- [ ] Press Enter / Escape / Space to confirm the existing Toybox progression is unchanged and the paused animation does not consume keyboard input.

@@ -5,6 +5,29 @@ const CHAPTERS=["toybox","ocean","spore","gravity","library","clockwork",
     "mirror","sugar","graveyard","forge","void"]
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
+    var intro:Node2D=(load("res://main.tscn") as PackedScene).instantiate()
+    root.add_child(intro)
+    current_scene=intro
+    await process_frame
+    intro.set_process(false)
+    intro.player.set_physics_process(false)
+    var world_one:Array[Node]=find_children_recursive(intro.world_complete_screen,"ChapterCompletionArt")
+    assert(world_one.size()==1)
+    assert(world_one[0].get_script()==FRAME and world_one[0].chapter==0)
+    assert(world_one[0].mouse_filter==Control.MOUSE_FILTER_IGNORE)
+    intro._had_boss=false
+    intro.progress["boss_defeated"]=true
+    intro._open_world_complete()
+    assert(intro._world_screen_open and paused)
+    intro._close_world_complete()
+    assert(not paused)
+    await process_frame
+    await process_frame
+    assert(current_scene.scene_file_path=="res://toybox.tscn")
+    current_scene.queue_free()
+    current_scene=null
+    await process_frame
+    print("LIVING WORLD COMPLETION FRAME AND NEXT CHAPTER: PASS")
     for i in range(CHAPTERS.size()):
         var stage:Node2D=(load("res://%s.tscn" % CHAPTERS[i]) as PackedScene).instantiate()
         root.add_child(stage)
@@ -32,7 +55,7 @@ func _run()->void:
         current_scene=null
         stage.queue_free()
         await process_frame
-    print("ALL 11 CHAPTER COMPLETION PRESENTATIONS: PASS")
+    print("ALL 12 CHAPTER COMPLETION PRESENTATIONS: PASS")
     quit(0)
 func find_children_recursive(node:Node,name_to_find:String)->Array[Node]:
     var found:Array[Node]=[]

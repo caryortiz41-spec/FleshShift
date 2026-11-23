@@ -79,6 +79,12 @@ if $show_visual; then
   fi
   grep 'CHAPTER COMPLETION FRAME GPU VISIBILITY AND ANIMATION: PASS' "$tmp/chapter_completion_art_visual.log"
   grep 'CHAPTER COMPLETION PALETTE VARIATION GPU: PASS' "$tmp/chapter_completion_art_visual.log"
+  timeout 55 godot4 --path . --script res://tests/living_completion_visual.gd >"$tmp/living_completion_visual.log" 2>&1
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$tmp/living_completion_visual.log"; then
+    tail -25 "$tmp/living_completion_visual.log"
+    exit 1
+  fi
+  grep 'LIVING WORLD COMPLETION GPU DECORATIVE MOTION: PASS' "$tmp/living_completion_visual.log"
   qa/run_boss_visual_audit.sh
   qa/run_all_morph_visual_smoke.sh
   timeout 35 godot4 --path . --script res://tests/encounter_hazard_visual_smoke.gd >"$tmp/corridor_visual.log" 2>&1

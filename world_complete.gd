@@ -1,5 +1,6 @@
 extends Control
 ## A full-screen chapter-complete interlude. ESC or Enter returns to exploration.
+const CHAPTER_ART=preload("res://chapter_completion_art.gd")
 signal closed
 var _time: float = 0.0
 
@@ -7,6 +8,9 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     mouse_filter = Control.MOUSE_FILTER_STOP
+    var art:Control=CHAPTER_ART.new()
+    art.configure(0)
+    add_child(art)
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -40,7 +44,7 @@ func _draw() -> void:
     _centered("A NEW REALITY IS WAITING", 338, 21, Color("e9e3f5"), width, font)
     _centered("WORLD II  /  THE FORGOTTEN TOYBOX", 393, 27, Color("ffd2a1"), width, font)
     _centered("Abandoned playthings. Winding gears. Something still watching.", 431, 16, Color("c6bbd4"), width, font)
-    _centered("NEXT WORLD PLAYABLE PROTOTYPE", 502, 15, Color("bac6d6"), width, font)
+    _centered("THE NEXT TRANSFORMATION AWAITS", 502, 15, Color("bac6d6"), width, font)
     _centered("ENTER / ESC  -  ENTER THE FORGOTTEN TOYBOX", 576, 17, Color("ffffff"), width, font)
 
 func _centered(value: String, y: float, font_size: int, color: Color, width: float, font: Font) -> void:
