@@ -1,6 +1,12 @@
 extends Node2D
+const MUTATION_AURA=preload("res://mutation_pickup_aura.gd")
 var elapsed := 0.0
 var consumed := false
+func _ready()->void:
+    var aura:Node2D=MUTATION_AURA.new()
+    aura.configure(3)
+    add_child(aura)
+
 func _process(delta: float) -> void:
     elapsed+=delta
     if consumed:

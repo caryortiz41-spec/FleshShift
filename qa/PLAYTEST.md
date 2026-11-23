@@ -711,3 +711,8 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 - [ ] Visit an inactive then activated checkpoint in Toybox, Gravity, Library, Clockwork, Mirror, Sugar, Graveyard, Forge and Void. Verify its emblem matches the world and the save indicator is readable.
 - [ ] Ensure the marker remains distinct from enemy attack warnings and does not block movement.
 - [ ] The nine reference images can be regenerated with `DISPLAY=:0 godot4 --path . --script res://tests/biome_checkpoint_visual.gd` and inspected under `qa/screenshots/checkpoint_identity/`.
+
+## Transformation pickup presentation
+- [ ] Find the twelve transformation pickups in campaign order and check that animated particles read as collectibles rather than enemy projectiles or hazard warnings.
+- [ ] Verify the original pickup names remain legible and that the unlocking distance / animation remains unchanged.
+- [ ] Reference captures can be generated with `DISPLAY=:0 godot4 --path . --script res://tests/mutation_pickup_aura_visual.gd` under `qa/screenshots/mutation_pickups/`.

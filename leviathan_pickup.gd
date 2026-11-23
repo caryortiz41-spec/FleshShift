@@ -1,7 +1,13 @@
 extends Node2D
+const MUTATION_AURA=preload("res://mutation_pickup_aura.gd")
 ## A glowing fossilized abyssal pearl unlocks World III's aquatic form.
 var elapsed: float = 0.0
 var taken: bool = false
+
+func _ready()->void:
+    var aura:Node2D=MUTATION_AURA.new()
+    aura.configure(2)
+    add_child(aura)
 
 func _process(delta: float) -> void:
     elapsed += delta

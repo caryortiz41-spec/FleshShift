@@ -1,7 +1,13 @@
 extends Node2D
+const MUTATION_AURA=preload("res://mutation_pickup_aura.gd")
 ## Living World: collectible mutation node that awards the Parasite form.
 var time_alive: float = 0.0
 var collected: bool = false
+
+func _ready()->void:
+    var aura:Node2D=MUTATION_AURA.new()
+    aura.configure(0)
+    add_child(aura)
 
 func _process(delta: float) -> void:
     if collected:
