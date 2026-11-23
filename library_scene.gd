@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World VI: The Library of Lost Realities.
 const HUD_STYLE = preload("res://hud_style.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
@@ -639,6 +640,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD VI COMPLETE\nTHE LIBRARY OF LOST REALITIES\n\nTHE UNWRITTEN AUTHOR HAS FALLEN\n\nWORLD VII: CLOCKWORK WASTELAND AWAITS\n\nENTER: WORLD VII / ESC: RETURN TO THE KINGDOM"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(5)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World VII: The Clockwork Wasteland with fractured-time combat.
 const HUD_STYLE = preload("res://hud_style.gd")
 const PLAYER_SCRIPT = preload("res://player.gd")
@@ -430,6 +431,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD VII COMPLETE\nTHE CLOCKWORK WASTELAND\n\nTHE LAST CLOCKKEEPER HAS FALLEN\n\nWORLD VIII: MIRROR DIMENSION AWAITS\n\nENTER: WORLD VIII / ESC: RETURN TO THE LIBRARY"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(6)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

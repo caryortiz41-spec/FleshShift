@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World IX: The Sugar Apocalypse: sweet shells hide hungry horrors.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://sugar_world.gd")
@@ -397,6 +398,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD IX COMPLETE\nTHE SUGAR APOCALYPSE\n\nTHE CONFECTIONER IS DEFEATED\n\nWORLD X: WALKING GRAVEYARD AWAITS\n\nENTER: WORLD X / ESC: RETURN TO THE MIRROR DIMENSION"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(8)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

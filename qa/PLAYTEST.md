@@ -698,3 +698,7 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 - [ ] Cross Toybox x=2700 and the final boss approach at approximately x=3900. Inspect whether the painted-to-extended wallpaper feels seamless and whether hanging props remain behind attacks.
 - [ ] Swim in Ocean past y=-320 toward the bottom route y=580. Check sediment colors and drowned ruins against the painted section while avoiding water-pocket hazards.
 - [ ] For reference GPU captures run `DISPLAY=:0 godot4 --path . --script res://tests/toybox_ocean_backdrop_visual.gd` and inspect `qa/screenshots/backdrop_continuations/`.
+
+## Chapter completion presentation
+- [ ] After each world victory, inspect the colored chapter-end ornamental frame, typography and keyboard prompts. Confirm Enter/Return/Escape still navigates as described and the frame cannot block interaction.
+- [ ] Verify the subtle chapter progress dots and animated crest are visible without overpowering text. World I retains a separate existing victory UI.

@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World XI: The Forge of Gods with molten sentries and a divine smith.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://forge_world.gd")
@@ -524,6 +525,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD XI COMPLETE\nTHE FORGE OF GODS\n\nTHE FIRST SMITH IS DEFEATED\n\nWORLD XII: THE END OF EVERYTHING AWAITS\n\nENTER: FINAL WORLD / ESC: RETURN TO THE GRAVEYARD"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(10)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

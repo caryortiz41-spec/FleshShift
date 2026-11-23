@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World X: The Walking Graveyard rides across enormous skeletons.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://graveyard_world.gd")
@@ -386,6 +387,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD X COMPLETE\nTHE WALKING GRAVEYARD\n\nTHE BONE CATHEDRAL HAS FALLEN\n\nWORLD XI: FORGE OF GODS AWAITS\n\nENTER: WORLD XI / ESC: RETURN TO THE SUGAR APOCALYPSE"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(9)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

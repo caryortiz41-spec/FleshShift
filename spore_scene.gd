@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 const HUD_STYLE = preload("res://hud_style.gd")
 ## World IV first playable horizontal fungal kingdom.
 const PLAYER_SCRIPT = preload("res://player.gd")
@@ -407,6 +408,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD IV COMPLETE\nTHE SPORE EMPIRE\n\nTHE SPORE QUEEN HAS FALLEN\n\nWORLD V: THE UPSIDE-DOWN KINGDOM AWAITS\n\nENTER: WORLD V / ESC: RETURN TO THE OCEAN ABOVE"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(3)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

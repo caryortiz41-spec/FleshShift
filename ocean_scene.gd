@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 const HUD_STYLE = preload("res://hud_style.gd")
 ## World III first vertical slice: swim through suspended water to climb the sky.
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
@@ -348,6 +349,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("bdeeff"))
     txt.text = "THE OCEAN ABOVE\n\nYOU REACHED THE INVERTED SEA\n\nTHE SKYWHALE HAS FALLEN\n\nWORLD IV: THE SPORE EMPIRE AWAITS\n\nENTER: WORLD IV / ESC: RETURN TO THE TOYBOX"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(2)
+    _end_overlay.add_child(chapter_art)
     _end_overlay.add_child(txt)
     get_tree().paused = true
 

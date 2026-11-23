@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World VIIII: The Mirror Dimension: reflections deceive and attack.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://mirror_world.gd")
@@ -405,6 +406,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="WORLD VIII COMPLETE\nTHE MIRROR DIMENSION\n\nTHE OTHER SELF HAS SHATTERED\n\nWORLD IX: SUGAR APOCALYPSE AWAITS\n\nENTER: WORLD IX / ESC: RETURN TO CLOCKWORK"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(7)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 

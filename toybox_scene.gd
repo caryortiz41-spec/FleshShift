@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 const HUD_STYLE = preload("res://hud_style.gd")
 ## Self-contained World II prototype with familiar controls and a new earned morph.
 const LIME_BOMB_SCRIPT = preload("res://lime_bomb.gd")
@@ -430,6 +431,9 @@ NEXT: WORLD III - THE OCEAN ABOVE
 VERTICAL ASCENT NOW PLAYABLE
 
 ENTER TO ASCEND / ESC TO RETURN"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(1)
+    _preview_overlay.add_child(chapter_art)
     _preview_overlay.add_child(label)
     get_tree().paused = true
 

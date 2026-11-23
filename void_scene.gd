@@ -1,4 +1,5 @@
 extends Node2D
+const CHAPTER_COMPLETION_ART=preload("res://chapter_completion_art.gd")
 ## World XII: The End of Everything, the final main-world encounter.
 const PLAYER_SCRIPT = preload("res://player.gd")
 const SCENERY = preload("res://void_world.gd")
@@ -389,6 +390,9 @@ func _show_end() -> void:
     txt.add_theme_font_size_override("font_size",30)
     txt.add_theme_color_override("font_color",Color("b4ff9a"))
     txt.text="FLESHSHIFT\n\nTHE END OF EVERYTHING\n\nTHE UNMAKING HAS FALLEN\nTHE WORLDS ARE SAVED... FOR NOW.\n\nTHE THIRTEENTH FLOOR STILL WAITS.\n\nENTER / ESC: RETURN TO THE FORGE OF GODS"
+    var chapter_art:Control=CHAPTER_COMPLETION_ART.new()
+    chapter_art.configure(11)
+    shade.add_child(chapter_art)
     shade.add_child(txt)
     get_tree().paused=true
 
