@@ -816,3 +816,9 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] With existing progress, verify each earned world can be selected, later worlds remain locked, and Continue still returns to the latest earned world.
 - [ ] Replay an earlier unlocked chapter, exit, and confirm that the latest campaign progress and checkpoint are unchanged.
 - [ ] Escape closes the chapter panel. Opening How to Play closes it, and opening Chapter Select closes How to Play.
+
+## Menu keyboard and gamepad navigation
+- [ ] Opening Chapter Select with a progressed save focuses the latest earned chapter; arrow keys or gamepad D-pad navigate enabled chapters and scroll naturally.
+- [ ] Escape or gamepad back/cancel closes the panel and returns focus to Chapter Select on the main menu.
+- [ ] Pressing Enter / gamepad confirm on a highlighted chapter opens that chapter, not an unrelated Continue option.
+- [ ] First launch focuses Continue, and locked chapters cannot receive focus or launch.

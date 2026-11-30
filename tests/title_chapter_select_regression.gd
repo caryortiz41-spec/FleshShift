@@ -21,6 +21,8 @@ func _run()->void:
     for i in 12:assert(stage.chapter_buttons[i].disabled==(i>0))
     stage._toggle_chapter_select()
     assert(stage.chapter_panel.visible and not stage.help_panel.visible)
+    await process_frame
+    assert(stage.chapter_buttons[0].has_focus())
     stage._toggle_help()
     assert(stage.help_panel.visible and not stage.chapter_panel.visible)
     stage._toggle_chapter_select()
@@ -42,6 +44,15 @@ func _run()->void:
     for i in 12:assert(stage.chapter_buttons[i].disabled==(i>8))
     stage._toggle_chapter_select()
     assert(stage.chapter_panel.visible)
+    await process_frame
+    assert(stage.chapter_buttons[8].has_focus())
+    assert(stage._close_overlay())
+    await process_frame
+    assert(not stage.chapter_panel.visible)
+    assert(stage.chapter_select_button.has_focus())
+    stage._toggle_chapter_select()
+    await process_frame
+    assert(stage.chapter_buttons[8].has_focus())
     assert(not stage.chapter_buttons[3].disabled)
     assert(stage.chapter_buttons[9].disabled)
     stage._open_chapter(9)

@@ -921,3 +921,12 @@ an earlier encounter during beta playtesting, without introducing cheats or
 new progression flags.
 `tests/title_chapter_select_regression.gd` checks fresh and advanced saves,
 locks, panel behavior, earlier-world transitions, and progress preservation.
+
+### Chapter selection keyboard/controller focus (2026-11-30)
+Menu startup focuses Continue. Opening Chapter Select now focuses the highest
+unlocked world and lets Godot's standard keyboard/controller focus navigation
+scroll that entry into view, rather than always starting at World I. Escape
+or `ui_cancel` closes the selection/help overlay and returns focus to its
+original menu button. Pressing Enter while a menu button is focused no longer
+triggers a competing global Continue shortcut. The chapter selection test
+asserts correct focus restoration for both fresh and advanced saves.

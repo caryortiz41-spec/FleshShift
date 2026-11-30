@@ -42,6 +42,8 @@ var help_panel:PanelContainer
 var chapter_panel:PanelContainer
 var chapter_buttons:Array[Button]=[]
 var resume_button:Button
+var chapter_select_button:Button
+var help_button:Button
 var _resuming:bool=false
 
 static func chapter_from_save(data:Dictionary)->int:
@@ -128,9 +130,11 @@ func _create_ui()->void:
     stack.add_child(first)
     var chapters:=_make_button("CHAPTER SELECT",false)
     chapters.pressed.connect(_toggle_chapter_select)
+    chapter_select_button=chapters
     stack.add_child(chapters)
     var controls:=_make_button("HOW TO PLAY",false)
     controls.pressed.connect(_toggle_help)
+    help_button=controls
     stack.add_child(controls)
     var quit_button:=_make_button("QUIT",false)
     quit_button.pressed.connect(func():get_tree().quit())
@@ -144,6 +148,7 @@ func _create_ui()->void:
     add_child(info)
     _create_help_panel()
     _create_chapter_panel()
+    resume_button.grab_focus.call_deferred()
 
 func _make_button(caption:String,emphasis:bool)->Button:
     var button:=Button.new()
@@ -244,11 +249,16 @@ func _toggle_chapter_select()->void:
     help_panel.hide()
     chapter_panel.visible=opening
     if opening and not chapter_buttons.is_empty():
-        chapter_buttons[0].grab_focus()
+        # Focus the latest accessible chapter; the ScrollContainer keeps it
+        # visible when the saved campaign extends below the first page.
+        chapter_buttons[resume_chapter].grab_focus.call_deferred()
+    elif not opening:
+        chapter_select_button.grab_focus.call_deferred()
 
 func _toggle_help()->void:
     chapter_panel.hide()
     help_panel.visible=not help_panel.visible
+    help_button.grab_focus.call_deferred()
 
 func _continue_game()->void:
     _open_chapter(resume_chapter)
@@ -263,12 +273,33 @@ func _open_chapter(index:int)->void:
         "res://%s.tscn"%CHAPTERS[index])
 
 func _unhandled_key_input(event:InputEvent)->void:
-    if event is InputEventKey and event.pressed and not event.echo:
-        if event.keycode==KEY_ENTER and not _resuming:
-            _continue_game()
-        elif event.keycode==KEY_ESCAPE and chapter_panel.visible:
-            chapter_panel.hide()
+    if not event is InputEventKey or not event.pressed or event.echo:
+        return
+    if event.keycode==KEY_ESCAPE:
+        if _close_overlay():
             get_viewport().set_input_as_handled()
-        elif event.keycode==KEY_ESCAPE and help_panel.visible:
-            help_panel.hide()
+    elif event.keycode==KEY_ENTER or event.keycode==KEY_KP_ENTER:
+        # Enter is a Continue shortcut only when focus is not on a button;
+        # otherwise Godot's native focus navigation handles the selection.
+        if not _resuming and not chapter_panel.visible and not help_panel.visible:
+            var focus:Control=get_viewport().gui_get_focus_owner()
+            if not is_instance_valid(focus) or not focus is Button:
+                _continue_game()
+                get_viewport().set_input_as_handled()
+
+func _unhandled_input(event:InputEvent)->void:
+    # Controller B / mapped ui_cancel closes menus without launching a world.
+    if event.is_action_pressed("ui_cancel") and not event.is_echo():
+        if _close_overlay():
             get_viewport().set_input_as_handled()
+
+func _close_overlay()->bool:
+    if chapter_panel.visible:
+        chapter_panel.hide()
+        chapter_select_button.grab_focus.call_deferred()
+        return true
+    if help_panel.visible:
+        help_panel.hide()
+        help_button.grab_focus.call_deferred()
+        return true
+    return false
