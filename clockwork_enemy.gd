@@ -54,7 +54,10 @@ func _process(delta:float)->void:
         if chrono_stasis_time==0.0:
             time_slow_factor=1.0
     var step:float=delta*time_slow_factor
-    clock+=step
+    # The two warned bolt lanes must originate at the actual firing point.
+    # Pause hover only during charge; mechanical motor/jitter keep animating.
+    if warning<=0.0:
+        clock+=step
     jitter_clock+=step*11.0
     motor_beat+=step*(14.0 if warning>0 else 7.0)
     spring_compression=maxf(0.0,spring_compression-delta*2.0)
@@ -68,7 +71,8 @@ func _process(delta:float)->void:
         # warning/cooldown on the following frame; no instant surprise bolt.
         queue_redraw()
         return
-    position=center+Vector2(sin(clock*.65)*18,sin(clock*1.2)*13)
+    if warning<=0.0:
+        position=center+Vector2(sin(clock*.65)*18,sin(clock*1.2)*13)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:

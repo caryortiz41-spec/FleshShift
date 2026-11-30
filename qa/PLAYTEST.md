@@ -860,3 +860,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During the ink-wraith's 0.85-second three-ray aim warning, its body should hover in place while mouth and tentacles still animate.
 - [ ] Dodge outside the three indicated violet lanes. Its ink shards must launch from the origin shown by the rays, not shift after the warning.
 - [ ] Verify the wraith returns to bobbing after releasing its volley and that a sufficiently strong hit still causes the cough interruption.
+
+## Clockwork gear/numeral warning origin
+- [ ] During each mechanical foe's golden 0.85-second charge, its location should stay fixed while gears, springs and numerals continue moving.
+- [ ] The pair of launched bolts must emerge from the warned position and travel on the two predicted lanes. Sidestepping during charge should work without last-second aim correction.
+- [ ] Confirm the enemy resumes its ordinary hovering route after firing or being interrupted by a sufficiently heavy strike.

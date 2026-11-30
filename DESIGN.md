@@ -996,3 +996,15 @@ and the 26-damage interrupt threshold remain unchanged.
 `tests/library_wraith_stationary_volley.gd` verifies all three actual shard
 origins/velocities, mid-warning animation, locked aim, movement recovery,
 and post-interruption recovery as part of the playability gate.
+
+### Clockwork fixed firing origins (2026-11-30)
+Both mechanical gears and hostile numeral enemies now suspend their bobbing
+hover-path displacement during the existing 0.85-second double-bolt charge.
+The warning's aim direction and source stay fixed until two projectiles
+launch; motor jitter, gears and spring compression continue animating.
+Hovering resumes immediately on shot release and after the existing stagger
+interruption. The 290 px/s projectile speed, two-shot +/-0.23 rad spread,
+damage, 30-damage stagger threshold, and chrono-slow timing remain unchanged.
+`tests/clockwork_stationary_bolt_warning.gd` covers both enemy variants,
+charge animation, actual shot origins and directions, hover recovery and
+stagger recovery in the normal playability gate.
