@@ -972,3 +972,15 @@ the spore launches. The 365 px/s spore, 14 damage, 3.1-second cooldown,
 interruption on heavy damage, and crawler movement are unchanged.
 `tests/spore_spitter_stationary_aim.gd` checks the pause, locked aim, launch,
 projectile speed, and movement recovery in the full QA gate.
+
+### Gravity Royal Sentry stable cast origin (2026-11-30)
+Royal Sentries now pause their hover-path movement during their existing
+0.95-second gravity-disc warning. The aim marker and visible ray therefore
+remain rooted at the exact position from which the disc is launched, rather
+than sliding as the sentry oscillates. Organic orbital and charging visuals
+continue animating, and normal hovering resumes after release or an existing
+heavy-hit cast interruption. Disc projectile speed/damage, 32-damage cast
+interrupt threshold, cooldown, aim commitment and sentry patrol radius are
+unchanged. `tests/gravity_sentry_stationary_charge.gd` checks stable origin,
+retained target, disc spawn/direction, hover recovery and interrupt recovery.
+This runs in the mandatory gameplay gate.

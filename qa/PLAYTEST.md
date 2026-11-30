@@ -850,3 +850,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During its orange targeting line, the Spore Spitter should stand still for the 0.9-second charge instead of walking toward you.
 - [ ] Step out of the indicated impact location before release; it should fire toward the original marker, not magically reacquire you.
 - [ ] After release it should return to its normal slow patrol; existing heavy-hit cough interruption should still work.
+
+## Gravity Royal Sentry charged-disc readability
+- [ ] During the Royal Sentry's purple 0.95-second charge, its body should hold still while the orbiting glow animates and the targeting ray stays in one place.
+- [ ] Move out of the indicated line before release. The gravity disc must launch along the announced direction and from the marked origin, not chase your new location.
+- [ ] The sentry should resume its floating patrol after firing, and a heavy hit during the charge should still interrupt the disc attack and release the stationary stance.

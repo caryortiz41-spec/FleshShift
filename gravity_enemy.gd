@@ -36,11 +36,15 @@ func _ready() -> void:
     add_to_group("gravity_enemy")
     target=get_tree().get_first_node_in_group("player") as CharacterBody2D
 func _process(delta: float) -> void:
-    clock+=delta
+    # Keep the origin of the charging aim ray fixed for its full duration.
+    # Pause only the hover path, not the breathing/orbiting warning artwork.
+    # Resume the exact hover phase after firing or a cast interruption.
+    if warning<=0.0:
+        clock+=delta
+        position=center+Vector2(sin(clock)*24,sin(clock*1.8)*36)
     orbit_clock+=delta*(9.0 if warning>0 else 3.6)
     inversion_clock+=delta*1.9
     charging_clock+=delta*(14.0 if warning>0 else 5.0)
-    position=center+Vector2(sin(clock)*24,sin(clock*1.8)*36)
     flash=maxf(0,flash-delta)
     orbital_shards=maxf(0.0,orbital_shards-delta)
     hit_wobble_time=maxf(0.0,hit_wobble_time-delta)
