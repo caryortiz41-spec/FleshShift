@@ -6,6 +6,8 @@ var health:=85.0
 var max_health:=85.0
 var center:=Vector2.ZERO
 var elapsed:=0.0
+# Separate hover movement from visual animation while the aimed volley charges.
+var hover_clock:=0.0
 var cooldown:=1.0
 var warning:=0.0
 var ink_bound:float=0.0
@@ -46,7 +48,12 @@ func _process(delta:float)->void:
         warning=0.0
         queue_redraw()
         return
-    position=center+Vector2(sin(elapsed*.9)*18,sin(elapsed*1.4)*20)
+    # Lock the launch origin for the complete 0.85s warning. The three
+    # annotated rays therefore predict where all three ink shards will fire.
+    # Keep elapsed advancing so ink, mouth and tendrils still animate.
+    if warning<=0.0:
+        hover_clock+=delta
+        position=center+Vector2(sin(hover_clock*.9)*18,sin(hover_clock*1.4)*20)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:

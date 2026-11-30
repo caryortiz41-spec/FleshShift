@@ -855,3 +855,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During the Royal Sentry's purple 0.95-second charge, its body should hold still while the orbiting glow animates and the targeting ray stays in one place.
 - [ ] Move out of the indicated line before release. The gravity disc must launch along the announced direction and from the marked origin, not chase your new location.
 - [ ] The sentry should resume its floating patrol after firing, and a heavy hit during the charge should still interrupt the disc attack and release the stationary stance.
+
+## Library ink-wraith volley warning
+- [ ] During the ink-wraith's 0.85-second three-ray aim warning, its body should hover in place while mouth and tentacles still animate.
+- [ ] Dodge outside the three indicated violet lanes. Its ink shards must launch from the origin shown by the rays, not shift after the warning.
+- [ ] Verify the wraith returns to bobbing after releasing its volley and that a sufficiently strong hit still causes the cough interruption.

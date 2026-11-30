@@ -984,3 +984,15 @@ interrupt threshold, cooldown, aim commitment and sentry patrol radius are
 unchanged. `tests/gravity_sentry_stationary_charge.gd` checks stable origin,
 retained target, disc spawn/direction, hover recovery and interrupt recovery.
 This runs in the mandatory gameplay gate.
+
+### Library ink-wraith fixed firing origin (2026-11-30)
+The Library Wraith now freezes only its bobbing hover path while charging its
+existing 0.85-second three-ink-shard volley. All three ray warnings keep a
+stable source and remain aligned with their actual launch directions; ink,
+chanting, and tendril animations continue normally. The sentry resumes its
+usual hover path after release or heavy-hit cough interruption. Original
+290 px/s shard speeds, their 15 damage, the three-shot spread, cooldown,
+and the 26-damage interrupt threshold remain unchanged.
+`tests/library_wraith_stationary_volley.gd` verifies all three actual shard
+origins/velocities, mid-warning animation, locked aim, movement recovery,
+and post-interruption recovery as part of the playability gate.
