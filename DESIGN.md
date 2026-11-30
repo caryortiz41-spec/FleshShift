@@ -962,3 +962,13 @@ contact damage, distance cap and recovery state are unchanged.
 moving behind the fish, preserved heading on the transition to attack, actual
 horizontal travel along the announced line, and avoiding the displaced player.
 The test runs in the full playability gate.
+
+### Spore Spitter braced targeting (2026-11-30)
+The Spore Spitter now braces in place during its existing 0.9-second aim
+warning rather than continuing to patrol at 41 px/s. The reticle remains
+at the original target position (it was already a committed shot), making the
+aim lane more readable and easier to dodge. Horizontal patrol resumes after
+the spore launches. The 365 px/s spore, 14 damage, 3.1-second cooldown,
+interruption on heavy damage, and crawler movement are unchanged.
+`tests/spore_spitter_stationary_aim.gd` checks the pause, locked aim, launch,
+projectile speed, and movement recovery in the full QA gate.

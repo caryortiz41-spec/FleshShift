@@ -845,3 +845,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] In World III, approach a Barracuda until its long red targeting line appears.
 - [ ] Move away from the targeting ray during the 0.72-second tell; it should charge along the original line, not suddenly track your new position.
 - [ ] The charge remains fast and dangerous if you stand in the signaled lane, and the Barracuda returns to normal patrol afterward.
+
+## Spore Spitter aimed-shot readability
+- [ ] During its orange targeting line, the Spore Spitter should stand still for the 0.9-second charge instead of walking toward you.
+- [ ] Step out of the indicated impact location before release; it should fire toward the original marker, not magically reacquire you.
+- [ ] After release it should return to its normal slow patrol; existing heavy-hit cough interruption should still work.

@@ -59,7 +59,10 @@ func _physics_process(delta: float) -> void:
         target = get_tree().get_first_node_in_group("player") as CharacterBody2D
     if absf(global_position.x-home)>125.0:
         facing = signf(home-global_position.x)
-    velocity.x = facing*(84.0 if kind==0 else 41.0)
+    # Hold the spitter's feet in place while its target marker is active:
+    # a committed aim must be readable rather than drifting with the caster.
+    # Crawlers keep their original patrol motion.
+    velocity.x = 0.0 if kind==1 and warning>0.0 else facing*(84.0 if kind==0 else 41.0)
     velocity.y = minf(680.0,velocity.y+1150.0*delta)
     move_and_slide()
     if is_on_wall():
