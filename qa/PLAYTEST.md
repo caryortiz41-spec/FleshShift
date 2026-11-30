@@ -810,3 +810,9 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] In Living and Toybox, earn a permanent boss victory, request a replay using B where indicated, then lose. The rematch should stay available and reset cleanly without removing the original saved victory.
 - [ ] In Ocean, revisit after a saved win, lose the new Skywhale encounter and verify the rematch restarts without clearing campaign completion.
 - [ ] Falling during corridor traversal or after a boss has already been defeated must not start a new fight unexpectedly.
+
+## Title chapter selector and Continue
+- [ ] On a new save, open Chapter Select: only World I should be selectable; the other eleven should be marked locked.
+- [ ] With existing progress, verify each earned world can be selected, later worlds remain locked, and Continue still returns to the latest earned world.
+- [ ] Replay an earlier unlocked chapter, exit, and confirm that the latest campaign progress and checkpoint are unchanged.
+- [ ] Escape closes the chapter panel. Opening How to Play closes it, and opening Chapter Select closes How to Play.

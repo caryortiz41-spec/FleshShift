@@ -49,6 +49,7 @@ tests=(
   campaign_checkpoints
   boss_retry_after_respawn
   boss_retry_early_worlds
+  title_chapter_select_regression
 )
 for t in "${tests[@]}"; do
   log="$(mktemp)"

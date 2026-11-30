@@ -39,6 +39,8 @@ var resume_chapter:int=0
 var details:Label
 var info:Label
 var help_panel:PanelContainer
+var chapter_panel:PanelContainer
+var chapter_buttons:Array[Button]=[]
 var resume_button:Button
 var _resuming:bool=false
 
@@ -96,8 +98,8 @@ func _create_ui()->void:
     sub.add_theme_color_override("font_color",BLUE)
     add_child(sub)
     var panel:=PanelContainer.new()
-    panel.position=Vector2(72,219)
-    panel.custom_minimum_size=Vector2(399,302)
+    panel.position=Vector2(72,205)
+    panel.custom_minimum_size=Vector2(399,342)
     panel.size=panel.custom_minimum_size
     var backdrop:=StyleBoxFlat.new()
     backdrop.bg_color=Color(.045,.05,.085,.95)
@@ -108,7 +110,7 @@ func _create_ui()->void:
     panel.add_theme_stylebox_override("panel",backdrop)
     add_child(panel)
     var stack:=VBoxContainer.new()
-    stack.add_theme_constant_override("separation",10)
+    stack.add_theme_constant_override("separation",7)
     panel.add_child(stack)
     resume_button=_make_button("CONTINUE",true)
     resume_button.pressed.connect(_continue_game)
@@ -124,6 +126,9 @@ func _create_ui()->void:
     var first:=_make_button("PLAY WORLD I",false)
     first.pressed.connect(func():_open_chapter(0))
     stack.add_child(first)
+    var chapters:=_make_button("CHAPTER SELECT",false)
+    chapters.pressed.connect(_toggle_chapter_select)
+    stack.add_child(chapters)
     var controls:=_make_button("HOW TO PLAY",false)
     controls.pressed.connect(_toggle_help)
     stack.add_child(controls)
@@ -132,12 +137,13 @@ func _create_ui()->void:
     stack.add_child(quit_button)
     info=Label.new()
     info.text="12 WORLDS    ·    16 FORMS    ·    ONE LAST EVOLUTION"
-    info.position=Vector2(75,548)
+    info.position=Vector2(75,566)
     info.size=Vector2(850,34)
     info.add_theme_font_size_override("font_size",15)
     info.add_theme_color_override("font_color",Color("bbb4c6"))
     add_child(info)
     _create_help_panel()
+    _create_chapter_panel()
 
 func _make_button(caption:String,emphasis:bool)->Button:
     var button:=Button.new()
@@ -182,7 +188,66 @@ func _create_help_panel()->void:
     help_panel.add_child(text)
     help_panel.hide()
 
+func _create_chapter_panel()->void:
+    chapter_panel=PanelContainer.new()
+    chapter_panel.position=Vector2(505,181)
+    chapter_panel.custom_minimum_size=Vector2(605,444)
+    chapter_panel.size=chapter_panel.custom_minimum_size
+    var panel_style:=StyleBoxFlat.new()
+    panel_style.bg_color=Color(.045,.055,.105,.98)
+    panel_style.border_color=BLUE
+    panel_style.set_border_width_all(1)
+    panel_style.set_corner_radius_all(10)
+    panel_style.set_content_margin_all(13)
+    chapter_panel.add_theme_stylebox_override("panel",panel_style)
+    add_child(chapter_panel)
+    var stack:=VBoxContainer.new()
+    stack.add_theme_constant_override("separation",6)
+    chapter_panel.add_child(stack)
+    var heading:=Label.new()
+    heading.text="CHAPTER SELECT  /  UNLOCKED WORLDS"
+    heading.add_theme_font_size_override("font_size",18)
+    heading.add_theme_color_override("font_color",BLUE)
+    stack.add_child(heading)
+    var note:=Label.new()
+    note.text="Revisit earned chapters. Existing progress is not erased."
+    note.add_theme_font_size_override("font_size",12)
+    note.add_theme_color_override("font_color",Color("c7c4d5"))
+    stack.add_child(note)
+    var scroll:=ScrollContainer.new()
+    scroll.custom_minimum_size=Vector2(570,344)
+    scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+    stack.add_child(scroll)
+    var list:=VBoxContainer.new()
+    list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation",3)
+    scroll.add_child(list)
+    for index in range(CHAPTERS.size()):
+        var available:bool=index<=resume_chapter
+        var caption:String="%02d  /  %s" % [index+1,CHAPTER_NAMES[index]]
+        if not available:
+            caption+="  [LOCKED]"
+        var chapter:=_make_button(caption,false)
+        chapter.custom_minimum_size=Vector2(550,27)
+        chapter.add_theme_font_size_override("font_size",12)
+        chapter.disabled=not available
+        chapter.focus_mode=Control.FOCUS_ALL if available else Control.FOCUS_NONE
+        chapter.pressed.connect(_open_chapter.bind(index))
+        chapter_buttons.append(chapter)
+        list.add_child(chapter)
+    chapter_panel.hide()
+
+func _toggle_chapter_select()->void:
+    if _resuming:
+        return
+    var opening:bool=not chapter_panel.visible
+    help_panel.hide()
+    chapter_panel.visible=opening
+    if opening and not chapter_buttons.is_empty():
+        chapter_buttons[0].grab_focus()
+
 func _toggle_help()->void:
+    chapter_panel.hide()
     help_panel.visible=not help_panel.visible
 
 func _continue_game()->void:
@@ -191,7 +256,7 @@ func _continue_game()->void:
 func _open_chapter(index:int)->void:
     if _resuming:
         return
-    if index<0 or index>=CHAPTERS.size():
+    if index<0 or index>=CHAPTERS.size() or index>resume_chapter:
         return
     _resuming=true
     get_tree().call_deferred("change_scene_to_file",
@@ -201,6 +266,9 @@ func _unhandled_key_input(event:InputEvent)->void:
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode==KEY_ENTER and not _resuming:
             _continue_game()
+        elif event.keycode==KEY_ESCAPE and chapter_panel.visible:
+            chapter_panel.hide()
+            get_viewport().set_input_as_handled()
         elif event.keycode==KEY_ESCAPE and help_panel.visible:
             help_panel.hide()
             get_viewport().set_input_as_handled()

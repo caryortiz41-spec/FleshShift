@@ -906,3 +906,18 @@ boss is never resurrected merely because the player falls later.
 in all three early worlds), saved progress preservation, unaffected corridor
 deaths, and post-victory falls. Its calls are included in the mandatory boss
 QA suite; the gate backs up and restores the player's save file.
+
+### Title-screen chapter selection (2026-11-30)
+The title menu now has a compact `CHAPTER SELECT` option alongside `CONTINUE`
+and `PLAY WORLD I`. Its scrollable chapter list shows all 12 named worlds,
+but enables only those up to the highest chapter established by saved
+checkpoints, boss victories or earned transformations. Later chapters visibly
+remain locked. Selecting an unlocked earlier world loads it without mutating
+existing saves; Continue still goes to the latest grounded chapter. Chapter
+selection and the controls help panel close one another and Escape closes the
+selection panel. The `_open_chapter` guard enforces the same unlock ceiling
+as the visible disabled buttons. This is especially useful for returning to
+an earlier encounter during beta playtesting, without introducing cheats or
+new progression flags.
+`tests/title_chapter_select_regression.gd` checks fresh and advanced saves,
+locks, panel behavior, earlier-world transitions, and progress preservation.
