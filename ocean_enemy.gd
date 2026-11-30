@@ -118,9 +118,10 @@ func _process(delta: float) -> void:
                         _dart_timer=0.85
                         _dart_travel=0.0
                         _dart_origin=position
-                        # Snapshot position only when diving begins.
-                        var intercept: Vector2 = target.global_position-global_position
-                        _dart_heading=intercept.normalized() if intercept.length()>1.0 else _dart_heading
+                        # Preserve heading already advertised by the red
+                        # warning line at telegraph onset. Retargeting here
+                        # made a last-second dodge ineffective and visually
+                        # contradicted the 0.72-second aiming indicator.
                 2:
                     var move_step := _dart_heading*760.0*delta
                     position+=move_step

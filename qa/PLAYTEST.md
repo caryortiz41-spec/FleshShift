@@ -840,3 +840,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Dodge behind it or move away during the 0.48-second warning; the charged hit should miss, rather than tracking across the soldier.
 - [ ] Stand on a platform significantly above the soldier; a charged strike should not damage you through the floor.
 - [ ] Contact bumps and ordinary patrol behavior should still work as expected.
+
+## Ocean Barracuda predictable charge
+- [ ] In World III, approach a Barracuda until its long red targeting line appears.
+- [ ] Move away from the targeting ray during the 0.72-second tell; it should charge along the original line, not suddenly track your new position.
+- [ ] The charge remains fast and dangerous if you stand in the signaled lane, and the Barracuda returns to normal patrol afterward.

@@ -951,3 +951,14 @@ avoids the charged strike. Ordinary collision contact damage and cooldown,
 patrol, health and rewards are unchanged. `tests/toybox_soldier_strike_warning.gd`
 checks timing, evasion and vertical separation in the permanent playability
 gate. This changes telegraph fairness without changing the charged damage.
+
+### Ocean Barracuda charge aim commitment (2026-11-30)
+The fast Barracuda showed a clear red targeting ray during a 0.72-second
+warning but unexpectedly reacquired the player's *new* location on release,
+making successful dodges look like hits from an incorrect telegraph. The dash
+now uses the direction locked at warning onset. Its 760 px/s charge, 24
+contact damage, distance cap and recovery state are unchanged.
+`tests/ocean_barracuda_committed_aim.gd` verifies the full warning, a player
+moving behind the fish, preserved heading on the transition to attack, actual
+horizontal travel along the announced line, and avoiding the displaced player.
+The test runs in the full playability gate.
