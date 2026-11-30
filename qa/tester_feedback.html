@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLESHSHIFT — Playtest Report</title>
+<style>
+:root {color-scheme:dark;--page:#0b1019;--panel:#151b29;--edge:#394355;--ink:#f0eced;--sub:#b5b9c8;--accent:#b7ffca;--purple:#b6a1e8}
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(ellipse at 70% -20%,#302341 0,transparent 50%),var(--page);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+main {max-width:880px;margin:auto;padding:32px 18px 80px}
+header {border-bottom:1px solid var(--edge);padding:18px 0 26px}
+.kicker {color:var(--accent);font-size:.78rem;letter-spacing:.25em;font-weight:800}
+h1 {margin:8px 0;font-size:clamp(2.1rem,6vw,3.8rem);line-height:1.05;letter-spacing:.08em}
+p.lead {color:var(--sub);max-width:700px}
+section {margin:22px 0;padding:25px;background:rgba(21,27,41,.9);border:1px solid var(--edge);border-radius:15px}
+h2 {margin:0 0 15px;font-size:1.2rem;color:var(--accent)}
+label.prompt {display:block;font-weight:650;margin:16px 0 7px}
+.small {color:var(--sub);font-size:.88rem}
+input:not([type=checkbox]):not([type=radio]),select,textarea {display:block;width:100%;border:1px solid #515a70;border-radius:8px;background:#0d1422;color:var(--ink);padding:11px 12px;font:inherit;outline-offset:2px}
+textarea {min-height:86px;resize:vertical}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.check {display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer}
+input[type=checkbox],input[type=radio] {accent-color:#a8f0be;width:17px;height:17px;flex:none;margin-top:4px}
+.rating {display:flex;flex-wrap:wrap;gap:14px}
+.rating label {display:inline-flex;gap:7px;align-items:center}
+.rating input {margin:0}
+.actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button {font:inherit;font-weight:700;cursor:pointer;border-radius:9px;padding:13px 18px;border:1px solid #7988a2;background:#1f2a3d;color:#fff}
+button.primary {background:var(--accent);color:#10231a;border-color:var(--accent)}
+button:hover {filter:brightness(1.12)}
+#status {min-height:30px;color:var(--accent);margin:14px 0}
+#report {min-height:140px;white-space:pre-wrap}
+footer {color:var(--sub);font-size:.89rem;padding:7px 3px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}section{padding:19px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">PRIVATE DEVELOPMENT PLAYTEST • WINDOWS BUILD</div>
+<h1>FLESHSHIFT</h1>
+<p class="lead">Thank you for playing! Tell us what felt great, what didn't work, and what you'd change. Honest criticism is the most valuable part. You can skip any question.</p>
+</header>
+<form id="feedback" autocomplete="on">
+<section>
+<h2>01 / Your test session</h2>
+<div class="grid">
+<div><label class="prompt" for="tester">Name or nickname (optional)</label><input id="tester" name="Tester" maxlength="75" placeholder="Your name"></div>
+<div><label class="prompt" for="system">Windows version</label><select id="system" name="Windows version"><option value="">Choose</option><option>Windows 11</option><option>Windows 10</option><option>Other / unknown</option></select></div>
+<div><label class="prompt" for="hardware">Graphics card / PC details</label><input id="hardware" name="PC / GPU" maxlength="130" placeholder="e.g. Radeon RX 6600 or laptop model"></div>
+<div><label class="prompt" for="duration">How long did you play?</label><select id="duration" name="Playtime"><option value="">Choose</option><option>Under 10 minutes</option><option>10–30 minutes</option><option>30–60 minutes</option><option>1–2 hours</option><option>More than 2 hours</option></select></div>
+<div><label class="prompt" for="furthest">Furthest world reached</label><select id="furthest" name="Furthest world"><option value="">Choose</option><option>Could not launch</option><option>Title screen only</option><option>1 — Living World</option><option>2 — Toybox</option><option>3 — Ocean</option><option>4 — Spore</option><option>5 — Gravity</option><option>6 — Library</option><option>7 — Clockwork</option><option>8 — Mirror</option><option>9 — Sugar</option><option>10 — Graveyard</option><option>11 — Forge</option><option>12 — Void</option><option>Completed campaign</option></select></div>
+<div><label class="prompt" for="inputs">Main input method</label><select id="inputs" name="Input device"><option value="">Choose</option><option>Keyboard</option><option>Game controller</option><option>Both</option></select></div>
+</div>
+</section>
+<section>
+<h2>02 / First impressions</h2>
+<label class="prompt">How much did you enjoy FLESHSHIFT overall?</label>
+<div class="rating" role="group" aria-label="Overall enjoyment"><label><input type="radio" name="Overall enjoyment (1–5)" value="1 — Not fun">1</label><label><input type="radio" name="Overall enjoyment (1–5)" value="2">2</label><label><input type="radio" name="Overall enjoyment (1–5)" value="3">3</label><label><input type="radio" name="Overall enjoyment (1–5)" value="4">4</label><label><input type="radio" name="Overall enjoyment (1–5)" value="5 — Loved it">5</label></div>
+<label class="prompt" for="best">What did you LIKE most?</label><textarea id="best" name="What I liked" maxlength="1600" placeholder="Best moments, transformations, bosses, worlds, art, controls…"></textarea>
+<label class="prompt" for="worst">What did you DISLIKE or find frustrating?</label><textarea id="worst" name="What I disliked" maxlength="1600" placeholder="Anything confusing, unfair, repetitive or hard to see…"></textarea>
+<label class="prompt" for="favorite">Favorite transformation / boss / level—and why?</label><textarea id="favorite" name="Favorite form boss level" maxlength="1200"></textarea>
+</section>
+<section>
+<h2>03 / Game feel</h2>
+<label class="prompt">Which parts need improvement? Check any that apply.</label>
+<div class="grid">
+<label class="check"><input type="checkbox" name="Needs improvement" value="Movement and jumping">Movement / jumping</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Combat and hit detection">Combat / hit detection</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Transformations and powers">Transformations / powers</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Boss difficulty">Boss difficulty</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Level length / pacing">Level length / pacing</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Menus / controls / HUD">Menus / controls / HUD</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Art / animation / visibility">Art / animation / visibility</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Audio / music">Audio / music</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Performance / frame rate">Performance / frame rate</label>
+<label class="check"><input type="checkbox" name="Needs improvement" value="Checkpoints / saving">Checkpoints / saving</label>
+</div>
+<label class="prompt" for="difficulty">How did the difficulty feel?</label><select id="difficulty" name="Difficulty"><option value="">Choose</option><option>Much too easy</option><option>A little too easy</option><option>About right</option><option>A little too hard</option><option>Frustratingly hard</option><option>Varied by level</option></select>
+<label class="prompt" for="confusing">Was anything confusing or unclear?</label><textarea id="confusing" name="Confusing moments" maxlength="1400" placeholder="Where did you get stuck? Was a control or objective unclear?"></textarea>
+</section>
+<section>
+<h2>04 / Bugs and technical issues</h2>
+<div class="grid">
+<label class="check"><input type="checkbox" name="Technical issue" value="Crashes / fails to launch">Crashes / won't launch</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Lag / low FPS / freezing">Lag / freezing / low FPS</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Missing or broken audio">Missing / broken audio</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Graphics / display glitch">Graphics / display glitch</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Keyboard or controller failure">Controls don't respond</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Save / Continue failure">Save / Continue problem</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="Enemy or boss stuck">Enemy / boss stuck</label>
+<label class="check"><input type="checkbox" name="Technical issue" value="No technical problems found">No technical problems found</label>
+</div>
+<label class="prompt" for="bug">Describe the biggest bug, including world and steps to reproduce</label><textarea id="bug" name="Bug report / reproduction steps" maxlength="1800" placeholder="World + checkpoint → what you did → what happened → what you expected"></textarea>
+<label class="prompt" for="save">Did closing and reopening the game preserve your progress?</label><select id="save" name="Save and resume"><option value="">Choose</option><option>Yes</option><option>No</option><option>Didn't test</option><option>Couldn't reach gameplay</option></select>
+</section>
+<section>
+<h2>05 / Final thoughts</h2>
+<label class="prompt" for="change">If you could change ONE thing, what would it be?</label><textarea id="change" name="One change" maxlength="1400"></textarea>
+<label class="prompt" for="replay">Would you play more or recommend it to a friend?</label><select id="replay" name="Play again / recommend"><option value="">Choose</option><option>Definitely</option><option>Probably</option><option>Maybe after improvements</option><option>Probably not</option><option>No</option></select>
+<label class="prompt" for="other">Anything else you'd like to say?</label><textarea id="other" name="Other comments" maxlength="1400"></textarea>
+</section>
+<section>
+<h2>06 / Send your report</h2>
+<p class="small">This form works offline and does not upload your responses to any website. <b>Email report</b> opens your configured email app with a draft addressed to <b>cary.ortiz@proton.me</b>; you must review and press Send in that app. If no email app opens, choose <b>Copy report</b> and paste it into your normal email, or <b>Save report</b> to attach a text file. Avoid including passwords or private account information.</p>
+<div class="actions">
+<button type="button" class="primary" id="email">Email report to Cary</button>
+<button type="button" id="copy">Copy report</button>
+<button type="button" id="download">Save report as .txt</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<label class="prompt" for="report">Report preview (also selectable manually)</label>
+<textarea id="report" readonly spellcheck="false" aria-label="Your feedback report" placeholder="Your report appears here when you choose an action."></textarea>
+</section>
+</form>
+<footer>FLESHSHIFT — early-access feedback tool. Nothing is sent automatically. Thank you for helping shape the game.</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const form = document.getElementById('feedback');
+  const preview = document.getElementById('report');
+  const status = document.getElementById('status');
+  const makeReport = () => {
+    const data = new FormData(form);
+    const lines = ['FLESHSHIFT — WINDOWS PLAYTEST FEEDBACK', '====================================', ''];
+    const groups = new Map();
+    for (const [key, raw] of data.entries()) {
+      if (key === 'Your feedback report') continue;
+      const value = String(raw).trim();
+      if (!value) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(value);
+    }
+    for (const [key, values] of groups) lines.push(key + ':\n' + values.join('; ') + '\n');
+    lines.push('End of playtest feedback');
+    return lines.join('\n');
+  };
+  const prepare = () => { preview.value = makeReport(); return preview.value; };
+  document.getElementById('email').addEventListener('click', () => {
+    const body = prepare();
+    // Large mailto: links are unreliable on some mail clients; provide
+    // a copyable full report so no response is silently omitted.
+    if (encodeURIComponent(body).length > 6500) {
+      status.textContent = 'Your report is long. Use Copy report or Save report, then send it to cary.ortiz@proton.me so no details are lost.';
+      return;
+    }
+    const subject = 'FLESHSHIFT Windows playtest feedback';
+    const url = 'mailto:cary.ortiz@proton.me?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    status.textContent = 'Opening your email app with a draft. Review it and click Send there; this form has not sent anything.';
+    window.location.href = url;
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    const report = prepare();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(report);
+      else throw new Error('Clipboard API unavailable');
+      status.textContent = 'Report copied. Paste it into an email to cary.ortiz@proton.me.';
+    } catch (_) {
+      preview.focus(); preview.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      status.textContent = ok ? 'Report copied. Paste it into an email to cary.ortiz@proton.me.' : 'Select the report above, press Ctrl+C, and paste it into an email to cary.ortiz@proton.me.';
+    }
+  });
+  document.getElementById('download').addEventListener('click', () => {
+    const report = prepare();
+    const blob = new Blob([report], {type:'text/plain;charset=utf-8'});
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'FLESHSHIFT-playtest-feedback.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    status.textContent = 'Saved a text report. Attach it to an email addressed to cary.ortiz@proton.me.';
+  });
+})();
+</script>
+</body>
+</html>

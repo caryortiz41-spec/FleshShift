@@ -772,3 +772,12 @@ audio and checkpoint save/reload, then play the available chapters and report
 crashes, missing assets, and performance (Windows version, GPU, level and steps).
 The package was built on Linux and sanity-checked, but no claim of running it
 on Windows is made until a Windows tester confirms.
+
+## Friend's feedback questionnaire
+The Windows playtest ZIP now includes `FLESHSHIFT-Feedback-Form.html`. After playing,
+the tester opens that file in a browser, fills any questions they want, then
+selects **Email report to Cary**. That opens an email draft to
+`cary.ortiz@proton.me`; the tester must click Send. If their PC has no email
+app handler, the form offers **Copy report** and **Save report as .txt**.
+The form works without internet for writing answers and stores no collected
+responses remotely; email sending requires the tester's configured email app.

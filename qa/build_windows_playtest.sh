@@ -49,6 +49,14 @@ FLESHSHIFT — Windows 10/11 x64 Development Playtest
    keep FLESHSHIFT.pck alongside it with the same base filename.
 4. No Godot installation or administrator privileges should be needed.
 
+AFTER PLAYING: Double-click FLESHSHIFT-Feedback-Form.html in your browser.
+Answer what you liked, disliked, found frustrating, and any bugs.
+Click "Email report to Cary" to open an email draft addressed to
+cary.ortiz@proton.me. Review it and press Send in your email application.
+No automatic sending occurs. If email drafting does not work, choose
+"Copy report" or "Save report as .txt" and email it manually.
+The form works offline and doesn't upload results to a website.
+
 This is an UNSIGNED early test build. Windows SmartScreen may show a warning
 because it is not signed by a trusted software publisher. Only run software
 you trust. Your friend should not disable Windows security globally.
@@ -70,13 +78,14 @@ This is a test build, not a finished game. Windows functionality must be
 confirmed by a person running it on Windows; it was cross-compiled and
 package-checked on a Linux computer.
 README
+cp "$project/qa/tester_feedback.html" "$tmp/FLESHSHIFT-Feedback-Form.html"
 curl -fLs --retry 2 --max-time 25 'https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt' -o "$tmp/GODOT-LICENSE.txt"
 (cd "$tmp" && sha256sum FLESHSHIFT.exe FLESHSHIFT.pck > SHA256SUMS.txt)
 # Move the finished constituent files and publish a zip without save data.
-for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
+for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
   cp -f "$tmp/$name" "$out/$name"
 done
-(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
+(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
 (cd "$out" && sha256sum -c SHA256SUMS.txt)
 printf 'WINDOWS PLAYTEST PACKAGE BUILT: %s\n' "$out/FLESHSHIFT-Windows-x64-playtest.zip"
 ls -lh "$out/FLESHSHIFT-Windows-x64-playtest.zip" "$out/FLESHSHIFT.exe" "$out/FLESHSHIFT.pck"
