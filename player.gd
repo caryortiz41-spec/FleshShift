@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
+const MUTATION_UNLOCK_REVEAL=preload("res://mutation_unlock_reveal.gd")
 const HERO_SIGNATURE_PROJECTILE=preload("res://hero_signature_projectile.gd")
 const PHOENIX_FEATHER=preload("res://phoenix_feather.gd")
 const SPORE_POD=preload("res://spore_pod.gd")
@@ -218,6 +219,7 @@ func unlock_chimera() -> void:
 	if chimera_unlocked:
 		return
 	chimera_unlocked=true
+	_show_unlock_reveal(15)
 	if morph_lock_remaining<=0:
 		select_hero(15)
 
@@ -228,6 +230,7 @@ func unlock_molten() -> void:
 	if molten_unlocked:
 		return
 	molten_unlocked=true
+	_show_unlock_reveal(14)
 	if morph_lock_remaining<=0:
 		select_hero(14)
 
@@ -238,6 +241,7 @@ func unlock_bone() -> void:
 	if bone_unlocked:
 		return
 	bone_unlocked=true
+	_show_unlock_reveal(13)
 	if morph_lock_remaining<=0:
 		select_hero(13)
 
@@ -248,6 +252,7 @@ func unlock_glutton() -> void:
 	if glutton_unlocked:
 		return
 	glutton_unlocked=true
+	_show_unlock_reveal(12)
 	if morph_lock_remaining<=0:
 		select_hero(12)
 
@@ -258,6 +263,7 @@ func unlock_mirror() -> void:
 	if mirror_unlocked:
 		return
 	mirror_unlocked=true
+	_show_unlock_reveal(11)
 	if morph_lock_remaining<=0:
 		select_hero(11)
 
@@ -268,6 +274,7 @@ func unlock_chrono() -> void:
 	if chrono_unlocked:
 		return
 	chrono_unlocked=true
+	_show_unlock_reveal(10)
 	if morph_lock_remaining<=0:
 		select_hero(10)
 
@@ -278,6 +285,7 @@ func unlock_ink() -> void:
 	if ink_unlocked:
 		return
 	ink_unlocked=true
+	_show_unlock_reveal(9)
 	if morph_lock_remaining>0:
 		return
 	select_hero(9)
@@ -289,6 +297,7 @@ func unlock_gravity() -> void:
 	if gravity_unlocked:
 		return
 	gravity_unlocked=true
+	_show_unlock_reveal(8)
 	if morph_lock_remaining>0:
 		return
 	select_hero(8)
@@ -300,6 +309,7 @@ func unlock_spore() -> void:
 	if spore_unlocked:
 		return
 	spore_unlocked = true
+	_show_unlock_reveal(7)
 	if morph_lock_remaining>0.0:
 		return
 	select_hero(7)
@@ -311,6 +321,7 @@ func unlock_leviathan() -> void:
 	if leviathan_unlocked:
 		return
 	leviathan_unlocked = true
+	_show_unlock_reveal(6)
 	if morph_lock_remaining>0.0:
 		return
 	select_hero(6, 0.5)
@@ -322,6 +333,7 @@ func unlock_windup() -> void:
 	if windup_unlocked:
 		return
 	windup_unlocked = true
+	_show_unlock_reveal(5)
 	if morph_lock_remaining>0.0:
 		return
 	select_hero(5)
@@ -427,9 +439,24 @@ func unlock_parasite() -> void:
 	if parasite_unlocked:
 		return
 	parasite_unlocked = true
+	_show_unlock_reveal(4)
 	if morph_lock_remaining>0.0:
 		return
 	select_hero(4)
+
+func _show_unlock_reveal(form:int)->void:
+	# Emitted only on first-time acquisition, never on progress restore.
+	if not is_inside_tree():return
+	var previous:Node=get_node_or_null("MutationRevealLayer")
+	if previous!=null:previous.queue_free()
+	var layer:=CanvasLayer.new()
+	layer.name="MutationRevealLayer"
+	layer.layer=24
+	layer.process_mode=Node.PROCESS_MODE_ALWAYS
+	var graphic:Control=MUTATION_UNLOCK_REVEAL.new()
+	graphic.configure(form)
+	layer.add_child(graphic)
+	add_child(layer)
 
 func select_hero(index: int, morph_duration:float=0.4) -> bool:
 	if index<0 or index>=FORMS.size():

@@ -716,3 +716,8 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 - [ ] Find the twelve transformation pickups in campaign order and check that animated particles read as collectibles rather than enemy projectiles or hazard warnings.
 - [ ] Verify the original pickup names remain legible and that the unlocking distance / animation remains unchanged.
 - [ ] Reference captures can be generated with `DISPLAY=:0 godot4 --path . --script res://tests/mutation_pickup_aura_visual.gd` under `qa/screenshots/mutation_pickups/`.
+
+## Transformation unlock reveal (all twelve collectible forms)
+- [ ] Collect each mutation core the first time and check a short themed reveal displays the correct new form, with J attack and L super guidance. It should never pause movement or hide hazards at ground level.
+- [ ] Reload from a checkpoint after saving a form: the reveal must not replay. Re-selecting an unlocked form must not replay it either.
+- [ ] During a reveal, verify damage/attack controls and boss warning readability remain functional; the banner is presentation-only.
