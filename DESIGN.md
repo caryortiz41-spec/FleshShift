@@ -878,3 +878,16 @@ checkpoint. Earned forms, mutation XP/stage and individual super meters remain
 intact; existing health refill, Last Stand reset, checkpoint placement and
 brief damage immunity are unchanged. `tests/respawn_combat_state_regression.gd`
 verifies this behavior and is part of `qa/run_playability_gate.sh`.
+
+### Clean late-world boss retries (2026-11-30)
+Nine late-game stages (Spore, Gravity, Library, Clockwork, Mirror, Sugar,
+Graveyard, Forge, Void) listen for the player's existing checkpoint respawn
+and, **only while a live boss fight is underway**, defer a reload of the
+current scene. The last checkpoint is reloaded from saved progress, while the
+boss receives full health and fresh entrance/attack/phase state. Ordinary
+corridor deaths keep the existing in-place respawn, and defeated bosses are
+never resurrected. This prevents half-damaged bosses and lingering boss
+telegraphs from continuing offscreen while a player returns from a death.
+`tests/boss_retry_after_respawn.gd` verifies ordinary, active-boss and
+post-victory paths across all nine chapters; it is mandatory in the normal
+boss/campaign QA suite. Tests save and restore the user's progress file.

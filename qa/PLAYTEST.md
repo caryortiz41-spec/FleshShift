@@ -799,3 +799,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During a Parasite level-three super with its delayed aftershock, die or fall before the second wave: no aftershock should trigger near the respawn point.
 - [ ] Repeat during Leviathan's two-wave super: the delayed second wave must not continue after death.
 - [ ] Confirm Human form can attack normally after respawn without an animation/cooldown inherited from the prior life; previously earned forms and charge meters remain available.
+
+## Boss retry after death
+- [ ] In each late-world boss encounter (Spore through Void), deal some boss damage, then die. You should reappear at the last saved checkpoint; on re-entering, the boss should have full HP and its entrance/warnings should restart from the beginning.
+- [ ] Dying in the ordinary corridor before the boss should not restart the whole level; it should use the normal instant checkpoint respawn.
+- [ ] After actually defeating a boss, a subsequent fall should not resurrect it or erase earned victory progress.

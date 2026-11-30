@@ -1,4 +1,5 @@
 extends CharacterBody2D
+signal respawned
 
 # Prototype-only movement and morph data. All meters use the range 0..100.
 const MUTATION_UNLOCK_REVEAL=preload("res://mutation_unlock_reveal.gd")
@@ -587,6 +588,7 @@ func _respawn_after_defeat() -> void:
 	_form=0
 	form_name=FORMS[0]
 	charge=0.0
+	respawned.emit()
 
 func _physics_process(delta: float) -> void:
 	if transport_locked:

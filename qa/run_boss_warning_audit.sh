@@ -47,6 +47,7 @@ tests=(
   boss_movement
   campaign_flow
   campaign_checkpoints
+  boss_retry_after_respawn
 )
 for t in "${tests[@]}"; do
   log="$(mktemp)"

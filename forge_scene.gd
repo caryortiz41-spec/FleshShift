@@ -161,6 +161,7 @@ func _ready() -> void:
     player.add_child(hit)
     add_child(player)
     player.set_checkpoint(CHECKPOINTS[_checkpoint])
+    player.respawned.connect(_on_player_respawned)
     if bool(progress.get("parasite",false)):
         player.restore_parasite()
     player.restore_parasite_evolution(int(progress.get("parasite_xp",0)))
@@ -406,6 +407,13 @@ func _build_hud() -> void:
     status_label=Label.new()
     status_label.position=Vector2(20,150)
     layer.add_child(status_label)
+
+func _on_player_respawned() -> void:
+    # When a boss attempt fails, restart the stage from its persisted final
+    # checkpoint. This resets boss HP/phases, warning timers and arena hazards
+    # rather than leaving a half-finished fight running far offscreen.
+    if _boss_started and not _boss_dead and not _stage_complete:
+        get_tree().call_deferred("reload_current_scene")
 
 func _process(delta: float) -> void:
     lime_bomb.set_blocked((_boss_started and not _boss_dead) or _stage_complete)
