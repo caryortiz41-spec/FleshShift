@@ -811,3 +811,13 @@ delayed burns, and armored target resistance.
 - Every collectible mutation unlock now triggers a 2.35-second nonblocking animated screen-space reveal, displaying the newly earned form name and J/L combat hints with a distinct matching palette. A brief ring burst, orbiting flecks and a restrained top-third dark panel create a consistent reward moment while leaving the playable floor and controls available.
 - The reveal runs only in `unlock_*()` when the form was previously locked. `restore_*()` calls for saved progress, duplicate pickups and ordinary form switching never replay it. The existing unlock flags, saving flow, morph locks, attacks and movement are untouched.
 - `tests/mutation_unlock_reveal_regression.gd` checks all twelve first-time/restore/repeated unlock paths and cosmetic-only layer properties; `tests/mutation_unlock_reveal_visual.gd` verifies GPU visibility, motion and form identity. Both are in `qa/run_playability_gate.sh` (GPU under `--visual`).
+
+### Campaign route and checkpoint regression baseline (2026-11-30)
+`qa/run_playability_gate.sh` now includes four previously available but
+non-mandatory campaign readiness audits. Together they cover eleven expanded
+horizontal routes, twelve-stage heal/persistence sequencing, and late-world
+boss-entry ordering. The gate checks expected per-world results as well as the
+Godot process exit code, preventing silent partial passes. User save and
+controls are restored by the existing gate cleanup handler. This change adds
+regression coverage only; it does not change game collision, pacing, health or
+stage sequencing. It is not a substitute for hands-on difficulty playtesting.

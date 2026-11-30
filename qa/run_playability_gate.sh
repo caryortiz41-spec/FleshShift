@@ -29,6 +29,28 @@ fi
 echo "IMPORT PASS"
 echo "=== Twelve boss warnings, animation and campaign ==="
 qa/run_boss_warning_audit.sh
+echo "=== Campaign traversability, checkpoint healing and boss-entry ordering ==="
+for t in expanded_route_traversal_audit checkpoint_balance_audit expanded_checkpoint_save boss_checkpoint_approach; do
+  log="$tmp/$t.log"
+  if ! timeout 45 godot4 --headless --path . --script "res://tests/$t.gd" >"$log" 2>&1; then
+    echo "$t FAILED"
+    tail -40 "$log"
+    exit 1
+  fi
+  if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:|Assertion failed' "$log"; then
+    echo "$t FAILED"
+    tail -40 "$log"
+    exit 1
+  fi
+  case "$t" in
+    expanded_route_traversal_audit) test "$(grep -c 'FLOOR GAPS WITHIN HUMAN JUMP' "$log")" -eq 11 ;;
+    checkpoint_balance_audit) test "$(grep -c 'TWO 20% HEALS, NO REPEAT' "$log")" -eq 12 ;;
+    expanded_checkpoint_save) grep -q 'ALL TWELVE EXTENDED WORLDS PERSIST NEW CHECKPOINT INDEXES: PASS' "$log" ;;
+    boss_checkpoint_approach) test "$(grep -c 'FINAL CHECKPOINT SAVES BEFORE BOSS INTRO' "$log")" -eq 9 ;;
+  esac || { echo "$t did not report complete expected coverage"; tail -40 "$log"; exit 1; }
+  echo "$t PASS"
+done
+echo "ALL FOUR CAMPAIGN ROUTE / CHECKPOINT READINESS AUDITS PASSED"
 echo "=== Sixteen morphs, supers, phases and stress ==="
 qa/run_boss_phase_combat_audit.sh
 echo "=== Corridor encounter telegraphs and collision ==="

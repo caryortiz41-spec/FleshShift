@@ -721,3 +721,20 @@ vertical ascent, and ensure foreground threats remain readable over the art.
 - [ ] Collect each mutation core the first time and check a short themed reveal displays the correct new form, with J attack and L super guidance. It should never pause movement or hide hazards at ground level.
 - [ ] Reload from a checkpoint after saving a form: the reveal must not replay. Re-selecting an unlocked form must not replay it either.
 - [ ] During a reveal, verify damage/attack controls and boss warning readability remain functional; the banner is presentation-only.
+
+## Automated campaign route and checkpoint readiness (2026-11-30)
+The standard `qa/run_playability_gate.sh` now **always** runs the existing route
+and checkpoint audits rather than leaving them as optional standalone commands:
+
+- `expanded_route_traversal_audit`: 11 horizontal worlds; Human-accessible
+  gaps and safe later checkpoint placement (does not simulate full gameplay).
+- `checkpoint_balance_audit`: all 12 worlds; healing once at two checkpoints,
+  progress saved, and no premature boss activation.
+- `expanded_checkpoint_save`: persisted extended checkpoint indexes across
+  all 12 worlds, plus actual reload verification in Living and Toybox.
+- `boss_checkpoint_approach`: nine late campaign worlds; last checkpoint
+  activates and saves before the boss-intro threshold.
+
+Each test runs inside the gate's save-and-controls backup/restore scope, so
+QA does not overwrite a player's persisted progress. A full human-controlled
+start-to-finish playthrough is still required for release readiness.
