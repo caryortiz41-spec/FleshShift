@@ -829,3 +829,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Confirm nothing is sent automatically; the email button prepares a draft and requires a separate Send action.
 - [ ] Start the game again and confirm that the log reflects the latest run. Save a copy of an important crash log before relaunching.
 - [ ] If Windows prevents running the unsigned game, record the exact security prompt without disabling system protections globally.
+
+## Living World leaper fairness
+- [ ] Approach a Leaper: it should display a clear pink ring **before** a 0.45-second jump rather than after movement begins.
+- [ ] Dodge past it during the ring; the jump should continue in the original warned direction, giving a fair counterplay window.
+- [ ] Verify leaper patrol, contact damage, animation and collision still feel consistent, especially near ledges.

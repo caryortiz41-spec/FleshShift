@@ -1,0 +1,45 @@
+extends SceneTree
+## The Living leaper warns before jumping, locking facing for dodge counterplay.
+const CREATURE=preload("res://enemy.gd")
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+    var arena:=Node2D.new()
+    root.add_child(arena)
+    var hero:=CharacterBody2D.new()
+    hero.global_position=Vector2(250,400)
+    arena.add_child(hero)
+    hero.add_to_group("player")
+    var creature:CharacterBody2D=CREATURE.new()
+    creature.kind=1
+    arena.add_child(creature)
+    creature.set_physics_process(false)
+    creature.global_position=Vector2(450,400)
+    creature._special_clock=3.0
+    creature._begin_leap_warning(hero)
+    assert(is_equal_approx(creature._leap_windup_remaining,creature.LEAPER_WINDUP))
+    assert(is_equal_approx(creature._warn,creature.LEAPER_WINDUP))
+    assert(creature._leap_facing<0.0)
+    assert(creature.velocity.y==0.0)
+    # The warning remains visible and the creature does not launch early.
+    creature._physics_process(.12)
+    assert(creature._leap_windup_remaining>.0 and creature._warn>.0)
+    assert(creature.velocity.y>=0.0)
+    assert(is_zero_approx(creature.velocity.x))
+    # Player switches sides during the tell. The leap direction is locked.
+    hero.global_position=Vector2(700,400)
+    creature._physics_process(.20)
+    assert(creature._leap_facing<0.0)
+    assert(creature.velocity.y>=0.0)
+    assert(creature._warn>.0)
+    creature._physics_process(.14)
+    assert(is_zero_approx(creature._leap_windup_remaining))
+    assert(creature._warn==0.0)
+    assert(creature.velocity.y<0.0)
+    assert(creature.velocity.x<0.0)
+    assert(creature._lunge_shiver>0.0)
+    print("LIVING LEAPER: WARNING BEFORE JUMP, NO EARLY LUNGE, LOCKED DIRECTION: PASS")
+    creature.queue_free()
+    hero.queue_free()
+    arena.queue_free()
+    await process_frame
+    quit(0)

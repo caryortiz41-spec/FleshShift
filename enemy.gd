@@ -10,6 +10,10 @@ signal defeated(xp: int)
 @export_enum("Stalker", "Leaper", "Spore") var kind: int = 0
 var _special_clock: float = 0.0
 var _warn: float = 0.0
+# Leapers must telegraph a jump BEFORE moving, not after it has started.
+const LEAPER_WINDUP:float=0.45
+var _leap_windup_remaining:float=0.0
+var _leap_facing:float=1.0
 
 var health: float
 var _start_x: float
@@ -68,19 +72,30 @@ func _physics_process(delta: float) -> void:
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_special_clock += delta
 	_warn = maxf(0.0, _warn - delta)
+	var leap_just_committed:bool=false
+	if _leap_windup_remaining > 0.0:
+		_leap_windup_remaining=maxf(0.0,_leap_windup_remaining-delta)
+		# Commit the attack at the warning boundary. Landing is not required
+		# after the windup: a ledge or moving platform may have moved away.
+		if _leap_windup_remaining<=0.0:
+			_commit_leap()
+			leap_just_committed=true
 	if global_position.x >= _start_x + patrol_distance:
 		_direction = -1.0
 	elif global_position.x <= _start_x - patrol_distance:
 		_direction = 1.0
-	velocity.x = _direction * move_speed
+	if not leap_just_committed:
+		velocity.x = _direction * move_speed
 	var target := get_tree().get_first_node_in_group("player") as Node2D
-	if kind == 1 and is_on_floor() and _special_clock > 2.4 and is_instance_valid(target) and absf(target.global_position.x-global_position.x) < 280.0:
-		_direction = signf(target.global_position.x-global_position.x)
-		velocity.x = _direction * 230.0
-		velocity.y = -420.0
-		_lunge_shiver = 0.55
-		_special_clock = 0.0
-		_warn = 0.45
+	if kind == 1 and leap_just_committed:
+		pass # Preserve the signed launch velocity for this physics frame.
+	elif kind == 1 and _leap_windup_remaining>0.0:
+		# Anchor the readable warning while the leaper crouches; no surprise
+		# horizontal lunge should begin before its 0.45-second tell completes.
+		velocity.x=0.0
+	elif kind == 1 and is_on_floor() and _special_clock > 2.4 and is_instance_valid(target) and absf(target.global_position.x-global_position.x) < 280.0:
+		_begin_leap_warning(target)
+		velocity.x=0.0
 	elif kind == 2:
 		velocity.x *= 0.45
 		if _special_clock > 2.9 and is_instance_valid(target) and global_position.distance_to(target.global_position) < 145.0:
@@ -104,6 +119,22 @@ func _physics_process(delta: float) -> void:
 		_warn = 0.0
 	queue_redraw()
 
+
+func _begin_leap_warning(target:Node2D)->void:
+	# Lock direction at the warning start. The player can switch sides and
+	# evade the committed leap instead of being tracked at the last moment.
+	var dx:float=target.global_position.x-global_position.x
+	_leap_facing=1.0 if dx>=0.0 else -1.0
+	_direction=_leap_facing
+	_leap_windup_remaining=LEAPER_WINDUP
+	_warn=LEAPER_WINDUP
+	_special_clock=0.0
+
+func _commit_leap()->void:
+	_direction=_leap_facing
+	velocity.x=_leap_facing*230.0
+	velocity.y=-420.0
+	_lunge_shiver=0.55
 
 func take_damage(amount: float) -> void:
 	if health <= 0.0:

@@ -935,3 +935,8 @@ asserts correct focus restoration for both fresh and advanced saves.
 - `Play-FLESHSHIFT.bat` launches Godot with `--log-file` pointing to `FLESHSHIFT-Last-Run.log` beside the extracted game. This is a local diagnostic aid; it is overwritten by another launch and is not part of the distribution ZIP. A nonzero game exit code displays a troubleshooting reminder.
 - `TROUBLESHOOTING-WINDOWS.txt` describes safe reporting, privacy review, and how to use the existing offline feedback form. The form offers an optional excerpt field for reviewed warning/error lines. Logs are **not** transmitted automatically; the tester explicitly emails the report or attaches a reviewed file. Hard crashes are not guaranteed to be captured.
 - `qa/verify_windows_diagnostics.py` checks the exact Windows ZIP contents, local-log launch flag, troubleshooting/help text, stamped build ID, recipient, and exclusion of local saves/logs. It cannot validate actual Windows game execution, which requires a Windows tester.
+
+### Living World leaper attack fairness (2026-11-30)
+- Leaper enemies previously started the 230 px/s, -420 px vertical lunge **before** displaying their 0.45-second warning; the ring was mostly post-attack decoration. Leapers now hold still and show the visible ring during a full 0.45-second windup, then leap.
+- Direction is committed at warning onset so players can dodge to the other side instead of being retargeted after the telegraph. The jump speed, contact damage, ordinary patrol, collision and reward are unchanged.
+- `tests/living_leaper_prejump_warning.gd` verifies warning visibility, lack of a premature leap, locked direction, and the actual delayed jump, and runs in `qa/run_playability_gate.sh`.
