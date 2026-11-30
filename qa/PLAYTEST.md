@@ -834,3 +834,9 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Approach a Leaper: it should display a clear pink ring **before** a 0.45-second jump rather than after movement begins.
 - [ ] Dodge past it during the ring; the jump should continue in the original warned direction, giving a fair counterplay window.
 - [ ] Verify leaper patrol, contact damage, animation and collision still feel consistent, especially near ledges.
+
+## Toybox tin soldier warning and dodge
+- [ ] Approach a Tin Soldier and verify a golden attack ring appears before its charged hit, with a brief pause in movement.
+- [ ] Dodge behind it or move away during the 0.48-second warning; the charged hit should miss, rather than tracking across the soldier.
+- [ ] Stand on a platform significantly above the soldier; a charged strike should not damage you through the floor.
+- [ ] Contact bumps and ordinary patrol behavior should still work as expected.

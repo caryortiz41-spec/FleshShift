@@ -11,6 +11,11 @@ var _time: float = 0.0
 var _hit_flash: float = 0.0
 var _attack_clock: float = 0.0
 var _hurt_cooldown: float = 0.0
+# Tin soldiers advertise their close-range strike before damage is possible.
+const SOLDIER_WINDUP:float=0.48
+const SOLDIER_REACH:float=75.0
+var _soldier_windup_remaining:float=0.0
+var _soldier_facing:float=-1.0
 var _target: CharacterBody2D
 var _windup_clock:float=0.0
 var _puppet_clock:float=0.0
@@ -41,6 +46,10 @@ func _physics_process(delta: float) -> void:
     _spring_recoil=maxf(0.0,_spring_recoil-delta)
     _hit_reaction_time=maxf(0.0,_hit_reaction_time-delta)
     _attack_clock += delta
+    var soldier_strike_due:bool=false
+    if _soldier_windup_remaining>0.0:
+        _soldier_windup_remaining=maxf(0.0,_soldier_windup_remaining-delta)
+        soldier_strike_due=_soldier_windup_remaining<=0.0
     _hit_flash = maxf(0.0, _hit_flash-delta)
     _hurt_cooldown = maxf(0.0, _hurt_cooldown-delta)
     if absf(global_position.x-_home_x) > 108.0:
@@ -53,12 +62,11 @@ func _physics_process(delta: float) -> void:
                 _attack_clock = 0.0
                 velocity.y = -390.0
                 _spring_recoil=.48
-        elif kind == 0 and absf(dx) < 75.0 and _attack_clock >= 1.65:
-            _attack_clock = 0.0
-            if _hurt_cooldown <= 0.0:
-                _spring_recoil=.33
-                _target.call("take_damage", 12.0)
-    velocity.x = _direction * (80.0 if kind == 0 else 113.0)
+        elif kind == 0 and _soldier_windup_remaining<=0.0 and not soldier_strike_due and _attack_clock >= 1.65 and absf(dx)<SOLDIER_REACH and absf(_target.global_position.y-global_position.y)<60.0:
+            _begin_soldier_windup(dx)
+    if soldier_strike_due:
+        _finish_soldier_strike()
+    velocity.x = 0.0 if kind==0 and _soldier_windup_remaining>0.0 else _direction * (80.0 if kind == 0 else 113.0)
     if not is_on_floor():
         velocity.y = minf(velocity.y + 1050.0*delta,700.0)
     move_and_slide()
@@ -69,6 +77,23 @@ func _physics_process(delta: float) -> void:
             _target.call("take_damage", 11.0 if kind == 0 else 8.0)
             _hurt_cooldown = 1.0
     queue_redraw()
+
+func _begin_soldier_windup(dx:float)->void:
+    _soldier_windup_remaining=SOLDIER_WINDUP
+    _soldier_facing=1.0 if dx>=0.0 else -1.0
+    _direction=_soldier_facing
+    _attack_clock=0.0
+
+func _finish_soldier_strike()->void:
+    # The player can escape the announced lane; no distant or across-floor
+    # damage and no instant tracking once the clockwork strike commits.
+    _spring_recoil=.33
+    if not is_instance_valid(_target) or _hurt_cooldown>0.0:
+        return
+    var offset:Vector2=_target.global_position-global_position
+    if absf(offset.x)<SOLDIER_REACH and absf(offset.y)<60.0 and offset.x*_soldier_facing>=-12.0:
+        _target.call("take_damage",12.0)
+        _hurt_cooldown=1.0
 
 func take_damage(amount: float) -> void:
     if health <= 0.0:
@@ -99,6 +124,11 @@ func _draw() -> void:
     else:
         _draw_stitched_doll()
     draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+    if kind==0 and _soldier_windup_remaining>0.0:
+        var warn_progress:float=1.0-_soldier_windup_remaining/SOLDIER_WINDUP
+        var center:=Vector2(_soldier_facing*38.0,-7.0)
+        draw_arc(center,30.0,0,TAU,40,Color(1.0,.73,.38,.45+.48*warn_progress),3.5,true)
+        draw_line(Vector2(_soldier_facing*14,-13),Vector2(_soldier_facing*69,-13),Color(1.0,.83,.47,.64+.30*warn_progress),3.0,true)
     draw_rect(Rect2(-23,-78,46,5),Color("2b2132"))
     draw_rect(Rect2(-22,-77,44.0*clampf(health/maxf(max_health,1),0,1),3),
         Color("ffbd82"))

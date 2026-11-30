@@ -940,3 +940,14 @@ asserts correct focus restoration for both fresh and advanced saves.
 - Leaper enemies previously started the 230 px/s, -420 px vertical lunge **before** displaying their 0.45-second warning; the ring was mostly post-attack decoration. Leapers now hold still and show the visible ring during a full 0.45-second windup, then leap.
 - Direction is committed at warning onset so players can dodge to the other side instead of being retargeted after the telegraph. The jump speed, contact damage, ordinary patrol, collision and reward are unchanged.
 - `tests/living_leaper_prejump_warning.gd` verifies warning visibility, lack of a premature leap, locked direction, and the actual delayed jump, and runs in `qa/run_playability_gate.sh`.
+
+### Toybox tin soldier attack warning and floor separation (2026-11-30)
+Tin Soldiers previously dealt a charged 12-damage strike immediately on
+entering the attack lane, including when the player stood on a different
+vertical platform. The strike now has a visible gold-ring 0.48-second windup.
+The soldier holds still and locks its strike direction until release; moving
+behind it or outside its 75-pixel horizontal and 60-pixel vertical attack lane
+avoids the charged strike. Ordinary collision contact damage and cooldown,
+patrol, health and rewards are unchanged. `tests/toybox_soldier_strike_warning.gd`
+checks timing, evasion and vertical separation in the permanent playability
+gate. This changes telegraph fairness without changing the charged damage.
