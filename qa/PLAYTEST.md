@@ -794,3 +794,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Earn an extended corridor checkpoint and check a brief green "CHECKPOINT SAVED +20% HP" ring appears without hiding projectiles or attack warnings.
 - [ ] Die after saving a checkpoint and check the respawn shows a short blue "CHECKPOINT RECOVERED" cue, with full health and existing temporary damage immunity.
 - [ ] Reload saved progress and confirm the old checkpoint does not falsely announce new health or show the green activation cue.
+
+## Respawn combat carry-over regression
+- [ ] During a Parasite level-three super with its delayed aftershock, die or fall before the second wave: no aftershock should trigger near the respawn point.
+- [ ] Repeat during Leviathan's two-wave super: the delayed second wave must not continue after death.
+- [ ] Confirm Human form can attack normally after respawn without an animation/cooldown inherited from the prior life; previously earned forms and charge meters remain available.

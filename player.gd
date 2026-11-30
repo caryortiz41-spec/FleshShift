@@ -564,6 +564,25 @@ func _respawn_after_defeat() -> void:
 	temporal_release_flash=0.0
 	_human_combo_step=0
 	_human_combo_window=0.0
+	# Death must cancel pending attacks from the previous life. Otherwise a
+	# delayed Parasite aftershock or Leviathan second wave can fire at spawn,
+	# and old attack/morph poses can carry over into the new Human life.
+	_attack_time=0.0
+	_morph_time=0.0
+	_morph_burst_remaining=0.0
+	_parasite_lash_time=0.0
+	_tsunami_time=0.0
+	_tsunami_second_wave=false
+	_aftershock_time=0.0
+	_aftershock_fired=false
+	_spring_time=0.0
+	_golem_head_flight_time=0.0
+	_chimera_cycle_step=0
+	_chimera_combo_flash=0.0
+	_impact_time=0.0
+	_hit_confirm_remaining=0.0
+	_ready_super_pulse=0.0
+	_ready_super_was_available=false
 	# Restart safely in Human form, keeping all unlocked morphs available.
 	_form=0
 	form_name=FORMS[0]

@@ -869,3 +869,12 @@ invulnerability. `tests/checkpoint_feedback_regression.gd` checks mechanics and
 nonvisual properties; `tests/checkpoint_feedback_visual.gd` checks actual GPU
 rendering and animation. Both run through the normal QA gate (GPU under
 `--visual`).
+
+### Clean combat state on checkpoint respawn (2026-11-30)
+Death/respawn now cancels all pending player-owned delayed attack cues (Parasite
+aftershock, Leviathan second wave) and resets action/animation timers and
+hit-confirm pulses so a discarded attack cannot emerge after returning to a
+checkpoint. Earned forms, mutation XP/stage and individual super meters remain
+intact; existing health refill, Last Stand reset, checkpoint placement and
+brief damage immunity are unchanged. `tests/respawn_combat_state_regression.gd`
+verifies this behavior and is part of `qa/run_playability_gate.sh`.
