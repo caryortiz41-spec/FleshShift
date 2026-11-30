@@ -347,6 +347,9 @@ var _shake_time: float = 0.0
 var _ready_super_pulse:float = 0.0
 var _ready_super_was_available:bool = false
 var _hit_confirm_remaining:float = 0.0
+# Visual-only checkpoint and recovery signals. Save/health rules are unchanged.
+var _checkpoint_flash_remaining:float=0.0
+var _respawn_flash_remaining:float=0.0
 var _hit_confirm_count:int = 0
 var _morph_burst_remaining:float = 0.0
 var _visual_clock: float = 0.0
@@ -423,6 +426,8 @@ func set_checkpoint(pos: Vector2) -> void:
 func activate_extended_checkpoint(pos:Vector2)->void:
 	set_checkpoint(pos)
 	health=minf(max_health,health+max_health*.20)
+	_checkpoint_flash_remaining=1.25
+	queue_redraw()
 
 
 func apply_boss_reward() -> void:
@@ -538,6 +543,8 @@ func _begin_morph_break() -> void:
 	queue_redraw()
 
 func _respawn_after_defeat() -> void:
+	_respawn_flash_remaining=1.55
+	_checkpoint_flash_remaining=0.0
 	_super_time=0.0
 	_super_visual_reach=0.0
 	global_position=_spawn
@@ -586,6 +593,8 @@ func _physics_process(delta: float) -> void:
 	_morph_time = maxf(0.0, _morph_time - delta)
 	_morph_burst_remaining=maxf(0.0,_morph_burst_remaining-delta)
 	_hit_confirm_remaining=maxf(0.0,_hit_confirm_remaining-delta)
+	_checkpoint_flash_remaining=maxf(0.0,_checkpoint_flash_remaining-delta)
+	_respawn_flash_remaining=maxf(0.0,_respawn_flash_remaining-delta)
 	_ready_super_pulse=maxf(0.0,_ready_super_pulse-delta)
 	_hurt_time = maxf(0.0, _hurt_time - delta)
 	_impact_time = maxf(0.0, _impact_time - delta)
@@ -1284,6 +1293,32 @@ func _draw_super_signature(progress:float,fade:float)->void:
 					draw_line(a,b,Color(strand_color,.52*fade),6.0-0.5*step,true)
 
 func _draw() -> void:
+	# A brief visible confirmation on healing/saving and on returning after
+	# defeat. Both effects are purely cosmetic and avoid covering combat cues.
+	if _checkpoint_flash_remaining>0.0:
+		var strength:float=clampf(_checkpoint_flash_remaining/1.25,0.0,1.0)
+		var reach:float=1.0-strength
+		draw_arc(Vector2(0,-15),31.0+reach*34.0,0,TAU,40,
+			Color(.46,1.0,.67,.72*strength),3.0,true)
+		for i in range(5):
+			var angle:float=TAU*float(i)/5.0+_visual_clock*.9
+			var point:Vector2=Vector2(0,-15)+Vector2.from_angle(angle)*(34+reach*18)
+			draw_circle(point,2.8,Color(.66,1.0,.77,.56*strength))
+		draw_string(ThemeDB.fallback_font,Vector2(-76,-89-reach*8),
+			"CHECKPOINT SAVED +20% HP",HORIZONTAL_ALIGNMENT_LEFT,-1,12,
+			Color(.74,1.0,.82,strength))
+	elif _respawn_flash_remaining>0.0:
+		var strength:float=clampf(_respawn_flash_remaining/1.55,0.0,1.0)
+		var reach:float=1.0-strength
+		draw_arc(Vector2(0,-14),27.0+reach*54.0,0,TAU,42,
+			Color(.58,.83,1.0,.62*strength),3.0,true)
+		for i in range(6):
+			var angle:float=TAU*float(i)/6.0-_visual_clock*.55
+			var point:Vector2=Vector2(0,-14)+Vector2.from_angle(angle)*(35+reach*24)
+			draw_circle(point,2.8,Color(.75,.88,1.0,.44*strength))
+		draw_string(ThemeDB.fallback_font,Vector2(-71,-88-reach*8),
+			"CHECKPOINT RECOVERED",HORIZONTAL_ALIGNMENT_LEFT,-1,12,
+			Color(.76,.9,1.0,strength))
 	# Wolf pounce streaks remain visible throughout the committed dash.
 	if _form==1 and _wolf_pounce_time>0.0:
 		var fade:float=clampf(_wolf_pounce_time/WOLF_POUNCE_DURATION,0,1)

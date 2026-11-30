@@ -789,3 +789,8 @@ form. Every emailed/copied/saved feedback report automatically includes the
 build identifier, so bugs from different test packages can be distinguished.
 The source-state flag indicates when a package was built with modified tracked
 files; use a committed, clean working tree for packages shared with testers.
+
+## Checkpoint activation and recovery clarity
+- [ ] Earn an extended corridor checkpoint and check a brief green "CHECKPOINT SAVED +20% HP" ring appears without hiding projectiles or attack warnings.
+- [ ] Die after saving a checkpoint and check the respawn shows a short blue "CHECKPOINT RECOVERED" cue, with full health and existing temporary damage immunity.
+- [ ] Reload saved progress and confirm the old checkpoint does not falsely announce new health or show the green activation cue.

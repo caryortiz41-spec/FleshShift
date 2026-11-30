@@ -857,3 +857,15 @@ feedback form before packaging. The questionnaire's generated email/copy/text
 output automatically includes the build ID. This metadata is generated locally
 without network telemetry or tester-identifying information. Review
 `BUILD-INFO.txt` alongside incoming bug reports to reproduce their build.
+
+### Checkpoint activation and respawn readability (2026-11-30)
+A checkpoint earned in an expanded corridor now briefly displays a green pulse,
+particle ring and `CHECKPOINT SAVED +20% HP` cue above the player. On defeat,
+the respawn point instead emits a short blue `CHECKPOINT RECOVERED` cue. These
+are player-relative visual-only effects; first-stage restores and ordinary
+`set_checkpoint()` calls do not report new healing. They do not alter checkpoint
+save files, positioning, healing amounts, combat damage or the existing respawn
+invulnerability. `tests/checkpoint_feedback_regression.gd` checks mechanics and
+nonvisual properties; `tests/checkpoint_feedback_visual.gd` checks actual GPU
+rendering and animation. Both run through the normal QA gate (GPU under
+`--visual`).
