@@ -738,3 +738,22 @@ and checkpoint audits rather than leaving them as optional standalone commands:
 Each test runs inside the gate's save-and-controls backup/restore scope, so
 QA does not overwrite a player's persisted progress. A full human-controlled
 start-to-finish playthrough is still required for release readiness.
+
+## Standalone Linux playtest (no Godot installation required)
+The release-readiness package can now be rebuilt on Genesis using:
+
+    cd ~/Metamorph
+    ./qa/build_linux_playtest.sh
+    ~/FLESHSHIFT-playtest/Play-FLESHSHIFT.sh
+
+This packages a separate game runtime and PCK, with no need for export-template
+downloads or paid tooling. Its local `~/FLESHSHIFT-playtest/userdata/` directory
+is the playtest save profile; the existing Godot editor game save is not used.
+Rebuilding preserves existing playtest progress. The bundled archive
+`~/FLESHSHIFT-playtest/FLESHSHIFT-linux-x86_64-playtest.tar.gz` intentionally
+excludes save data for sharing with testers. It is a Linux x86_64 development
+build; test on each intended target OS/hardware before wider distribution.
+
+The build script verifies export and a headless packed-game startup. A native
+GPU title-screen startup was also tested. These checks are *not* a full
+hands-on playthrough; each level, boss, and difficulty curve still needs review.

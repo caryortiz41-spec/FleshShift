@@ -821,3 +821,21 @@ Godot process exit code, preventing silent partial passes. User save and
 controls are restored by the existing gate cleanup handler. This change adds
 regression coverage only; it does not change game collision, pacing, health or
 stage sequencing. It is not a substitute for hands-on difficulty playtesting.
+
+### Standalone Linux playtest build (2026-11-30)
+The repo now includes `export_presets.cfg` and `qa/build_linux_playtest.sh`
+for creating a Linux x86_64 gameplay test package with zero paid tools or
+external export-template installation. Godot's existing local executable is
+bundled with a resource PCK. The output defaults to `~/FLESHSHIFT-playtest/`,
+contains a `Play-FLESHSHIFT.sh` launcher and `README.txt`, and generates a
+shareable `FLESHSHIFT-linux-x86_64-playtest.tar.gz` without any user saves.
+
+The runner uses the directory-local `userdata/` profile to keep playtest
+progress separate from the editor and existing development desktop shortcut.
+Each build exports into a temporary file, validates the standalone pack with
+a short headless startup, then replaces the playable PCK; it never deletes
+`userdata/`. The full runtime is bundled (approximately 140 MB unpacked) because
+optimized export templates are not installed, so this is a playtest artifact,
+not the final redistributable production build. A real graphical title-screen
+smoke run was also validated on Genesis at native Godot 4.7.2, and the existing
+regular save file was byte-for-byte unchanged.
