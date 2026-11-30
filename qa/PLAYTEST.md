@@ -781,3 +781,11 @@ selects **Email report to Cary**. That opens an email draft to
 app handler, the form offers **Copy report** and **Save report as .txt**.
 The form works without internet for writing answers and stores no collected
 responses remotely; email sending requires the tester's configured email app.
+
+## Tracking which build a tester used (2026-11-30)
+`qa/build_windows_playtest.sh` now records the Git revision and build UTC date
+in `BUILD-INFO.txt` and embeds the same values in the offline HTML feedback
+form. Every emailed/copied/saved feedback report automatically includes the
+build identifier, so bugs from different test packages can be distinguished.
+The source-state flag indicates when a package was built with modified tracked
+files; use a committed, clean working tree for packages shared with testers.

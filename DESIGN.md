@@ -849,3 +849,11 @@ regular save file was byte-for-byte unchanged.
 - `qa/tester_feedback.html` is packaged alongside the Windows playtest as `FLESHSHIFT-Feedback-Form.html`. It is a responsive offline HTML questionnaire covering technical setup, progression, a five-point enjoyment score, liked/disliked elements, favorites, pacing, difficulty, bugs, save/reload, and recommendations.
 - User-directed delivery: the **Email report to Cary** button creates a `mailto:` draft for `cary.ortiz@proton.me`. It does not transmit feedback itself or bypass the tester's email app; the tester must click **Send**. Copy-to-clipboard and locally saved text report are fallback options, especially when the browser has no configured email handler or the report is too long for a mailto link. No server, paid service, analytics, or automatic transmission is involved.
 - The Windows package README points testers to the form, and its ZIP inclusion is checked during packaging. Do not assume responses were sent unless the tester's email app confirms this.
+
+### Windows tester build provenance (2026-11-30)
+`qa/build_windows_playtest.sh` generates a per-build manifest and injects its
+Git revision, dirty/clean source indicator and UTC build time into the HTML
+feedback form before packaging. The questionnaire's generated email/copy/text
+output automatically includes the build ID. This metadata is generated locally
+without network telemetry or tester-identifying information. Review
+`BUILD-INFO.txt` alongside incoming bug reports to reproduce their build.

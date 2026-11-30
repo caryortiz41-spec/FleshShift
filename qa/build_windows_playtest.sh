@@ -18,6 +18,14 @@ unzip -tq "$archive" > /dev/null
 zip_source="Godot_v4.7.2-stable_win64.exe"
 unzip -Z1 "$archive" | grep -qx "$zip_source" || { echo "Official Windows executable missing" >&2; exit 1; }
 
+# The archive, feedback answers and build manifest all identify the exact source.
+source_revision="$(git -C "$project" rev-parse --short=12 HEAD)"
+source_date="$(date -u '+%Y-%m-%d %H:%M')"
+source_state="clean"
+if [[ -n "$(git -C "$project" status --porcelain --untracked-files=no)" ]]; then
+  source_state="modified"
+fi
+build_id="${source_revision}-${source_state}"
 tmp="$(mktemp -d)"
 cleanup() { rm -rf "$tmp"; }
 trap cleanup EXIT
@@ -56,6 +64,8 @@ cary.ortiz@proton.me. Review it and press Send in your email application.
 No automatic sending occurs. If email drafting does not work, choose
 "Copy report" or "Save report as .txt" and email it manually.
 The form works offline and doesn't upload results to a website.
+The Build ID is displayed on the form and automatically included in reports;
+see BUILD-INFO.txt if you are asked which version you tested.
 
 This is an UNSIGNED early test build. Windows SmartScreen may show a warning
 because it is not signed by a trusted software publisher. Only run software
@@ -78,14 +88,36 @@ This is a test build, not a finished game. Windows functionality must be
 confirmed by a person running it on Windows; it was cross-compiled and
 package-checked on a Linux computer.
 README
-cp "$project/qa/tester_feedback.html" "$tmp/FLESHSHIFT-Feedback-Form.html"
+python3 - "$project/qa/tester_feedback.html" "$tmp/FLESHSHIFT-Feedback-Form.html" "$build_id" "$source_date" <<'PYHTML'
+from pathlib import Path
+import sys
+source, destination, revision, date = sys.argv[1:]
+content=Path(source).read_text(encoding='utf-8')
+assert content.count('__FLESHSHIFT_BUILD_ID__') == 2
+assert content.count('__FLESHSHIFT_BUILD_DATE__') == 2
+assert all(ch.isalnum() or ch in '-_: .' for ch in revision + date)
+Path(destination).write_text(content.replace('__FLESHSHIFT_BUILD_ID__', revision).replace('__FLESHSHIFT_BUILD_DATE__', date),encoding='utf-8')
+PYHTML
+cat > "$tmp/BUILD-INFO.txt" <<EOFINFO
+FLESHSHIFT Windows playtest build
+Build ID: $build_id
+Git revision: $source_revision
+Source tree at build: $source_state
+Built (UTC): $source_date
+Godot runtime: 4.7.2 stable Windows x64
+Platform: Windows x86_64
+Feedback recipient: cary.ortiz@proton.me
+
+When reporting a problem, provide the Build ID above. The offline form
+includes this ID automatically in every generated report.
+EOFINFO
 curl -fLs --retry 2 --max-time 25 'https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt' -o "$tmp/GODOT-LICENSE.txt"
 (cd "$tmp" && sha256sum FLESHSHIFT.exe FLESHSHIFT.pck > SHA256SUMS.txt)
 # Move the finished constituent files and publish a zip without save data.
-for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
+for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
   cp -f "$tmp/$name" "$out/$name"
 done
-(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
+(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
 (cd "$out" && sha256sum -c SHA256SUMS.txt)
 printf 'WINDOWS PLAYTEST PACKAGE BUILT: %s\n' "$out/FLESHSHIFT-Windows-x64-playtest.zip"
 ls -lh "$out/FLESHSHIFT-Windows-x64-playtest.zip" "$out/FLESHSHIFT.exe" "$out/FLESHSHIFT.pck"

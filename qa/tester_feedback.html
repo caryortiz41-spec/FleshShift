@@ -45,6 +45,9 @@ footer {color:var(--sub);font-size:.89rem;padding:7px 3px}
 <form id="feedback" autocomplete="on">
 <section>
 <h2>01 / Your test session</h2>
+<p class="small" id="buildstamp">Build: <strong>__FLESHSHIFT_BUILD_ID__</strong> · <span>__FLESHSHIFT_BUILD_DATE__ UTC</span></p>
+<input type="hidden" name="Build ID" value="__FLESHSHIFT_BUILD_ID__">
+<input type="hidden" name="Build date (UTC)" value="__FLESHSHIFT_BUILD_DATE__">
 <div class="grid">
 <div><label class="prompt" for="tester">Name or nickname (optional)</label><input id="tester" name="Tester" maxlength="75" placeholder="Your name"></div>
 <div><label class="prompt" for="system">Windows version</label><select id="system" name="Windows version"><option value="">Choose</option><option>Windows 11</option><option>Windows 10</option><option>Other / unknown</option></select></div>
