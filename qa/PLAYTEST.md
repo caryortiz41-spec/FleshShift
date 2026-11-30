@@ -822,3 +822,10 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Escape or gamepad back/cancel closes the panel and returns focus to Chapter Select on the main menu.
 - [ ] Pressing Enter / gamepad confirm on a highlighted chapter opens that chapter, not an unrelated Continue option.
 - [ ] First launch focuses Continue, and locked chapters cannot receive focus or launch.
+
+## Windows crash and diagnostic feedback
+- [ ] Extract the ZIP and launch `Play-FLESHSHIFT.bat`; confirm that `FLESHSHIFT-Last-Run.log` appears beside the launcher after launching.
+- [ ] After closing, read the log in Notepad, review it for any private paths or Windows account names, and paste only useful error lines into the optional log-excerpt field of the feedback form.
+- [ ] Confirm nothing is sent automatically; the email button prepares a draft and requires a separate Send action.
+- [ ] Start the game again and confirm that the log reflects the latest run. Save a copy of an important crash log before relaunching.
+- [ ] If Windows prevents running the unsigned game, record the exact security prompt without disabling system protections globally.

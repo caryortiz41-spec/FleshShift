@@ -96,6 +96,9 @@ footer {color:var(--sub);font-size:.89rem;padding:7px 3px}
 <label class="check"><input type="checkbox" name="Technical issue" value="No technical problems found">No technical problems found</label>
 </div>
 <label class="prompt" for="bug">Describe the biggest bug, including world and steps to reproduce</label><textarea id="bug" name="Bug report / reproduction steps" maxlength="1800" placeholder="World + checkpoint → what you did → what happened → what you expected"></textarea>
+<label class="prompt" for="error_excerpt">Relevant error lines from FLESHSHIFT-Last-Run.log (optional)</label>
+<textarea id="error_excerpt" name="Reviewed diagnostic log excerpt" maxlength="3500" placeholder="Paste only relevant errors or warnings after reviewing the log and removing private information."></textarea>
+<p class="small">The launcher saves a local last-run log in your extracted game folder. Review it for Windows account names, paths, or other private details before including excerpts. Nothing is sent automatically.</p>
 <label class="prompt" for="save">Did closing and reopening the game preserve your progress?</label><select id="save" name="Save and resume"><option value="">Choose</option><option>Yes</option><option>No</option><option>Didn't test</option><option>Couldn't reach gameplay</option></select>
 </section>
 <section>

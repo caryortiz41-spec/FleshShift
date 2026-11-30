@@ -930,3 +930,8 @@ or `ui_cancel` closes the selection/help overlay and returns focus to its
 original menu button. Pressing Enter while a menu button is focused no longer
 triggers a competing global Continue shortcut. The chapter selection test
 asserts correct focus restoration for both fresh and advanced saves.
+
+### Windows playtest diagnostics (2026-11-30)
+- `Play-FLESHSHIFT.bat` launches Godot with `--log-file` pointing to `FLESHSHIFT-Last-Run.log` beside the extracted game. This is a local diagnostic aid; it is overwritten by another launch and is not part of the distribution ZIP. A nonzero game exit code displays a troubleshooting reminder.
+- `TROUBLESHOOTING-WINDOWS.txt` describes safe reporting, privacy review, and how to use the existing offline feedback form. The form offers an optional excerpt field for reviewed warning/error lines. Logs are **not** transmitted automatically; the tester explicitly emails the report or attaches a reviewed file. Hard crashes are not guaranteed to be captured.
+- `qa/verify_windows_diagnostics.py` checks the exact Windows ZIP contents, local-log launch flag, troubleshooting/help text, stamped build ID, recipient, and exclusion of local saves/logs. It cannot validate actual Windows game execution, which requires a Windows tester.

@@ -44,8 +44,19 @@ fi
 
 cat > "$tmp/Play-FLESHSHIFT.bat" <<'BATCH'
 @echo off
+setlocal
 cd /d "%~dp0"
-"%~dp0FLESHSHIFT.exe" --main-pack "%~dp0FLESHSHIFT.pck" %*
+rem Store only the most recent run log beside this launcher; it is NOT
+rem packaged or uploaded. This path must be writable (Extract All first).
+"%~dp0FLESHSHIFT.exe" --main-pack "%~dp0FLESHSHIFT.pck" --log-file "%~dp0FLESHSHIFT-Last-Run.log" %*
+set "GAME_EXIT=%ERRORLEVEL%"
+if not "%GAME_EXIT%"=="0" (
+  echo.
+  echo FLESHSHIFT exited with code %GAME_EXIT%.
+  echo See FLESHSHIFT-Last-Run.log and TROUBLESHOOTING-WINDOWS.txt.
+  pause
+)
+exit /b %GAME_EXIT%
 BATCH
 cat > "$tmp/README-WINDOWS.txt" <<'README'
 FLESHSHIFT — Windows 10/11 x64 Development Playtest
@@ -64,6 +75,15 @@ cary.ortiz@proton.me. Review it and press Send in your email application.
 No automatic sending occurs. If email drafting does not work, choose
 "Copy report" or "Save report as .txt" and email it manually.
 The form works offline and doesn't upload results to a website.
+
+IF THE GAME CRASHES OR FAILS TO LAUNCH:
+- Launch with Play-FLESHSHIFT.bat rather than directly with the EXE.
+- The launcher creates FLESHSHIFT-Last-Run.log in the extracted folder.
+- Open TROUBLESHOOTING-WINDOWS.txt for safe ways to report the problem.
+- Review the log before sharing: logs may contain local folder/user names.
+- Never include passwords, access tokens or unrelated private files.
+- Only the last run is kept at this path; preserve a copy before relaunching
+  if the problem is hard to reproduce. No log is sent automatically.
 The Build ID is displayed on the form and automatically included in reports;
 see BUILD-INFO.txt if you are asked which version you tested.
 
@@ -111,13 +131,45 @@ Feedback recipient: cary.ortiz@proton.me
 When reporting a problem, provide the Build ID above. The offline form
 includes this ID automatically in every generated report.
 EOFINFO
+cat > "$tmp/TROUBLESHOOTING-WINDOWS.txt" <<'HELP'
+FLESHSHIFT — Windows Playtest troubleshooting
+============================================
+The easiest way to help fix a bug is to send your observations, the build ID,
+and (when useful) the relevant last-run log.
+
+1. Extract the entire ZIP into a normal writable folder, such as Downloads.
+2. Start with Play-FLESHSHIFT.bat (do not launch from inside the ZIP).
+3. If a crash or unexpected failure occurs, check for the file
+   FLESHSHIFT-Last-Run.log in the same extracted folder.
+4. Open it in Notepad. It contains engine diagnostic output. It may include
+   local paths, the Windows account name, hardware info, or other details.
+   Read the log before sharing and remove anything private. Never send
+   passwords, tokens, unrelated personal documents, or your save files.
+5. Open FLESHSHIFT-Feedback-Form.html. Enter your Windows version, world,
+   transformation, what you did, what happened, and what you expected.
+   Include the relevant ERROR lines (with context) in the optional field.
+6. Select Email report to Cary, then review and SEND the draft in your
+   normal email app to cary.ortiz@proton.me. Alternatively save the report
+   and attach a copy of the reviewed log to your email.
+
+IMPORTANT:
+- Nothing is uploaded automatically. The launcher writes a LOCAL log.
+- The log is overwritten when the game is started again; make a copy if
+  you need to preserve evidence of a hard-to-reproduce crash.
+- FLESHSHIFT.exe can be started directly if the batch file is blocked, but
+  that bypasses the explicit local log path from the batch launcher.
+- This is an unsigned development build. Do not disable Windows Defender,
+  antivirus, SmartScreen or Windows security globally.
+- A hard crash may end before Godot can write useful error details. This
+  log assists diagnostics but cannot guarantee a complete crash dump.
+HELP
 curl -fLs --retry 2 --max-time 25 'https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt' -o "$tmp/GODOT-LICENSE.txt"
 (cd "$tmp" && sha256sum FLESHSHIFT.exe FLESHSHIFT.pck > SHA256SUMS.txt)
 # Move the finished constituent files and publish a zip without save data.
-for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
+for name in FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt TROUBLESHOOTING-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt; do
   cp -f "$tmp/$name" "$out/$name"
 done
-(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
+(cd "$out" && zip -q -9 -T "FLESHSHIFT-Windows-x64-playtest.zip" FLESHSHIFT.exe FLESHSHIFT.pck Play-FLESHSHIFT.bat FLESHSHIFT-Feedback-Form.html BUILD-INFO.txt README-WINDOWS.txt TROUBLESHOOTING-WINDOWS.txt GODOT-LICENSE.txt SHA256SUMS.txt)
 (cd "$out" && sha256sum -c SHA256SUMS.txt)
 printf 'WINDOWS PLAYTEST PACKAGE BUILT: %s\n' "$out/FLESHSHIFT-Windows-x64-playtest.zip"
 ls -lh "$out/FLESHSHIFT-Windows-x64-playtest.zip" "$out/FLESHSHIFT.exe" "$out/FLESHSHIFT.pck"
