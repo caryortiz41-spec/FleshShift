@@ -78,6 +78,7 @@ func _ready() -> void:
     player.add_child(col)
     add_child(player)
     player.set_checkpoint(CHECKPOINTS[_checkpoint_index])
+    player.respawned.connect(_on_player_respawned)
     if bool(progress.get("parasite",false)):
         player.restore_parasite()
     player.restore_parasite_evolution(int(progress.get("parasite_xp",0)))
@@ -239,6 +240,13 @@ func _make_platform(rect: Rect2) -> void:
     shape.shape = box
     body.add_child(shape)
     add_child(body)
+
+func _on_player_respawned() -> void:
+    # Ocean revisits always spawn the Skywhale, even after a saved victory.
+    # Recreating this scene resets breach, combat and arena state together.
+    if _boss_intro_started and not _boss_dead and not _stage_complete:
+        player.transport_locked=false
+        get_tree().call_deferred("reload_current_scene")
 
 func _process(_delta: float) -> void:
     lime_bomb.set_blocked(_boss_intro_started and not _boss_dead or _stage_complete)

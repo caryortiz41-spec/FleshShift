@@ -891,3 +891,18 @@ telegraphs from continuing offscreen while a player returns from a death.
 `tests/boss_retry_after_respawn.gd` verifies ordinary, active-boss and
 post-victory paths across all nine chapters; it is mandatory in the normal
 boss/campaign QA suite. Tests save and restore the user's progress file.
+
+### Clean first-three-world boss retries and rematches (2026-11-30)
+The Living, Toybox and Ocean chapters now subscribe to the player's existing
+`respawned` signal. Ordinary corridor deaths continue to respawn immediately.
+Dying inside an active, undefeated boss attempt reloads the chapter from its
+persisted checkpoint, clearing the old boss HP, cinematic phase and warning
+state. Living and Toybox support optional rematches after a permanent victory;
+those retries replace the temporary boss in-place rather than reloading the
+chapter and losing the rematch. Ocean always spawns a Skywhale encounter even
+on saved-victory revisits, so its normal chapter reload is safe. A defeated
+boss is never resurrected merely because the player falls later.
+`tests/boss_retry_early_worlds.gd` checks six paths (first fight and replay
+in all three early worlds), saved progress preservation, unaffected corridor
+deaths, and post-victory falls. Its calls are included in the mandatory boss
+QA suite; the gate backs up and restores the player's save file.

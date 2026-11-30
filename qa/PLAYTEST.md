@@ -804,3 +804,9 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] In each late-world boss encounter (Spore through Void), deal some boss damage, then die. You should reappear at the last saved checkpoint; on re-entering, the boss should have full HP and its entrance/warnings should restart from the beginning.
 - [ ] Dying in the ordinary corridor before the boss should not restart the whole level; it should use the normal instant checkpoint respawn.
 - [ ] After actually defeating a boss, a subsequent fall should not resurrect it or erase earned victory progress.
+
+## Living, Toybox and Ocean boss retry/replay verification
+- [ ] Fight the Heart Regent, Dollmaker and Skywhale; lose after causing damage. Each fresh attempt should have a full-health boss, the intro should replay and the last checkpoint should survive.
+- [ ] In Living and Toybox, earn a permanent boss victory, request a replay using B where indicated, then lose. The rematch should stay available and reset cleanly without removing the original saved victory.
+- [ ] In Ocean, revisit after a saved win, lose the new Skywhale encounter and verify the rematch restarts without clearing campaign completion.
+- [ ] Falling during corridor traversal or after a boss has already been defeated must not start a new fight unexpectedly.

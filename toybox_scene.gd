@@ -120,6 +120,7 @@ func _ready() -> void:
     player.add_child(collision)
     add_child(player)
     player.set_checkpoint(_checkpoint)
+    player.respawned.connect(_on_player_respawned)
     if bool(progress["parasite"]):
         player.restore_parasite()
     player.restore_parasite_evolution(int(progress["parasite_xp"]))
@@ -304,6 +305,20 @@ func _on_foe_defeated(xp: int) -> void:
         player.on_enemy_defeated()
         progress["parasite_xp"] = player.parasite_xp
         PROGRESS.save_progress(progress)
+
+func _on_player_respawned() -> void:
+    if not _boss_in_fight or not _boss_intro or _gate_transporting or _preview_overlay != null:
+        return
+    if bool(progress.get("dollmaker_defeated",false)):
+        # Replay defeats should not erase the previously earned victory;
+        # the rematch must reset in place rather than disappear on reload.
+        if is_instance_valid(dollmaker):
+            dollmaker.queue_free()
+        _spawn_dollmaker()
+        _boss_replay=true
+        boss_ui.reset_presentation()
+    else:
+        get_tree().call_deferred("reload_current_scene")
 
 func _process(_delta: float) -> void:
     lime_bomb.set_blocked(_boss_intro and _boss_in_fight or _gate_transporting or _preview_overlay != null)

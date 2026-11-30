@@ -98,6 +98,7 @@ func _ready() -> void:
 	hazard_1.name="ExtendedHazard2"
 	add_child(hazard_1)
 	_spawn_player()
+	player.respawned.connect(_on_player_respawned)
 	player.position = CHECKPOINT_POSITIONS[_last_checkpoint]
 	player.call("set_checkpoint", CHECKPOINT_POSITIONS[_last_checkpoint])
 	if bool(progress["parasite"]):
@@ -271,6 +272,25 @@ func _begin_boss_fight() -> void:
 	var boss := get_tree().get_first_node_in_group("boss")
 	if is_instance_valid(boss) and boss.entrance_complete:
 		boss.encounter_active = true
+
+func _on_player_respawned() -> void:
+	# Corridor deaths remain instant. A failed boss attempt must start fresh.
+	if not _had_boss or not _boss_intro_started or _world_screen_open or _transporting:
+		return
+	if bool(progress.get("boss_defeated",false)):
+		# Replay fights are temporary; reloading would remove the boss because
+		# the permanent victory flag is already saved. Recreate it locally.
+		var old_boss:Node=get_tree().get_first_node_in_group("boss")
+		if is_instance_valid(old_boss):
+			old_boss.queue_free()
+		_spawn_boss(Vector2(4225,467))
+		_boss_intro_started=false
+		_heart_entrance_clock=0.0
+		_heart_entrance_impact=0.0
+		_heart_entrance_impacted=false
+		boss_presentation.reset_presentation()
+	else:
+		get_tree().call_deferred("reload_current_scene")
 
 func _process(delta: float) -> void:
 	lime_bomb.set_blocked(_boss_intro_started and get_tree().get_nodes_in_group("boss").size() > 0 or _transporting or _world_screen_open)
