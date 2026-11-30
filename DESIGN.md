@@ -839,3 +839,8 @@ optimized export templates are not installed, so this is a playtest artifact,
 not the final redistributable production build. A real graphical title-screen
 smoke run was also validated on Genesis at native Godot 4.7.2, and the existing
 regular save file was byte-for-byte unchanged.
+
+### Windows x64 playtest package (2026-11-30)
+- A `Windows Playtest` export preset and `qa/build_windows_playtest.sh` allow Linux Mint/Genesis to export a Windows-specific PCK and package the official Windows Godot 4.7.2 x64 editor/runtime as `FLESHSHIFT.exe` alongside it. The same-name PCK can be loaded using the included `Play-FLESHSHIFT.bat`, which specifies `--main-pack` explicitly. No paid service or Windows compiler is needed; the official runtime archive is cached under `~/.cache/fleshshift/windows-runtime/`.
+- The ZIP is placed at `~/FLESHSHIFT-windows-playtest/FLESHSHIFT-Windows-x64-playtest.zip`. It includes the Godot MIT license, a README, the launcher, an executable, game data, and SHA-256 checksums, and contains no saved games or user data.
+- The build verifies the official ZIP, Windows PE32+ executable header, Windows export operation, ZIP integrity, SHA-256 of the executable and PCK, and a cross-platform headless packed-game startup on Linux. **Windows launch and gameplay have not yet been tested on actual Windows hardware.** This is a development playtest package, not a signed production release.

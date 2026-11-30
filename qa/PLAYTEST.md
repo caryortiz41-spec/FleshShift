@@ -757,3 +757,18 @@ build; test on each intended target OS/hardware before wider distribution.
 The build script verifies export and a headless packed-game startup. A native
 GPU title-screen startup was also tested. These checks are *not* a full
 hands-on playthrough; each level, boss, and difficulty curve still needs review.
+
+## Windows friend playtest build (November 30, 2026)
+Build on Genesis: `cd ~/Metamorph && ./qa/build_windows_playtest.sh`.
+Send your tester `~/FLESHSHIFT-windows-playtest/FLESHSHIFT-Windows-x64-playtest.zip`.
+The recipient extracts the entire ZIP on Windows 10/11 x64, opens the folder,
+and launches `Play-FLESHSHIFT.bat`; `FLESHSHIFT.exe` and `FLESHSHIFT.pck`
+must remain next to one another. Instructions are inside `README-WINDOWS.txt`.
+This unsigned development executable may trigger a Windows SmartScreen warning.
+Never instruct testers to disable antivirus or Windows security globally.
+
+Ask them to verify title/World I start, A/D and jump/attack inputs, UI scaling,
+audio and checkpoint save/reload, then play the available chapters and report
+crashes, missing assets, and performance (Windows version, GPU, level and steps).
+The package was built on Linux and sanity-checked, but no claim of running it
+on Windows is made until a Windows tester confirms.
