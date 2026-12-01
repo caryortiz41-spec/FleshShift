@@ -1099,3 +1099,17 @@ remain behind the player, platform rims, hazards and attack telegraphs. The
 real viewport was rendered at the transition and boss approach to inspect
 readability, then `tests/living_painted_seam_blend_audit.gd` was added to
 permanent QA to guard alignment and cosmetic-only behavior.
+
+### World I Heart Regent awakening cinematic artwork (2026-12-01)
+The 3.2-second scripted reveal now spawns `heart_regent_entrance_fx.gd`, a
+world-anchored, low-z atmospheric rupture that remains full-sized while the
+heart beast emerges from a compressed pose. Blood-light columns, eight
+asynchronously swaying tendons, rising organic motes and three expanding
+ring fragments frame the awakening. The Regent's own chest briefly develops
+an internal vascular glow during entrance. The FX remains a cosmetic Node2D
+with no physics, hitboxes or save dependencies; it self-cleans .65s after
+completion or if its owner is removed. Collision re-enables precisely when
+the original entrance finishes; no combat attack radius/damage/cooldown changed.
+`tests/heart_regent_awakening_audit.gd` safeguards the timing, footprint,
+collision safety and cleanup. Actual GPU pose captures for early, middle,
+late and final reveal are in `tests/heart_regent_awakening_visual.gd`.

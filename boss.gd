@@ -1,6 +1,7 @@
 extends CharacterBody2D
 const IMPACT_FX=preload("res://combat_impact_fx.gd")
 const DEATH_FX=preload("res://combat_death_fx.gd")
+const ENTRANCE_FX=preload("res://heart_regent_entrance_fx.gd")
 signal defeated(xp: int)
 signal entrance_finished
 const ENTRANCE_DURATION := 3.2
@@ -55,6 +56,11 @@ func begin_entrance() -> void:
         return
     entrance_playing = true
     entrance_elapsed = 0.0
+    # Arena-space artwork complements the existing scaled emergence.
+    # It is decoration only; the boss's collision stays disabled until reveal.
+    var fx:Node2D=ENTRANCE_FX.new()
+    get_parent().add_child(fx)
+    fx.configure(self)
     visible = true
     position = _home_position + Vector2(0,165)
     scale = Vector2(.3,.12)
@@ -154,6 +160,19 @@ func _draw() -> void:
     var bob := sin(_time * 2.7) * 3.0
     var inhale:float=sin(_rib_breath)*6.0
     var windup:float=1.0-_windup/.7 if _windup>0 else 0.0
+    # The creature's chest slowly brightens as it tears out of the host.
+    # This stays in boss-local space; the larger awakening is world-anchored.
+    if entrance_playing:
+        var emergence:float=clampf(entrance_elapsed/ENTRANCE_DURATION,0.0,1.0)
+        var glow:float=(.34+.43*emergence)*(.82+.18*sin(entrance_elapsed*14))
+        draw_circle(Vector2(0,-9),39.0+emergence*30.0,
+            Color(.99,.27,.49,.11*glow))
+        for vessel in range(5):
+            var angle:float=TAU*float(vessel)/5.0+entrance_elapsed*.62
+            var direction:Vector2=Vector2.from_angle(angle)
+            draw_line(Vector2(0,-9)+direction*(24+emergence*8),
+                Vector2(0,-9)+direction*(44+emergence*19),
+                Color(.99,.50,.60,.33*glow),3,true)
     # Dragging claws and a hunched, pulsing chest precede the attack.
     for hand in [-1.0,1.0]:
         var drag:float=sin(_claw_clock+hand*1.8)*14
