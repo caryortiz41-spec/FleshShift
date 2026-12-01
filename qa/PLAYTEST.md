@@ -936,3 +936,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Walk through the original nursery into x≈2700. The painted wallpaper should fade into the newer corridors over roughly 320 pixels, with no stretched line of source art.
 - [ ] Compare the early and expanded Toybox platforms: stitched patchwork panels, fine embroidered crosses, scalloped seams and muted button eyes should feel like one coherent dollhouse world.
 - [ ] The two late gaps, raised ledges, checkpoint, haunted train flyby and Dollmaker entrance must behave identically to the previous build, and no decoration may masquerade as walkable floor.
+
+## World II haunted train visual upgrade
+- [ ] Wait for the evil-faced locomotive to race through the nursery in any of its three height bands. Verify its animated howling face, ragged roofs, dangling chains and puppet heads in each of the nine carriage windows.
+- [ ] Check that the ghost train retains its long purple flame and rapidly passes without colliding with the player or masking critical hazard warnings for extended periods.
+- [ ] Verify the flyby repeats on the existing schedule and does not block jumps or change encounter behavior.

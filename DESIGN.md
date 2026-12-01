@@ -1176,3 +1176,14 @@ train and checkpoints are unchanged. This low-z layer contains no colliders;
 `tests/toybox_patchwork_visual_audit.gd` ensures exact platform boundaries,
 clear floor gaps and no player motion, and a four-frame GPU composition
 script records the scenery for visual reviews.
+
+### Toybox ghost locomotive character pass (2026-12-01)
+The periodic haunted locomotive's three carriage windows now contain puppet
+passengers with independently rattling heads and shifting white eyes.
+Carriage roofs wear uneven flapping fabric and each carriage trails three
+loose chains; the leading boiler face grimaces with a pulsing howl, uneven
+scars, and spectral drifting sparks. Existing purple flame plume, flyby
+randomization, speed, three altitude bands, cooldown and no-collision behavior
+are unchanged. `tests/toybox_ghost_train_visual_audit.gd` verifies movement,
+all altitude options, no physics and post-flyby reset. GPU captures for the
+three lanes are available via `tests/toybox_ghost_train_visual_capture.gd`.

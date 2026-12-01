@@ -168,6 +168,31 @@ func _draw_haunted_train() -> void:
             draw_circle(Vector2(wheel,cy+41),12,Color("201b35"))
             draw_circle(Vector2(wheel,cy+41),5,Color("c6b4dc"))
         draw_line(Vector2(cx-15,cy+19),Vector2(cx,cy+19),Color("b6a5cb"),5,true)
+        # Cursed puppets peer from the three carriage windows. Their heads
+        # sway independently, making the locomotive more than boxy geometry.
+        for window in range(3):
+            var wx:float=cx+24.0+float(window)*30.0
+            var nod:float=sin(clock*3.9+car*2.1+window)*3.5
+            var pupil:float=sin(clock*1.5+window+car)*2.2
+            draw_circle(Vector2(wx,cy-3+nod),9.5,Color("2d203e"))
+            draw_circle(Vector2(wx,cy-3+nod),6.8,Color("b5a4c8",.85))
+            draw_circle(Vector2(wx-2.5+pupil,cy-6+nod),2.3,Color("f7eafa"))
+            draw_circle(Vector2(wx+3+pupil*.4,cy-6+nod),2.1,Color("f7eafa"))
+            draw_arc(Vector2(wx,cy-2+nod),4.5,.2,PI-.2,12,
+                Color("5c345c"),1.5,true)
+        # Ragged carriage roof fabric and dangling chains convey decay.
+        var cloth:float=sin(clock*2.9+car*1.6)*7.0
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(cx+8,cy-31),Vector2(cx+42,cy-39),
+            Vector2(cx+82,cy-33),Vector2(cx+103,cy-36),
+            Vector2(cx+105+cloth,cy-18),Vector2(cx+63,cy-25),
+            Vector2(cx+12,cy-18)
+        ]),Color("34213f",.85))
+        for chain in range(3):
+            var ax:float=cx+13+chain*41.0
+            var swing:float=sin(clock*3.2+car+chain)*6.0
+            draw_line(Vector2(ax,cy+36),Vector2(ax+swing,cy+55+chain%2*9),
+                Color("c7a4d4",.42),2,true)
     # Engine body and exaggerated menacing front face.
     draw_rect(Rect2(x-110,y-34,215,77),Color("251d37"))
     draw_rect(Rect2(x-102,y-28,200,63),Color("694665"))
@@ -195,6 +220,23 @@ func _draw_haunted_train() -> void:
         draw_colored_polygon(PackedVector2Array([
             Vector2(tx,y+9),Vector2(tx+7,y+9),Vector2(tx+3.5,y+18)]),Color("f6e8db"))
     draw_arc(Vector2(x-85,y-3),39,0,TAU,48,Color("cdb6dc"),4,true)
+    # The boiler face contorts as the engine howls through the nursery.
+    var howl:float=.5+.5*sin(clock*5.4)
+    draw_arc(Vector2(x-85,y+13),18.0+howl*6.0,.12,PI-.12,24,
+        Color("fa7ba9",.43+.30*howl),3.2,true)
+    for scar in range(3):
+        var left:float=x-114.0+scar*28.0
+        var rise:float=y-34.0+scar%2*9.0
+        draw_line(Vector2(left,rise),Vector2(left+13.0,rise+9.0),
+            Color("3a1f39"),3,true)
+        draw_line(Vector2(left+4,rise+2),Vector2(left+7,rise-4),
+            Color("ddbadc",.62),1.4,true)
+    for ember in range(9):
+        var progress:float=fposmod(float(ember)*.173+clock*(.22+ember%3*.05),1.0)
+        var ex:float=x-126.0+sin(ember*2.6+clock)*29.0
+        var ey:float=y+13.0-progress*130.0
+        draw_circle(Vector2(ex,ey),2.1+ember%3*.55,
+            Color(.97,.39,.72,(1.0-progress)*.48))
     for wheel in [x-12.0,x+64.0]:
         draw_circle(Vector2(wheel,y+46),17.0,Color("1f1931"))
         draw_circle(Vector2(wheel,y+46),8.0,Color("d2bdd9"))
