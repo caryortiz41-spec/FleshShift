@@ -1162,3 +1162,17 @@ Artwork is confined to `living_world.gd` and `world_exit.gd` CanvasItem drawing,
 with no collision/save/portal transport changes. Captured an actual Godot GPU
 image for the late-world portal. `tests/living_gate_visual_safety.gd` verifies
 portal state, no physics or extra children, stable player and save state.
+
+### World II Toybox composition foundation (2026-12-01)
+A four-screen actual GPU review of the Toybox painted opening, transition,
+haunted corridor and final gate identified a visually flat late nursery with
+a sudden transition at the original 2700px painting edge. A 320px feathered
+reverse-image bridge now gradually fades that authored nursery wall art into
+the existing full-route backdrop. `toybox_patchwork_finish.gd` adds broad
+stitched fabric panels, pale piping, embroidered crosses, gently breathing
+felt button eyes and scalloped seams to all 4200px of actual traversable
+platforms, including the extended gaps. The existing Toybox enemy, gate,
+train and checkpoints are unchanged. This low-z layer contains no colliders;
+`tests/toybox_patchwork_visual_audit.gd` ensures exact platform boundaries,
+clear floor gaps and no player motion, and a four-frame GPU composition
+script records the scenery for visual reviews.

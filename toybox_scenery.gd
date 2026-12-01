@@ -1,6 +1,7 @@
 extends Node2D
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/toybox_backdrop.png")
 const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
+const TOYBOX_PAINT_BRIDGE_WIDTH:float=320.0
 ## Prototype procedural art: a colossal haunted nursery.
 const FLOOR_RECTS = [
     Rect2(0,530,690,160), Rect2(780,530,740,160),
@@ -58,9 +59,20 @@ func _draw_extended_backdrop()->void:
     var finish:float=4200.0
     if edge>=finish:return
     var height:float=float(ILLUSTRATED_BACKDROP.get_height())
-    # A one-pixel source strip preserves the real painted gradient at x=2700.
+    # The last column's gradient runs behind the extension. A feathered
+    # mirrored strip of the illustrated nursery blends its motifs into the
+    # new corridors without a sudden stop or stretched illustration.
     draw_texture_rect_region(ILLUSTRATED_BACKDROP,
         Rect2(edge,-210,finish-edge,height),Rect2(edge-1,0,1,height))
+    var bridge:float=minf(TOYBOX_PAINT_BRIDGE_WIDTH,finish-edge)
+    for column in range(int(ceil(bridge/8.0))):
+        var distance:float=float(column)*8.0
+        var width:float=minf(8.0,bridge-distance)
+        var transparency:float=pow(1.0-distance/bridge,1.8)
+        draw_texture_rect_region(ILLUSTRATED_BACKDROP,
+            Rect2(edge+distance,-210,width,height),
+            Rect2(edge-distance-width,0,width,height),
+            Color(1,1,1,transparency))
     var swish:float=sin(clock*.35)
     # Huge hanging nursery curtains mask the join without becoming platforms.
     for panel in range(5):

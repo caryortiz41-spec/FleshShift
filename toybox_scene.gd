@@ -62,6 +62,10 @@ func _ready() -> void:
     add_child(scenery)
     for rect in FLOOR_RECTS:
         _make_platform(rect)
+    var patchwork:=Node2D.new()
+    patchwork.set_script(preload("res://toybox_patchwork_finish.gd"))
+    patchwork.configure(FLOOR_RECTS)
+    add_child(patchwork)
     var extension_art:=Node2D.new()
     extension_art.name="ExpandedTraversalScenery"
     extension_art.set_script(preload("res://extended_corridor_art.gd"))
