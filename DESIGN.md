@@ -1052,3 +1052,14 @@ A 38-damage hit still vents the furnace and cancels the strike, with its
 recovery timer intact. `tests/forge_sentry_stationary_strike_warning.gd`
 verifies fixed warning geometry, animation activity, dodge safety, attack
 recovery, vent interruption and resumed hover.
+
+### World XII Void Reality Rip anchored warning (2026-11-30)
+Void Fragments freeze only their hover path during the existing 0.95-second
+Reality Rip telegraph. The purple 70px-radius impact circle was already fixed
+in world space, but the enemy's floating origin made the warning tether slide.
+The new hover clock pauses during warning; eye flicker, disintegrating shards,
+shiver and internal fracture cycles still advance. Original 26 damage,
+2.35-second cooldown and the post-strike afterglow are unchanged. A hit to
+the body during charging leaves committed targeting intact.
+`tests/void_reality_rip_stationary_warning.gd` checks stability, ongoing
+animation, dodge safety, damage recoil and resumed floating.

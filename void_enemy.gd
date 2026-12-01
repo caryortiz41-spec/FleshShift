@@ -4,6 +4,8 @@ signal defeated(xp:int)
 var health:=135.0
 var max_health:=135.0
 var clock:=0.0
+# Separate hover motion from reality-shard/eye animation during a strike tell.
+var hover_clock:=0.0
 var warning:=0.0
 var cooldown:=.8
 var target:CharacterBody2D
@@ -33,7 +35,11 @@ func _process(delta:float)->void:
     rip_afterglow=maxf(0.0,rip_afterglow-delta)
     void_hit_time=maxf(0.0,void_hit_time-delta)
     flash=maxf(0,flash-delta)
-    position=origin+Vector2(sin(clock*.85)*20,sin(clock*1.7)*14)
+    # The reality-rip impact is committed at windup start; keep the tether
+    # anchored until release while fractured body animation still advances.
+    if warning<=0.0:
+        hover_clock+=delta
+        position=origin+Vector2(sin(hover_clock*.85)*20,sin(hover_clock*1.7)*14)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:

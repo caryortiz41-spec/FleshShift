@@ -886,3 +886,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During the orange 0.95-second MOLTEN STRIKE circle, sentries should hold their hover position while pistons, embers and furnace glow animate.
 - [ ] The warning tether and 72px impact circle stay fixed while charging. Escaping the circle should prevent damage.
 - [ ] A sufficiently heavy hit during buildup should still vent the pressure, interrupt the attack, and return the sentry to normal hover after the vent clears.
+
+## World XII Void Fragment Reality Rip
+- [ ] During the violet 0.95-second REALITY RIP warning, the enemy should hold its hover position even as shards, eyes and limbs remain animated.
+- [ ] The purple 70px strike circle and connecting tether must stay still as the player dodges outside the marked area.
+- [ ] Body hits should not displace the warning, and floating movement should resume after the attack.
