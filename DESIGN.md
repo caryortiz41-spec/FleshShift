@@ -1238,3 +1238,15 @@ are untouched. A render-stage self-intersection was found and fixed by
 triangulating the leaf geometry. `tests/ocean_abyssal_garden_audit.gd`
 checks that the work adds no colliders or gameplay nodes. Actual Godot GPU
 renders of the seabed and illustrated transition were visually inspected.
+
+### World III Ocean: carved ruined-ledge surfaces (2026-12-01)
+All 18 original Ocean platforms now receive strictly rectangle-bound art from
+`ocean_ruined_ledge_art.gd`: stratified sea-stone faces, pale illuminated rim,
+weathered inset blocks, submerged ornamental arches, slowly glowing teal runes
+and small barnacle chips. The original gameplay collision bodies are created
+exactly as before, and the new artwork draws at low z=-3 behind actors and
+attack warnings, with no new hitboxes or altered swim/pocket geometry.
+`tests/ocean_ruined_ledges_audit.gd` verifies exact platform correspondence,
+no added collisions, and unchanged player state. Three actual Godot GPU views
+were reviewed at seabed, midwater and upper ascent, and a reusable capture
+script lives at `tests/ocean_ruined_ledges_visual.gd`.

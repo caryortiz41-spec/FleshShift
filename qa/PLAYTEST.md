@@ -961,3 +961,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] At the seabed, watch illuminated green coral and columns beneath the floating ocean, plus drifting luminous sediment.
 - [ ] Swim the vertical route: banks of long, swaying kelp-like fronds and bioluminescent buds should frame the left and right edges without hiding platform ledges, monsters, jelly bolts or pocket outlines.
 - [ ] Verify all six swimming pockets, the Skywhale breach, and normal checkpoint navigation behave exactly as before; these are noncolliding background drawings.
+
+## World III Ocean: ruined ledge artwork
+- [ ] Visit low, mid, and upper Ocean: every small ledge and starting floor should now have distinct sea-stone panels, an illuminated lip, worn shell-like inlay, and subtle turquoise runes.
+- [ ] Check that the decorative faces stay strictly within the original rectangular walkable surfaces, especially 18px steps, without implying extra floors over water gaps.
+- [ ] Verify no changes to swim pockets, barracuda movement, electric attacks, checkpoints or the Skywhale arena.

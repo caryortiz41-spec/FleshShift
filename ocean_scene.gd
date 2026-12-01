@@ -66,6 +66,11 @@ func _ready() -> void:
     add_child(ocean_world)
     for platform in LEDGES:
         _make_platform(platform)
+    # Paint only actual walkable stone silhouettes, with zero new physics.
+    var ledge_art:=Node2D.new()
+    ledge_art.set_script(preload("res://ocean_ruined_ledge_art.gd"))
+    ledge_art.configure(LEDGES)
+    add_child(ledge_art)
     _spawn_ocean_enemies()
     player = CharacterBody2D.new()
     player.set_script(PLAYER_SCRIPT)
