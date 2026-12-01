@@ -911,3 +911,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Approach the World I final arena. Look for a subdued blood-light column, several organic tendrils pulling outward, three widening ruptures and upward motes as the Regent emerges.
 - [ ] The Heart Regent's chest should glow increasingly during its 3.2-second entrance, while the surrounding cinematic artwork stays the same world size as the boss body scales up.
 - [ ] The player should not collide with or take damage from the boss before its original entrance finishes. After the reveal, the effect clears itself and the original slam/pulse telegraphs remain readable.
+
+## Living World hit-response tissue silhouettes
+- [ ] Hit a stalker, leaper, and spore creature with weak and strong attacks; each should momentarily show directionally swept tissue folds behind the recoil animation.
+- [ ] Heavy and crushing hits should show fine fracture splinters that dissipate after about 0.32 seconds, without covering health bars or attack warning rings.
+- [ ] Verify attacks, hitboxes, enemy movement, and the three creature kinds still behave as before.

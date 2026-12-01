@@ -158,6 +158,9 @@ func take_damage(amount: float) -> void:
 
 # v13.3: expressive World I enemy silhouettes. Visuals only, no hitbox edits.
 func _draw() -> void:
+	# A brief, directional tissue-fracture silhouette trails each impact.
+	# Painted behind the enemy, with no independent collisions or particles.
+	_draw_recoil_tissue()
 	# Transform only sprite drawing, not the physics body or its health bar.
 	var weight:float=clampf(_recoil_time/RECOIL_DURATION,0.0,1.0)
 	var settle:float=weight*weight
@@ -174,6 +177,35 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 	_draw_attack_warning()
 	_draw_health()
+
+# Brief elastic tissue recoil: veins snap outward then collapse into the
+# body, giving regular and crushing blows visibly different silhouettes.
+# Warning rings and health are drawn later in untransformed enemy space.
+func _draw_recoil_tissue()->void:
+	if _recoil_time<=0.0:
+		return
+	var progress:float=1.0-clampf(_recoil_time/RECOIL_DURATION,0.0,1.0)
+	var fade:float=pow(1.0-progress,1.5)*_recoil_strength
+	var direction:float=_recoil_direction
+	var tint:Color=Color("f2a6b1") if kind==1 else (Color("d58c9d") if kind==0 else Color("aaf3ce"))
+	var width:float=24.0+_recoil_strength*18.0
+	# Two ghosted folds are deliberately asymmetric relative to the hit source.
+	for fold in range(2):
+		var origin:Vector2=Vector2(direction*(5.0+fold*8.0),-20.0+fold*11.0)
+		var tip:Vector2=origin+Vector2(direction*(width+fold*9.0+progress*17.0),-12.0+fold*24.0)
+		draw_colored_polygon(PackedVector2Array([
+			origin+Vector2(0,-8),tip+Vector2(0,-4),
+			tip+Vector2(-direction*9,7),origin+Vector2(0,9)
+		]),Color(tint,.24*fade))
+		draw_line(origin,tip,Color(tint,.46*fade),2.4,true)
+	# Splinters are especially legible on powerful attacks, but are brief.
+	if _recoil_strength>=.67:
+		for splinter in range(5):
+			var a:float=-1.1+float(splinter)*.52
+			var vector:Vector2=Vector2(direction,0).rotated(a)
+			var center:Vector2=Vector2(direction*15,-14)+vector*(28.0+_recoil_strength*10.0)
+			draw_line(center,center+vector*(8.0+splinter*2.0),
+				Color(tint,.52*fade),2.0,true)
 
 # Telegraphs are world-anchored, even while a damaged body recoils.
 # Spore's full 120px blast radius is never visually reduced.

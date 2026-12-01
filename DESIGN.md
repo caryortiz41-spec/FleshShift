@@ -1113,3 +1113,16 @@ the original entrance finishes; no combat attack radius/damage/cooldown changed.
 `tests/heart_regent_awakening_audit.gd` safeguards the timing, footprint,
 collision safety and cleanup. Actual GPU pose captures for early, middle,
 late and final reveal are in `tests/heart_regent_awakening_visual.gd`.
+
+### World I organic recoil visual production (2026-12-01)
+Living stalkers, leapers, and spore creatures now tear short asymmetrical
+translucent tissue folds outward along their existing hit-recoil direction.
+Heavy and crushing impacts add thin detached splinters, with a softer
+life-like flutter for small blows. These marks are part of the existing
+enemy's CanvasItem draw pass: no physics bodies, collisions, additional
+particles, altered attacks, movement, warnings, health, or saves.
+The visuals expire alongside the original 0.32s recoil timer and draw behind
+the creature, with the original untransformed health/warning geometry on top.
+`tests/living_recoil_tissue_audit.gd` protects directional recoil, original
+collision children, and finite visual lifetime; existing GPU captures render
+the idle/heavy/crushing silhouettes for all three enemy variants.
