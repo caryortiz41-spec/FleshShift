@@ -5,3 +5,6 @@ qa/reports/
 
 # Godot generates script UIDs while importing assets in headless runs.
 *.gd.uid
+
+# Preview screenshots are source documentation; Godot import metadata is generated.
+docs/previews/*.png.import
