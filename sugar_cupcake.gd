@@ -69,12 +69,17 @@ func _process(delta:float)->void:
             has_bitten=false
     elif lunge_time>0:
         greeting_remaining=0.0
+        var travel_time:float=minf(delta,lunge_time)
         lunge_time=maxf(0,lunge_time-delta)
-        # Fast sweeping jaws strike along a short, readable horizontal path.
-        position.x+=lunge_direction*265*delta
+        # Sweep the entire chomp path, so a slow frame cannot skip a hero
+        # standing between two sampled jaw positions. The telegraphed bite
+        # remains confined to 265px/s over its original 0.36-second lunge.
+        var start_x:float=global_position.x
+        position.x+=lunge_direction*265*travel_time
         if not has_bitten and is_instance_valid(target):
-            var offset:Vector2=target.global_position-global_position
-            if absf(offset.x)<47 and absf(offset.y)<94:
+            var player_pos:Vector2=target.global_position
+            var closest_x:float=clampf(player_pos.x,minf(start_x,global_position.x),maxf(start_x,global_position.x))
+            if absf(player_pos.x-closest_x)<47 and absf(player_pos.y-global_position.y)<94:
                 # Any successful CHOMP is an instant defeat regardless of
                 # health, armor or remaining Last Stand. Dodge/invulnerability
                 # frames and transitions still protect the player.

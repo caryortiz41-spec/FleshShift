@@ -870,3 +870,9 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] In Mirror Realm, stalkers should pause floating for their 0.92-second blue circular warning, while eyes, fractures and ghost images remain animated.
 - [ ] Both the original circle and the reflected circle must stay in place before the strike, with a stable enemy-to-target tether.
 - [ ] Step outside the circles to avoid the attack. Watch the foe return to its regular hover after completing the warning.
+
+## Sugar Cupcake Chomper slow-frame bite reliability
+- [ ] Approach a friendly "Hi!" cupcake and wait for the 0.95-second CHOMP warning. The warning direction remains locked before the lunge.
+- [ ] If the cupcake crosses your location during a lunge, the chomp should register even when the game briefly stutters; no accidental pass-through.
+- [ ] Dodges and invulnerability windows should still prevent instant defeat. Escaping the horizontal attack lane or remaining vertically out of reach should be safe.
+- [ ] Successful chomp should still play the entire devour, sugar-pile, and respawn sequence.

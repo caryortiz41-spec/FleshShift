@@ -1019,3 +1019,15 @@ Fracture, eyelid, and stutter animations continue. The 64-pixel strike radius,
 recovery remain unchanged. `tests/mirror_enemy_stable_strike_warning.gd`
 checks committed real and mirrored positions, fixed tether origin, continued
 animation, warning completion, dodge safety, damage and hover recovery.
+
+### Sugar Cupcake swept chomp reliability (2026-11-30)
+Cupcake Chompers now perform swept horizontal bite detection across the full
+lunge movement each frame. Previously, a large delta could jump from one side
+of the hero to the other with neither end position inside the 47px jaw range.
+The lunge distance is now strictly capped at its remaining 0.36-second travel
+window rather than allowing a long frame to overshoot. Original 265px/s
+speed, 94px vertical bite allowance, 0.95-second attack warning, direct
+facing commitment, one bite attempt, dodge/invulnerability protection, instant
+loss and sugar-pile spit-out sequence remain unchanged.
+`tests/sugar_cupcake_swept_chomp.gd` covers frame skipping, lane misses,
+travel cap and invulnerability in the mandatory full playability gate.
