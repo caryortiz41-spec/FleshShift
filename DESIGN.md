@@ -1201,3 +1201,14 @@ remain unchanged. `tests/dollmaker_curtain_reveal_audit.gd` checks world
 anchoring, collision safety and cleanup. Four real GPU captures show early,
 middle and final entrance states in
 `tests/dollmaker_curtain_reveal_visual.gd`.
+
+### Toybox enemy costume silhouette update (2026-12-01)
+The World II tin soldiers now wear asymmetrical pointed epaulets, an enamel
+breastplate with rivets and clockwork chain tassels that respond to their
+marching clock. Stitched dolls have unequal torn fabric ears, neck bows and
+loose skirt stitches that sway independently of their dangling marionette
+limbs. These are direct CanvasItem art modifications to the original enemy
+sprite drawing and do not alter collision shapes, health, damage, movement,
+windup timing or save state. `tests/toybox_character_silhouette_audit.gd`
+checks both variants' original hitboxes, health and position; the existing
+`tests/toybox_hit_recoil_visual.gd` rendered six GPU poses with the new art.

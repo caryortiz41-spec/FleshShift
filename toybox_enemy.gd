@@ -191,6 +191,27 @@ func _draw_tin_soldier() -> void:
         Vector2(2,-74+bob),Vector2(9,-62+bob)]),Color("e8d8dd"))
     draw_line(Vector2(-7,-28+bob),Vector2(7,-28+bob),
         Color("513448"),2,true)
+    # Ceremonial clockwork silhouette: high pointed shoulders, an uneven
+    # enamel breastplate, and brass chain tassels that swing when marching.
+    for side in [-1.0,1.0]:
+        var shoulder:Vector2=Vector2(side*19,-21+bob)
+        var peak:Vector2=Vector2(side*29,-34+bob)
+        draw_colored_polygon(PackedVector2Array([
+            shoulder,peak,Vector2(side*38,-19+bob),
+            Vector2(side*24,-13+bob)
+        ]),Color("4a3549"))
+        draw_line(peak,Vector2(side*33,-18+bob),Color("f6cc8b",.75),2.2,true)
+        var chain_swing:float=sin(_windup_clock*.8+side)*3.0
+        draw_line(Vector2(side*22,4),Vector2(side*(25+chain_swing),23),
+            Color("edc48b",.62),2.1,true)
+        draw_circle(Vector2(side*(25+chain_swing),23),3.1,brass)
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-10,-19+bob),Vector2(10,-19+bob),
+        Vector2(12,-1+bob),Vector2(0,8+bob),Vector2(-12,-1+bob)
+    ]),Color("70536b",.88))
+    draw_line(Vector2(0,-16+bob),Vector2(0,5+bob),brass,2.3,true)
+    for rivet in [-7.0,7.0]:
+        draw_circle(Vector2(rivet,-9+bob),2.0,Color("ffe2a9"))
 
 func _draw_stitched_doll() -> void:
     var t:float=_time
@@ -260,3 +281,26 @@ func _draw_stitched_doll() -> void:
         var xx:float=-6+stitch*4
         draw_line(Vector2(xx,-24+tilt),Vector2(xx+1,-21+tilt+smile*.25),
             seam,1.5,true)
+    # Unequal torn fabric ears and neck bows give dolls a disturbing,
+    # unmistakable silhouette while their independent puppet joints move.
+    var flutter:float=sin(_puppet_clock*.38)*4.0
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-17,-51+tilt),Vector2(-39,-79+tilt+flutter),
+        Vector2(-31,-42+tilt),Vector2(-19,-35+tilt)
+    ]),Color("b4a0c9",.94))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(15,-50+tilt),Vector2(33,-69+tilt-flutter*.5),
+        Vector2(29,-40+tilt),Vector2(18,-34+tilt)
+    ]),Color("77617f",.94))
+    for side in [-1.0,1.0]:
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*5,-16+flop),Vector2(side*27,-26+flop),
+            Vector2(side*22,-4+flop)
+        ]),Color("e4aec2",.82))
+        draw_circle(Vector2(side*9,-15+flop),2.6,Color("fff2e5"))
+    # Pale dangling stitch tails stop the dress from reading as a plain cone.
+    for loose in range(5):
+        var sx:float=-22+loose*11.0
+        var sy:float=18+flop+sin(_puppet_clock*.55+loose)*3.0
+        draw_line(Vector2(sx,sy),Vector2(sx+sin(_puppet_clock+loose)*4,sy+12+loose%3*4),
+            Color("f3d4e5",.65),1.4,true)

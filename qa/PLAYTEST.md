@@ -946,3 +946,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Approach the end of World II: giant dark embroidered curtains should pull aside while thin puppet strings and drifting sparks surround the descending Dollmaker.
 - [ ] An uneven porcelain halo should unfurl as she lands. The curtain effect should stay anchored to the arena instead of shrinking or swinging with her body, and clear shortly after the reveal.
 - [ ] The boss cannot hit or collide with the player before her original 3.5-second entrance ends. The Dollmaker's warning lanes, damage, phase transition and Clockwork Gate remain readable and unchanged.
+
+## World II stitched doll and tin soldier costume upgrade
+- [ ] Watch a tin soldier patrol: pointed metal shoulder pieces, engraved chest and brass chain tassels should animate without obscuring the amber strike warning.
+- [ ] Watch a stitched doll walk, hop and receive a heavy blow: its uneven torn ears, neck bows and dangling skirt stitches should move with the existing marionette body.
+- [ ] Verify health bars, close-range strike damage, hitboxes and encounter timing are unchanged, including while several toy enemies overlap.
