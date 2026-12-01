@@ -1224,3 +1224,17 @@ buttons and an uneven porcelain-tooth brow. These additions are pure CanvasItem
 draw commands; progression, collisions and the activation/transport timing
 are unchanged. `tests/toybox_checkpoint_gateway_art_audit.gd` is included in
 the mandatory QA suite, and a real GPU final-gate screenshot was reviewed.
+
+### World III Ocean: abyssal garden atmosphere (2026-12-01)
+World III's existing illustrated inverted ocean now gains twelve banks of
+asymmetrical, subtly swaying kelp-like translucent fronds along opposite
+edges of the entire vertical ascent. Small green bioluminescent buds pulse
+along each branch, eighty-six softly drifting jelly motes deepen the water,
+and eight eroded coral arches anchor the last seabed transition. The shapes
+are drawn directly inside `ocean_world.gd` before the playable water pockets,
+so their bright collision/readability outlines remain unobstructed. The
+original six pockets, level geometry, fauna encounters and Skywhale logic
+are untouched. A render-stage self-intersection was found and fixed by
+triangulating the leaf geometry. `tests/ocean_abyssal_garden_audit.gd`
+checks that the work adds no colliders or gameplay nodes. Actual Godot GPU
+renders of the seabed and illustrated transition were visually inspected.

@@ -144,6 +144,65 @@ func _draw_deep_seabed_extension()->void:
         draw_arc(Vector2(x,y),2+float(bubble%3),0,TAU,16,
             Color(.70,.95,1,.22),1.5,true)
 
+# Atmospheric composition for the full upside-down ascent. These shapes are
+# drawn inside the background CanvasItem, not on the collision/water layers.
+# Their subdued colors frame the traverse while preserving hazard contrast.
+func _draw_abyssal_garden()->void:
+    for garden in range(12):
+        var base_y:float=410.0-float(garden)*410.0
+        var on_left:bool=garden%2==0
+        var anchor_x:float=26.0 if on_left else WIDTH-26.0
+        var inward:float=1.0 if on_left else -1.0
+        # Several broad translucent fronds form a silhouette against the
+        # illuminated water pockets, but stop outside their central lanes.
+        for frond in range(5):
+            var height:float=135.0+float((garden+frond)%4)*51.0
+            var sway:float=sin(elapsed*.57+garden*.9+frond*1.25)*18.0
+            var reach:float=23.0+frond*20.0
+            var root:Vector2=Vector2(anchor_x,base_y)
+            var shoulder:Vector2=root+Vector2(inward*(reach+sway*.38),-height*.54)
+            var tip:Vector2=root+Vector2(inward*(reach*1.7+sway),-height)
+            # Two convex triangles form the slender frond. A five-vertex
+            # bent polygon can self-intersect as the current sways.
+            draw_colored_polygon(PackedVector2Array([
+                root+Vector2(-inward*5.0,0),
+                shoulder+Vector2(-inward*13.0,9),
+                root+Vector2(inward*10.0,0)
+            ]),Color(.055,.24,.28,.27))
+            draw_colored_polygon(PackedVector2Array([
+                shoulder+Vector2(-inward*13.0,9),
+                tip,
+                shoulder+Vector2(inward*12.0,-13)
+            ]),Color(.055,.24,.28,.27))
+            draw_line(root,shoulder,Color(.22,.67,.64,.25),3,true)
+            draw_line(shoulder,tip,Color(.31,.86,.72,.24),2,true)
+            for bud in range(3):
+                var factor:float=.35+float(bud)*.23
+                var pos:Vector2=shoulder.lerp(tip,factor)
+                var glow:float=.68+.32*sin(elapsed*1.4+garden+frond*.8+bud)
+                draw_circle(pos,5.3,Color(.17,.89,.79,.13*glow))
+                draw_circle(pos,1.9,Color(.62,1,.86,.39*glow))
+    # A scattering of luminous jelly spores at every depth keeps the abyss
+    # alive without casting fake solid floors or hiding active enemies.
+    for mote in range(86):
+        var x:float=fposmod(37.0+mote*193.0+sin(elapsed*.39+mote)*13.0,WIDTH)
+        var y:float=TOP+fposmod(mote*137.0-elapsed*(6.0+mote%4*2.0),BOTTOM-TOP)
+        var pulse:float=.65+.35*sin(elapsed*.82+mote*1.21)
+        draw_circle(Vector2(x,y),1.5+mote%3*.45,
+            Color(.47,.99,.88,.12*pulse))
+    # Broken reef arches and strands at the seabed emphasize depth and the
+    # final transition of the original 4,080px illustration.
+    for ruin in range(8):
+        var x:float=70.0+ruin*158.0
+        var column_height:float=90.0+ruin%3*39.0
+        var peak:Vector2=Vector2(x,BOTTOM-column_height)
+        draw_line(Vector2(x-21,BOTTOM),peak,Color(.07,.31,.35,.33),18,true)
+        draw_arc(peak,25.0,PI,TAU,24,Color(.29,.64,.64,.23),5,true)
+        for coral in range(3):
+            var tip:Vector2=peak+Vector2((coral-1)*22,-19.0-coral%2*18)
+            draw_line(peak,tip,Color(.15,.53,.51,.31),4,true)
+            draw_circle(tip,3.3,Color(.49,.94,.78,.25))
+
 func _draw() -> void:
     draw_texture(ILLUSTRATED_BACKDROP,Vector2(0,TOP))
     _draw_deep_seabed_extension()
@@ -167,6 +226,9 @@ func _draw() -> void:
     for x in range(0,1280,32):
         var wave := sin(float(x)*0.017+elapsed*1.6)*17.0+sin(float(x)*0.039-elapsed)*7.0
         draw_line(Vector2(x,TOP+260+wave),Vector2(x+33,TOP+260+sin(float(x+33)*0.017+elapsed*1.6)*17.0),Color("9becfa"),4,true)
+    # Swaying fronds, luminous spores and old reef arches sit below the
+    # interactive water pockets and their intentionally bright boundaries.
+    _draw_abyssal_garden()
     # Monsters are drawn far behind all water, stone and the playable actor.
     if monster_active:
         _draw_sea_monster()

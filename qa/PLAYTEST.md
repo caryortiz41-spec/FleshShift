@@ -956,3 +956,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] At the two expanded Toybox checkpoint markers, inspect the stitched dollhouse wings, moving button details and preserved CHECKPOINT/CHECKPOINT SAVED states.
 - [ ] At the Clockwork Gate, verify the plum velvet side curtains, porcelain-toothed brow and music-box lock are readable in both sealed and unlocked states.
 - [ ] Beat Dollmaker, then use E to enter the gate. The rotating windup transport, checkpoint saves, original hitboxes, pits and labels should remain unchanged.
+
+## World III Ocean atmosphere: abyssal garden
+- [ ] At the seabed, watch illuminated green coral and columns beneath the floating ocean, plus drifting luminous sediment.
+- [ ] Swim the vertical route: banks of long, swaying kelp-like fronds and bioluminescent buds should frame the left and right edges without hiding platform ledges, monsters, jelly bolts or pocket outlines.
+- [ ] Verify all six swimming pockets, the Skywhale breach, and normal checkpoint navigation behave exactly as before; these are noncolliding background drawings.
