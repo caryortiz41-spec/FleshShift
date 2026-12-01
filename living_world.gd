@@ -1,6 +1,7 @@
 extends Node2D
 ## Living World visual prototype. Original procedural drawing; no external assets.
 const WORLD_WIDTH := 4380.0
+const PAINTED_BRIDGE_WIDTH:=320.0
 const ILLUSTRATED_BACKDROP:Texture2D=preload("res://assets/worlds/living_backdrop.png")
 const ATMOSPHERE_SCRIPT=preload("res://environment_atmosphere.gd")
 const PLATFORMS := [
@@ -130,6 +131,21 @@ func _draw_extended_backdrop() -> void:
             var tip:Vector2=center+Vector2.from_angle(angle)*(95.0+heart*15.0)
             draw_line(center+Vector2.from_angle(angle)*35.0,tip,
                 Color(.58,.20,.36,.16+.10*pulse),5.0,true)
+    # Reflect the painted edge into the procedural approach with a feathered
+    # fade. This deliberately uses the last 320px of our *original* backdrop:
+    # the first reflected texel matches the seam, then the ghostly tissue
+    # dissolves into the procedural biome without stretching any image pixels.
+    var bridge_width:float=minf(PAINTED_BRIDGE_WIDTH,extension_width)
+    var stripe_width:float=8.0
+    var strips:int=int(ceil(bridge_width/stripe_width))
+    for stripe in range(strips):
+        var offset:float=float(stripe)*stripe_width
+        var width:float=minf(stripe_width,bridge_width-offset)
+        var fade:float=pow(1.0-offset/bridge_width,1.65)
+        var region:Rect2=Rect2(seam_x-offset-width,0,width,990)
+        var destination:Rect2=Rect2(seam_x+offset,-200,width,990)
+        draw_texture_rect_region(ILLUSTRATED_BACKDROP,destination,region,
+            Color(1,1,1,fade))
     # An atmospheric violet veil softens the procedural transition at
     # the final rooms; it has no foreground collision or interaction.
     for panel in range(6):

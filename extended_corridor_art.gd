@@ -1,4 +1,5 @@
 extends Node2D
+const LIVING_FADE_WIDTH:=320.0
 ## Atmospheric arches and moving particles for the new long traversal segments.
 var span:float=1700.0
 var gap_lefts:Array=[440.0,950.0]
@@ -13,18 +14,59 @@ func _process(delta:float)->void:
 
 func _draw()->void:
     # Layered backdrop continues beyond the original illustration.
-    draw_rect(Rect2(0,-205,span,740),Color(region_color.darkened(.88),.95))
-    draw_rect(Rect2(0,535,span,180),Color(region_color.darkened(.65)))
-    draw_line(Vector2(0,535),Vector2(span,535),region_color,6,true)
+    if biome=="living":
+        # The previous opaque fill began abruptly at the original painting's
+        # right edge. Feather this region in over the 320px mirrored texture
+        # bridge from LivingWorld instead of covering it with a hard rectangle.
+        var fade_width:float=minf(LIVING_FADE_WIDTH,span)
+        var step:float=8.0
+        for column in range(int(ceil(fade_width/step))):
+            var xx:float=float(column)*step
+            var width:float=minf(step,fade_width-xx)
+            var blend:float=clampf((xx+width*.5)/fade_width,0.0,1.0)
+            blend=blend*blend*(3.0-2.0*blend)
+            draw_rect(Rect2(xx,-205,width+0.5,740),
+                Color(region_color.darkened(.88),.95*blend))
+            draw_rect(Rect2(xx,535,width+0.5,180),
+                Color(region_color.darkened(.65),blend))
+        if span>fade_width:
+            draw_rect(Rect2(fade_width,-205,span-fade_width,740),
+                Color(region_color.darkened(.88),.95))
+            draw_rect(Rect2(fade_width,535,span-fade_width,180),
+                Color(region_color.darkened(.65)))
+        draw_line(Vector2(fade_width,535),Vector2(span,535),region_color,6,true)
+    else:
+        draw_rect(Rect2(0,-205,span,740),Color(region_color.darkened(.88),.95))
+        draw_rect(Rect2(0,535,span,180),Color(region_color.darkened(.65)))
+        draw_line(Vector2(0,535),Vector2(span,535),region_color,6,true)
     for i in range(9):
         var x:float=95+float(i)*190
         var high:float=-125+float(i%3)*22
-        draw_line(Vector2(x,-170),Vector2(x+sin(elapsed*.7+i)*10,535),Color(region_color,.14),11,true)
-        draw_arc(Vector2(x,180),47,PI,TAU,24,Color(region_color,.27),4,true)
-        draw_circle(Vector2(x,182),14,Color(region_color,.16))
+        if biome=="living":
+            # Differentiate each organ from the clean industrial arches in
+            # other worlds: crooked muscle columns, broken ribs, sleepy cores.
+            var sway:float=sin(elapsed*.43+i*.73)*(8.0+float(i%3)*5.0)
+            var shoulder:Vector2=Vector2(x+sway,-60.0+float(i%3)*30.0)
+            var foot:Vector2=Vector2(x+float(i%2)*22.0,530)
+            draw_line(foot,shoulder,Color("4d293e",.31),
+                29.0+float(i%3)*5.0,true)
+            draw_line(foot+Vector2(4,0),shoulder+Vector2(3,0),
+                Color("bd657f",.14),4.0,true)
+            var knot:Vector2=Vector2(x,170+float(i%4)*25)
+            var beat:float=.66+.34*sin(elapsed*1.15+i*1.7)
+            draw_circle(knot,37.0+float(i%3)*6.0,
+                Color(.48,.17,.32,.13*beat))
+            draw_arc(knot,29.0+float(i%3)*5.0,PI*.24,PI*1.77,
+                32,Color(.78,.37,.52,.24*beat),3.2,true)
+            draw_circle(knot,8.0+3.0*beat,Color(.98,.42,.54,.15*beat))
+        else:
+            draw_line(Vector2(x,-170),Vector2(x+sin(elapsed*.7+i)*10,535),Color(region_color,.14),11,true)
+            draw_arc(Vector2(x,180),47,PI,TAU,24,Color(region_color,.27),4,true)
+            draw_circle(Vector2(x,182),14,Color(region_color,.16))
         for j in range(3):
             var sy:float=high+float(j)*105+sin(elapsed*1.3+i+j)*13
-            draw_circle(Vector2(x+float(j)*24,sy),3,Color(region_color,.37))
+            draw_circle(Vector2(x+float(j)*24,sy),3,
+                Color(region_color,.19 if biome=="living" else .37))
     # Biome-specific landmarks vary the rhythm of each 1,700-unit section.
     # These never create hidden collision or block the jump routes.
     _draw_biome_landmarks()
@@ -86,12 +128,33 @@ func _draw_biome_landmarks()->void:
         var pulse:float=sin(elapsed*1.5+float(i)*1.3)
         match biome:
             "living":
-                # Arterial vegetation bends in rhythm with the beating world.
-                var stalk_top:Vector2=Vector2(x,410.0-18.0*pulse)
-                draw_line(Vector2(x+12,535),stalk_top,ink,13,true)
-                draw_arc(stalk_top,37.0,PI,TAU,24,pale,6,true)
+                # A different anatomy in each cluster: tendon-rooted sacs,
+                # off-axis membranes and tiny slow-beating eye-like organs.
+                var sway:float=11.0*pulse
+                var top:Vector2=Vector2(x+sway,402.0-14.0*pulse)
+                var foot:Vector2=Vector2(x+12,531)
+                draw_line(foot,top,Color("51293f",.74),18,true)
+                draw_line(foot+Vector2(-4,0),top+Vector2(-5,0),
+                    Color("be6a80",.35),4,true)
+                var wing:float=47.0+float(i%3)*8.0
+                draw_colored_polygon(PackedVector2Array([
+                    top+Vector2(-wing,-6),
+                    top+Vector2(-wing*.5,-40-float(i%2)*18),
+                    top+Vector2(11,-23),
+                    top+Vector2(wing*.85,-48),
+                    top+Vector2(wing,5),
+                    top+Vector2(13,21)]),
+                    Color("8a4565",.32))
+                draw_arc(top+Vector2(0,-10),wing*.63,PI*.10,PI*.91,30,
+                    Color("d78a9c",.27),3.2,true)
+                var heartbeat:float=.7+.3*sin(elapsed*2.1+i*.9)
+                draw_circle(top+Vector2(2,-7),15.0+heartbeat*3.0,
+                    Color(.95,.37,.52,.15*heartbeat))
+                draw_circle(top+Vector2(2,-7),5.0,Color("cf718b",.52))
                 for bud in range(4):
-                    draw_circle(stalk_top+Vector2(-24+bud*16,-7+sin(elapsed+bud)*4),4,region_color)
+                    var pos:Vector2=top+Vector2(-wing*.6+float(bud)*wing*.41,
+                        -20+sin(elapsed*.8+bud+i)*5)
+                    draw_circle(pos,3.2,Color("eaa0a7",.28+.12*heartbeat))
             "spore":
                 # Oversized mushroom caps with gills and a drifting spore veil.
                 # Growths sway, but never create platforms or collision shapes.

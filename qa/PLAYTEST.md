@@ -901,3 +901,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] In both the opening and extended areas, platforms should display dark tissue, a brighter pink upper rim, fine muscle seams and quietly glowing nodules.
 - [ ] The same paint language should cover all raised stepping stones and later platforms without covering the two expanded floor gaps.
 - [ ] Compare against moving enemies, checkpoints and attack warnings: the new surface layer must remain behind these elements and preserve clear, readable collision edges.
+
+## World I painted seam and organic corridor art — visual review
+- [ ] Walk across x=2880 where the illustrated opening meets the expanded corridor: the painted biological formations should dissolve into the procedural extension over about 320 pixels, rather than ending in a sharp wall of color.
+- [ ] The extended corridor should have varied darker sinew supports and membranous growths with quiet red cores, not identical high-contrast arches repeated across the screen.
+- [ ] Check the far boss approach separately; player, HUD, pit edges and attack warnings must remain readable. No level collision, checkpoint or save logic should change.

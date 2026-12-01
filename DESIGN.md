@@ -1085,3 +1085,17 @@ background paintings. Geometry remains restricted to solid collision platforms:
 the two extended pits remain open. No new physics, light sources or save state.
 `tests/living_platform_finish_audit.gd` verifies correspondence to the actual
 platform list, clear pit regions, non-collision and no player movement.
+
+### World I painted-to-procedural continuity review (2026-12-01)
+Actual GPU screenshots showed a hard vertical edge at the 2880px boundary
+between the illustrated opening and the extended corridor. LivingWorld now
+mirrors 320px of the authored painting into the approach with a smooth fading
+opacity. The Living-specific extended corridor overlay simultaneously fades
+in its ground/backdrop tint across exactly the same 320px, avoiding the former
+hard opaque rectangle. Other worlds retain their original paint behavior.
+Living-only landmarks replace repetitive bright arcs with varied sinew columns,
+soft pulsing cores and off-axis membranous growths; all background layers
+remain behind the player, platform rims, hazards and attack telegraphs. The
+real viewport was rendered at the transition and boss approach to inspect
+readability, then `tests/living_painted_seam_blend_audit.gd` was added to
+permanent QA to guard alignment and cosmetic-only behavior.
