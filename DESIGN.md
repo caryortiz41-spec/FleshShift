@@ -1187,3 +1187,17 @@ randomization, speed, three altitude bands, cooldown and no-collision behavior
 are unchanged. `tests/toybox_ghost_train_visual_audit.gd` verifies movement,
 all altitude options, no physics and post-flyby reset. GPU captures for the
 three lanes are available via `tests/toybox_ghost_train_visual_capture.gd`.
+
+### Toybox Dollmaker haunted marionette theatre (2026-12-01)
+A new `dollmaker_entrance_fx.gd` adds a large world-space entrance stage around
+the existing 3.5-second Dollmaker descent: two dark opening embroidered
+curtains, giant puppet-hand stringwork, independently drifting motes and a
+shattered porcelain halo during the landing. The effect remains anchored at
+the Dollmaker's actual home position rather than inheriting her scaled,
+swaying body transform, and fades .65s after the entrance ends. It has no
+colliders, save state or gameplay logic, and the existing entrance completion
+signal, original collision reenable timing, attack warning geometry and health
+remain unchanged. `tests/dollmaker_curtain_reveal_audit.gd` checks world
+anchoring, collision safety and cleanup. Four real GPU captures show early,
+middle and final entrance states in
+`tests/dollmaker_curtain_reveal_visual.gd`.

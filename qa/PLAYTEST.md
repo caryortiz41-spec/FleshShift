@@ -941,3 +941,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Wait for the evil-faced locomotive to race through the nursery in any of its three height bands. Verify its animated howling face, ragged roofs, dangling chains and puppet heads in each of the nine carriage windows.
 - [ ] Check that the ghost train retains its long purple flame and rapidly passes without colliding with the player or masking critical hazard warnings for extended periods.
 - [ ] Verify the flyby repeats on the existing schedule and does not block jumps or change encounter behavior.
+
+## Dollmaker haunted theatre boss entrance
+- [ ] Approach the end of World II: giant dark embroidered curtains should pull aside while thin puppet strings and drifting sparks surround the descending Dollmaker.
+- [ ] An uneven porcelain halo should unfurl as she lands. The curtain effect should stay anchored to the arena instead of shrinking or swinging with her body, and clear shortly after the reveal.
+- [ ] The boss cannot hit or collide with the player before her original 3.5-second entrance ends. The Dollmaker's warning lanes, damage, phase transition and Clockwork Gate remain readable and unchanged.

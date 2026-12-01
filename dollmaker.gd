@@ -1,6 +1,7 @@
 extends CharacterBody2D
 const IMPACT_FX=preload("res://combat_impact_fx.gd")
 const DEATH_FX=preload("res://combat_death_fx.gd")
+const ENTRANCE_FX=preload("res://dollmaker_entrance_fx.gd")
 ## World II boss: a porcelain doll puppeteer with readable attack telegraphs.
 signal defeated(xp: int)
 signal entrance_finished
@@ -57,6 +58,10 @@ func begin_entrance() -> void:
         return
     entrance_playing=true
     entrance_elapsed=0.0
+    if is_instance_valid(get_parent()):
+        var curtain:Node2D=ENTRANCE_FX.new()
+        get_parent().add_child(curtain)
+        curtain.configure(self)
     visible=true
     position=_home_position+Vector2(0,-440)
     rotation=.24
