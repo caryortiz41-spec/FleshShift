@@ -91,6 +91,10 @@ func _ready() -> void:
 	extension_art.gap_widths=[105.0,105.0]
 	extension_art.z_index=-4
 	add_child(extension_art)
+	# World-wide low-z lighting/architectural layer is fully cosmetic.
+	var living_lighting:=Node2D.new()
+	living_lighting.set_script(preload("res://living_cinematic_lighting.gd"))
+	add_child(living_lighting)
 	var hazard_0:Node2D=Node2D.new()
 	hazard_0.set_script(preload("res://extended_encounter_hazard.gd"))
 	hazard_0.style=0

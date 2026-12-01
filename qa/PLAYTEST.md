@@ -916,3 +916,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Hit a stalker, leaper, and spore creature with weak and strong attacks; each should momentarily show directionally swept tissue folds behind the recoil animation.
 - [ ] Heavy and crushing hits should show fine fracture splinters that dissipate after about 0.32 seconds, without covering health bars or attack warning rings.
 - [ ] Verify attacks, hitboxes, enemy movement, and the three creature kinds still behave as before.
+
+## World I cinematic lighting and anatomical backdrop
+- [ ] Review the opening, x≈2920 painted transition, later corridor and boss approach. Seven widely spaced blush-red light pools and huge irregular spine/rib structures should give these screens layered depth.
+- [ ] Light pools must fade smoothly with no concentric rings or harsh light boundaries; subtle growths and tiny suspended motes should pulse without stealing attention from moving characters.
+- [ ] Pit edges, attack warnings, HUD, boss entrance and the portal must remain clear. All new artwork is noncolliding scenery behind the characters.

@@ -1126,3 +1126,16 @@ the creature, with the original untransformed health/warning geometry on top.
 `tests/living_recoil_tissue_audit.gd` protects directional recoil, original
 collision children, and finite visual lifetime; existing GPU captures render
 the idle/heavy/crushing silhouettes for all three enemy variants.
+
+### World I cinematic environment lighting and anatomy (2026-12-01)
+A new World I-only `living_cinematic_lighting.gd` atmosphere pass covers the
+complete 4380px route, from painted opening to Regent approach. Seven soft
+vertex-alpha blood-light pools and angled haze shafts support a richer depth
+hierarchy; seven enormous swaying anatomical spines, forked ribs, highlighted
+joints and subtly floating motes bring the environment into one visual language.
+The lighting pass is deliberately a low z=-2 CanvasItem, behind every actor,
+warning, portal and HUD element, not an actual Light2D or gameplay system.
+Four actual GPU captures were inspected to adjust the first prototype's harsh
+concentric rings into continuous radial gradients. The new
+`tests/living_cinematic_lighting_audit.gd` safeguards full-world coverage,
+layer order and absence of any new physics, children, or player movement.
