@@ -921,3 +921,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Review the opening, x≈2920 painted transition, later corridor and boss approach. Seven widely spaced blush-red light pools and huge irregular spine/rib structures should give these screens layered depth.
 - [ ] Light pools must fade smoothly with no concentric rings or harsh light boundaries; subtle growths and tiny suspended motes should pulse without stealing attention from moving characters.
 - [ ] Pit edges, attack warnings, HUD, boss entrance and the portal must remain clear. All new artwork is noncolliding scenery behind the characters.
+
+## World I hero silhouette and organic foreground
+- [ ] Look at broad ground platforms throughout the world: layered biological cells and scalloped ribs should replace large flat purple walls, with small softly beating organ centers.
+- [ ] Move and dodge as Human. The dark rose-lined cloth silhouette behind the hero should respond to motion without obscuring the chain morning star or changing player hitboxes.
+- [ ] Verify all ledges and pits remain aligned, with no painted bridges; enemy warning rings and HUD still read over the art.

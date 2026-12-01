@@ -23,6 +23,35 @@ func _paint_surface(rect:Rect2)->void:
     # The base pigment and three bands stay strictly INSIDE each real
     # platform. These never bridge the two expanded traversal gaps.
     draw_rect(rect,Color("271626"))
+    # Large interleaving anatomical plates replace the flat rectangular face.
+    # Every vertex stays within the platform, including narrow ledges.
+    if rect.size.y>35.0:
+        var cell_count:int=maxi(1,int(ceil(rect.size.x/88.0)))
+        for cell in range(cell_count):
+            var left:float=rect.position.x+cell*88.0
+            var right:float=minf(left+88.0,rect.end.x)
+            var center:float=(left+right)*.5
+            var top:float=rect.position.y+13.0
+            var bottom:float=rect.end.y-2.0
+            var ripple:float=sin(elapsed*.58+cell*1.17+rect.position.x*.002)*2.5
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(left,top+6),Vector2(center,top+20+ripple),
+                Vector2(right,top+6),Vector2(right,bottom-14),
+                Vector2(center,bottom),Vector2(left,bottom-14)
+            ]), Color("3f2538" if cell%3==0 else "352034"))
+            draw_line(Vector2(center,top+20+ripple),Vector2(center,bottom-4),
+                Color("96526b",.30),3.0,true)
+            # Layered, scalloped tendons create a strongly organic platform face.
+            var visible_half:float=minf(37.0,(right-left)*.43)
+            for rib in range(2):
+                var yy:float=top+27.0+float(rib)*31.0
+                if yy+14.0>=bottom:continue
+                draw_arc(Vector2(center,yy),visible_half*(1.0-.13*rib),
+                    .19,PI-.19,24,Color("af687c",.23),3.6,true)
+            var organ:Vector2=Vector2(center,top+38.0)
+            var beat:float=.72+.28*sin(elapsed*1.46+cell*1.31)
+            draw_circle(organ,11.0+beat*2.0,Color(.61,.22,.38,.11*beat))
+            draw_circle(organ,4.0,Color(.94,.45,.56,.24*beat))
     var lip:float=minf(12.0,rect.size.y)
     draw_rect(Rect2(rect.position,Vector2(rect.size.x,lip)),Color("67384e"))
     draw_rect(Rect2(rect.position+Vector2(0,lip-3),

@@ -2332,6 +2332,23 @@ func _draw_human_morning_star()->void:
 		draw_arc(head,22,-.35,PI+.35,22,Color("f5d49c",.55),3,true)
 
 func _draw_human_sprite()->void:
+	# A tailored asymmetrical cloak becomes a second silhouette behind the
+	# authored pixel sprite. Flutter responds to movement and dodging, while
+	# keeping the collision capsule and actual sprite frames untouched.
+	var motion:float=clampf(absf(velocity.x)/245.0,0.0,1.0)
+	var flutter:float=sin(_visual_clock*(3.3+motion*7.4))*(2.0+motion*6.0)
+	var dodge:float=clampf(_dodge_remaining/DODGE_DURATION,0.0,1.0)
+	draw_set_transform(Vector2.ZERO,0,Vector2(_facing,1))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-9,-38),Vector2(-24-motion*10,-29+flutter*.2),
+		Vector2(-32-motion*19-dodge*24,15+flutter),
+		Vector2(-20-motion*20,31+flutter*.6),
+		Vector2(-5,13),Vector2(8,-32)
+	]),Color("34273c",.94))
+	draw_line(Vector2(-15,-29),
+		Vector2(-26-motion*18,22+flutter*.6),
+		Color("b16a83",.48),3.0,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var frame:int=_human_sprite_frame()
 	var region:=Rect2(Vector2(float(frame)*HUMAN_FRAME_SIZE.x,0),HUMAN_FRAME_SIZE)
 	# Facing mirrors artwork only; hitboxes, movement, VFX are unchanged.

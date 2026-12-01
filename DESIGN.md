@@ -1139,3 +1139,14 @@ Four actual GPU captures were inspected to adjust the first prototype's harsh
 concentric rings into continuous radial gradients. The new
 `tests/living_cinematic_lighting_audit.gd` safeguards full-world coverage,
 layer order and absence of any new physics, children, or player movement.
+
+### World I hero silhouette and illustrated platform faces (2026-12-01)
+The Living World platform surfaces gain larger interlocking cellular plates,
+subtle scalloped ribbing, vein seams, and pulsing organ centers. All polygon
+coordinates are strictly inside the actual collision rectangles. The human
+hero's authored sprite is now backed by an asymmetrical charcoal cape with
+rose-tinted piping; its shape flexes with walking and dodging but never alters
+sprite atlas frames, collision or attacks. Actual GPU screenshots were
+captured for the opening transition and Human combat poses.
+`tests/living_foreground_hero_art_audit.gd` preserves platform correspondence,
+noncolliding art and original hero physics nodes.
