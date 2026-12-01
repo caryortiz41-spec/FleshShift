@@ -5,6 +5,8 @@ signal defeated(xp:int)
 var health:=115.0
 var max_health:=115.0
 var clock:=0.0
+# Separate floating movement from jaw/limb animation during Bone Rain windup.
+var hover_clock:=0.0
 var warning:=0.0
 var cooldown:=.7
 var target:CharacterBody2D
@@ -48,7 +50,11 @@ func _process(delta:float)->void:
         jaw_break=maxf(0.0,jaw_break-delta)
         queue_redraw()
         return
-    position=origin+Vector2(sin(clock*.8)*17,sin(clock*1.4)*10)
+    # Markers already target a fixed world position, so anchor the skull and
+    # its tether for the full 0.9-second tell while the jaw keeps rattling.
+    if warning<=0.0:
+        hover_clock+=delta
+        position=origin+Vector2(sin(hover_clock*.8)*17,sin(hover_clock*1.4)*10)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:

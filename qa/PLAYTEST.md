@@ -876,3 +876,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] If the cupcake crosses your location during a lunge, the chomp should register even when the game briefly stutters; no accidental pass-through.
 - [ ] Dodges and invulnerability windows should still prevent instant defeat. Escaping the horizontal attack lane or remaining vertically out of reach should be safe.
 - [ ] Successful chomp should still play the entire devour, sugar-pile, and respawn sequence.
+
+## Graveyard floating skull Bone Rain warning
+- [ ] During the 0.9-second green BONE RAIN circle, the skull should hold still while its jaw and hanging bones rattle.
+- [ ] The line from skull to impact circle should not slide. Move outside the 69px radius to dodge the impact.
+- [ ] Normal floating movement returns after the attack; a heavy blow during warning should still shatter the jaw and cancel the strike.

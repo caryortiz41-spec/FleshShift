@@ -1031,3 +1031,13 @@ facing commitment, one bite attempt, dodge/invulnerability protection, instant
 loss and sugar-pile spit-out sequence remain unchanged.
 `tests/sugar_cupcake_swept_chomp.gd` covers frame skipping, lane misses,
 travel cap and invulnerability in the mandatory full playability gate.
+
+### Graveyard Bone Rain stationary warning (2026-11-30)
+Floating skulls now lock only their hover path during their existing
+0.9-second Bone Rain warning. The indicated 69px-radius strike center stays
+in world space as before, but the skull-to-marker tether no longer drifts
+across the screen. Jaw, bone rattle, and ghost-arm animations continue.
+The original 20 damage, 69px danger radius, 2.6s cooldown and 31-damage
+jaw-break interruption remain unchanged. Hover resumes after the attack or
+successful jaw-break. `tests/bone_skull_stationary_rain_warning.gd` checks
+warning origin, continued animation, dodge safety and interruption recovery.
