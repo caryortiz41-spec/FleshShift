@@ -951,3 +951,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Watch a tin soldier patrol: pointed metal shoulder pieces, engraved chest and brass chain tassels should animate without obscuring the amber strike warning.
 - [ ] Watch a stitched doll walk, hop and receive a heavy blow: its uneven torn ears, neck bows and dangling skirt stitches should move with the existing marionette body.
 - [ ] Verify health bars, close-range strike damage, hitboxes and encounter timing are unchanged, including while several toy enemies overlap.
+
+## World II toybox checkpoint and gateway theatre
+- [ ] At the two expanded Toybox checkpoint markers, inspect the stitched dollhouse wings, moving button details and preserved CHECKPOINT/CHECKPOINT SAVED states.
+- [ ] At the Clockwork Gate, verify the plum velvet side curtains, porcelain-toothed brow and music-box lock are readable in both sealed and unlocked states.
+- [ ] Beat Dollmaker, then use E to enter the gate. The rotating windup transport, checkpoint saves, original hitboxes, pits and labels should remain unchanged.

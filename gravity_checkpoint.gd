@@ -22,6 +22,10 @@ func _draw() -> void:
     var base:Color=WORLD_COLORS[clampi(biome,0,WORLD_COLORS.size()-1)]
     var light:Color=base.lightened(.32) if activated else base.darkened(.34)
     var core:Vector2=Vector2(0,-82+float_y)
+    # Toybox-only haunted dollhouse shrine: crooked upholstery, stitched
+    # ribbon wings and dangling buttons frame the original save glyph.
+    if biome==0:
+        _draw_toybox_shrine(base,light,float_y)
     draw_line(Vector2(0,0),Vector2(0,-51),base.darkened(.65),6,true)
     for side in [-1.0,1.0]:
         draw_line(Vector2(side*23,3),Vector2(side*10,-52),base.darkened(.50),5,true)
@@ -69,3 +73,26 @@ func _draw() -> void:
     draw_string(ThemeDB.fallback_font,Vector2(-75,-128+float_y),
         "CHECKPOINT SAVED" if activated else "CHECKPOINT",
         HORIZONTAL_ALIGNMENT_LEFT,-1,13,light)
+
+func _draw_toybox_shrine(base:Color,light:Color,float_y:float)->void:
+    var heartbeat:float=.7+.3*sin(clock*1.8)
+    for side in [-1.0,1.0]:
+        var flap:float=sin(clock*.95+side)*4.0
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(side*21,-105+float_y),
+            Vector2(side*(55+flap),-123+float_y),
+            Vector2(side*(45+flap),-45+float_y),
+            Vector2(side*23,-39+float_y)
+        ]),Color("5c3b65",.73))
+        draw_line(Vector2(side*25,-107+float_y),
+            Vector2(side*(51+flap),-58+float_y),Color(light,.40),3.0,true)
+        for stitch in range(4):
+            var yy:float=-91+stitch*16+float_y
+            var x:float=side*(35+sin(clock*.6+stitch)*2.0)
+            draw_line(Vector2(x-side*4,yy-3),Vector2(x+side*4,yy+3),
+                Color("f0c7d2",.49),1.7,true)
+        var button:Vector2=Vector2(side*(36+flap*.4),-53+float_y)
+        draw_circle(button,6.4,Color("322137"))
+        draw_circle(button,3.2,Color(light,.65*heartbeat))
+    draw_arc(Vector2(0,-84+float_y),49,PI*.13,PI*.87,28,
+        Color(base.lightened(.17),.58),4.0,true)

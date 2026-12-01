@@ -1212,3 +1212,15 @@ sprite drawing and do not alter collision shapes, health, damage, movement,
 windup timing or save state. `tests/toybox_character_silhouette_audit.gd`
 checks both variants' original hitboxes, health and position; the existing
 `tests/toybox_hit_recoil_visual.gd` rendered six GPU poses with the new art.
+
+### World II checkpoint shrines and Clockwork Gate theatre (2026-12-01)
+Toybox checkpoint nodes now draw an asymmetric patchwork dollhouse shrine with
+stitched side curtains and living button accents around the existing diamond
+checkpoint glyph. The changes are conditional on biome=0, leaving all other
+chapter checkpoint artwork untouched. The Clockwork Gate's original music-box
+chest retains its locked seal, brass key, ring transport and labels but now
+adds plum velvet theatrical side curtains, pale embroidered pleats, watching
+buttons and an uneven porcelain-tooth brow. These additions are pure CanvasItem
+draw commands; progression, collisions and the activation/transport timing
+are unchanged. `tests/toybox_checkpoint_gateway_art_audit.gd` is included in
+the mandatory QA suite, and a real GPU final-gate screenshot was reviewed.
