@@ -865,3 +865,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During each mechanical foe's golden 0.85-second charge, its location should stay fixed while gears, springs and numerals continue moving.
 - [ ] The pair of launched bolts must emerge from the warned position and travel on the two predicted lanes. Sidestepping during charge should work without last-second aim correction.
 - [ ] Confirm the enemy resumes its ordinary hovering route after firing or being interrupted by a sufficiently heavy strike.
+
+## Mirror stalker world-locked strike warnings
+- [ ] In Mirror Realm, stalkers should pause floating for their 0.92-second blue circular warning, while eyes, fractures and ghost images remain animated.
+- [ ] Both the original circle and the reflected circle must stay in place before the strike, with a stable enemy-to-target tether.
+- [ ] Step outside the circles to avoid the attack. Watch the foe return to its regular hover after completing the warning.

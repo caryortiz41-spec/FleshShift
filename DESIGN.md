@@ -1008,3 +1008,14 @@ damage, 30-damage stagger threshold, and chrono-slow timing remain unchanged.
 `tests/clockwork_stationary_bolt_warning.gd` covers both enemy variants,
 charge animation, actual shot origins and directions, hover recovery and
 stagger recovery in the normal playability gate.
+
+### Mirror stalker steady strike telegraphs (2026-11-30)
+Both ordinary and reflected Mirror Stalkers now freeze only their hover path
+during the existing 0.92-second spatial strike warning. Their marked strike
+centers already stayed fixed in world space, but the tether to the hovering
+enemy slid constantly; it now stays anchored to the actual start position.
+Fracture, eyelid, and stutter animations continue. The 64-pixel strike radius,
+19 direct / 16 mirrored damage, cooldown, strike location, and existing
+recovery remain unchanged. `tests/mirror_enemy_stable_strike_warning.gd`
+checks committed real and mirrored positions, fixed tether origin, continued
+animation, warning completion, dodge safety, damage and hover recovery.

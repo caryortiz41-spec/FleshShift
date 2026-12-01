@@ -5,6 +5,8 @@ signal defeated(xp:int)
 var health:=92.0
 var max_health:=92.0
 var clock:=0.0
+# The strike markers are fixed in world space; suspend hover while telegraphing.
+var hover_clock:=0.0
 var warning:=0.0
 var cooldown:=1.2
 var mirror_aim:=Vector2.ZERO
@@ -34,7 +36,11 @@ func _process(delta:float)->void:
     recoil_clock=maxf(0.0,recoil_clock-delta)
     hit_shatter_time=maxf(0.0,hit_shatter_time-delta)
     flash=maxf(0,flash-delta)
-    position=center+Vector2(sin(clock*1.1)*19,sin(clock*1.8)*12)
+    # Keep the targeting tether stationary during the 0.92s warning.
+    # Fracture/stutter/body animations continue through `clock` above.
+    if warning<=0.0:
+        hover_clock+=delta
+        position=center+Vector2(sin(hover_clock*1.1)*19,sin(hover_clock*1.8)*12)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:
