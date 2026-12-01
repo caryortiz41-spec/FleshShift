@@ -891,3 +891,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During the violet 0.95-second REALITY RIP warning, the enemy should hold its hover position even as shards, eyes and limbs remain animated.
 - [ ] The purple 70px strike circle and connecting tether must stay still as the player dodges outside the marked area.
 - [ ] Body hits should not displace the warning, and floating movement should resume after the attack.
+
+## World I visual benchmark: breathing approach to Heart Regent
+- [ ] Travel from the opening painting into the expanded corridors past x=2880; three dark breathing depth silhouettes should continue without an abrupt cutoff near x=3000.
+- [ ] Look behind the late corridor and boss approach for gently swaying sinew strands, faint pink nodes and drifting blood-light motes. These should remain subtle and never cover hazard warnings or the player.
+- [ ] Checkpoint arches, platforms, boss activation, player collisions and save state should behave exactly as before.

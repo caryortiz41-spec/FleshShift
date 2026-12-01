@@ -1063,3 +1063,14 @@ shiver and internal fracture cycles still advance. Original 26 damage,
 the body during charging leaves committed targeting intact.
 `tests/void_reality_rip_stationary_warning.gd` checks stability, ongoing
 animation, dodge safety, damage recoil and resumed floating.
+
+### Living World visual benchmark: late-corridor atmosphere (2026-11-30)
+The three animated organic silhouette ridges had ended abruptly near x=3000,
+leaving the expanded World I corridors and Heart Regent approach thinner than
+the opening painting. They now extend to the actual 4380px world boundary with
+the same breathing cadence. A discreet backdrop-only tissue drapery adds twelve
+swaying sinew strands with glowing nodules and forty-two softly drifting
+blood-light motes in the final stretch. Rendering is intentionally subdued
+behind the player/attacks, with zero new nodes, colliders, save state or
+platform changes. `tests/living_depth_continuity_audit.gd` verifies full
+ridge bounds and unchanged gameplay state in the playability gate.

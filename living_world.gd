@@ -138,6 +138,52 @@ func _draw_extended_backdrop() -> void:
         draw_rect(Rect2(x,-200,extension_width/6.0+1.0,990),
             Color(.25,.09,.24,glow))
 
+# Deterministic geometry shared with the no-collision visual regression.
+# The last segment ends exactly at WORLD_WIDTH rather than the old 3000px cut.
+func _living_depth_ridge(layer:int) -> PackedVector2Array:
+    var ridge:=PackedVector2Array([Vector2(0,660)])
+    var step:float=96.0
+    var samples:int=int(ceil(WORLD_WIDTH/step))
+    for i in range(samples+1):
+        var xx:float=minf(float(i)*step,WORLD_WIDTH)
+        var yy:float=280.0+layer*75.0+sin(xx/step*1.43+layer*2.1+
+            _t*(.13+layer*.07))*(38.0+layer*12.0)
+        ridge.append(Vector2(xx,yy))
+    ridge.append(Vector2(WORLD_WIDTH,790))
+    ridge.append(Vector2(0,790))
+    return ridge
+
+# Backdrop-only, painterly tissue drapery in the late World I corridors.
+# Kept above the gameplay rendering layer so the platforms and creatures
+# preserve their readable silhouettes and unchanged collision boundaries.
+func _draw_boss_approach_tissue() -> void:
+    for strand in range(12):
+        var x:float=2890.0+float(strand)*132.0
+        var sway:float=sin(_t*.57+strand*.71)*13.0
+        var length:float=168.0+float(strand%4)*39.0
+        var root:Vector2=Vector2(x,-184)
+        var tip:Vector2=root+Vector2(sway*1.8,length)
+        draw_line(root,tip,Color(.15,.07,.17,.30),18.0,true)
+        draw_line(root+Vector2(3,0),tip+Vector2(2,0),
+            Color(.63,.28,.45,.13),4.0,true)
+        for nodule in range(3):
+            var factor:float=.28+float(nodule)*.28
+            var point:Vector2=root.lerp(tip,factor)
+            var pulse:float=.65+.35*sin(_beat_clock-strand*.4-nodule*.6)
+            draw_circle(point,9.0+float(nodule%2)*3.0,
+                Color(.42,.16,.31,.19*pulse))
+            draw_circle(point,3.5,Color(.91,.38,.55,.14*pulse))
+    # Soft drifting flecks provide depth without introducing an opaque fog
+    # layer that might obscure the player's attack and hazard warnings.
+    for fleck in range(42):
+        var x:float=2890.0+fposmod(float(fleck)*131.0+_t*(3.0+fleck%5),
+            WORLD_WIDTH-2890.0)
+        var y:float=40.0+fposmod(float(fleck)*83.0+
+            sin(_t*.46+fleck)*21.0,370.0)
+        var shimmer:float=.07+.04*sin(_t*.88+fleck*1.5)
+        draw_circle(Vector2(x,y),1.4+fleck%3*.48,
+            Color(.98,.46,.60,shimmer))
+
 func _draw() -> void:
     # Painted opening plus animated procedural continuation throughout the
     # expanded Living World. All foreground gameplay remains unchanged.
@@ -212,16 +258,13 @@ func _draw() -> void:
         var py := float((i * 619 + 83) % 610) - 100.0
         var pulse := 0.45 + sin(_t * 1.2 + float(i) * 2.7) * 0.25
         draw_circle(Vector2(px, py), 1.2 + float(i % 3), Color(0.95, 0.39, 0.56, pulse))
-    # Breath-like silhouettes suggest that the terrain is part of a vast organism.
+    # Breath-like silhouettes now run all the way to the world boundary.
+    # Previously these layers stopped at x=3000 and left the last third
+    # visually bare, despite the painted/procedural boss approach behind it.
     for layer in range(3):
-        var ridge := PackedVector2Array([Vector2(0, 660)])
-        for i in range(33):
-            var xx := float(i * 96)
-            var yy := 280.0 + layer * 75.0 + sin(float(i) * 1.43 + layer * 2.1 + _t * (0.13 + layer * 0.07)) * (38.0 + layer * 12.0)
-            ridge.append(Vector2(xx, yy))
-        ridge.append(Vector2(3000, 790))
-        ridge.append(Vector2(0, 790))
-        draw_colored_polygon(ridge, [Color("25152d"), Color("381b36"), Color("4b293c")][layer])
+        var ridge:PackedVector2Array=_living_depth_ridge(layer)
+        draw_colored_polygon(ridge,[Color("25152d"),Color("381b36"),Color("4b293c")][layer])
+    _draw_boss_approach_tissue()
     # Sparse drifting bio-luminescent sacs and migrating blood cells.
     for i in range(32):
         var x:float=fposmod(130.0+float(i)*117.0+_t*(8.0+float(i%5)*3),WORLD_WIDTH)
