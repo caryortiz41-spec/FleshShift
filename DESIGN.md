@@ -1041,3 +1041,14 @@ The original 20 damage, 69px danger radius, 2.6s cooldown and 31-damage
 jaw-break interruption remain unchanged. Hover resumes after the attack or
 successful jaw-break. `tests/bone_skull_stationary_rain_warning.gd` checks
 warning origin, continued animation, dodge safety and interruption recovery.
+
+### Forge sentry stationary Molten Strike warning (2026-11-30)
+Molten sentries suspend their hover path while charging the existing
+0.95-second fixed-position 72px Molten Strike circle, so the orange warning
+tether no longer moves relative to the actual strike origin. Their piston,
+furnace pulse, ember and body animation channels continue through charging;
+22 damage, original warning timing and 2.5s cooldown remain unchanged.
+A 38-damage hit still vents the furnace and cancels the strike, with its
+recovery timer intact. `tests/forge_sentry_stationary_strike_warning.gd`
+verifies fixed warning geometry, animation activity, dodge safety, attack
+recovery, vent interruption and resumed hover.

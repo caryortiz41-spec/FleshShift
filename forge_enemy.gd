@@ -4,6 +4,8 @@ signal defeated(xp:int)
 var health:=120.0
 var max_health:=120.0
 var clock:=0.0
+# The furnace can animate without floating away from its targeted marker.
+var hover_clock:=0.0
 var warning:=0.0
 var cooldown:=.8
 var target:CharacterBody2D
@@ -43,7 +45,10 @@ func _process(delta:float)->void:
         vent_time=maxf(0.0,vent_time-delta)
         queue_redraw()
         return
-    position=origin+Vector2(sin(clock*.9)*16,sin(clock*1.5)*10)
+    # Hold the warning tether fixed while the pistons and flames still cycle.
+    if warning<=0.0:
+        hover_clock+=delta
+        position=origin+Vector2(sin(hover_clock*.9)*16,sin(hover_clock*1.5)*10)
     if not is_instance_valid(target):
         target=get_tree().get_first_node_in_group("player") as CharacterBody2D
     if warning>0:

@@ -881,3 +881,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] During the 0.9-second green BONE RAIN circle, the skull should hold still while its jaw and hanging bones rattle.
 - [ ] The line from skull to impact circle should not slide. Move outside the 69px radius to dodge the impact.
 - [ ] Normal floating movement returns after the attack; a heavy blow during warning should still shatter the jaw and cancel the strike.
+
+## Forge sentry Molten Strike warning
+- [ ] During the orange 0.95-second MOLTEN STRIKE circle, sentries should hold their hover position while pistons, embers and furnace glow animate.
+- [ ] The warning tether and 72px impact circle stay fixed while charging. Escaping the circle should prevent damage.
+- [ ] A sufficiently heavy hit during buildup should still vent the pressure, interrupt the attack, and return the sentry to normal hover after the vent clears.
