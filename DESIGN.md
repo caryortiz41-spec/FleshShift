@@ -1074,3 +1074,14 @@ blood-light motes in the final stretch. Rendering is intentionally subdued
 behind the player/attacks, with zero new nodes, colliders, save state or
 platform changes. `tests/living_depth_continuity_audit.gd` verifies full
 ridge bounds and unchanged gameplay state in the playability gate.
+
+### World I living platform surface art benchmark (2026-11-30)
+`living_platform_finish.gd` paints every actual physical platform (including
+expanded traversal corridors) using the exact same rectangle geometry supplied
+by `main.gd`. It adds layered dark-tissue pigment, illuminated flesh rims,
+subtle muscle seams and softly beating bioluminescent nodules. Its z=-3 depth
+keeps all artwork behind players, foes, hit warnings and HUD while above the
+background paintings. Geometry remains restricted to solid collision platforms:
+the two extended pits remain open. No new physics, light sources or save state.
+`tests/living_platform_finish_audit.gd` verifies correspondence to the actual
+platform list, clear pit regions, non-collision and no player movement.

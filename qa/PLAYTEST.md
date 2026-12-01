@@ -896,3 +896,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Travel from the opening painting into the expanded corridors past x=2880; three dark breathing depth silhouettes should continue without an abrupt cutoff near x=3000.
 - [ ] Look behind the late corridor and boss approach for gently swaying sinew strands, faint pink nodes and drifting blood-light motes. These should remain subtle and never cover hazard warnings or the player.
 - [ ] Checkpoint arches, platforms, boss activation, player collisions and save state should behave exactly as before.
+
+## World I visual benchmark: illuminated living platform surfaces
+- [ ] In both the opening and extended areas, platforms should display dark tissue, a brighter pink upper rim, fine muscle seams and quietly glowing nodules.
+- [ ] The same paint language should cover all raised stepping stones and later platforms without covering the two expanded floor gaps.
+- [ ] Compare against moving enemies, checkpoints and attack warnings: the new surface layer must remain behind these elements and preserve clear, readable collision edges.

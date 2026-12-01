@@ -74,6 +74,12 @@ func _ready() -> void:
 	CONTROLS_MENU_SCRIPT.apply_saved_bindings()
 	for platform in PLATFORMS:
 		_make_platform(platform)
+	# Surface paint tracks the exact physical platforms, including the
+	# expanded late corridors, while remaining behind entities and attacks.
+	var living_finish:=Node2D.new()
+	living_finish.set_script(preload("res://living_platform_finish.gd"))
+	living_finish.configure(PLATFORMS)
+	add_child(living_finish)
 	var extension_art:=Node2D.new()
 	extension_art.name="ExpandedTraversalScenery"
 	extension_art.set_script(preload("res://extended_corridor_art.gd"))
