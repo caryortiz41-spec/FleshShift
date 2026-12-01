@@ -317,6 +317,25 @@ func _draw() -> void:
         var activated := i <= active_checkpoint
         var color := Color("7bffab") if activated else Color("ffbb68")
         var glow := 0.55 + sin(_t * 3.0 + x) * 0.3
+        # A distinct fleshy cathedral framing each saved waypoint. The
+        # asymmetrical membrane stays behind the inner activation glyph.
+        var width:float=29.0+float(i)*4.0
+        var wave:float=sin(_t*.87+i*.93)*4.0
+        var anatomy:Color=Color("3c2039") if activated else Color("4b293d")
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x-width-9,ground_y),
+            Vector2(x-width-16+wave,ground_y-39),
+            Vector2(x-width*.7+wave,ground_y-88-float(i)*3),
+            Vector2(x,ground_y-108-float(i)*2),
+            Vector2(x+width*.7-wave,ground_y-88-float(i)*3),
+            Vector2(x+width+16-wave,ground_y-39),
+            Vector2(x+width+9,ground_y)
+        ]),Color(anatomy,.84))
+        for seam in range(5):
+            var yy:float=ground_y-14.0-float(seam)*16.0
+            var flare:float=width*(.9-float(seam)*.11)
+            draw_arc(Vector2(x,yy),flare,.17,PI-.17,24,
+                Color("b76b80",.23 if activated else .17),2.6,true)
         # Biome identity: living ribs and pulsing veins.
         var growth := float(i)
         for side in [-1.0, 1.0]:
@@ -342,6 +361,16 @@ func _draw() -> void:
         draw_line(Vector2(x+20.0, ground_y), top, color, 3.5, true)
         draw_circle(top, 23.0, Color(color, 0.2))
         draw_circle(top, 14.0, Color(color, glow))
+        # The save core is a small beating seed, not a flat colored disk.
+        for petal in range(6):
+            var theta:float=TAU*float(petal)/6.0+_t*.19
+            var direction:Vector2=Vector2.from_angle(theta)
+            var wing:Vector2=direction.rotated(PI*.5)
+            var tip:Vector2=top+direction*(18.0+2.0*sin(_t*1.8+petal+i))
+            draw_colored_polygon(PackedVector2Array([
+                top+direction*6-wing*4,tip,top+direction*6+wing*4
+            ]),Color(color,.35))
+        draw_circle(top,5.0,Color("f8e2cc" if activated else "df8d8e",.86))
         if activated:
             draw_line(top + Vector2(-8, 0), top + Vector2(-1, 8), Color("103825"), 4.0, true)
             draw_line(top + Vector2(-1, 8), top + Vector2(10, -8), Color("103825"), 4.0, true)

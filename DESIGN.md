@@ -1150,3 +1150,15 @@ sprite atlas frames, collision or attacks. Actual GPU screenshots were
 captured for the opening transition and Human combat poses.
 `tests/living_foreground_hero_art_audit.gd` preserves platform correspondence,
 noncolliding art and original hero physics nodes.
+
+### Living World organic save altars and dimensional iris (2026-12-01)
+All four World I checkpoint arches now have asymmetrical tissue membranes,
+scalloped ribs, organic growth and a six-petal living seed surrounding the
+original saved/unsaved colors, indicator glyph and label. The dimensional exit
+now grows uneven mandibles, ribbed roots and beating nodules around the existing
+swirling violet doorway; its sealed state still displays an unmistakable
+crossed gateway, while transport remains the same timed beam and interaction.
+Artwork is confined to `living_world.gd` and `world_exit.gd` CanvasItem drawing,
+with no collision/save/portal transport changes. Captured an actual Godot GPU
+image for the late-world portal. `tests/living_gate_visual_safety.gd` verifies
+portal state, no physics or extra children, stable player and save state.

@@ -926,3 +926,8 @@ files; use a committed, clean working tree for packages shared with testers.
 - [ ] Look at broad ground platforms throughout the world: layered biological cells and scalloped ribs should replace large flat purple walls, with small softly beating organ centers.
 - [ ] Move and dodge as Human. The dark rose-lined cloth silhouette behind the hero should respond to motion without obscuring the chain morning star or changing player hitboxes.
 - [ ] Verify all ledges and pits remain aligned, with no painted bridges; enemy warning rings and HUD still read over the art.
+
+## World I fleshy checkpoint altars and dimensional portal
+- [ ] At checkpoints 2–5, inspect the asymmetrical biological arch, scalloped membrane and small six-petal seed. Amber should identify unactivated altars, while saved altars retain their bright green activation feedback and label.
+- [ ] Travel to the far-right World I exit after Heart Regent: the violet iris should sit inside a thorny organic rib cage, with beating nodules. Before victory, the portal remains visibly sealed.
+- [ ] Enter using E as before. Verify the lift beam and white spiraling lights retain their existing behavior; neither art pass changes save, collision or transport.

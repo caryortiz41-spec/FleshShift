@@ -16,6 +16,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
+    _draw_living_gate_frame()
     if not enabled:
         # A dormant, obviously sealed organic gateway before boss victory.
         draw_arc(Vector2(0,-62), 51.0, PI * 0.88, TAU + PI * 0.12, 36, Color("59394d"), 10, true)
@@ -40,6 +41,37 @@ func _draw() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(-68,-139), "WORLD EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("f5e9ff"))
     draw_string(ThemeDB.fallback_font, Vector2(-65,27), "E  ENTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffffff"))
 
+
+# An uneven organic mandible holds the dimensional iris, whether sealed or
+# active. It draws only in the existing WorldExit CanvasItem, no colliders.
+func _draw_living_gate_frame()->void:
+    var pulse:float=.7+.3*sin(_time*2.1)
+    for side in [-1.0,1.0]:
+        var foot:Vector2=Vector2(side*57,4)
+        var shoulder:Vector2=Vector2(side*81,-64)
+        var crown:Vector2=Vector2(side*39,-124)
+        draw_line(foot,shoulder,Color("351b34"),21,true)
+        draw_line(shoulder,crown,Color("4e2947"),16,true)
+        draw_line(foot+Vector2(-side*3,0),shoulder+Vector2(-side*3,0),
+            Color("a95e79",.44),4,true)
+        draw_line(shoulder,crown,Color("d18a9d",.41),3,true)
+        for tooth in range(4):
+            var start:Vector2=Vector2(side*(74-tooth*8),-31-tooth*22)
+            var end:Vector2=start+Vector2(-side*(17+tooth%2*5),-9-tooth%3*2)
+            draw_colored_polygon(PackedVector2Array([
+                start+Vector2(0,-5),end,start+Vector2(0,5)
+            ]),Color("8a4e68",.77))
+        for node in range(3):
+            var seed:Vector2=Vector2(side*(69-node*12),-33-node*35)
+            draw_circle(seed,6.0+2.0*pulse,Color(.82,.30,.51,.19*pulse))
+            draw_circle(seed,2.5,Color(.98,.54,.64,.60*pulse))
+    draw_arc(Vector2(0,-68),85,PI*1.12,PI*1.88,36,
+        Color("9f5878",.53),8,true)
+    # Fleshy roots join the gateway to the ground; never form a walkable ledge.
+    for branch in range(7):
+        var xx:float=-80+branch*27.0
+        draw_line(Vector2(xx,0),Vector2(xx+sin(_time*.6+branch)*5,8),
+            Color("7b405b",.58),3,true)
 
 func _draw_transport_beam() -> void:
     # A dramatic transparent violet column leading up beyond the screen.
