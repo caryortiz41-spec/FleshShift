@@ -6,6 +6,9 @@ const ENTRANCE_FX=preload("res://dollmaker_entrance_fx.gd")
 signal defeated(xp: int)
 signal entrance_finished
 const ENTRANCE_DURATION := 3.5
+# Final Toybox floor: x=3875..4200; keep the full boss capsule on it.
+const ARENA_LEFT:float=3909.0
+const ARENA_RIGHT:float=4166.0
 var entrance_playing := false
 var entrance_complete := false
 var entrance_elapsed := 0.0
@@ -122,7 +125,7 @@ func _physics_process(delta: float) -> void:
         if absf(dx)>110.0 and absf(dx)<410.0 and absf(global_position.x-_center_x)<135.0 and _warning_timer<=0.0:
             velocity.x = _facing*(105.0 if phase==1 else 154.0)
     if _phase_warning>0.0:
-        move_and_slide()
+        _move_inside_arena()
         queue_redraw()
         return
     if _warning_timer>0.0:
@@ -138,8 +141,20 @@ func _physics_process(delta: float) -> void:
             _attack_index += 1
             _locked_attack_facing=_facing
             _warning_timer = 0.95 if phase==1 else 0.72
-    move_and_slide()
+    _move_inside_arena()
     queue_redraw()
+
+# The preceding pit must never swallow the live boss during pursuit.
+func _move_inside_arena()->void:
+    if global_position.x<=ARENA_LEFT and velocity.x<0.0:
+        velocity.x=0.0
+    elif global_position.x>=ARENA_RIGHT and velocity.x>0.0:
+        velocity.x=0.0
+    move_and_slide()
+    var safe_x:float=clampf(global_position.x,ARENA_LEFT,ARENA_RIGHT)
+    if not is_equal_approx(global_position.x,safe_x):
+        global_position.x=safe_x
+        velocity.x=0.0
 
 # Telegraph visuals and damage use exactly the same attack geometry.
 func warned_attack_contains(point:Vector2)->bool:
